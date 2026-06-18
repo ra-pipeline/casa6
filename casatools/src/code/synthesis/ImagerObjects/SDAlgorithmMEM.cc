@@ -126,12 +126,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Code obtained from Deconvolver.cc
-  void SDAlgorithmMEM::takeOneStep( Float /*loopgain*/, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmMEM::takeOneStep( float /*loopgain*/, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmMEM","takeOneStep",WHERE) );
     // tmp

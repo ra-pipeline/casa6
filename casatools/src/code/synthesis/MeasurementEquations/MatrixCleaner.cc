@@ -924,6 +924,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
   itsMemoryMB=0.5*Double(HostInfo::memoryTotal()/1024)/Double(nImages);
   os << "Maximum memory allocated per image "  << itsMemoryMB << "MB" << LogIO::POST;
 
+  itsScales.resize(itsNscales);
   itsDirtyConvScales.resize(itsNscales);
   itsScaleMasks.resize(itsNscales);
   itsScaleXfrs.resize(itsNscales);

@@ -31,6 +31,7 @@
 
 //# Includes
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
+#include <synthesis/MeasurementEquations/MatrixCleanerSTL.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -197,7 +198,7 @@ class ImageMSCleaner
   //Helper function to setup some param
   casacore::Bool setupMatCleaner(const casacore::String& alg, const casacore::Int niter, const casacore::Float gain, 
 		       const casacore::Quantity& threshold, const casacore::Quantity& fthresh=casacore::Quantity(0.0, "%"));
-  MatrixCleaner matClean_p;
+  MatrixCleanerSTL matClean_p;
   casacore::ImageInterface<casacore::Float>* psf_p;
   casacore::ImageInterface<casacore::Float>* dirty_p;
   casacore::ImageInterface<casacore::Float>* mask_p;

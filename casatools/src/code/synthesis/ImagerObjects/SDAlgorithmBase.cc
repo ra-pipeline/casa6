@@ -28,12 +28,9 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
-#include <components/ComponentModels/SkyComponent.h>
-#include <components/ComponentModels/ComponentList.h>
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/images/Images/SubImage.h>
 #include <casacore/images/Regions/ImageRegion.h>
-#include <casacore/casa/OS/File.h>
 #include <casacore/lattices/LEL/LatticeExpr.h>
 #include <casacore/lattices/Lattices/TiledLineStepper.h>
 #include <casacore/lattices/Lattices/LatticeStepper.h>
@@ -46,7 +43,7 @@
 #include <casacore/casa/OS/Directory.h>
 #include <casacore/tables/Tables/TableLock.h>
 
-#include<synthesis/ImagerObjects/SIMinorCycleController.h>
+#include <synthesis/ImagerObjects/SIMinorCycleController.h>
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 
 #include <sstream>
@@ -375,8 +372,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return loopcontrols.majorCycleRequired(currentresidual);
   }
 
-  Long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
-    Long mem=0;
+  long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
+    long mem=0;
     if(itsImages)
     //Simple deconvolvers will have psf + residual + model + mask (1 plane at a time)
       mem=sizeof(Float)*(itsImages->getShape()(0))*(itsImages->getShape()(1))*4/1024;

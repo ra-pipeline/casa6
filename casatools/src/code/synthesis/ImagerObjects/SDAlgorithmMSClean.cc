@@ -180,7 +180,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SDAlgorithmMSClean::takeOneStep( Float loopgain, Int cycleNiter, Float cycleThreshold, Float &peakresidual, Float &modelflux, Int &iterdone)
+  void SDAlgorithmMSClean::takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmMSClean","takeOneStep",WHERE) );
 

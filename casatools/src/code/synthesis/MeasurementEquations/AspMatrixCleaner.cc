@@ -54,10 +54,11 @@
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogMessage.h>
 
-#include <synthesis/MeasurementEquations/MatrixCleaner.h>
+#include <synthesis/MeasurementEquations/MatrixCleanerSTL.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/coordinates/Coordinates/TabularCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/casa/Utilities/CountedPtr.h>
 
 #ifdef _OPENMP
@@ -995,7 +996,12 @@ void AspMatrixCleaner::setInitScales()
   // if user does not provide the largest scale, use the default.
   if (itsUserLargestScale < 0)
   {
-    itsInitScaleSizes = {0.0f, itsPsfWidth, 2.0f*itsPsfWidth, 4.0f*itsPsfWidth, 8.0f*itsPsfWidth};
+    itsInitScaleSizes.resize(5);
+    itsInitScaleSizes[0] = 0.0f;
+    itsInitScaleSizes[1] = itsPsfWidth;
+    itsInitScaleSizes[2] = 2.0f * itsPsfWidth;
+    itsInitScaleSizes[3] = 4.0f * itsPsfWidth;
+    itsInitScaleSizes[4] = 8.0f * itsPsfWidth;
     return;
   }
   else
@@ -1020,19 +1026,20 @@ void AspMatrixCleaner::setInitScales()
     }
     else 
     {
-      itsInitScaleSizes.resize(1, false);
-      itsInitScaleSizes[0] = 0.0f;
+      std::vector<Float> tmpScales;
+      tmpScales.push_back(0.0f);
 
       Int scale = 1;
       while (((itsPsfWidth * pow(2, scale-1)) < itsUserLargestScale) && (scale < 5))
       {
-        itsInitScaleSizes.push_back(itsPsfWidth * pow(2, scale-1));
+        tmpScales.push_back(itsPsfWidth * pow(2, scale-1));
         scale++;
       }
 
       if (scale <= 4) // restricted the # init scales based on `largestscale"
-        itsInitScaleSizes.push_back(itsUserLargestScale);
+        tmpScales.push_back(itsUserLargestScale);
 
+      itsInitScaleSizes = casacore::Vector<casacore::Float>(tmpScales);
       itsNInitScales = itsInitScaleSizes.size();     
     }
 

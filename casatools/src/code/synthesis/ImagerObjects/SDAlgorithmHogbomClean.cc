@@ -200,12 +200,12 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
   }
 
 
-  void SDAlgorithmHogbomClean::takeOneStep( Float loopgain, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmHogbomClean::takeOneStep( float loopgain, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
 
     Bool delete_iti, delete_its, delete_itp, delete_itm;

@@ -208,7 +208,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         return mem;
     }
 
-    void SDAlgorithmMSMFS::takeOneStep( Float loopgain, Int cycleNiter, Float cycleThreshold, Float &peakresidual, Float &modelflux, Int &iterdone)
+    void SDAlgorithmMSMFS::takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone)
     {
 
         iterdone = itsMTCleaner.mtclean( cycleNiter, 0.0, loopgain, cycleThreshold );

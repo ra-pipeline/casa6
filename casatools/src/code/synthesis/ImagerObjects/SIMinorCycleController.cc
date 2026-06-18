@@ -24,11 +24,16 @@
 
 /* Records Interface */
 #include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
 #include <casacore/casa/BasicMath/Math.h>
 #include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/Exceptions/Error.h>
 #include <math.h> // For FLT_MAX
+#include <algorithm> // std::max
+#include <stdexcept>
 
-using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
   
@@ -49,10 +54,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                                 itsMinResidual(0),itsMinResidualNoMask(0),
                                 itsPeakResidualNoMask(0), itsNsigma(0),
                                 itsMadRMS(0), itsMaskSum(0),
-                                //itsSummaryMinor(IPosition(2,
-                                //                            SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields, // temporary CAS-13683 workaround
-                                itsSummaryMinor(IPosition(2, SIMinorCycleController::nSummaryFields, // temporary CAS-13683 workaround
-                                                            0)),
+                                itsSummaryMinor(casacore::IPosition(2, SIMinorCycleController::nSummaryFields, 0)),
 				itsDeconvolverID(0) 
   {}
 
@@ -61,11 +63,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   SIMinorCycleController::~SIMinorCycleController(){}
 
 
-  Int SIMinorCycleController::majorCycleRequired(Float currentPeakResidual)
+  int SIMinorCycleController::majorCycleRequired(float currentPeakResidual)
   {
-    LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
-    
-    Int stopCode=0;
+    casacore::LogIO os( casacore::LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
+
+    int stopCode=0;
 
     // Reached iteration limit
     if (itsCycleIterDone >= itsCycleNiter ) {stopCode=1;}
@@ -74,7 +76,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Reached cyclethreshold or n-sigma threshold
     //debug (TT)
     //os << LogIO::DEBUG1<< "itsNsigma="<<itsNsigma<<" itsIterDiff="<<itsIterDiff<<LogIO::POST;
-    os << LogIO::DEBUG1<< "itsNsigmaThreshoild="<<itsNsigmaThreshold<<" itsCycleThreshold="<<itsCycleThreshold<<" currentPeakRes="<<currentPeakResidual<<LogIO::POST;
+    os << casacore::LogIO::DEBUG1<< "itsNsigmaThreshoild="<<itsNsigmaThreshold<<" itsCycleThreshold="<<itsCycleThreshold<<" currentPeakRes="<<currentPeakResidual<<casacore::LogIO::POST;
     if (itsCycleThreshold >= itsNsigmaThreshold) {
       //if( fabs(currentPeakResidual) <= itsCycleThreshold ) { stopCode=2; }
       if( fabs(currentPeakResidual) <= itsCycleThreshold ) { 
@@ -109,18 +111,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Float SIMinorCycleController::getLoopGain()
+  float SIMinorCycleController::getLoopGain()
   {
     return itsLoopGain;
   }
   
   
-  void SIMinorCycleController::setUpdatedModelFlag(Bool updatedmodel)
+  void SIMinorCycleController::setUpdatedModelFlag(bool updatedmodel)
   {
     itsUpdatedModelFlag = updatedmodel;
   }
 
-  void SIMinorCycleController::incrementMinorCycleCount(Int itersDonePerStep)
+  void SIMinorCycleController::incrementMinorCycleCount(int itersDonePerStep)
   {
     /*
     if( itersDonePerStep <= 0 )
@@ -136,7 +138,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCycleIterDone += itersDonePerStep;
   }
 
-  Float SIMinorCycleController::getPeakResidual()
+  float SIMinorCycleController::getPeakResidual()
   {
     return itsPeakResidual;
   }
@@ -144,7 +146,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // This is the max residual across all channels/stokes (subimages).
   // This is returned in the end-minor-cycle record.
   /// TODO : Make arrays/lists for peakresidual per 'subimage'. Max over subims gets returned.
-  void SIMinorCycleController::setPeakResidual(Float peakResidual)
+  void SIMinorCycleController::setPeakResidual(float peakResidual)
   {
     itsPeakResidual = peakResidual;
     //    cout << "Setting peak res (SIMinorCycleController) : " << itsPeakResidual << endl;
@@ -154,44 +156,41 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SIMinorCycleController::setPeakResidualNoMask(Float peakResidual)
+  void SIMinorCycleController::setPeakResidualNoMask(float peakResidual)
   {
     itsPeakResidualNoMask = peakResidual;
-    //    cout << "Setting peak res (SIMinorCycleController) : " << itsPeakResidual << endl;
 
     if( itsMinResidualNoMask > itsPeakResidualNoMask )
       itsMinResidualNoMask = itsPeakResidualNoMask;
 
   }
 
-  void SIMinorCycleController::setMadRMS(Float madRMS)
+  void SIMinorCycleController::setMadRMS(float madRMS)
   {
     itsMadRMS = madRMS;
   }
 
-  Float SIMinorCycleController::getNsigma()
+  float SIMinorCycleController::getNsigma()
   {
     return itsNsigma;
   }
 
-  void SIMinorCycleController::setNsigma(Float nSigma)
+  void SIMinorCycleController::setNsigma(float nSigma)
   {
     itsNsigma = nSigma;
   }
 
-  void SIMinorCycleController::setNsigmaThreshold(Float nsigmaThreshold)
+  void SIMinorCycleController::setNsigmaThreshold(float nsigmaThreshold)
   {
-    
-    LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
     itsNsigmaThreshold = nsigmaThreshold;
   }
 
-  void SIMinorCycleController::setPBMask(Float pbMaskLevel)
+  void SIMinorCycleController::setPBMask(float pbMaskLevel)
   {
     itsPBMaskLevel = pbMaskLevel;
   }
 
-  void SIMinorCycleController::setMaskSum(Float maskSum)
+  void SIMinorCycleController::setMaskSum(float maskSum)
   {
     itsMaskSum = maskSum;
   }
@@ -207,126 +206,114 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIterDiff=-1;
   }
 
-  Float SIMinorCycleController::getIntegratedFlux()
+  float SIMinorCycleController::getIntegratedFlux()
   {
     return itsIntegratedFlux;
   }
 
-  void SIMinorCycleController::addIntegratedFlux(Float integratedFlux)
+  void SIMinorCycleController::addIntegratedFlux(float integratedFlux)
   {
     itsIntegratedFlux += integratedFlux;
   }
 
-  Float SIMinorCycleController::getMaxPsfSidelobe()
+  float SIMinorCycleController::getMaxPsfSidelobe()
   {
     return itsMaxPsfSidelobe;
   }
 
-  void SIMinorCycleController::setMaxPsfSidelobe(Float maxPsfSidelobe)
+  void SIMinorCycleController::setMaxPsfSidelobe(float maxPsfSidelobe)
   {
     itsMaxPsfSidelobe = maxPsfSidelobe;
   }
 
-  Int SIMinorCycleController::getIterDone()
+  int SIMinorCycleController::getIterDone()
   {
     return itsIterDone;
   }
 
-  Int SIMinorCycleController::getCycleNiter()
+  int SIMinorCycleController::getCycleNiter()
   {
     return itsCycleNiter;
   }
 
-  Float SIMinorCycleController::getCycleThreshold()
+  float SIMinorCycleController::getCycleThreshold()
   {
     return itsCycleThreshold;
   }
  
-  Bool SIMinorCycleController::isThresholdReached()
+  bool SIMinorCycleController::isThresholdReached()
   {
     return itsIsThresholdReached;
   }
 
-  Record SIMinorCycleController::getCycleExecutionRecord() {
-    LogIO os( LogOrigin("SISkyModel",__FUNCTION__,WHERE) );
-    Record returnRecord;
+  casacore::Record SIMinorCycleController::getCycleExecutionRecord() {
+    casacore::LogIO os( casacore::LogOrigin("SISkyModel",__FUNCTION__,WHERE) );
+    casacore::Record returnRecord;
 
-    returnRecord.define( RecordFieldId("iterdone"),  itsIterDone);
-    returnRecord.define(RecordFieldId("peakresidual"), itsPeakResidual);
-    returnRecord.define(RecordFieldId("updatedmodelflag"), 
-                        itsUpdatedModelFlag);
-    returnRecord.define(RecordFieldId("summaryminor"), itsSummaryMinor);
-    returnRecord.define(RecordFieldId("updatedmodelflag"),
-                        itsUpdatedModelFlag);
-    returnRecord.define(RecordFieldId("maxcycleiterdone"),
-                        itsMaxCycleIterDone);
-    returnRecord.define( RecordFieldId("peakresidualnomask"), itsPeakResidualNoMask);
+    returnRecord.define( casacore::RecordFieldId("iterdone"),  itsIterDone);
+    returnRecord.define( casacore::RecordFieldId("peakresidual"), itsPeakResidual);
+    returnRecord.define( casacore::RecordFieldId("updatedmodelflag"), itsUpdatedModelFlag);
+    returnRecord.define( casacore::RecordFieldId("summaryminor"), itsSummaryMinor);
+    returnRecord.define( casacore::RecordFieldId("maxcycleiterdone"), itsMaxCycleIterDone);
+    returnRecord.define( casacore::RecordFieldId("peakresidualnomask"), itsPeakResidualNoMask);
 
     return returnRecord;
   }
 
-  Float SIMinorCycleController::getPBMask() {
+  float SIMinorCycleController::getPBMask() {
     return itsPBMaskLevel;
   }
 
-  Record SIMinorCycleController::getCycleInitializationRecord() {
-    LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
+  casacore::Record SIMinorCycleController::getCycleInitializationRecord() {
+    casacore::LogIO os( casacore::LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
 
-    Record returnRecord;
-    
+    casacore::Record returnRecord;
+
     /* Reset Counters and summary for the current set of minorcycle iterations */
     itsIterDone = 0;
     itsIterDiff = -1;
-    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    itsSummaryMinor.resize( IPosition( 2, nSummaryFields, 0) , true );
+    int nFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields;
+    itsSummaryMinor.resize( casacore::IPosition( 2, nFields, 0) , true );
 
     /* Control Variables */
-    returnRecord.define(RecordFieldId("peakresidual"), itsPeakResidual);
-    returnRecord.define(RecordFieldId("maxpsfsidelobe"), itsMaxPsfSidelobe);
-    returnRecord.define( RecordFieldId("peakresidualnomask"), itsPeakResidualNoMask);
-    returnRecord.define( RecordFieldId("madrms"), itsMadRMS);
-    returnRecord.define( RecordFieldId("masksum"), itsMaskSum);
-    returnRecord.define( RecordFieldId("nsigmathreshold"), itsNsigmaThreshold);
-    returnRecord.define( RecordFieldId("nsigma"), itsNsigma);
-    returnRecord.define( RecordFieldId("fullsummary"), itsFullSummary);
-    returnRecord.define(RecordFieldId("summaryminor"), itsSummaryMinor);
+    returnRecord.define( casacore::RecordFieldId("peakresidual"), itsPeakResidual);
+    returnRecord.define( casacore::RecordFieldId("maxpsfsidelobe"), itsMaxPsfSidelobe);
+    returnRecord.define( casacore::RecordFieldId("peakresidualnomask"), itsPeakResidualNoMask);
+    returnRecord.define( casacore::RecordFieldId("madrms"), itsMadRMS);
+    returnRecord.define( casacore::RecordFieldId("masksum"), itsMaskSum);
+    returnRecord.define( casacore::RecordFieldId("nsigmathreshold"), itsNsigmaThreshold);
+    returnRecord.define( casacore::RecordFieldId("nsigma"), itsNsigma);
+    returnRecord.define( casacore::RecordFieldId("fullsummary"), itsFullSummary);
+    returnRecord.define( casacore::RecordFieldId("summaryminor"), itsSummaryMinor);
 
     return returnRecord;
   }
 
-  void SIMinorCycleController::setCycleControls(Record &recordIn) {
-    LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
-
+  void SIMinorCycleController::setCycleControls(casacore::Record &recordIn) {
     if (recordIn.isDefined("cycleniter"))
-      {recordIn.get(RecordFieldId("cycleniter"), itsCycleNiter);}
+      { recordIn.get( casacore::RecordFieldId("cycleniter"), itsCycleNiter); }
     else
-      {throw(AipsError("cycleniter not defined in input minor-cycle controller") );}
+      { throw std::runtime_error("cycleniter not defined in input minor-cycle controller"); }
 
-    if (recordIn.isDefined("cyclethreshold")) 
-      {recordIn.get(RecordFieldId("cyclethreshold"),itsCycleThreshold);}
+    if (recordIn.isDefined("cyclethreshold"))
+      { recordIn.get( casacore::RecordFieldId("cyclethreshold"), itsCycleThreshold); }
     else
-      {throw(AipsError("cyclethreshold not defined in input minor-cycle controller") );}
-     
+      { throw std::runtime_error("cyclethreshold not defined in input minor-cycle controller"); }
+
     if (recordIn.isDefined("thresholdreached"))
-      {recordIn.get(RecordFieldId("thresholdreached"), itsIsThresholdReached);}
+      { recordIn.get( casacore::RecordFieldId("thresholdreached"), itsIsThresholdReached); }
     else
-      { throw(AipsError("thresholdreached not defined in input minor-cycle controller") );}
+      { throw std::runtime_error("thresholdreached not defined in input minor-cycle controller"); }
 
-    if (recordIn.isDefined("loopgain")) 
-      {recordIn.get(RecordFieldId("loopgain"), itsLoopGain);}
+    if (recordIn.isDefined("loopgain"))
+      { recordIn.get( casacore::RecordFieldId("loopgain"), itsLoopGain); }
     else
-      {throw(AipsError("loopgain not defined in input minor-cycle controller") );}
+      { throw std::runtime_error("loopgain not defined in input minor-cycle controller"); }
 
     if (recordIn.isDefined("nsigma"))
-      {recordIn.get(RecordFieldId("nsigma"), itsNsigma);}
-    else 
-      { throw(AipsError(" nsigma is not defined in input minor-cycle controller ") );}
-
-    //if (recordIn.isDefined("fullsummary"))
-   //  {recordIn.get(RecordFieldId("fullsummary"), itsFullSummary);}
-    //else 
-    //  { throw(AipsError(" fullsummary is not defined in input minor-cycle controller ") );}
-    //os<<" in setCycleControls done... "<<LogIO::POST;
+      { recordIn.get( casacore::RecordFieldId("nsigma"), itsNsigma); }
+    else
+      { throw std::runtime_error("nsigma is not defined in input minor-cycle controller"); }
 
     /* Reset the counters for the new cycle */
     itsMaxCycleIterDone = 0;
@@ -335,56 +322,55 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void SIMinorCycleController::resetCycleIter(){
-    itsMaxCycleIterDone = max(itsCycleIterDone, itsMaxCycleIterDone);
+    itsMaxCycleIterDone = std::max(itsCycleIterDone, itsMaxCycleIterDone);
     itsCycleIterDone = 0;
   }
 
-  void SIMinorCycleController::addSummaryMinor(uInt deconvolverid, uInt chan, uInt pol,
-                                               Int cycleStartIter, Int startIterDone, Float startmodelflux, Float startpeakresidual, Float startpeakresidualnomask,
-                                               Float modelflux, Float peakresidual, Float peakresidualnomask, Float masksum, Int mpiRank, Int stopCode, bool fullsummary)
+  void SIMinorCycleController::addSummaryMinor(unsigned int deconvolverid, unsigned int chan, unsigned int pol,
+                                               int cycleStartIter, int startIterDone, float startmodelflux, float startpeakresidual, float startpeakresidualnomask,
+                                               float modelflux, float peakresidual, float peakresidualnomask, float masksum, int mpiRank, int stopCode, bool fullsummary)
   {
-    LogIO os( LogOrigin("SIMinorCycleController", __FUNCTION__ ,WHERE) );
-    IPosition shp = itsSummaryMinor.shape();
-    int nSummaryFields = !fullsummary ? 7 : SIMinorCycleController::nSummaryFields;
-    if( shp.nelements() != 2 && shp[0] != nSummaryFields ) 
-      throw(AipsError("Internal error in shape of minor-cycle summary record"));
-     itsSummaryMinor.resize( IPosition( 2, nSummaryFields, shp[1]+1 ) , true );
-     // iterations done
-     // make it non-cummulative for all cases
-     itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
+    casacore::IPosition shp = itsSummaryMinor.shape();
+    int nFields = !fullsummary ? 7 : SIMinorCycleController::nSummaryFields;
+    if( shp.nelements() != 2 && shp[0] != nFields )
+      throw std::runtime_error("Internal error in shape of minor-cycle summary record");
+     itsSummaryMinor.resize( casacore::IPosition( 2, nFields, shp[1]+1 ) , true );
+     const int col = shp[1];
+     // iterations done (non-cumulative)
+     itsSummaryMinor( casacore::IPosition(2, 0, col) ) = double(itsIterDone - startIterDone);
      // peak residual
-     itsSummaryMinor( IPosition(2, 1, shp[1] ) ) = (Double) peakresidual;
+     itsSummaryMinor( casacore::IPosition(2, 1, col) ) = double(peakresidual);
      // model flux
-     itsSummaryMinor( IPosition(2, 2, shp[1] ) ) = (Double) modelflux;
+     itsSummaryMinor( casacore::IPosition(2, 2, col) ) = double(modelflux);
      // cycle threshold
-     itsSummaryMinor( IPosition(2, 3, shp[1] ) ) = itsCycleThreshold;
-     // mapper id (or multifield id temporary CAS-13683 workaround)
-     itsSummaryMinor( IPosition(2, 4, shp[1] ) ) = deconvolverid;
+     itsSummaryMinor( casacore::IPosition(2, 3, col) ) = double(itsCycleThreshold);
+     // mapper id (or multifield id — temporary CAS-13683 workaround)
+     itsSummaryMinor( casacore::IPosition(2, 4, col) ) = double(deconvolverid);
      // channel id
-     itsSummaryMinor( IPosition(2, 5, shp[1] ) ) = chan;
+     itsSummaryMinor( casacore::IPosition(2, 5, col) ) = double(chan);
      // Stokes id
-     itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
+     itsSummaryMinor( casacore::IPosition(2, 6, col) ) = double(pol);
      if (fullsummary) {
-         // cycle start iterations done (ie earliest iterDone for the entire minor cycle)
-         itsSummaryMinor( IPosition(2, 7, shp[1] ) ) = cycleStartIter;
+         // cycle start iterations done
+         itsSummaryMinor( casacore::IPosition(2, 7,  col) ) = double(cycleStartIter);
          // starting iterations done
-         itsSummaryMinor( IPosition(2, 8, shp[1] ) ) = startIterDone;
+         itsSummaryMinor( casacore::IPosition(2, 8,  col) ) = double(startIterDone);
          // starting peak residual
-         itsSummaryMinor( IPosition(2, 9, shp[1] ) ) = (Double) startpeakresidual;
+         itsSummaryMinor( casacore::IPosition(2, 9,  col) ) = double(startpeakresidual);
          // starting model flux
-         itsSummaryMinor( IPosition(2, 10, shp[1] ) ) = (Double) startmodelflux;
+         itsSummaryMinor( casacore::IPosition(2, 10, col) ) = double(startmodelflux);
          // starting peak residual, not limited to the user's mask
-         itsSummaryMinor( IPosition(2, 11, shp[1] ) ) = (Double) startpeakresidualnomask;
+         itsSummaryMinor( casacore::IPosition(2, 11, col) ) = double(startpeakresidualnomask);
          // peak residual, not limited to the user's mask
-         itsSummaryMinor( IPosition(2, 12, shp[1] ) ) = (Double) peakresidualnomask;
+         itsSummaryMinor( casacore::IPosition(2, 12, col) ) = double(peakresidualnomask);
          // number of pixels in the mask
-         itsSummaryMinor( IPosition(2, 13, shp[1] ) ) = (Double) masksum;
+         itsSummaryMinor( casacore::IPosition(2, 13, col) ) = double(masksum);
          // mpi server
-         itsSummaryMinor( IPosition(2, 14, shp[1] ) ) = mpiRank;
-         // outlier field id, to be provided in grpcInteractiveCleanManager::mergeMinorCycleSummary
-         itsSummaryMinor( IPosition(2, 15, shp[1] ) ) = 0;
+         itsSummaryMinor( casacore::IPosition(2, 14, col) ) = double(mpiRank);
+         // outlier field id
+         itsSummaryMinor( casacore::IPosition(2, 15, col) ) = 0.0;
          // stopcode
-         itsSummaryMinor( IPosition(2, 16, shp[1] ) ) = stopCode;
+         itsSummaryMinor( casacore::IPosition(2, 16, col) ) = double(stopCode);
      }
 
   }// end of addSummaryMinor

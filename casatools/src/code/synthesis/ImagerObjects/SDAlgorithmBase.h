@@ -29,21 +29,14 @@
 #ifndef SYNTHESIS_SDALGORITHMBASE_H
 #define SYNTHESIS_SDALGORITHMBASE_H
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-//#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
-#include <casacore/casa/System/PGPlotter.h>
-
 #include <casacore/casa/aips.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/IPosition.h>
 #include <casacore/images/Images/ImageInterface.h>
-#include <components/ComponentModels/ComponentList.h>
 #include <casacore/casa/BasicSL/String.h>
-#include <synthesis/TransformMachines/StokesImageUtil.h>
+
+#include <string>
+#include <vector>
 
 #include<synthesis/ImagerObjects/SDMaskHandler.h>
 #include<synthesis/ImagerObjects/SIImageStore.h>
@@ -79,16 +72,16 @@ public:
   virtual void restore( std::shared_ptr<SIImageStore> imagestore );
   virtual void pbcor( std::shared_ptr<SIImageStore> imagestore );
 
-  virtual casacore::String getAlgorithmName(){return itsAlgorithmName;};
+  virtual std::string getAlgorithmName(){ return std::string(itsAlgorithmName); };
 
-  virtual casacore::uInt getNTaylorTerms(){return 1;};
+  virtual unsigned int getNTaylorTerms(){ return 1; };
   ///returns the estimate of memory used in kilobytes (kB);
-  virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
+  virtual long estimateRAM(const std::vector<int>& imsize);
 protected:
 
   // Pure virtual functions to be implemented by various algorithm deconvolvers.
-  virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
-			    casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int& iterdone )=0;
+  virtual void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, 
+			    float &peakresidual, float &modelflux, int& iterdone )=0;
   //  virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux )=0;
   virtual void initializeDeconvolver()=0;
   virtual void finalizeDeconvolver()=0;
@@ -103,17 +96,15 @@ protected:
   casacore::Bool findMaxAbsMask(const casacore::Array<casacore::Float>& lattice,const casacore::Array<casacore::Float>& mask,
 		      casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
 
-  // Algorithm name
+  // Algorithm name — kept as casacore::String because subclasses (ClarkClean etc.)
+  // call .downcase()/.matches() on it. getAlgorithmName() exposes it as std::string.
   casacore::String itsAlgorithmName;
 
-  std::shared_ptr<SIImageStore> itsImages; //sOriginalImages;
+  std::shared_ptr<SIImageStore> itsImages;
 
-  //    casacore::Vector<casacore::Slicer> itsDecSlices;
-  //   casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-  
-  casacore::IPosition itsMaxPos;
-  casacore::Float itsPeakResidual;
-  casacore::Float itsModelFlux;
+  casacore::IPosition itsMaxPos;  // kept: out-of-scope callers pass it to findMaxAbs IPosition& overload
+  float itsPeakResidual;          // was casacore::Float
+  float itsModelFlux;             // was casacore::Float
 
   SDMaskHandler itsMaskHandler;
   //casacore::Array<casacore::Float> itsMatMask;

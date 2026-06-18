@@ -162,12 +162,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SDAlgorithmClarkClean2::takeOneStep( Float loopgain, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmClarkClean2::takeOneStep( float loopgain, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
 
     //// Store current model in this matrix.

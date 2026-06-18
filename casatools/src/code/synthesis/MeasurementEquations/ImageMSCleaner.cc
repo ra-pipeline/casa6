@@ -23,7 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id:  $
-#include <synthesis/MeasurementEquations/MatrixCleaner.h>
+#include <synthesis/MeasurementEquations/MatrixCleanerSTL.h>
 #include <synthesis/MeasurementEquations/ImageMSCleaner.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -31,6 +31,26 @@
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
+
+// ---------------------------------------------------------------------------
+// Conversion helpers: casacore::Matrix<Float> ↔ casa::FMat
+// Required because MatrixCleaner.h now uses casacore-free STL types.
+// These helpers are local to ImageMSCleaner.cc.
+// ---------------------------------------------------------------------------
+static FMat toFMat(const casacore::Matrix<float>& m) {
+    FMat r(static_cast<int>(m.shape()(0)), static_cast<int>(m.shape()(1)));
+    for (int j = 0; j < r.ny(); ++j)
+        for (int i = 0; i < r.nx(); ++i)
+            r(i,j) = m(i,j);
+    return r;
+}
+static void fromFMat(casacore::Matrix<float>& m, const FMat& r) {
+    casacore::IPosition sh(2, r.nx(), r.ny());
+    if (m.shape() != sh) m.resize(sh);
+    for (int j = 0; j < r.ny(); ++j)
+        for (int i = 0; i < r.nx(); ++i)
+            m(i,j) = r(i,j);
+}
 
   ImageMSCleaner::ImageMSCleaner(): psf_p(0), dirty_p(0), mask_p(0), nPsfChan_p(0), 
 				    nImChan_p(0), nPsfPol_p(0), nImPol_p(0), chanAxis_p(-1), 
@@ -149,15 +169,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     scales_p=scales;
   }
 
-  Bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& aThreshold,
-				  const Quantity& fThreshold){
-    return matClean_p.setcontrol(cleanType, niter, gain, aThreshold, fThreshold);
+  // Convert casacore CleanEnums → casa::CleanType (both have HOGBOM=0, MULTISCALE=1)
+  static casa::CleanType toCleanType(CleanEnums::CleanType ct) {
+      return (ct == CleanEnums::HOGBOM) ? casa::CleanType::HOGBOM
+                                        : casa::CleanType::MULTISCALE;
   }
   Bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-				  const Float gain, const Quantity& threshold){
+		  const Float gain, const Quantity& aThreshold,
+			  const Quantity& fThreshold){
+    return matClean_p.setcontrol(toCleanType(cleanType), niter, gain,
+        aThreshold.get("Jy").getValue(),
+        fThreshold.get("%").getValue() / 100.0);
+  }
+  Bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const Int niter,
+			  const Float gain, const Quantity& threshold){
 
-    return matClean_p.setcontrol(cleanType, niter, gain, threshold);
+    return matClean_p.setcontrol(toCleanType(cleanType), niter, gain,
+        threshold.get("Jy").getValue(), 0.0);
 
   }
   Int ImageMSCleaner::iteration() const{
@@ -226,12 +254,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	return false;
       }
       //matClean_p.setscales(scaleSizes_p);
-      matClean_p.setcontrol(CleanEnums::MULTISCALE, niter, gain, threshold, fthresh);
+      matClean_p.setcontrol(casa::CleanType::MULTISCALE, niter, gain,
+          threshold.get("Jy").getValue(), fthresh.get("%").getValue() / 100.0);
     }
     else if (algorithm=="hogbom") {
       scales_p=Vector<Float>(1,0.0);
-      matClean_p.defineScales(scales_p);
-      matClean_p.setcontrol(CleanEnums::HOGBOM, niter, gain, threshold, fthresh);
+      matClean_p.defineScales(std::vector<float>(scales_p.begin(), scales_p.end()));
+      matClean_p.setcontrol(casa::CleanType::HOGBOM, niter, gain,
+          threshold.get("Jy").getValue(), fthresh.get("%").getValue() / 100.0);
     } else {
       os << LogIO::SEVERE << "Unknown algorithm: " << algorithm << LogIO::POST;
       return false; 
@@ -256,7 +286,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //now may be a time to set stuff  scales will be done later
     if(!setupMatCleaner(algorithm, niter, gain, threshold, fthresh))
       return false;
-    matClean_p.defineScales(scales_p);
+    matClean_p.defineScales(std::vector<float>(scales_p.begin(), scales_p.end()));
     //cerr << "nPol " << nMaskPol_p << " " << nPsfPol_p << " " << nImPol_p << endl;
     //cerr << "nChan " << nMaskChan_p << " " << nPsfChan_p << " " << nImChan_p << endl;
     if( (nMaskPol_p >1) && (nMaskPol_p != nImPol_p))
@@ -267,7 +297,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       mask_p->get(mbuf, true);
       maskMat.reference(mbuf);
      
-      matClean_p.setMask(maskMat, maskThresh_p);
+      { FMat fmask = toFMat(maskMat); matClean_p.setMask(fmask, maskThresh_p); }
     }
     if(!psf_p)
       throw(AipsError("No PSF defined "));
@@ -287,7 +317,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	psf_p->get(mbuf, true);
       }
       psfMat.reference(mbuf);
-      matClean_p.setPsf(psfMat);
+      { FMat fpsf = toFMat(psfMat); matClean_p.setPsf(fpsf); }
       matClean_p.makePsfScales();
       //matClean_p.makeScaleMasks();
       
@@ -318,7 +348,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Array<Float> buf;
 	  dirty_p->getSlice(buf, sl, true);
 	  dirtySub.reference(buf);
-	  matClean_p.setDirty(dirtySub);
+	  { FMat fdirty = toFMat(dirtySub); matClean_p.setDirty(fdirty); }
 	  Array<Float> bufMod;
 	  getModel=modelimage.getSlice(bufMod, sl, true);
 	  subModel.reference(bufMod);
@@ -328,7 +358,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Array<Float> buf1;
 	    psf_p->getSlice(buf1, sl, true);
 	    psfSub.reference(buf1);
-	    matClean_p.setPsf(psfSub);
+	    { FMat fpsf = toFMat(psfSub); matClean_p.setPsf(fpsf); }
 	    matClean_p.makePsfScales();
 	  }
 	  matClean_p.makeDirtyScales();
@@ -338,8 +368,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      Array<Float> buf2;
 	      mask_p->getSlice(buf2, sl, true);
 	      maskSub.reference(buf2);
-	      matClean_p.setMask(maskSub, maskThresh_p);
-	      //Set mask above does the makeScaleMasks as psf-scale-Xfr are valid	    	
+	      { FMat fmask = toFMat(maskSub); matClean_p.setMask(fmask, maskThresh_p); }
 	    }
 	    //use one plane mask to all planes
 	    else if(nMaskChan_p==1){
@@ -348,7 +377,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		Array<Float> buf2;
 		mask_p->getSlice(buf2, sl, true);
 		maskSub.reference(buf2);
-		matClean_p.setMask(maskSub, maskThresh_p);
+		{ FMat fmask = toFMat(maskSub); matClean_p.setMask(fmask, maskThresh_p); }
 	      }
 	      matClean_p.makeScaleMasks();
 	    }
@@ -356,8 +385,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      matClean_p.unsetMask();
 	    }
 	  }
-	  result=matClean_p.clean(subModel, true);
-	  //Update the private flux and residuals here
+	  { FMat fmod = toFMat(subModel); result = matClean_p.clean(fmod); fromFMat(subModel, fmod); }
 	  maxResidual_p=max(maxResidual_p, matClean_p.strengthOptimum()); 
 	  if(!getModel)
 	    modelimage.putSlice(bufMod, sl.start());
@@ -381,7 +409,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Array<Float> buf;
 	dirty_p->getSlice(buf, sl, true);
 	dirtySub.reference(buf);
-	matClean_p.setDirty(dirtySub);
+	{ FMat fdirty = toFMat(dirtySub); matClean_p.setDirty(fdirty); }
 	matClean_p.makeDirtyScales();
 	Array<Float> bufMod;
 	getModel=modelimage.getSlice(bufMod, sl, true);
@@ -392,12 +420,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Array<Float> buf2;
 	    mask_p->getSlice(buf2, sl, true);
 	    maskSub.reference(buf2);
-	    matClean_p.setMask(maskSub, maskThresh_p);
+	    { FMat fmask = toFMat(maskSub); matClean_p.setMask(fmask, maskThresh_p); }
 	  }
 	  matClean_p.makeScaleMasks();
 	}
-	result=matClean_p.clean(subModel, true);
-	//Update the private flux and residuals here
+	{ FMat fmod = toFMat(subModel); result = matClean_p.clean(fmod); fromFMat(subModel, fmod); }
 	maxResidual_p=max(maxResidual_p, matClean_p.strengthOptimum()); 
 	if(!getModel)
 	  modelimage.putSlice(bufMod, sl.start());
@@ -413,15 +440,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	throw(AipsError("Non-expected axes in this image"));
       } 
       dirtySub.reference(buf);
-      matClean_p.setDirty(dirtySub);
+      { FMat fdirty = toFMat(dirtySub); matClean_p.setDirty(fdirty); }
       matClean_p.makeDirtyScales();
       Matrix<Float> subModel;
       Array<Float> buf0;
       Bool getModel=false;
       getModel=modelimage.get(buf0, true);
       subModel.reference(buf0);
-      result=matClean_p.clean(subModel, true);
-      //Update the private flux and residuals here
+      { FMat fmod = toFMat(subModel); result = matClean_p.clean(fmod); fromFMat(subModel, fmod); }
       maxResidual_p=max(maxResidual_p, matClean_p.strengthOptimum()); 
       if(!getModel)
 	modelimage.put(subModel);
