@@ -3922,7 +3922,7 @@ itsTooLongForFname = false;
     return std::shared_ptr<ImageInterface<Float> >(fullIm);
   }*/
   
-std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image,Vector<Bool>& chanflag,Vector<Bool>& allpruned,Vector<uInt>& nreg,Vector<uInt>& npruned,Double prunesize,Bool showchanlabel)
+std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
 {
     LogIO os(LogOrigin("SDMaskHandler", "YAPruneRegions", WHERE));
     Timer timer;
@@ -3954,12 +3954,13 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
     }
 
     os << LogIO::DEBUG1
-       << "pruneRegions with size=" << prunesize << " is applied"
+       << "pruneRegions with size=" << prunesize
+       << " is applied"
        << LogIO::POST;
 
     IPosition shp = image.shape();
-    const Int specaxis = CoordinateUtil::findSpectralAxis(image.coordinates());
-    const uInt nchan = shp(specaxis);
+    Int specaxis = CoordinateUtil::findSpectralAxis(image.coordinates());
+    uInt nchan = shp(specaxis);
 
     nreg.resize(nchan);
     npruned.resize(nchan);
@@ -3971,7 +3972,8 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
 
             if (showchanlabel) {
                 os << LogIO::DEBUG1
-                   << "Skipping chan " << ich << " from pruning"
+                   << "Skipping chan " << ich
+                   << " from pruning"
                    << LogIO::POST;
             } else {
                 os << LogIO::DEBUG1
@@ -3995,15 +3997,8 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
             memoryToUse()
         );
 
-        // Preserve original behavior: prune both positive and negative regions.
+        // Preserve original behavior: search/prune both positive and negative regions.
         tempIm->copyData(LatticeExpr<Float>(abs(*subIm)));
-
-        TempImage<Float>* blobMap = new TempImage<Float>(
-            TiledShape(subIm->shape(), subIm->niceCursorShape()),
-            subIm->coordinates(),
-            memoryToUse()
-        );
-        blobMap->set(0.0f);
 
         Array<Float> tempImarr;
         tempIm->get(tempImarr);
@@ -4019,60 +4014,24 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
 
         if (sumMaskVal != 0.0f) {
             os << LogIO::DEBUG1
-               << "Calling labelRegions."
+               << "Calling pruneSmallRegionsInArray."
                << LogIO::POST;
 
             timer.mark();
-            labelRegions(*tempIm, *blobMap);
+
+            pruneSmallRegionsInArray(
+                tempImarr,
+                prunesize,
+                nBlob,
+                removeBySize
+            );
 
             os << LogIO::DEBUG1
-               << "Processing time for labelRegions: real "
+               << "Processing time for pruneSmallRegionsInArray: real "
                << timer.real() << "s ; user " << timer.user() << "s"
                << LogIO::POST;
 
-            os << LogIO::DEBUG1
-               << "Calling findBlobSize."
-               << LogIO::POST;
-
-            Vector<Float> blobsizes = findBlobSize(*blobMap);
-            nBlob = blobsizes.nelements();
-
-            if (nBlob > 0 && prunesize > 0.0) {
-                Vector<Bool> removeBlob(nBlob, False);
-
-                for (uInt icomp = 0; icomp < nBlob; ++icomp) {
-                    if (blobsizes[icomp] < prunesize) {
-                        removeBlob[icomp] = True;
-                        ++removeBySize;
-                    }
-                }
-
-                if (removeBySize > 0) {
-                    Array<Float> blobarr;
-                    blobMap->get(blobarr);
-
-                    Bool deleteTemp = false;
-                    Bool deleteBlob = false;
-
-                    Float* tempptr = tempImarr.getStorage(deleteTemp);
-                    const Float* blobptr = blobarr.getStorage(deleteBlob);
-
-                    const uInt nPix = tempImarr.nelements();
-
-                    for (uInt idx = 0; idx < nPix; ++idx) {
-                        const Int label = Int(blobptr[idx]);
-
-                        if (label > 0 && removeBlob[label - 1]) {
-                            tempptr[idx] = 0.0f;
-                        }
-                    }
-
-                    tempImarr.putStorage(tempptr, deleteTemp);
-                    blobarr.freeStorage(blobptr, deleteBlob);
-
-                    tempIm->put(tempImarr);
-                }
-            }
+            tempIm->put(tempImarr);
         }
 
         String chanlabel("");
@@ -4082,15 +4041,15 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
 
         if (removeBySize > 0) {
             os << LogIO::DEBUG1
-               << chanlabel << " pruneRegions removed "
-               << removeBySize << " regions (out of " << nBlob
+               << chanlabel
+               << " pruneRegions removed "
+               << removeBySize
+               << " regions (out of " << nBlob
                << " ) from the mask image. "
                << LogIO::POST;
 
-            if (recordPruned) {
-                if (removeBySize == nBlob) {
-                    allpruned(ich) = True;
-                }
+            if (recordPruned && removeBySize == nBlob) {
+                allpruned(ich) = True;
             }
         } else {
             if (sumMaskVal != 0.0f) {
@@ -4110,12 +4069,12 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
         npruned[ich] = removeBySize;
 
         if (debug) {
-            PagedImage<Float> tempBlobMap(
-                blobMap->shape(),
-                blobMap->coordinates(),
-                "tmp-Blob.map"
+            PagedImage<Float> debugPrunedIm(
+                tempIm->shape(),
+                tempIm->coordinates(),
+                "tmp-prunedSub.im"
             );
-            tempBlobMap.copyData(*blobMap);
+            debugPrunedIm.copyData(*tempIm);
         }
 
         Array<Float> subimData;
@@ -4137,14 +4096,117 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
 
         delete subIm;
         subIm = 0;
-
-        delete blobMap;
-        blobMap = 0;
     }
 
     return std::shared_ptr<ImageInterface<Float> >(fullIm);
 }
 
+void SDMaskHandler::pruneSmallRegionsInArray(Array<Float>& maskarr,const Double prunesize,uInt& nreg,uInt& npruned)
+{
+    nreg = 0;
+    npruned = 0;
+
+    if (prunesize <= 0.0) {
+        return;
+    }
+
+    IPosition shp = maskarr.shape();
+
+    const Int nx = shp(0);
+    const Int ny = shp(1);
+    const uInt nPix = maskarr.nelements();
+
+    Bool deleteMask = false;
+    Float* maskptr = maskarr.getStorage(deleteMask);
+
+    std::vector<Int> labels(nPix, 0);
+    std::vector<uInt> blobsizes;
+
+    std::stack<uInt> mystack;
+
+    for (Int y = 0; y < ny; ++y) {
+        const uInt rowOffset = nx * y;
+
+        for (Int x = 0; x < nx; ++x) {
+            const uInt start = rowOffset + x;
+
+            if (labels[start] != 0 || maskptr[start] == 0.0f) {
+                continue;
+            }
+
+            ++nreg;
+            blobsizes.push_back(0);
+
+            mystack.push(start);
+
+            while (!mystack.empty()) {
+                const uInt idx = mystack.top();
+                mystack.pop();
+
+                if (labels[idx] != 0 || maskptr[idx] == 0.0f) {
+                    continue;
+                }
+
+                labels[idx] = Int(nreg);
+                ++blobsizes[nreg - 1];
+
+                const Int ix = idx % nx;
+                const Int iy = idx / nx;
+
+                if (ix > 0) {
+                    const uInt nidx = idx - 1;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (ix < nx - 1) {
+                    const uInt nidx = idx + 1;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (iy > 0) {
+                    const uInt nidx = idx - nx;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (iy < ny - 1) {
+                    const uInt nidx = idx + nx;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+            }
+        }
+    }
+
+    if (nreg > 0) {
+        std::vector<Bool> removeRegion(nreg, False);
+
+        for (uInt i = 0; i < nreg; ++i) {
+            if (blobsizes[i] < prunesize) {
+                removeRegion[i] = True;
+                ++npruned;
+            }
+        }
+
+        if (npruned > 0) {
+            for (uInt idx = 0; idx < nPix; ++idx) {
+                const Int label = labels[idx];
+
+                if (label > 0 && removeRegion[label - 1]) {
+                    maskptr[idx] = 0.0f;
+                }
+            }
+        }
+    }
+
+    maskarr.putStorage(maskptr, deleteMask);
+}
 
   Float SDMaskHandler::pixelBeamArea(const GaussianBeam& beam, const CoordinateSystem& csys) 
   {

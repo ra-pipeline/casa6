@@ -264,6 +264,9 @@ public:
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
                       casacore::ImageInterface<casacore::Float>& outImage);
+   
+  //labeling, blob-size counting, and pruning in memory                    
+  void pruneSmallRegionsInArray(casacore::Array<casacore::Float>& maskarr,const casacore::Double prunesize,casacore::uInt& nreg,casacore::uInt& npruned);
 
   // return beam area in pixel unit
   casacore::Float pixelBeamArea(const casacore::GaussianBeam& beam, const casacore::CoordinateSystem& csys); 
