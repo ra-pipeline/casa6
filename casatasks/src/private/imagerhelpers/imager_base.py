@@ -551,19 +551,8 @@ class PySynthesisImager:
             for immod in range(0, self.NF):
                 self.PStools[immod].normalizeprimarybeam()
         else:
-            _ia = image()
             for immod in range(0, self.NF):
-                # mask generation based on pblimit
-                normpars = self.allnormpars[str(immod)]
-                pblimit = normpars.get('pblimit', 0.2)
-                pbname = self.allimpars[str(immod)]["imagename"] + '.pb'
-                if pblimit >= 0.0 and os.path.exists(pbname):
-                    _ia.open(pbname)
-                    masks = _ia.maskhandler('get')
-                    if isinstance(masks, list) and 'mask0' not in masks:
-                        _ia.calcmask(f'"{pbname}" > {pblimit}', name='mask0', asdefault=True)
-                    _ia.close()
-            _ia.done()
+                self.PStools[immod].normalizepbimage()
         t1 = time.time()
         casalog.post(
             "***Time for normalizeprimarybeam: %.2f sec (skipped=%s)"
