@@ -813,6 +813,11 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
   os << "xpixels " << xpixels << " ypixels " << ypixels << LogIO::POST;
 
   itsPsfWidth = float(ceil((xpixels + ypixels)/2));
+  if (itsPsfWidth < 3.0f)
+  {
+    os << LogIO::WARN << "Fitted PSF width of " << itsPsfWidth << " pixels is too small (undersampled). Clamping to 3.0 pixels." << LogIO::POST;
+    itsPsfWidth = 3.0f;
+  }
   os << "PSF width: " << itsPsfWidth << " pixels." << LogIO::POST;
 
   return itsPsfWidth;

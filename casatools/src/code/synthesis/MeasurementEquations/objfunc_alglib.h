@@ -102,6 +102,8 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     int minY = nY - 1;
     int maxY = 0;
 
+    bool scaleClamped = false;
+
     // First, get the amp * AspenConvPsf for each Aspen to update the residual
     for (unsigned int k = 0; k < AspLen; k ++)
     {
@@ -109,15 +111,14 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
         double scale = x[2*k+1];
         //std::cout << "f: amp " << amp << " scale " << scale << std::endl;
 
-      if (isnan(amp) || scale < 0.4) // GSL scale < 0
+      if (isnan(amp))
       {
-        //std::cout << "nan? " << amp << " neg scale? " << scale << std::endl;
-        // If scale is small (<0.4), make it 0 scale to utilize Hogbom and save time
-        scale = (scale = fabs(scale)) < 0.4 ? 0 : scale;
-        //std::cout << "reset neg scale to " << scale << std::endl;
-
-        if (scale <= 0)
-          return;
+        amp = 0.0;
+      }
+      if (scale < 0.4)
+      {
+        scale = 0.4;
+        scaleClamped = true;
       }
 
       // generate a gaussian for each Asp in the Aspen set
@@ -201,7 +202,9 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     //std::cout << "after f " << func << std::endl;
 
     grad[0] = dA;
-    grad[1] = dS; 
+    // Zero the scale gradient when clamped at the boundary to prevent the
+    // optimizer from pushing into the infeasible region (scale < 0.4).
+    grad[1] = scaleClamped ? 0.0 : dS;
 }
 
 
