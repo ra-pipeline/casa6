@@ -2611,9 +2611,11 @@ itsTooLongForFname = false;
             } // DONE PRUNING STAGE 
 
             // ***** SMOOTHING *******
+            
             os << LogIO::NORMAL3 << "Start smoothing: the initial threshold mask" << LogIO::POST;
             timer.mark();
             SPIIF outmask = convolveMask(planeTempMask, modbeam );
+            
             if (debug2 ) {
                 String tmpfname3="tmp-postSmoothMask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
                 PagedImage<Float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
@@ -2759,7 +2761,7 @@ itsTooLongForFname = false;
                 beforeBinaryDilationIm.copyData(subMask);
               }
               // CHECK THIS works for a single plane but 4 dim image 
-
+				
               subprevmask.set(0);
               binaryDilation(subMask, se, growIterations, constraintMask, dogrow, subprevmask); 
               if(debug2) {
@@ -2780,6 +2782,7 @@ itsTooLongForFname = false;
               }
 
               // **** pruning on grow mask ****
+                            
               if (minBeamFrac > 0.0 && doGrowPrune) {
                 //os<<LogIO::NORMAL << "Pruning the growed previous mask "<<LogIO::POST;
                 os << LogIO::NORMAL3 << "Start pruning: on the grow mask "<< LogIO::POST;
@@ -2806,6 +2809,7 @@ itsTooLongForFname = false;
               }
 
               // ***** smoothing on grow mask *****
+                         
               os << LogIO::NORMAL3 << "Start smoothing: the grow mask " << LogIO::POST;
               timer.mark();
               ///SPIIF outprevmask = convolveMask( prevmask, modbeam);
@@ -2846,7 +2850,7 @@ itsTooLongForFname = false;
             } //end - GROW (iterdone && dogrowiteration)
           
             // ****** save positive (emission) mask only ******
-
+            
             // temporary save negative mask from the previous one
             //TempImage<Float> prevnegmask(res.shape(), res.coordinates(), memoryToUse());
             //prevnegmask.copyData( (LatticeExpr<Float>)( iif( (mask - posmask ) > 0.0, 1.0, 0.0 ) ) );
@@ -2879,6 +2883,7 @@ itsTooLongForFname = false;
             }
 
             // **** NEGATIVE MASK creation *****
+            
             //TempImage<Float> thenegmask(res.shape(),res.coordinates(), memoryToUse());
             TempImage<Float> subnegmask(planeshp, planeResImage.coordinates(), memoryToUse());
             subnegmask.set(0);
@@ -4008,8 +4013,79 @@ itsTooLongForFname = false;
       }
     } // loop over chans
   }
+  
+ /* void SDMaskHandler::makeMaskByPerChanThreshold(const ImageInterface<Float>& image,Vector<Bool>& chanflag,ImageInterface<Float>& mask,Vector<Float>& thresholds,Vector<Float>& masksizes)
+  {
+    IPosition imshape = image.shape();
 
-  void SDMaskHandler::binaryDilationCore(Lattice<Float>& inlattice,
+    CoordinateSystem imcsys = image.coordinates();
+    Vector<Int> diraxes = CoordinateUtil::findDirectionAxes(imcsys);
+    Int specaxis = CoordinateUtil::findSpectralAxis(imcsys);
+
+    uInt nchan = imshape(specaxis);
+    masksizes.resize(nchan);
+
+    if (nchan != thresholds.nelements()) {
+        throw(AipsError("Mismatch in the number of threshold values and the number of chan planes."));
+    }
+
+    IPosition stride(imshape.nelements(), 1);
+
+    for (uInt ich = 0; ich < nchan; ++ich) {
+        if (chanflag(ich)) {
+            masksizes[ich] = 0.0;
+            continue;
+        }
+
+        IPosition start(imshape.nelements(), 0);
+        IPosition length = imshape;
+
+        start(specaxis) = ich;
+        length(specaxis) = 1;
+
+        Slicer sl(start, length, stride);
+
+        AxesSpecifier aspec(False);
+        SubImage<Float> chanImage(image, sl, aspec, true);
+
+        Array<Float> data = chanImage.get();
+        Array<Float> out(data.shape());
+
+        const Float threshold = thresholds(ich);
+        Float count = 0.0;
+
+        Bool deleteIn = false;
+        Bool deleteOut = false;
+
+        const Float* inptr = data.getStorage(deleteIn);
+        Float* outptr = out.getStorage(deleteOut);
+
+        const uInt n = data.nelements();
+		
+        if (threshold < 0.0) {
+            for (uInt i = 0; i < n; ++i) {
+                const Float m = inptr[i] < threshold ? 1.0f : 0.0f;
+                outptr[i] = m;
+                count += m;
+            }
+        } else {
+            for (uInt i = 0; i < n; ++i) {
+                const Float m = inptr[i] > threshold ? 1.0f : 0.0f;
+                outptr[i] = m;
+                count += m;
+            }
+        }
+
+        data.freeStorage(inptr, deleteIn);
+        out.putStorage(outptr, deleteOut);
+		
+        mask.putSlice(out, start, stride);
+        masksizes[ich] = count;
+    }
+  }*/
+
+
+/*  void SDMaskHandler::binaryDilationCore(Lattice<Float>& inlattice,
                       Array<Float>& structure,
                       Lattice<Bool>& mask,
                       Array<Bool>& chanmask,
@@ -4100,9 +4176,140 @@ itsTooLongForFname = false;
     //cerr<<"afaterinarr sum pix ="<<sum(afterinarr)<<endl;
     //Array<Float> outarr = outlattice.get();
     //cerr<<"outlattice sum pix ="<<sum(outarr)<<endl;
-  }
+  }*/
+  
 
-  void SDMaskHandler::binaryDilation(ImageInterface<Float>& inImage,
+Bool SDMaskHandler::binaryDilationCore(
+    Lattice<Float>& inlattice,
+    Array<Float>& structure,
+    Lattice<Bool>& mask,
+    Array<Bool>& chanmask,
+    Lattice<Float>& outlattice)
+{
+    LogIO os(LogOrigin("SDMaskHandler", "binaryDilationCore", WHERE));
+
+    IPosition inshape = inlattice.shape();
+
+    const Int nx = inshape(0);
+    const Int ny = inshape(1);
+
+    if (mask.shape() != inshape) {
+        throw(AipsError("Incompatible mask shape. Need to be the same as the input image."));
+    }
+
+    IPosition seshape = structure.shape();
+    const Int se_nx = seshape(0);
+    const Int se_ny = seshape(1);
+
+    const Int se_cx = se_nx / 2;
+    const Int se_cy = se_ny / 2;
+
+    // Precompute active structure-element offsets.
+    std::vector<std::pair<Int, Int> > offsets;
+
+    for (Int ise = 0; ise < se_nx; ++ise) {
+        for (Int jse = 0; jse < se_ny; ++jse) {
+            if (ise == se_cx && jse == se_cy) {
+                continue;
+            }
+
+            if (structure(IPosition(2, ise, jse)) != 0.0f) {
+                offsets.push_back(
+                    std::make_pair(ise - se_cx, jse - se_cy)
+                );
+            }
+        }
+    }
+
+    IPosition cursorShape(4, nx, ny, 1, 1);
+    IPosition axisPath(4, 0, 1, 3, 2);
+
+    LatticeStepper tls(inlattice.shape(), cursorShape, axisPath);
+
+    RO_LatticeIterator<Float> li(inlattice, tls);
+    RO_LatticeIterator<Bool> mi(mask, tls);
+    LatticeIterator<Float> oli(outlattice, tls);
+
+    Bool changed = false;
+
+    IPosition ipch(chanmask.shape().size(), 0);
+
+    Int ich = 0;
+
+    for (li.reset(), mi.reset(), oli.reset(), ich = 0;
+         !li.atEnd();
+         ++li, ++mi, ++oli, ++ich)
+    {
+        ipch(0) = ich;
+
+        // Always copy input plane to output plane.
+        // We modify planeImage in memory and write it once at the end.
+        Array<Float> planeImage = li.cursor().copy();
+
+        if (!chanmask(ipch)) {
+            oli.woCursor() = planeImage;
+            continue;
+        }
+
+        Array<Bool> planeMask = mi.cursor();
+
+        Bool deleteImage = false;
+        Bool deleteMask = false;
+
+        Float* pix = planeImage.getStorage(deleteImage);
+        const Bool* mptr = planeMask.getStorage(deleteMask);
+
+        const uInt nPix = planeImage.nelements();
+
+        // Assumes CASA/casacore storage order with axis 0 fastest:
+        // index = i + nx*j for shape [nx, ny, 1, 1].
+        for (Int j = 0; j < ny; ++j) {
+            const uInt rowOffset = nx * j;
+
+            for (Int i = 0; i < nx; ++i) {
+                const uInt idx = rowOffset + i;
+
+                if (pix[idx] == 1.0f && mptr[idx]) {
+                    // Mark original active pixel as already processed.
+                    pix[idx] = 2.0f;
+
+                    for (uInt k = 0; k < offsets.size(); ++k) {
+                        const Int ii = i + offsets[k].first;
+                        const Int jj = j + offsets[k].second;
+
+                        if (ii < 0 || ii >= nx || jj < 0 || jj >= ny) {
+                            continue;
+                        }
+
+                        const uInt nidx = nx * jj + ii;
+
+                        if (pix[nidx] == 0.0f) {
+                            pix[nidx] = 2.0f;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Convert temporary value 2 back to binary 1.
+        for (uInt idx = 0; idx < nPix; ++idx) {
+            if (pix[idx] == 2.0f) {
+                pix[idx] = 1.0f;
+            }
+        }
+
+        planeImage.putStorage(pix, deleteImage);
+        planeMask.freeStorage(mptr, deleteMask);
+
+        oli.woCursor() = planeImage;
+    }
+
+    return changed;
+}  
+  
+
+  /*void SDMaskHandler::binaryDilation(ImageInterface<Float>& inImage,
                       Array<Float>& structure,
                       Int niteration,
                       Lattice<Bool>& mask,
@@ -4127,18 +4334,44 @@ itsTooLongForFname = false;
         binaryDilationCore(templattice,structure,mask,chanmask,outImage); 
         LatticeExpr<Float> diffIm( abs(templattice - outImage ) );
         diffTempImage.copyData(diffIm);
-        /***
-        if (isEmptyMask(diffTempImage)) { 
-          cerr<<"current iter"<<iter<<" diffim is 0 "<<endl;
-        }
-        else {
-          cerr<<"current iter"<<iter<<endl;
-        } 
-        ***/
+ //       
+//        if (isEmptyMask(diffTempImage)) { 
+//          cerr<<"current iter"<<iter<<" diffim is 0 "<<endl;
+//        }
+//        else {
+//          cerr<<"current iter"<<iter<<endl;
+//        } 
+//        
         iter++;
       }
       os<<"grow iter done="<<iter<<LogIO::POST;
-  }
+  }*/
+  
+void SDMaskHandler::binaryDilation(
+    ImageInterface<Float>& inImage,
+    Array<Float>& structure,
+    Int niteration,
+    Lattice<Bool>& mask,
+    Array<Bool>& chanmask,
+    ImageInterface<Float>& outImage)
+{
+    LogIO os(LogOrigin("SDMaskHandler", "binaryDilation", WHERE));
+
+    Bool changed = binaryDilationCore(
+        inImage, structure, mask, chanmask, outImage
+    );
+
+    Int iter = 1;
+
+    while (iter < niteration && changed) {
+        changed = binaryDilationCore(
+            outImage, structure, mask, chanmask, outImage
+        );
+        ++iter;
+    }
+
+    os << "grow iter done=" << iter << LogIO::POST;
+}
 
  
   void SDMaskHandler::autoMaskWithinPB(std::shared_ptr<SIImageStore> imstore, 

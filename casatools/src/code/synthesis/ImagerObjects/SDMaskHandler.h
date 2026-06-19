@@ -251,7 +251,7 @@ public:
                                  casacore::Vector<casacore::Float>& masksizes); 
 
   // A core method for binary dilation of the input lattice   
-  void binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
+  casacore::Bool binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
                       casacore::Array<casacore::Float>& structure,
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
