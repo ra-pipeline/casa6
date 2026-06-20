@@ -1199,7 +1199,8 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
   for (int scale=0; scale < itsNInitScales; scale++)
   {
     // Mask * scale
-    // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
+    // Allow only 10% overlap by default, hence 0.9 is the default mask threshold
+    // (matches MatrixCleaner/multi-scale clean behavior)
     // if thresholding is not used, just extract the real part of the complex mask
     itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
     cWork=((maskFT)*(itsInitScaleXfrs[scale]));
