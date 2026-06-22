@@ -614,12 +614,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			      
 			      DirectionCoordinate dcord2 = imPtr->coordinates().directionCoordinate();
 			      //cout << "Latpole from imPtr : " << dcord2.longLatPoles() << endl;
+			     
 		      
 			    LogIO os( LogOrigin("SIImageStore","Open existing Images",WHERE) );
 			    os  << " Mismatch in Csys latpoles between existing image on disk (" << dcord2.longLatPoles() <<  ") and current imaging run (" << dcord.longLatPoles() << ") : " << itsParentCoordSys.errorMessage() << " -- Resetting to match image on disk" << LogIO::WARN << LogIO::POST;
 			    //			     cout << "Set the coordinate from the Parent value" << endl;
 			    //imPtr->setCoordinateInfo( itsParentCoordSys );
 			    itsParentCoordSys = imPtr->coordinates();
+			    itsCoordSys=itsParentCoordSys;
 			    }
 			  
 			  // Check again. 
@@ -1015,6 +1017,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     buildImage(newmodel, modelname);
     // in master
     //std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
+    //if(!(newmodel->units()).getName().contains("Jy/pixel")){
+    //  throw(AipsError("Model image "+modelname+" is not in units of Jy/pixel"));
+
+    // }
 
     Bool hasMask = newmodel->isMasked(); /// || newmodel->hasPixelMask() ;
     
@@ -1033,6 +1039,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  
 	  TempImage<Float> maskmodel( newmodel->shape(), newmodel->coordinates() );
+          // Make sure it has Jy/pixel unit
+          maskmodel.setUnits(newmodel->units());
 	  IPosition inshape = newmodel->shape();
 	  for(Int pol=0; pol<inshape[2]; pol++)
 	    {
@@ -1219,6 +1227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeLocker lock1(*itsModel, FileLocker::Write);
     // Set up header info the first time. 
     itsModel->setUnits("Jy/pixel");
+    itsModel->flush();
 
     return itsModel;
   }
@@ -1552,7 +1561,6 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	if((pb()->getDefaultMask()==""))// && pblimit >= 0.0)
 	  {
 	    //	    removeMask( pb() );
-	    //MSK//		
 	    LatticeExpr<Bool> pbmask( iif( *pb() > fabs(pblimit) , True , False ) );
 	    //MSK// 
 	    createMask( pbmask, pb() );
@@ -2479,7 +2487,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     
     try
       {
-	//MSK//	
+	//MSK//
 	if( hasPB() )
 	  {
 	    if( (image(term)->getDefaultMask()).matches("mask0") ) removeMask( image(term) );
@@ -3158,7 +3166,19 @@ Array<Double> SIImageStore::calcRobustRMS(Array<Double>& mdns, const Float pbmas
   if (hasPB()) {
     // set bool mask: False = masked
     pbmask = LatticeExpr<Bool> (iif(*pb() > pbmasklevel, True, False));
-    os << LogIO::DEBUG1 << "pbmask to be attached===> nfalse(pbmask.getMask())="<<nfalse(pbmask.getMask())<<endl; 
+    os << LogIO::DEBUG1 << "pbmask to be attached===> nfalse(pbmask.getMask())="<<nfalse(pbmask.getMask())<<endl;
+    // CAS-13318: If the PB mask has no valid pixels (e.g. outlier field outside
+    // the primary beam cutoff), fall back to no PB masking so that noise
+    // estimation can proceed on the residual data.
+    LatticeExprNode nValid = ntrue(pbmask);
+    if (nValid.getDouble() == 0) {
+      os << LogIO::WARN << "PB mask for " << itsImageName
+         << " has no valid pixels (PB may be below threshold)."
+         << " Proceeding without PB-based masking for noise estimation."
+         << LogIO::POST;
+      pbmasklat.set(True);
+      pbmask = LatticeExpr<Bool>(pbmasklat);
+    }
   }
   
    

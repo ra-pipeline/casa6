@@ -471,7 +471,7 @@ void EGainCurve::syncMeta(const VisBuffer& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/C::pi;
+    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
 
@@ -486,7 +486,7 @@ void EGainCurve::syncMeta2(const vi::VisBuffer2& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/C::pi;
+    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
 
@@ -710,7 +710,9 @@ void EPowerCurve::specify(const Record& specify) {
       ncmc.antenna2().put(row, -1);
 
       // Params
-      ncmc.fparam().put(row,gain);
+      // Must add degenerate channel axis to be a conformant caltable
+      //  NB:  calcAllJones (below) is agnostic about chan axis, via pointer arithmetic
+      ncmc.fparam().put(row,gain.reform(IPosition(2,nPar(),1)));
 
       // Stats
       ncmc.paramerr().put(row,solveAllParErr().xyPlane(iant));

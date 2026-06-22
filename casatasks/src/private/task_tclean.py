@@ -22,7 +22,7 @@ from casatasks.private.imagerhelpers.input_parameters import saveparams2last
 from casatasks.private.imagerhelpers.imager_parallel_continuum import PyParallelContSynthesisImager
 from casatasks.private.imagerhelpers.imager_parallel_cube import PyParallelCubeSynthesisImager
 from casatasks.private.imagerhelpers.imager_mtmfs_via_cube import  PyMtmfsViaCubeSynthesisImager
-from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
+from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
 from .cleanhelper import write_tclean_history, get_func_params
 from casatools import table
@@ -162,20 +162,10 @@ def tclean(
     #####################################################
     #### Sanity checks and controls
     #####################################################
-    ### Move these checks elsewhere ? 
-    inpparams=locals().copy()
-#    saveinputs(inpparams)
-    ###now deal with parameters which are not the same name
-    inpparams['msname']= inpparams.pop('vis')
-    inpparams['timestr']= inpparams.pop('timerange')
-    inpparams['uvdist']= inpparams.pop('uvrange')
-    inpparams['obs']= inpparams.pop('observation')
-    inpparams['state']= inpparams.pop('intent')
-    inpparams['loopgain']=inpparams.pop('gain')
-    inpparams['scalebias']=inpparams.pop('smallscalebias')
-    #
-    # Force chanchunks=1 always now (CAS-13400)
-    inpparams['chanchunks']=1
+
+    inpparams = locals().copy()
+    # deal with parameters that are not the same name
+    inpparams, defparm = sanitize_tclean_inputs(inpparams)
 
     if specmode=='cont':
         specmode='mfs'
@@ -307,17 +297,6 @@ def tclean(
     imager_psf = None
     paramList = None
 
-    # Put all parameters into dictionaries and check them.
-    ##make a dictionary of parameters that ImagerParameters take
-
-    defparm = dict(
-        list(
-            zip(
-                ImagerParameters.__init__.__code__.co_varnames[1:],
-                ImagerParameters.__init__.__defaults__,
-            )
-        )
-    )
     ###assign values to the ones passed to tclean and if not defined yet in tclean...
     ###assign them the default value of the constructor
     bparm = {k: inpparams[k] if k in inpparams else defparm[k] for k in defparm.keys()}

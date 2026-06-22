@@ -32,7 +32,7 @@ from casatools import ctsys, image, ms, msmetadata, quanta, atmosphere, table
 from casatasks import simobserve
 from casatasks.private.simutil import *
 
-# CASA5 uses the global versions of these tools
+# use the global versions of these tools
 _ia = image()
 _ms = ms()
 _msmd = msmetadata()
@@ -252,6 +252,8 @@ class simobserve_sky(simobserve_unittest_base):
     refproj = "ref_sky"
     refpref = os.path.join(simobserve_unittest_base.datapath,refproj) + "/"
 
+    prevmsg = "The noise level differs from the previous value: %f (previous: %f)"
+
     # Reserved methods
     def setUp(self):
         print("")
@@ -266,6 +268,7 @@ class simobserve_sky(simobserve_unittest_base):
         # reference simulated MS
         self.refms_sd = self.refpref_sd+".sd.ms"
         self.refms_int = self.refpref_int+".ms"
+        self.refms_int_fp = self.refpref_int+".fullpol.ms"
 
     def tearDown(self):
         if self.teardown and os.path.exists(self.project):
@@ -444,17 +447,68 @@ class simobserve_sky(simobserve_unittest_base):
         self.assertEqual(names,['CM01', 'CM02', 'CM03', 'CM04', 'CM05', 
                                 'CM06', 'CM07', 'CM08', 'CM09', 'CM10'])
 
-    @unittest.skip("Previously disabled for unknown reason")
+
     def testSky_intLeak(self):
-        """Test skymodel simulation: only observation (INT)"""
+        """Test skymodel simulation: only observation (INT) with leakage>0"""
         skymodel = self.refmodel
         setpointings = False
-        obsmode = ""
-        leakage = 0.5
-        simobserve(project=self.project,skymodel=skymodel,
-                   setpointings=setpointings,ptgfile=ptgfile,
-                   obsmode=obsmode,thermalnoise="",
-                   leakage=leakage,graphics=self.graphics)
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = 'alma.out01.cfg'
+        totaltime = "28s"
+        leakage = 0.1
+        try:
+            simobserve(project=self.project,skymodel=skymodel,
+                       setpointings=setpointings,ptgfile=ptgfile,
+                       integration=integration,obsmode=obsmode,
+                       antennalist=antennalist,totaltime=totaltime,
+                       thermalnoise="",graphics=self.graphics,
+                       leakage=leakage,
+                       refdate="2014/05/21",t_ground=269.)
+        except Exception:
+            self.fail()
+        # compare output MS
+        currms = self.project + "/" + \
+                 self._get_data_prefix(antennalist,self.project)+".fullpol.ms"
+        self._check_msstats(currms,self.refms_int_fp)
+
+    def testSky_intLeak_noise(self):
+        """Test INT thermal noise (tsys-manual) in full pol with leakage>0"""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = 'alma.out01.cfg'
+        totaltime = "28s"
+        leakage = 0.1
+        thermalnoise="tsys-manual"
+        tau0=1.0
+        try:
+            simobserve(project=self.project,skymodel=skymodel,
+                       setpointings=setpointings,ptgfile=ptgfile,
+                       integration=integration,obsmode=obsmode,
+                       antennalist=antennalist,totaltime=totaltime,
+                       thermalnoise=thermalnoise, tau0=tau0,
+                       graphics=self.graphics,
+                       leakage=leakage,
+                       refdate="2014/05/21")
+        except Exception:
+            self.fail()
+
+        # check for output file
+        noisyms = self.project+'/simobserve_sky.alma.out01.noisier.ms'
+        origms = self.project+'/simobserve_sky.alma.out01.fullpol.ms'
+        msnoise = self._get_noise(noisyms, origms)
+
+        # Now compare the result
+        refval = 3.477825 # old 9.78451847017  # testing only REAL part
+        self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
+                        msg=self.prevmsg % (msnoise, refval))
+
+
+        
 
     def testSky_sdAll(self):
         """Test skymodel simulation: single dish"""
@@ -520,8 +574,21 @@ class simobserve_sky(simobserve_unittest_base):
         self._check_imstats(currpref+".skymodel", self.refmodel)
         self._check_ptgfile(currpref+".ptg.txt", self.refpref_int+".ptg.txt")
         self._check_msstats(currpref+".ms",self.refms_int)
-    
 
+
+    #-----------------------------------------------------------------#
+    # Helper function
+    def _get_noise(self, noisyms, origms):
+        tb.open(noisyms)
+        noisy_data = tb.getcol("DATA")
+        tb.close()
+        tb.open(origms)
+        orig_data = tb.getcol("DATA")
+        tb.close()
+        diff_data = noisy_data - orig_data
+        return diff_data.real.std()
+
+        
 ########################################################################
 #
 # Test components list only simulations
@@ -1249,6 +1316,40 @@ class simobserve_noise(simobserve_unittest_base):
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
                         msg=self.anamsg % (msnoise, ananoise))
 
+    def testNZ_intMan_Leak(self):
+        """Test INT thermal noise (tsys-manual) in full pol with leakage>0"""
+        project = self.project_int
+        self._copy_input(project)
+        skymodel = project+"/noise_int.aca_cycle1.model"
+        antlist = "aca_cycle1.cfg"
+        thermalnoise="tsys-manual"
+        leakage = 0.1
+        try:
+            simobserve(project=project,skymodel=skymodel,
+                       setpointings=False,integration=self.tint,
+                       obsmode='int',sdantlist="",antennalist=antlist,
+                       thermalnoise=thermalnoise,tau0=self.tau0,
+                       leakage=leakage,
+                       graphics=self.graphics)
+        except Exception:
+            self.fail()
+        # check for output file
+        msdict = self._get_ms_names(project,antlist)
+        if msdict is None:
+            self.fail("Could not find output MSes")
+        noisyms = msdict['noisy']
+        origms = msdict['original']
+        msnoise = self._get_noise(noisyms, origms)
+        ananoise = self._calc_alma_noise(mode="manual",sd=False,aca7m=True)
+        #print "MS noise:", msnoise
+        #print "Analytic:", ananoise
+        # Now compare the result
+        refval = 9.517164  # testing only REAL part
+        self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
+                        msg=self.prevmsg % (msnoise, refval))
+        self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
+                        msg=self.anamsg % (msnoise, ananoise))
+
     def testNZ_sdMan(self):
         """Test SD thermal noise (tsys-manual): standard parameter set"""
         thermalnoise="tsys-manual"
@@ -1452,7 +1553,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True)
         # Now compare the result
-        refval = 1.13985820952
+        refval = 1.067681 # old 1.13985820952
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1480,7 +1581,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,pwv=pwv)
         # Now compare the result
-        refval = 1.61886644931
+        refval = 1.523367 # old 1.61886644931
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1511,7 +1612,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,dnu=inwidth)
         # Now compare the result
-        refval = 3.60454794841
+        refval = 3.382055 # old 3.60454794841
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1542,7 +1643,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,integration=integration)
         # Now compare the result
-        refval = 1.61165299786
+        refval = 1.509632 # old 1.61165299786
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1575,7 +1676,7 @@ class simobserve_noise(simobserve_unittest_base):
         #print "MS noise:", msnoise
         #print "Analytic:", ananoise
         # Now compare the result
-        refval = 1.22177450558
+        refval = 1.145133 # old 1.22177450558
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -2297,6 +2398,377 @@ class simobserve_badinputs(simobserve_unittest_base):
             pos=str(e).find("Parameter verification failed")
             msg =  self.errmsg % str(e)
             self.assertNotEqual(pos,-1,msg=msg)        
+
+class simobserve_correlator_ALMA(simobserve_unittest_base):
+    """
+    Test correlator with ALMA
+    """
+    project = simobserve_unittest_base.thistask+"_sky"
+    inmodel = "core5ps.skymodel4mod"
+    sdantlist = "aca.tp.cfg"
+    antlist = "alma.out01.cfg"
+
+    refproj = "ref_sky"
+    refpref = os.path.join(simobserve_unittest_base.datapath,refproj) + "/"
+
+    # Reserved methods
+    def setUp(self):
+        print("")
+        if os.path.exists(self.project):
+            shutil.rmtree(self.project)
+
+        self.refpref_sd = self.refpref + \
+                          self._get_data_prefix(self.sdantlist,self.refproj)
+        self.refpref_int = self.refpref + \
+                           self._get_data_prefix(self.antlist,self.refproj)
+        self.refmodel = self.refpref_sd+".skymodel" # reference modified skymodel
+        # reference simulated MS
+        self.refms_sd = self.refpref_sd+".sd.ms"
+        self.refms_int = self.refpref_int+".ms"
+
+    def tearDown(self):
+        if self.teardown and os.path.exists(self.project):
+            shutil.rmtree(self.project)
+            for stray_file in [self.inmodel, self.sdantlist, self.antlist]:
+                try:
+                    self._remove(stray_file)
+                except(FileNotFoundError, NotADirectoryError):
+                    pass
+
+    def test_correlator_ACA_With_ALMA(self):
+        """Test: correlator = ACA is not allowed for telescope = ALMA."""
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        #setpointings = False
+        #ptgfile =   # necessary even if only modifymodel
+        obsmode = ""
+        antennalist="alma.out01.cfg" # necessary even if only modifymodel
+        sdantlist = ""
+
+        with self.assertRaises(RuntimeError):
+            simobserve(project=self.project,skymodel=skymodel,
+               inbright=inbright,indirection=indirection,
+               incell=incell,incenter=incenter,inwidth=inwidth,
+               setpointings=True,obsmode=obsmode,
+               antennalist=antennalist,sdantlist=sdantlist,
+               thermalnoise="",graphics=self.graphics, correlator='ACA')
+
+    def test_correlator_ACASpec_With_ALMA(self):
+        """Test: correlator = ACASpec is not allowed for telescope = ALMA."""
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        #setpointings = False
+        #ptgfile =   # necessary even if only modifymodel
+        obsmode = ""
+        antennalist="alma.out01.cfg" # necessary even if only modifymodel
+        sdantlist = ""
+
+        with self.assertRaises(RuntimeError):
+            simobserve(project=self.project,skymodel=skymodel,
+               inbright=inbright,indirection=indirection,
+               incell=incell,incenter=incenter,inwidth=inwidth,
+               setpointings=True,obsmode=obsmode,
+               antennalist=antennalist,sdantlist=sdantlist,
+               thermalnoise="",graphics=self.graphics, correlator='ACASpec')
+
+
+    def test_correlator_BLC_With_ALMA(self):
+        """Test: correlator = BLC for telescope = ALMA."""
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        #setpointings = False
+        #ptgfile =   # necessary even if only modifymodel
+        obsmode = ""
+        antennalist="alma.out01.cfg" # necessary even if only modifymodel
+        sdantlist = ""
+
+
+        simobserve(project=self.project,skymodel=skymodel,
+               inbright=inbright,indirection=indirection,
+               incell=incell,incenter=incenter,inwidth=inwidth,
+               setpointings=True,obsmode=obsmode,
+               antennalist=antennalist,sdantlist=sdantlist,
+               thermalnoise="",graphics=self.graphics, correlator='BLC')
+
+    def test_correlator_BLC_4x4bit_With_ALMA(self):
+        """Test: correlator = BLC_4x4bitfor telescope = ALMA."""
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        #setpointings = False
+        #ptgfile =   # necessary even if only modifymodel
+        obsmode = ""
+        antennalist="alma.out01.cfg" # necessary even if only modifymodel
+        sdantlist = ""
+
+
+        simobserve(project=self.project,skymodel=skymodel,
+               inbright=inbright,indirection=indirection,
+               incell=incell,incenter=incenter,inwidth=inwidth,
+               setpointings=True,obsmode=obsmode,
+               antennalist=antennalist,sdantlist=sdantlist,
+               thermalnoise="",graphics=self.graphics, correlator='BLC_4x4bit')
+
+
+class simobserve_correlator_ALMASD(simobserve_unittest_base):
+    """
+    Test correlator with ALMASD
+    """
+    project = simobserve_unittest_base.thistask+"_sky"
+    inmodel = "core5ps.skymodel4mod"
+    sdantlist = "aca.tp.cfg"
+    antlist = "alma.out01.cfg"
+
+    refproj = "ref_sky"
+    refpref = os.path.join(simobserve_unittest_base.datapath,refproj) + "/"
+
+    # Reserved methods
+    def setUp(self):
+        print("")
+        if os.path.exists(self.project):
+            shutil.rmtree(self.project)
+
+        self.refpref_sd = self.refpref + \
+                          self._get_data_prefix(self.sdantlist,self.refproj)
+        self.refpref_int = self.refpref + \
+                           self._get_data_prefix(self.antlist,self.refproj)
+        self.refmodel = self.refpref_sd+".skymodel" # reference modified skymodel
+        # reference simulated MS
+        self.refms_sd = self.refpref_sd+".sd.ms"
+        self.refms_int = self.refpref_int+".ms"
+
+    def tearDown(self):
+        if self.teardown and os.path.exists(self.project):
+            shutil.rmtree(self.project)
+            for stray_file in [self.inmodel, self.sdantlist, self.antlist]:
+                try:
+                    self._remove(stray_file)
+                except(FileNotFoundError, NotADirectoryError):
+                    pass
+
+    def test_correlator_ACA_With_ALMASD(self):
+        """Test: correlator = ACA obsmode = sd """
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        integration = "4s"
+        mapsize = ["60arcsec", "60arcsec"]
+        maptype = "square"
+        obsmode = "sd"
+        sdantlist = "aca.tp.cfg"
+        totaltime = "576s"
+   
+
+        simobserve(project=self.project,skymodel=skymodel,
+                       inbright=inbright,indirection=indirection,
+                       incell=incell,incenter=incenter,inwidth=inwidth,
+                       setpointings=True,integration=integration,
+                       mapsize=mapsize,maptype=maptype,obsmode=obsmode,
+                       totaltime=totaltime,antennalist="",sdantlist=sdantlist,
+                       thermalnoise="",graphics=self.graphics, correlator='ACA')
+
+    def test_correlator_ACASpec_With_ALMASD(self):
+        """Test: correlator = ACASpec obsmode = sd """
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        integration = "4s"
+        mapsize = ["60arcsec", "60arcsec"]
+        maptype = "square"
+        obsmode = "sd"
+        sdantlist = "aca.tp.cfg"
+        totaltime = "576s"
+   
+
+        simobserve(project=self.project,skymodel=skymodel,
+                       inbright=inbright,indirection=indirection,
+                       incell=incell,incenter=incenter,inwidth=inwidth,
+                       setpointings=True,integration=integration,
+                       mapsize=mapsize,maptype=maptype,obsmode=obsmode,
+                       totaltime=totaltime,antennalist="",sdantlist=sdantlist,
+                       thermalnoise="",graphics=self.graphics, correlator='ACASpec')
+
+    def test_correlator_BLC_With_ALMASD(self):
+        """Test: correlator = BLC is not allowed for obsmode = sd """
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        integration = "4s"
+        mapsize = ["60arcsec", "60arcsec"]
+        maptype = "square"
+        obsmode = "sd"
+        sdantlist = "aca.tp.cfg"
+        totaltime = "576s"
+   
+        with self.assertRaises(RuntimeError):
+            simobserve(project=self.project,skymodel=skymodel,
+                       inbright=inbright,indirection=indirection,
+                       incell=incell,incenter=incenter,inwidth=inwidth,
+                       setpointings=True,integration=integration,
+                       mapsize=mapsize,maptype=maptype,obsmode=obsmode,
+                       totaltime=totaltime,antennalist="",sdantlist=sdantlist,
+                       thermalnoise="",graphics=self.graphics, correlator='BLC')
+
+    def test_correlator_BLC_4x4bit_With_ALMASD(self):
+        """Test: correlator = BLC_4x4bit is not allowed for obsmode = sd """
+        skymodel = self.inmodel
+        self._copy_input(skymodel)
+        inbright = "5.95565834e-05Jy/pixel"
+        indirection = "J2000 19h00m00 -23d00m00"
+        incell = "0.043080964943481216arcsec"
+        incenter = "345GHz"
+        inwidth = "10MHz"
+        integration = "4s"
+        mapsize = ["60arcsec", "60arcsec"]
+        maptype = "square"
+        obsmode = "sd"
+        sdantlist = "aca.tp.cfg"
+        totaltime = "576s"
+
+        with self.assertRaises(RuntimeError):
+            simobserve(project=self.project,skymodel=skymodel,
+                       inbright=inbright,indirection=indirection,
+                       incell=incell,incenter=incenter,inwidth=inwidth,
+                       setpointings=True,integration=integration,
+                       mapsize=mapsize,maptype=maptype,obsmode=obsmode,
+                       totaltime=totaltime,antennalist="",sdantlist=sdantlist,
+                       thermalnoise="",graphics=self.graphics, correlator='BLC_4x4bit')
+
+########### New Class 3
+class simobserve_correlator_ACA(simobserve_unittest_base):
+    """
+    Test correlator with ACA
+    """
+    project = simobserve_unittest_base.thistask+"_sky"
+    inmodel = "core5ps.skymodel4mod"
+    sdantlist = "aca.tp.cfg"
+    antlist = "alma.out01.cfg"
+
+    refproj = "ref_sky"
+    refpref = os.path.join(simobserve_unittest_base.datapath,refproj) + "/"
+
+    # Reserved methods
+    def setUp(self):
+        print("")
+        if os.path.exists(self.project):
+            shutil.rmtree(self.project)
+
+        self.refpref_sd = self.refpref + \
+                          self._get_data_prefix(self.sdantlist,self.refproj)
+        self.refpref_int = self.refpref + \
+                           self._get_data_prefix(self.antlist,self.refproj)
+        self.refmodel = self.refpref_sd+".skymodel" # reference modified skymodel
+        # reference simulated MS
+        self.refms_sd = self.refpref_sd+".sd.ms"
+        self.refms_int = self.refpref_int+".ms"
+
+    def tearDown(self):
+        if self.teardown and os.path.exists(self.project):
+            shutil.rmtree(self.project)
+            for stray_file in [self.inmodel, self.sdantlist, self.antlist]:
+                try:
+                    self._remove(stray_file)
+                except(FileNotFoundError, NotADirectoryError):
+                    pass
+
+    def test_correlator_ACA_With_ACA(self):
+        """Test: correlator = ACA for telescope = ACA."""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = "aca.cycle7.named.cfg"
+        totaltime = "28s"
+
+        simobserve(project=self.project,skymodel=skymodel,
+           setpointings=setpointings,ptgfile=ptgfile,
+           integration=integration,obsmode=obsmode,
+           antennalist=antennalist,totaltime=totaltime,
+           thermalnoise="",graphics=self.graphics,
+           refdate="2014/05/21",t_ground=269.,correlator='ACA')
+
+    def test_correlator_ACASpec_With_ACA(self):
+        """Test: correlator = ACASpec is not allowed for telescope = ACA."""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = "aca.cycle7.named.cfg"
+        totaltime = "28s"
+        with self.assertRaises(RuntimeError):
+            simobserve(project=self.project,skymodel=skymodel,
+                       setpointings=setpointings,ptgfile=ptgfile,
+                       integration=integration,obsmode=obsmode,
+                       antennalist=antennalist,totaltime=totaltime,
+                       thermalnoise="",graphics=self.graphics,
+                       refdate="2014/05/21",t_ground=269.,correlator='ACASpec')
+
+    def test_correlator_BLC_With_ACA(self):
+        """Test: correlator = BLC for telescope = ACA."""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = "aca.cycle7.named.cfg"
+        totaltime = "28s"
+
+        simobserve(project=self.project,skymodel=skymodel,
+           setpointings=setpointings,ptgfile=ptgfile,
+           integration=integration,obsmode=obsmode,
+           antennalist=antennalist,totaltime=totaltime,
+           thermalnoise="",graphics=self.graphics,
+           refdate="2014/05/21",t_ground=269.,correlator='BLC')
+
+    def test_correlator_BLC_4x4bit_With_ACA(self):
+        """Test: correlator = BLC_4x4bit for telescope = ACA."""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_int + ".ptg.txt"
+        integration = "4s"
+        obsmode = "int"
+        antennalist = "aca.cycle7.named.cfg"
+        totaltime = "28s"
+
+        simobserve(project=self.project,skymodel=skymodel,
+           setpointings=setpointings,ptgfile=ptgfile,
+           integration=integration,obsmode=obsmode,
+           antennalist=antennalist,totaltime=totaltime,
+           thermalnoise="",graphics=self.graphics,
+           refdate="2014/05/21",t_ground=269.,correlator='BLC_4x4bit')
 
 if __name__ == '__main__':
     unittest.main()

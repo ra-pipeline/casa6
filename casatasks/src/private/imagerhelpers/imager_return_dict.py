@@ -6,6 +6,8 @@ from casatools import image
 from casatasks import casalog
 ia = image()
 
+from collections import namedtuple
+StopCodes = namedtuple('StopCodes', ['major', 'minor'])
 
 class ImagingDict():
     """
@@ -57,6 +59,11 @@ class ImagingDict():
         self.residname = ''
         self.modelname = ''
         self.maskname = ''
+
+        # namedtuple works better than a dict here
+        # can do self.stopcode[0] or self.stopcode['major']
+        # or self.stopcode.major
+        self.stopcode = StopCodes(major=0, minor=0)
 
         self._initialize()
 
@@ -215,9 +222,6 @@ class ImagingDict():
         The list of values for the specified key. list
         """
 
-        #if key.lower() == 'peakres':
-        #    print(f"field {field}, chan {chan}, stokes {stokes}, peakres {self._returndict['summaryminor'][field][chan][stokes][key]}")
-
         try:
             if key in self._summaryminor_keys:
                 return self._returndict['summaryminor'][field][chan][stokes][key]
@@ -255,13 +259,14 @@ class ImagingDict():
 
 
 
-    def merge(self, tclean_dict: dict, deconv_dict: dict, key_path=[]) -> None:
+    def merge(self, tclean_dict: dict, deconv_dict: dict, filter_nonzero=True) -> dict:
         """
         Merge the return dictionaries from tclean and deconvolve.
 
         Inputs:
         tclean_dict     The return dictionary from deconvolve. dict
         deconv_dict     The return dictionary from tclean. dict
+        filter_nonzero  If True, only update the non-zero keys from deconv_dict, default True
 
         Returns:
         merge_dict
@@ -270,10 +275,19 @@ class ImagingDict():
         merge_dict = tclean_dict.copy()
 
         for key, val in deconv_dict.items():
+            if filter_nonzero:
+                # Only copy the keys that are non-zero in deconvolve
+                if isinstance(val, (int, float, complex)) and val == 0:
+                    continue
+                elif isinstance(val, list) and all(v == 0 for v in val):
+                    continue
+                elif isinstance(val, np.ndarray) and np.all(val == 0):
+                    continue
+            
             if key == 'summaryminor':
                 # Copy summaryminor from deconvolve always
                 merge_dict[key] = val
-            # Copy all the iteration control keys from deconvolve
+                # Copy all the iteration control keys from deconvolve
             elif key in ['iterdone', 'cycleiterdone', 'cycleniter', 'cyclethreshold',
                          'maxpsffraction', 'maxpsfsidelobe', 'minpsffraction', 'nsigma']:
                 merge_dict[key] = val
@@ -281,7 +295,47 @@ class ImagingDict():
         return merge_dict
 
 
-    def concat(self, dict1:dict, dict2:dict) -> None:
+    @staticmethod
+    def concat_multifield_deconv(dict1:dict, dict2:dict) -> dict:
+        """
+        Concatenate the two input deconvolve dictionaries. Each input
+        dictionary must be from an independent field ID, and must
+        have non-overlapping field IDs. If the field IDs overlap exactly,
+        then use ImagingDict.concat() instead.
+
+        Inputs:
+        dict1     The initial dictionary, dict
+        dict2     The input dictionary to append. dict
+
+        Returns:
+        appendix  The concatenated dictionary. dict
+        """
+
+        appendix = dict1.copy()
+        # All unique keys
+        dict_keys = list(dict1.keys()) + [key for key in dict2.keys() if key not in dict1.keys()]
+
+        for key in dict_keys:
+            if key in ['iterdone', 'nmajordone', 'interactiveiterdone']:
+                appendix[key] = dict1[key] + dict2[key]
+            elif 'summaryminor' in key:
+                # Concatenate the summaryminor dictionaries
+                for field in dict2[key].keys():
+                    if field not in appendix[key].keys():
+                        appendix[key][field] = dict2[key][field]
+            else:
+                # Just use the key from dict2
+                try:
+                    appendix[key] = dict2[key]
+                except KeyError:
+                    # Key is only in dict1 and not dict2
+                    appendix[key] = dict1[key]
+
+
+        return appendix
+
+
+    def concat(self, dict1:dict, dict2:dict) -> dict:
         """
         Concatenate the two input dictionaries. The input dictionary must be a
         fully formed return dictionary from either `tclean` or `deconvolve`.
@@ -307,12 +361,38 @@ class ImagingDict():
         dict_keys = list(dict1.keys()) + [key for key in dict2.keys() if key not in dict1.keys()]
 
         for key in dict_keys:
-            if key not in dict1.keys() or key not in dict2.keys():
+            if key == 'stopcode':
+                # Stopcode is a special case, so handled separately
+                # Stopcode can either be a named tuple or an int.
+                # If it's an int, it comes from deconvolve.
+                # Update the minor key of the tuple, and merge that in
+                if isinstance(dict1[key], StopCodes):
+                    # If dict1[key] is a StopCodes named tuple, then update the minor key
+                    # with the value from dict2[key]
+                    appendix[key] = StopCodes(major=dict1[key].major, minor=dict2[key])
+                elif isinstance(dict2[key], StopCodes):
+                    # If dict2[key] is a StopCodes named tuple, then update the minor key
+                    # with the value from dict1[key]
+                    appendix[key] = StopCodes(major=dict2[key].major, minor=dict1[key])
+                continue
+
+            if key not in dict1.keys() and key not in dict2.keys():
                 print("Internal Error : KEY mismatch : ", key)
+                continue
+            elif key in dict1 and key not in dict2:
+                # Key is only in dict1 and not dict2
+                appendix[key] = dict1[key]
+                continue
+            elif key in dict2 and key not in dict1:
+                # Key is only in dict2 and not dict1
+                appendix[key] = dict2[key]
+                continue
+
 
             if key in ['iterdone', 'nmajordone']:
                 appendix[key] = dict1[key] + dict2[key]
             elif isinstance(dict1[key], dict) and isinstance(dict2[key], dict):
+                # If they are dicts, recurse
                 appendix[key] = self.concat(dict1[key], dict2[key])
             elif isinstance(dict1[key], list) and isinstance(dict2[key], list):
                 appendix[key] = dict1[key] + dict2[key]
@@ -325,9 +405,13 @@ class ImagingDict():
                 appendix[key] = np.array(temparr)
             elif isinstance(dict1[key], (int, float, complex)) and isinstance(dict2[key], (int, float, complex)):
                 appendix[key] = dict2[key]
-            else:
-                # Just use the key from dict1
+            elif isinstance(dict1[key], str) and isinstance(dict2[key], str):
+                # Just use the dict2 key here, these are keys like "cleanstate" etc.
+                # That do not need to be concatenated.
                 appendix[key] = dict2[key]
+            else:
+                # This should never happen
+                raise KeyError(f"Key {key} not found in either dictionary.")
 
         return appendix
 
@@ -376,7 +460,7 @@ class ImagingDict():
         return peakres
 
 
-    def has_converged(self, niterleft=0, threshold=0, nmajorleft=0, masksum=None, peakres=None):
+    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, imstats=None, peakres=None):
         """
         Check stopping criteria for convergence, based on the criteria specified here -
         https://casadocs.readthedocs.io/en/stable/notebooks/synthesis_imaging.html#Returned-Dictionary
@@ -386,67 +470,162 @@ class ImagingDict():
         the mask in between major cycles, and we need to update values of the
         peak residual in order to determine if we want to continue
         deconvolution.
+
+        Note : The stopcode is a tuple of (stopcode_major, stopcode_minor)
+        which is a difference from the regular tclean stopcodes. This was done
+        to deal with the degeneracy in stopcode numbers, while still using the
+        same definitions.
         """
 
-        # TODO : Implement StopCode 3, 8
+        # Floating point tolerance, to maintain compatibility with CAS-11278 (and SIIterBot.cc)
+        tol = 0.01
+
+        # TODO : Implement StopCode 8
         # Note : For InteractiveClean, stopcode 3 is handled by the GUI for now
         # Stopcode 8 requires some work to figure out what nsigmathreshold is
         # and how it is calculated, so leaving that out for the moment.
         # NSigma is not exposed in the GUI as of 2023-12-15.
+        # TODO : nsigmathreshold is now exposed to the GUI - 2025-06-15
 
-        stopcode = 0
-        stopDescription = ''
+
+        stopcode_maj_per_field = [0 for ff in range(self.nfield)]
+        stopcode_min_per_field = [0 for ff in range(self.nfield)]
+        stopdesc_per_field = ['' for ff in range(self.nfield)]
+
+        #hasit = False # Has converged - global
+        self.stopDescription = '' # Description of the stop code - global
 
         nmajordone = self.get_key('nmajordone')
-#        if nmajordone >= 2:
-#            # Peak residual over last two major cycles
-#            peakres1 = self.get_peakres(major_index=-1)
-#            peakres2 = self.get_peakres(major_index=-2)
-#        else:
-#            peakres1 = 0
-#            peakres2 = 0
-#
-#        peakres_list = np.asarray([self.get_peakres(major_index=-1*(ii+1)) for ii in range(nmajordone)])
-#        #min_peakres = np.amin(peakres_list[peakres_list != 0])
-#        min_peakres = np.amin(peakres_list)
-#        if min_peakres==0:
-#            print("peakres = 0 ! ")
 
-        if peakres != None:
-            _peakres = peakres
-        else:
-            _peakres = self.get_peakres()
+        for fieldidx in range(self.nfield):
+            stopcode_maj = 0
+            stopcode_min = 0
 
-        if masksum !=None:
-            use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
-        else:
-            use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+            if imstats is not None:
+                _masksum = imstats[fieldidx]['masksum']
+                _peakres = imstats[fieldidx]['peakres']
+            else:
+                _masksum = self.check_masksum(field=fieldidx)
+                _peakres = self.get_peakres(field=fieldidx)
 
-        if use_masksum == 0:
-            stopcode = 7
-            stopDescription = 'Zero mask'
-        elif niterleft<=0:
-            stopcode = 1
-            stopDescription = 'Reached the iteration limit'
-        elif _peakres <= threshold:
-            stopcode = 2
-            stopDescription = 'Reached global stopping threshold (within mask)'
-        elif (nmajorleft != -1 and nmajorleft==0):
-            stopcode = 9
-            stopDescription = 'Reached the major cycle limit (nmajor)'
-        # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
-        # TODO : If this is used to run iteration control for non-interactive clean, implement this
-#        elif nmajordone > 2 and np.allclose(peakres1, peakres2):
-#            stopcode = 4
-#            stopDescription = 'No change in peak residual across consecutive major cycles'
-#        elif peakres1 > 3*peakres2 and peakres2 != 0:
-#            stopcode = 5
-#            stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
-#        elif peakres1 > 3*min_peakres:
-#            stopcode = 6
-#            stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+            # Only stop on cycleniter if it is set
+            stop_on_cycleniter = False
+            if cycleniter != None:
+                stop_on_cycleniter = True
 
-        return  stopcode, stopDescription
+            # Minor cycle stop codes
+            if stop_on_cycleniter and cycleniter <= 0:
+                stopcode_min = 1
+                self.stopDescription = 'Reached the cycle iteration limit'
+
+            # Major cycle stopcodes
+            if niterleft<=0:
+                stopcode_maj = 1
+                self.stopDescription = 'Reached the iteration limit'
+            elif (nmajorleft != -1 and nmajorleft==0):
+                stopcode_maj = 9
+                self.stopDescription = 'Reached the major cycle limit (nmajor)'
+            #elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
+            elif _masksum == 0: # The ordering of masksum before peakres is significant
+                # NOTE : Only stop if _all_ fields are zero mask
+                stopcode_maj = 7
+                self.stopDescription = 'Zero mask'
+            #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
+            elif threshold > 0 and (_peakres <= threshold or np.abs(_peakres - threshold)/threshold < tol):
+                # NOTE : Only stop if _all_ fields are below threshold
+                stopcode_maj = 2
+                self.stopDescription = 'Reached global stopping threshold (within mask)'
+            # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
+            #elif nmajordone > 2 and np.allclose(peakres1, peakres2):
+            #    stopcode_maj = 4
+            #    self.stopDescription = 'No change in peak residual across consecutive major cycles'
+            #elif peakres1 > 3*peakres2 and peakres2 != 0:
+            #    stopcode = 5
+            #    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
+            #elif peakres1 > 3*min_peakres:
+            #    stopcode = 6
+            #    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+
+            stopcode_maj_per_field[fieldidx] = stopcode_maj
+            stopcode_min_per_field[fieldidx] = stopcode_min
+            stopdesc_per_field[fieldidx] = self.stopDescription
+
+        # Cast as namedtuple
+        # We want the minimum stopcode for the global values
+        # since we want major cycles to continue if a single field
+        # reaches convergence, but the others do not.
+        # The per-field convergence should stop the converged
+        # fields from continuing on.
+        maj_idx = np.argmin(stopcode_maj_per_field)
+        min_idx = np.argmin(stopcode_min_per_field)
+        self.stopcode = StopCodes(major=stopcode_maj_per_field[maj_idx],
+                                       minor=stopcode_min_per_field[min_idx])
+        stopDescription = stopdesc_per_field[maj_idx]
+
+        return  self.stopcode, stopDescription, stopcode_maj_per_field, stopcode_min_per_field, stopdesc_per_field
+
+
+        ##if imstats is not None:
+        ##    for field in imstats:
+        ##        _masksum = field['masksum']
+        ##        _peakres = field['peakres']
+
+        ##        masksum_per_field.append(_masksum)
+        ##        peakres_per_field.append(_peakres)
+        ##else:
+        ##    masksum_per_field = [self.check_masksum(field=ff) for ff in range(self.nfield)]
+        ##    peakres_per_field = [self.get_peakres(field=ff) for ff in range(self.nfield)]
+
+        ##    _peakres = peakres
+        ##else:
+        ##    _peakres = self.get_peakres()
+        ##if masksum !=None:
+        ##    use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
+        ##else:
+        ##    use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+
+        ## Only stop on cycleniter if it is set
+        #stop_on_cycleniter = False
+        #if cycleniter != None:
+        #    stop_on_cycleniter = True
+
+        ## Minor cycle stop codes
+        #if stop_on_cycleniter and cycleniter <= 0:
+        #    stopcode_min = 1
+        #    stopDescription = 'Reached the cycle iteration limit'
+
+        ## Major cycle stopcodes
+        #if niterleft<=0:
+        #    stopcode_maj = 1
+        #    stopDescription = 'Reached the iteration limit'
+        #elif (nmajorleft != -1 and nmajorleft==0):
+        #    stopcode_maj = 9
+        #    stopDescription = 'Reached the major cycle limit (nmajor)'
+        #elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
+        #    # NOTE : Only stop if _all_ fields are zero mask
+        #    stopcode_maj = 7
+        #    stopDescription = 'Zero mask'
+        #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
+        #    # NOTE : Only stop if _all_ fields are below threshold
+        #    stopcode_maj = 2
+        #    stopDescription = 'Reached global stopping threshold (within mask)'
+
+        ## Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
+        ## TODO : If this is used to run iteration control for non-interactive clean, implement this
+        ##elif nmajordone > 2 and np.allclose(peakres1, peakres2):
+        ##    stopcode = 4
+        ##    stopDescription = 'No change in peak residual across consecutive major cycles'
+        ##elif peakres1 > 3*peakres2 and peakres2 != 0:
+        ##    stopcode = 5
+        ##    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
+        ##elif peakres1 > 3*min_peakres:
+        ##    stopcode = 6
+        ##    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+
+        ## Cast as namedtuple
+        #self.stopcode = StopCodes(major=stopcode_maj, minor=stopcode_min)
+
+        #return  self.stopcode, stopDescription
 
 
 
@@ -483,7 +662,7 @@ class ImagingDict():
         return nstokes, nfreq, stokes_axis, freq_axis
 
 
-    def fill_summary_minor(self, channo, stokes, stokes_axis, freq_axis, fullsummary):
+    def fill_summary_minor(self, channo, stokes, stokes_axis, freq_axis, fullsummary, ia_resid=None, ia_mask=None, ia_model=None):
         """
         Given the input image name, and the corresponding field, channel number, and
         Stokes plane, extract the relevant information from the image to generate a
@@ -496,18 +675,23 @@ class ImagingDict():
         stokes_axis     The axis to index for Stokes, int
         freq_axis       The axis to index for frequency, int
         fullsummary     Construct a full summary, or only a subset, bool
+        ia_resid        (Optional) pre-opened residual image tool
+        ia_mask         (Optional) pre-opened mask image tool
+        ia_model        (Optional) pre-opened model image tool
 
         Returns:
         summaryparams     Dict containing the necessary (key:value) pairs
         """
 
-        ia = image()
+        if ia_resid is None:
+            if not os.path.exists(self.residname):
+                raise FileNotFoundError(f'Residual image {self.residname} does not exist.')
+            ia_r = image()
+            ia_r.open(self.residname)
+        else:
+            ia_r = ia_resid
 
-        if not os.path.exists(self.residname):
-            raise FileNotFoundError(f'Residual image {self.residname} does not exist.')
-
-        ia.open(self.residname)
-        shape = ia.shape()
+        shape = ia_r.shape()
 
         if stokes_axis == 2 and freq_axis == 3:
             blc = [0, 0, stokes, channo]
@@ -516,24 +700,40 @@ class ImagingDict():
             blc = [0, 0, channo, stokes]
             trc = [shape[0], shape[1], channo, stokes]
 
-        data = ia.getchunk(blc, trc, dropdeg=True)
-        ia.close()
+        data = ia_r.getchunk(blc, trc, dropdeg=True)
+        
+        if ia_resid is None:
+            ia_r.close()
 
         # Get the mask if it exists
         if len(self.maskname) > 0 and os.path.exists(self.maskname):
-            ia.open(self.maskname)
-            mask = ia.getchunk(blc, trc, dropdeg=True)
-            ia.close()
+            if ia_mask is None:
+                ia_m = image()
+                ia_m.open(self.maskname)
+            else:
+                ia_m = ia_mask
+                
+            mask = ia_m.getchunk(blc, trc, dropdeg=True)
+            
+            if ia_mask is None:
+                ia_m.close()
         else:
             mask = [] # No mask, so everything is unmasked
 
         # If model image exists, calc model flux, else set to 0
         model_sum = 0
         if os.path.exists(self.modelname):
-            ia.open(self.modelname)
-            model_data = ia.getchunk(blc, trc, dropdeg=True)
+            if ia_model is None:
+                ia_mod = image()
+                ia_mod.open(self.modelname)
+            else:
+                ia_mod = ia_model
+                
+            model_data = ia_mod.getchunk(blc, trc, dropdeg=True)
             model_sum = np.sum(model_data)
-            ia.close()
+            
+            if ia_model is None:
+                ia_mod.close()
 
         if len(mask) == 0:
             peak_resid = np.amax(data)
@@ -606,9 +806,13 @@ class ImagingDict():
 
         for ff in range(nfields):
             self.residname=impars[str(ff)]['imagename']+'.residual.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.residual.tt0')) else impars[str(ff)]['imagename']+'.residual'
+            
+            if not os.path.exists(self.residname):
+                continue
+
             self.modelname=impars[str(ff)]['imagename']+'.model.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.model.tt0')) else impars[str(ff)]['imagename']+'.model'
             if(os.path.exists(impars[str(ff)]['imagename']+'.mask')):
-                 self.maskname=impars[str(ff)]['imagename']+'.mask'
+                self.maskname=impars[str(ff)]['imagename']+'.mask'
 
             if len(decpars[str(ff)]['mask']) > 0 and os.path.exists(decpars[str(ff)]['mask']):
                 self.maskname = decpars[str(ff)]['mask']
@@ -624,6 +828,20 @@ class ImagingDict():
             fullsummary = decpars[str(ff)]['fullsummary']
             nstokes, nfreq, stokes_axis, freq_axis = self.image_dimensions()
 
+            # Cache the image tools to avoid repeatedly opening/closing images across loops
+            ia_resid = image()
+            ia_resid.open(self.residname)
+
+            ia_mask = None
+            if len(self.maskname) > 0 and os.path.exists(self.maskname):
+                ia_mask = image()
+                ia_mask.open(self.maskname)
+
+            ia_model = None
+            if os.path.exists(self.modelname):
+                ia_model = image()
+                ia_model.open(self.modelname)
+
             if ff not in self._returndict['summaryminor']:
                 self._returndict['summaryminor'][ff] = dict()
 
@@ -635,7 +853,13 @@ class ImagingDict():
                     if ss not in self._returndict['summaryminor'][ff][cc]:
                         self._returndict['summaryminor'][ff][cc][ss] = dict()
 
-                    self._returndict['summaryminor'][ff][cc][ss] = self.fill_summary_minor(cc, ss, stokes_axis, freq_axis, fullsummary)
+                    self._returndict['summaryminor'][ff][cc][ss] = self.fill_summary_minor(cc, ss, stokes_axis, freq_axis, fullsummary, ia_resid, ia_mask, ia_model)
+
+            ia_resid.close()
+            if ia_mask is not None:
+                ia_mask.close()
+            if ia_model is not None:
+                ia_model.close()
 
 
     def construct_residual_dict(self, paramList):
@@ -693,3 +917,179 @@ class ImagingDict():
 
 
         return self._returndict
+
+
+class ConvergenceResult:
+    """
+    Class to hold convergence results for all fields. Also some convenience 
+    methods to access the results.
+
+    Attributes:
+    -----------
+
+    Methods:
+    --------
+
+    """
+
+    def __init__(self, nfields, fieldnames):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        Args:
+            nfields: int, number of fields to initialize
+        """
+
+        # Initialize the convergence result with the correct number of outlier fields specified.
+        # The structure of the convergence result is a list-of-lists, each element of the outer
+        # list is a field. 
+        #
+        # The inner list is structured as
+        #
+        # self._convergence_result = [[None,None,None,None,None,{ 'chan': None, 'major': None }],]
+        #                           ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
+        #                              |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+        #                              |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+        #                              |    | +---------------->>> major cycles done for current run (nmajordone)
+        #                              |    +------------------>>> tclean stopcode
+
+        self.nfields = nfields
+        self.fieldnames = fieldnames
+
+        self._convergence_result = []
+        self._initialize_convergence_result()
+
+    def _initialize_convergence_result(self):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        The inner list is structured as
+
+        self._convergence_result = [None,None,None,None,None,{'field_name':{'chan': None, 'major': None},}]
+                                ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info - one dict of dicts per field
+                                    |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+                                    |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+                                    |    | +---------------->>> major cycles done for current run (nmajordone)
+                                    |    +------------------>>> tclean stopcode
+        """
+
+        self._convergence_result.extend([None, None, None, None, None])
+
+        field_dict = {}
+        for nn in range(self.nfields):
+            field_dict[self.fieldnames[nn]] = {'chan':None, 'major':None}
+
+        self._convergence_result.append(field_dict)
+
+
+
+    def update_params(self, msg, majordone, nmajor, niter):
+        """
+        Update iteration control parameters for every field in convergence record.
+
+        Inputs:
+        msg          : str, message to log
+        majordone    : int, number of major cycles done
+        nmajor       : int, number of major cycles in total
+        niter        : int, number of iterations completed
+
+        Returns:
+            None
+        """
+
+        for nn in range(len(self._convergence_result)):
+            self._convergence_result[nn][0] = msg
+            self._convergence_result[nn][2] = majordone
+            self._convergence_result[nn][3] = nmajor
+            self._convergence_result[nn][4] = niter
+
+    @property 
+    def convergence_result(self):
+        """
+        Return the convergence result.
+
+        Returns:
+            list: convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        return self._convergence_result
+
+
+    @convergence_result.setter
+    def convergence_result(self, val):
+        """
+        Set the convergence result.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result = val
+
+
+    def append(self, val):
+        """
+        Append a new convergence result to the list.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result.append(val)
+
+
+    def extend(self, val):
+        """
+        Extend the convergence result with a new list of convergence results.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result.extend(val)
+
+
+    def update_convergence_chan_ret(self, global_imdict):
+        """
+        Accumulates the per-channel/stokes summaryminor keys across all major cycle calls so far.
+
+        The "iterDone" key will be replaced with "iterations", and for the "iterations" key,
+        the value in the returned cummulative record will be a rolling sum of iterations done
+        for tclean calls so far, one value per minor cycle.
+        For example, if there have been two clean calls, and in the first call channel 0 had
+        [1] iteration in 1 minor cycle, and for the second call channel 0 had [6, 10, 9, 1]
+        iterations in 4 minor cycles), then the resultant "iterations" key for channel 0 would be:
+        [1, 7, 17, 26, 27]
+        """
+
+        keys = ['modelFlux', 'iterDone', 'peakRes', 'stopCode', 'cycleThresh']
+
+        # Grab tuples of keys of interest
+        outrec = {}
+        for ff in range(self.nfields):
+            outrec[self.fieldnames[ff]] = {}
+            #outrec[ff] = {}
+            for nn in range(global_imdict.nchan):
+                outrec[self.fieldnames[ff]][nn] = {}
+                for ss in range(global_imdict.nstokes):
+                    outrec[self.fieldnames[ff]][nn][ss] = {}
+                    for key in keys:
+                        # Replace iterDone with iterations
+                        if key == 'iterDone':
+                            # Maintain cumulative sum of iterations per entry
+                            outrec[self.fieldnames[ff]][nn][ss]['iterations'] = np.cumsum(global_imdict.get_key(key, field=ff, stokes=ss, chan=nn))
+                            # Replace iterDone with iterations
+                            #outrec[nn][ss]['iterations'] =  global_imdict.get_key(key, stokes=ss, chan=nn)
+                        else:
+                            outrec[self.fieldnames[ff]][nn][ss][key] = global_imdict.get_key(key, field=ff, stokes=ss, chan=nn)
+
+        return outrec
+
+
+
+
+

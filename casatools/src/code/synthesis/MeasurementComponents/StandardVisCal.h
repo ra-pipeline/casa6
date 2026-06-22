@@ -127,6 +127,9 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "T Jones"; };
   virtual casacore::String longTypeName() { return "T Jones (polarization-independent troposphere"; };
+  
+  // Local setSolve
+  virtual void setSolve(const casacore::Record& solve);
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -362,6 +365,7 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "J Jones"; };
   virtual casacore::String longTypeName() { return "J Jones (generic polarized gain)"; };
+  
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::General; };
@@ -553,6 +557,7 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "TOpac"; };
   virtual casacore::String longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
+  
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::Scalar; };

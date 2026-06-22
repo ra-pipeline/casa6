@@ -324,7 +324,7 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 if (fl(dcorr, ichan, irow)) continue;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
 
                 Complex vis = v(dcorr, ichan, irow);
                 Double w0 = weights(dcorr, ichan, irow);
@@ -341,8 +341,8 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 if (fabs(w) < FLT_EPSILON) continue;
                 // We have to turn the delay back into seconds from nanoseconds.
                 // Freq difference is in Hz, which comes out typically as 1e6 bands
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double t1 = s.time()(0);
                 // FIXME: Remind me why we *do* scale wDf with 1e-9
@@ -350,8 +350,8 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 // I have a theory which is mine:
                 // this is because tau is in nanoseconds.
                 //Double ref_freq = freqs(0);
-                //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
-                Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+                //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq; 
+                Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
                 Double vtheta = arg(vis);
@@ -447,8 +447,8 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
 
                 
             //Double ref_freq = freqs(0); 
-            //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
-            Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+            //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq; 
+            Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
             bool found_data = false;
 
             for (size_t ichan = 0; ichan != vis.ncolumn(); ichan++) {
@@ -459,11 +459,11 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 found_data = true;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
                     
                 // Add a 1e-9 factor because tau parameter is in nanoseconds.
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp);
                 Double ws = sin(mtheta);
@@ -715,17 +715,17 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 
                 // We have to turn the delay back into seconds from nanoseconds.
                 // Freq difference is in Hz, which comes out typically as 1e6 bands
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double t1 = s.time()(0);
 
                 //Double ref_freq = freqs(0);
-                //Double wDt = C::_2pi*(t1 - refTime) * ref_freq;
-                Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+                //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq;
+                Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
                 Double vtheta = arg(vis);
@@ -1194,7 +1194,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             }
         }
 
-        logSink <<  "Least squares complete for correlation " << icor
+        logSink <<  " Least squares complete for correlation " << icor
                 << " after " <<  gsl_multilarge_nlinear_niter(w) << " iterations." << LogIO::POST;
 
             // << "reason for stopping: " << ((info == 1) ? "small step size" : "small gradient") << endl
@@ -1271,7 +1271,7 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
       Double dtime=(currTime_-timeRef_)-timelist_(currIdx_);
       Double phase=result_(IPosition(2,ipol*4,0));
       Double rate=result_(IPosition(2,ipol*4+2,0));
-      phase+=2.0*C::pi*rate*centroidFreq*dtime;
+      phase+=2.0*M_PI*rate*centroidFreq*dtime;
       result_(IPosition(2,ipol*4,0))=phase;
     }
   } else {
@@ -1291,8 +1291,8 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
       rate(0)=r.xyPlane(0)(IPosition(2,ipol*4+2,0));
       rate(1)=r.xyPlane(1)(IPosition(2,ipol*4+2,0));
 
-      phase(0)+=2.0*C::pi*rate(0)*centroidFreq*dtime(0);
-      phase(1)+=2.0*C::pi*rate(1)*centroidFreq*dtime(1);
+      phase(0)+=2.0*M_PI*rate(0)*centroidFreq*dtime(0);
+      phase(1)+=2.0*M_PI*rate(1)*centroidFreq*dtime(1);
 
       Vector<Complex> ph(2);
       ph(0)=Complex(cos(phase(0)),sin(phase(0)));
@@ -1328,9 +1328,14 @@ FringeJones::FringeJones(String msname,Int MSnAnt,Int MSnSpw) :
 FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
     VisCal(msmc),             // virtual base
     VisMueller(msmc),         // virtual base
-    GJones(msmc)    // immediate parent
+    GJones(msmc),    // immediate parent
+    fftAggTime_p(0.0),
+    srchAggTime_p(0.0),
+    glsAggTime_p(0.0),
+    totalAggTime_p(0.0)
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
+
+  if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
 }
 
 FringeJones::FringeJones(Int nAnt) :
@@ -1558,12 +1563,12 @@ void FringeJones::calcAllJones() {
       for (Int ipar=0;ipar<nPar();ipar+=4) {
 	if (onePOK(ipar)) {
           Float freq = currFreq()(ich);
-          Float k_disp = 1e-9*KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+          Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
                           
 	  phase=onePar(ipar);
-	  phase+=2.0*C::pi*onePar(ipar+1)*
+	  phase+=2.0*M_PI*onePar(ipar+1)*
 	    (currFreq()(ich)-KrefFreqs_(currSpw()));
-	  phase+=2.0*C::pi*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
+	  phase+=2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
 	    (currTime() - refTime());
           Float dph_d = onePar(ipar+3) * k_disp;
           if (DEVDEBUG && 0) {
@@ -1628,6 +1633,7 @@ FringeJones::calculateSNR(Int nCorr, DelayRateFFT& drf) {
 
 void
 FringeJones::selfSolveOne(SDBList& sdbs) {
+
     solveRPar()=0.0;
     solveParOK()=false; 
     solveParErr()=1.0; // Does nothing?
@@ -1651,7 +1657,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     //Double df0 = 0; 
     Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
-    logSink() << "Solving for fringes for spw=" << currSpw() << " at t="
+    logSink() << LogOrigin("FringeJones","")
+	      << "Solving for fringes in spw=" << currSpw() << " at t="
               << MVTime(refTime()/C::day).string(MVTime::YMD,7)  << LogIO::POST;
 
     std::map<Int, Double> aggregateTime;
@@ -1665,7 +1672,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         throw(AipsError("No valid reference antenna supplied."));
     }
     else {
-        logSink() << "Using reference antenna " << refant() << LogIO::POST;
+      logSink() << LogOrigin() << " Using reference antenna " << refant() << LogIO::POST;
     }
     aggregateTimeCentroid(sdbs, refant(), aggregateTime);
 
@@ -1680,18 +1687,30 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     if (DEVDEBUG) {
         std::cerr << "Making a DelayRateFFT" << endl;
     }
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
+
+    Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
+
+    time0=timer_p.real();
+
+    logSink() << "Starting FFT stage." << LogIO::POST;
+    
+    const std::vector<Bool>& paramFlags = paramActive().tovector();
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow());
+
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
     }
+
     drfp->FFT();
+
+    fftsolvetime=timer_p.real();
+
     drfp->searchPeak();
+
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
-    logSink() << "sPok " << sPok.shape() << LogIO::POST;
+    //logSink() << "sPok " << sPok.shape() << LogIO::POST;
     
     // Map from MS antenna number to index
     // transcribe fft results to sRP
@@ -1725,7 +1744,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
                 Float s = sSNR(4*icor + 0, iant);
 		// Start the log message; finished below
-		logSink() << "Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
+		logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
                 if (s < threshold) {
                     belowThreshold.insert(iant);
                     logSink() << " below threshold (" << threshold << ")";
@@ -1747,7 +1766,12 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             drfp->printActive();
         }
     }
+
+    fftsearchtime=timer_p.real();
+
+    
     if (globalSolve()) {
+      
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of
         // FringeJones so we pass everything in, including the logSink
@@ -1759,7 +1783,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     else {
         logSink() << "Skipping least squares optimisation." << LogIO::POST;
     }
+    
 
+    
     if (DEVDEBUG) {
         cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
         cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
@@ -1784,7 +1810,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             // table) is the left-hand edge of the frequency grid.
             Double delta1 = df0*delay/1e9;
             Double delta2 = reffreq*dt0*rate;
-            Double delta3 = C::_2pi*(delta1+delta2);
+            Double delta3 = (2.0*M_PI)*(delta1+delta2);
             Double dt;
             auto p = aggregateTime.find(iant);
             if (zeroRates() && p != aggregateTime.end()) {
@@ -1828,6 +1854,35 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         std::cerr << "sPok " << sPok << endl;
     }
     delete drfp;
+
+    globsolvetime=timer_p.real();
+    totalsolvetime=globsolvetime-time0;
+    
+    
+    // Sort out timing info
+    globsolvetime-=fftsearchtime;
+    fftsearchtime-=fftsolvetime;
+    fftsolvetime-=time0;
+
+    // Accumulate aggregate times
+    fftAggTime_p+=fftsolvetime;
+    srchAggTime_p+=fftsearchtime;
+    glsAggTime_p+=globsolvetime;
+    totalAggTime_p+=totalsolvetime;
+
+    logSink() << "Solve times (s):           "
+	      << " FFT: " << fftsolvetime
+	      << " Search: " << fftsearchtime
+	      << " Global: " << globsolvetime
+	      << " Total: " << totalsolvetime
+	      << LogIO::POST;
+    logSink() << "Aggregate Solve times (s): "
+	      << " FFT: " << fftAggTime_p
+	      << " Search: " << srchAggTime_p
+	      << " Global: " << glsAggTime_p
+	      << " Total: " << totalAggTime_p
+	      << LogIO::POST;
+
 }
 
 void

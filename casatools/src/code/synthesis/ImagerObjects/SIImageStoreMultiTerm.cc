@@ -673,8 +673,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
 
     accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+String::toString(term) );
-
+    LatticeLocker lock1(*(itsModels[term]), FileLocker::Write);
     itsModels[term]->setUnits("Jy/pixel");
+    itsModels[term]->flush();
     return itsModels[term];
   }
 
@@ -955,7 +956,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {copyMask(pb(),residual(tix));}
 
 	if( pblimit <0.0 && (residual(tix)->getDefaultMask()).matches("mask0") ) removeMask( residual(tix) );
-
       }
   }
 
@@ -1060,11 +1060,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0; tix<itsNTerms; tix++)
       {
 	SIImageStore::restore(rbeam, usebeam, tix, psfcutoff);
-      }	
+      }
    
     calculateAlphaBeta("image");
  
   }// restore
+
+
+
+
 
   void SIImageStoreMultiTerm::calculateAlphaBeta(String imtype)
   {
