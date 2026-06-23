@@ -445,10 +445,18 @@ class test_onefield(testref_base):
                                            (self.img+'4.image',0.94,pt_loc_4),
                                            (self.img+'4.image',5.05,ext_loc_0),
                                            (self.img+'4.image',1.06,ext_loc_4) ])
-
           
           self.assertTrue(self.check_final(report1+report2+report3+report4))
-          
+
+    #CAS-14804
+     def test_onefield_asp_preconditioned(self):
+          """ [onefield] Test_Onefield_asp_preconditioned : mfs with asp minor cycle for an example where Asp optimization needs to be preconditioned"""
+          #import pdb
+          #pdb.set_trace()
+          self.prepData('fasr_fasr-a_random_spiral_hybrid_120_Quiet_Sun_10GHz_20201126T20UT_dur1s_int1s_noise300K.ms') 
+          ret = tclean(vis=self.msfile,imagename=self.img,datacolumn='corrected',niter=10,gain=0.5,weighting='uniform',deconvolver='asp',fusedthreshold=0.0,scales=[0,5,10,40,160],imsize=2048,cell='1.2arcsec',cycleniter=10,nmajor=1,pblimit=0.01,minpsffraction=0.1)
+          report=self.th.checkall(ret=ret, peakres=2055.233, modflux=403210.75, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[1024,1024,0,0])])
+          self.assertTrue(self.check_final(report))          
 
      def test_onefield_mtmfs(self):
           """ [onefield] Test_Onefield_mtmfs : mt-mfs with minor cycle iterations """
