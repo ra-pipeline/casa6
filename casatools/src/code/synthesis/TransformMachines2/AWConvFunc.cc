@@ -2105,7 +2105,6 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     if (beamfov > 8.0 * imfov) {
       // image is well inside mainlobe
       // reduce the fov
-      cerr << "REDUCING bfov" << endl;
       cell = cell / 4.0;
       beamfov /= 4.0;
     }
@@ -2120,9 +2119,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
     float ratioOfPix = float(npix) / float(convnx);
     float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
-    cerr << "ratio of pix " << ratioOfPix << "ratio of inc" << ratioOfIncr
-         << "ratio of fov " << beamfov / imfov << endl;
-
+     
     Int npixused = convnx;
     incr[0] = cell.get(units[0]).getValue();
     incr[1] = cell.get(units[1]).getValue();
@@ -2198,8 +2195,6 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
                           0, 0);
         IPosition trcBeam(4, (convnx + npixused) / 2 - 1,
                           (convnx + npixused) / 2 - 1, 3, 0);
-        cerr << "convnx= " << convnx << " npixused= " << npixused << " blc trc "
-             << blcBeam << "  " << trcBeam << endl;
         Array<Complex> newArr = arr(blcBeam, trcBeam);
         arr.resize();
         arr = std::move(newArr);
@@ -2213,8 +2208,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
           posOfTest[0] = npixused / 2 + radOfNull;
           hitnull = fabs(arr(posOfTest)) < 0.05;
         }
-        cerr << " null pos" << radOfNull << "  val " << fabs(arr(posOfTest))
-             << endl;
+     
         long unsigned int r2 = radOfNull * radOfNull;
         long unsigned int rnow2 = 0;
         for (int j = 0; j < npixused; ++j) {
@@ -2245,8 +2239,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       arr.putStorage(arrptr, isCopy);
 
       wtArr.putStorage(wtarrptr, isWtCopy);
-      cerr << "beamfov " << beamfov << " imfov " << imfov << endl;
-
+   
       /*if(beamfov >imfov){
 
         MathUtils m;
@@ -2700,7 +2693,6 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
       /////
       itOut.next();
 	}
-	cerr << "BEFORE convshape "<< convFunc.shape() << endl;
 	supportResizeAWConv(awsupport, convFunc,  aTsup);
 	//For now we will copy the weightConvFunc to all W's just to keep indexing the same
 	wtconv.resize(convFunc.shape());
@@ -2803,8 +2795,6 @@ Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, con
               }
               IPosition blc(2, begpix, begpix);
               IPosition trc(2, endpix, endpix);
-               cerr << "chan " << chan << " blc " << blc << " trc " << trc <<
-               "  sup "<< sup(chan,0) << endl;
               sumUnder(chan) = real(sum(convPlane(blc, trc)));
 			
 			}

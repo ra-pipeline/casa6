@@ -86,9 +86,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
   //For multiple pa angle reduce mem consumed
   //if(doSquint_p)
   //  convSampling = 2;
-  // TEST  This is for VLASS to test with same sampling between AWPLPG and AWPHPG
-  convSampling = 10;
-  // TESTOO
+  
 
   CoordinateSystem cs=image->coordinates();
    

@@ -257,13 +257,11 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
   // factor/oversamp is ratio of im fov  to pb fov
   if ((fovRatioX) > 1.0 || (fovRatioY) > 1.0 ||
       nx_p < 4000 || ny_p < 4000 || isSingleField_p) {
-    cerr << "doing interp via sync interp" << endl;
     newAWConv = m.resample(awConv, factorX, factorY);
     newWtConv = m.resample(aWwtConv, factorX, factorY);
 
 
   } else {
-    cerr << "doing fft interp" << endl;
     newAWConv = m.resampleViaFFT(awConv, factorX, factorY);
     newWtConv = m.resampleViaFFT(aWwtConv,  factorX, factorY);
   }
@@ -271,9 +269,6 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
   Float correcfac =
       float(awConv.shape()(0) * awConv.shape()(1) * oversamp_p * oversamp_p) /
       float(newAWConv.shape()(0) * newAWConv.shape()(1));
-
-  cerr << "corrfac " << correcfac << "  "
-       << correcfac / (oversamp_p * oversamp_p) << endl;
 
   newAWConv *= correcfac;
   newWtConv *= correcfac;
