@@ -2068,184 +2068,232 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     else os=psTerm.getOversampling();
     return os;
   }
-void AWConvFunc::makeAConvFunc(Array<Complex>& convFunc,
-							   Array<Complex>& wtConvFunc, CoordinateSystem& csys,
-							   Vector<Int>& asupport, Int& npix,
-							   const Vector<Double>& freqlist, const Bool doSquint, 
-							   const Double& pa, const bool isSingleField){
-	
-	//Assuming first freq is lowest
-	Quantity cell;
-	Int convnx=0;
-	if(freqlist.nelements() ==0)
-		throw(AipsError("Programmer error: No frequencies has been sent for A-Terms construnction"));
-	asupport.resize(freqlist.nelements());
-	if(!atermMaker_p)
-		throw(AipsError("Programmer Error: AWConvFunc has to be constructed with a EVLAAperture"));
-        String bandname = EVLAAperture::getVLABandName(
-            freqlist[int(freqlist.nelements() / 2)],
-            atermMaker_p->getTelescopeName());
-        //cerr << "BANDNAME " << bandname << " telescip " <<
-        //	atermMaker_p->getTelescopeName()  << " csys tel " <<
-        //	csys.obsInfo().telescope() << endl;
-	std::tie(cell,convnx)=getBeamCellSize(bandname);
-    if(!isSingleField){
-		//For mosaic we'll use 512 pix
-        Double cellval = cell.getValue() /  512.0 * Double(convnx);
-        cell = Quantity(cellval, cell.getUnit());
-        convnx = 512;
+
+  void AWConvFunc::makeAConvFunc(Array<Complex> &convFunc,
+                                 Array<Complex> &wtConvFunc,
+                                 CoordinateSystem &csys, Vector<Int> &asupport,
+                                 Int &npix, const Vector<Double> &freqlist,
+                                 const Bool doSquint, const Double &pa,
+                                 const bool isSingleField) {
+    // Assuming first freq is lowest
+    Quantity cell;
+    Int convnx = 0;
+    if (freqlist.nelements() == 0)
+      throw(AipsError("Programmer error: No frequencies has been sent for "
+                      "A-Terms construnction"));
+    asupport.resize(freqlist.nelements());
+    if (!atermMaker_p)
+      throw(
+          AipsError("Programmer Error: AWConvFunc has to be constructed with a "
+                    "EVLAAperture"));
+    String bandname =
+        EVLAAperture::getVLABandName(freqlist[int(freqlist.nelements() / 2)],
+                                     atermMaker_p->getTelescopeName());
+    // cerr << "BANDNAME " << bandname << " telescip " <<
+    //	atermMaker_p->getTelescopeName()  << " csys tel " <<
+    //	csys.obsInfo().telescope() << endl;
+    std::tie(cell, convnx) = getBeamCellSize(bandname);
+    csys_p = csys;
+    Vector<String> units = csys_p.worldAxisUnits();
+    Vector<Double> incr = csys_p.increment();
+    //////TESTOO
+    ////convnx = 4000;
+    ////cell = Quantity(fabs(incr[0]), units[0]);
+    //
+    float beamfov = cell.get(units[0]).getValue() * convnx;
+    float imfov = fabs(incr[0]) * npix;
+    if (beamfov > 8.0 * imfov) {
+      // image is well inside mainlobe
+      // reduce the fov
+      cell = cell / 4.0;
+      beamfov /= 4.0;
     }
-    convnx = Int(ceil(Float(convnx) / 8.0)) * 8;
-        csys_p=csys;
-    ////////////////////
-  //  cerr << "@@@cell " << cell << " pbnpix " << convnx << " imnpix " << npix
-   //          << " imcell" << csys_p.increment() << endl;
-	/////////////
-    Vector<String> units=csys_p.worldAxisUnits();
-	Vector<Double> incr=csys_p.increment();
-	Double inpFov=fabs(incr[0]*npix);
-	Double pbFov= fabs(cell.get(units[0]).getValue()*Double(convnx));
+    ////TESTOOO
+    // if(beamfov > imfov){
+    //        cell = Quantity(fabs(incr[1]), units[1]);
+    // make it have of the beamfov
+    //        convnx = Int(beamfov / fabs(incr[1]) / 4.0) * 2;
+    //        beamfov = convnx * fabs(incr[1]);
+    //      }
+    //////////////////////////////
 
-    //cerr << "@@inpfov " << inpFov << " pbFov " << pbFov << " isSingleField "<< isSingleField << endl;
-        if (inpFov > 0.125 * pbFov) {
-          incr[0] = cell.get(units[0]).getValue();
-          incr[1] = cell.get(units[1]).getValue();
-          //For small fov post fft resampling is not good enough...create alarge fov 
-		  // here to resample finer at calculation
-		  // doing squint that may be a memory hog ...so avoiding it for that case
-		  //pbFov goes into sidelobes
-          if (((inpFov < pbFov && !isSingleField) || isSingleField)) {
-              convnx *= 2.0;
-              pbFov *= 2.0;
-          }
+    float ratioOfPix = float(npix) / float(convnx);
+    float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
 
-          npix = convnx; // return that npix
+    Int npixused = convnx;
+    incr[0] = cell.get(units[0]).getValue();
+    incr[1] = cell.get(units[1]).getValue();
+    Vector<Int> stoks = {Stokes::RR, Stokes::RL, Stokes::LR, Stokes::LL};
+    StokesCoordinate stokesCoords(stoks);
+    Quantum<Vector<Double>> freqs(freqlist, "Hz");
+    SpectralCoordinate specCoord(MFrequency::TOPO, freqs);
+    CoordinateSystem csysA = csys_p;
+    csysA.setIncrement(incr);
+    Vector<Double> refpix = csysA.referencePixel();
+    refpix[0] = refpix[1] = Double(convnx) / 2.0;
+    csysA.setReferencePixel(refpix);
+    csysA.replaceCoordinate(stokesCoords, 1);
+    csysA.replaceCoordinate(specCoord, 2);
+    csys = csysA; // return the coordinate used for doing the beam
+    /// TESTOOOO
+    // csys.replaceCoordinate(stokesCoords, 1);
+    // csys.replaceCoordinate(specCoord, 2);
 
-        } else {
-          // Very small image inside mainlobes
-          //  use the image incr rather than the minimum required
-          // have to keep convnx bigger as it BeamCalc is unhappy to generate
-          // beam for small fields no need to calculate into the lobes thus the
-          // factor 2
-          convnx = Int(ceil(fabs(Float(convnx) / incr[0] *
-                                 cell.get(units[0]).getValue()) /
-                            16.0)) *
-                   8;
-          npix = int(std::ceil(inpFov / pbFov * Double(convnx) / 2.0)) * 2;
-          pbFov = fabs(incr[0]) * convnx;
+    //////
 
-           //cerr << "$$$$ npix " << npix << " cnx " << convnx << endl;
+    IPosition shp(4, convnx, convnx, 4, 1);
+    Int support = 0;
+    // aa.cacheVBInfo("EVLA", 25.0);
+    IPosition blc(4, 0, 0, 0, 0);
+    IPosition trc(4, 0, 0, 3, 0);
+    FFT2D ftm;
+    Bool isCopy, isWtCopy;
+    uInt nchans = freqlist.nelements();
+    MathUtils m;
+    Record miscInfo;
+    miscInfo.define("bandname", bandname);
+    // cerr << "MISCINFO " << miscInfo << endl;
+    /*if(imfov < beamfov){
+      npixused = Int(imfov / fabs(incr[0]) / 2.0) * 2;
+    }*/
+    npix = npixused; // this is what is returned
 
+    for (uInt k = 0; k < nchans; ++k) {
+      // higest freq will have largest supp ..so going through freqlist
+      // backwards
+      Quantum<Vector<Double>> lefreq(
+          Vector<Double>(1, freqlist[nchans - k - 1]), "Hz");
+      SpectralCoordinate specplane(MFrequency::TOPO, lefreq);
+      specplane.setIncrement(Vector<Double>(1, csys.increment()[3]));
+      CoordinateSystem csysPlane = csysA;
+      csysPlane.replaceCoordinate(specplane, 2);
+      TempImage<Complex> pbim(shp, csysPlane);
+      pbim.setMiscInfo(miscInfo);
+      pbim.set(1.0);
+      if (doSquint)
+        atermMaker_p->applyDiagSkyJones(pbim, pa);
+      else
+        atermMaker_p->applyAvgSkyJones(pbim);
+      Array<Complex> arr;
+      Array<Complex> wtArr;
+      arr = pbim.getSlice(IPosition(4, 0), IPosition(4, convnx, convnx, 4, 1),
+                          False);
+      // TESTOO
+      //{
+      //   PagedImage<Complex> goo(shp, csysPlane,
+      //   "BEAM_IMAGE_"+String::toString(k)+".im"); goo.copyData(pbim);
+      // }
+      /////
+      if (beamfov > 2 * imfov) {
+
+        npixused = imfov / beamfov * convnx;
+        CompositeNumber cn(uInt(npixused * 2.0));
+        npixused = cn.nextLargerEven(Int(npixused));
+        npixused =
+            (npixused / 16) * 16; // need it to be divisible by 8 in places
+        IPosition blcBeam(4, (convnx - npixused) / 2, (convnx - npixused) / 2,
+                          0, 0);
+        IPosition trcBeam(4, (convnx + npixused) / 2 - 1,
+                          (convnx + npixused) / 2 - 1, 3, 0);
+        Array<Complex> newArr = arr(blcBeam, trcBeam);
+        arr.resize();
+        arr = std::move(newArr);
+        npix = npixused;
+      } else if (isSingleField) {
+        Int radOfNull = 0;
+        Bool hitnull = False;
+        IPosition posOfTest(4, radOfNull, npixused / 2, 0, 0);
+        while (!hitnull) {
+          ++radOfNull;
+          posOfTest[0] = npixused / 2 + radOfNull;
+          hitnull = fabs(arr(posOfTest)) < 0.05;
         }
+        long unsigned int r2 = radOfNull * radOfNull;
+        long unsigned int rnow2 = 0;
+        for (int j = 0; j < npixused; ++j) {
+          for (int k = 0; k < npixused; ++k) {
+            rnow2 = (j - npixused / 2) * (j - npixused / 2) +
+                    (k - npixused / 2) * (k - npixused / 2);
+            if (rnow2 > r2) {
+              posOfTest[0] = k;
+              posOfTest[1] = j;
+              for (int p = 0; p < 4; ++p) {
+                posOfTest[2] = p;
+                arr(posOfTest) = Complex(0.05);
+              }
+            }
+          } //k       
+        } // j
+      }
+      wtArr = arr * conj(arr);
+      Complex *arrptr = arr.getStorage(isCopy);
+      Complex *wtarrptr = wtArr.getStorage(isWtCopy);
+      for (uint j = 0; j < 4; ++j) {
+        Complex *arrplane = arrptr + j * npixused * npixused;
+        Complex *wtarrplane = wtarrptr + j * npixused * npixused;
+        ftm.c2cFFT(arrplane, npixused, npixused, True);
+        ftm.c2cFFT(wtarrplane, npixused, npixused, True);
+      }
 
-        Vector<Int> stoks={Stokes::RR, Stokes::RL, Stokes::LR, Stokes::LL};
-	StokesCoordinate stokesCoords(stoks);
-	Quantum<Vector<Double> > freqs(freqlist, "Hz");
-	SpectralCoordinate specCoord(MFrequency::TOPO, freqs);
-	CoordinateSystem csysA=csys_p;
-	csysA.setIncrement(incr);
-	Vector<Double> refpix=csysA.referencePixel();
-	refpix[0]=refpix[1]=Double(convnx)/2.0;
-	csysA.setReferencePixel(refpix);
-	csysA.replaceCoordinate(stokesCoords, 1);
-	csysA.replaceCoordinate(specCoord,2);
-	csys=csysA; //return the coordinate used for doing the beam
-	IPosition shp(4, convnx, convnx, 4,1);
-	Int support=0;
-    //aa.cacheVBInfo("EVLA", 25.0);
-	IPosition blc(4,0,0,0,0);
-	IPosition trc(4,0,0,3,0);
-	FFT2D ftm;
-	Bool isCopy, isWtCopy;
-	uInt nchans=freqlist.nelements();
-	MathUtils m;
-	Record miscInfo;
-	miscInfo.define("bandname", bandname);
-	//cerr << "MISCINFO " << miscInfo << endl;
-	for (uInt k=0; k < nchans; ++k){
-          // higest freq will have largest supp ..so going through freqlist
-          // backwards
-          Quantum<Vector<Double>> lefreq(
-              Vector<Double>(1, freqlist[nchans - k - 1]), "Hz");
-          SpectralCoordinate specplane(MFrequency::TOPO, lefreq);
-          CoordinateSystem csysPlane = csysA;
-          csysPlane.replaceCoordinate(specplane, 2);
-          TempImage<Complex> pbim(shp, csysPlane);
-          pbim.setMiscInfo(miscInfo);
-          pbim.set(1.0);
-          if (doSquint)
-            atermMaker_p->applyDiagSkyJones(pbim, pa);
-          else
-            atermMaker_p->applyAvgSkyJones(pbim);
-          Array<Complex> arr;
-          if (inpFov >= pbFov) {
-            arr = pbim.getSlice(IPosition(4, 0),
-                                IPosition(4, convnx, convnx, 4, 1), False);
-		}
-		else{
-			arr=pbim.getSlice(IPosition(4,(convnx-npix)/2, (convnx-npix)/2, 0, 0), IPosition(4, npix, npix, 4,1), False);
-		}
-		//cerr << "MAX arr "<< max(arr) << " min "<< min(arr) << endl;
-		Array<Complex> wtArr=arr*conj(arr);
-		Complex * arrptr=arr.getStorage(isCopy);
-		Complex * wtarrptr=wtArr.getStorage(isWtCopy);
-		for(uint j=0; j <4; ++j){ 
-			Complex* arrplane= arrptr+j*npix*npix;
-			Complex* wtarrplane=wtarrptr+j*npix*npix;
-			ftm.c2cFFT(arrplane, npix, npix, True);
-			ftm.c2cFFT(wtarrplane, npix, npix, True);
-		}
-		
-		arr.putStorage(arrptr, isCopy);
-		
-		wtArr.putStorage(wtarrptr, isWtCopy);
-                /*if(inpFov < pbFov){
-                        Double fac= (inpFov/pbFov);
-                        incr[0]/=fac;
-                        incr[1]/=fac;
-                        csys.setIncrement(incr);
-                        Array<Complex>newArr= m.resampleViaFFT(arr, fac, fac);
-                        arr.set(0.0);
-                        cerr << "@@@neArr shape "<< newArr.shape() << endl;
-                        m.putMiddle(arr, newArr);
-                        newArr.resize();
-                        newArr=m.resampleViaFFT(wtArr, fac, fac);
-                        wtArr.set(0.0);
-                        m.putMiddle(wtArr, newArr);
+      arr.putStorage(arrptr, isCopy);
+
+      wtArr.putStorage(wtarrptr, isWtCopy);
+
+      /*if(beamfov >imfov){
+
+        MathUtils m;
+        //npixused = Int(imfov / fabs(incr[0]) / 8.0) * 8;
+        //npixused = arr.shape()[0];
+        //Float fac = imfov / beamfov;
+        //npixused = Int(ceil(Float(convnx) / 8.0)) * 8;
+        Float fac = cell.get(units[0]).getValue() /
+      fabs(csys_p.increment()[0])/2; cerr << "FAC000 " << fac << endl;
+        Array<Complex> newArr = m.resample(arr, fac, fac);
+        Array<Complex> newWtArr = m.resample(wtArr, fac, fac);
+        arr.resize();
+        arr = newArr;
+            wtArr.resize();
+            npixused = arr.shape()[0];
+            wtArr = newWtArr;
+            npix = npixused;
+
+                  //arr /= fac*fac;
+          //wtArr /= fac * fac;
+      }
+      */
+
+      supportAndNormalizeAFunc(support, arr, wtArr, False);
+
+      if (k == 0) {
+
+        IPosition tmpShape = shp;
+        tmpShape[3] = freqlist.nelements();
+        // This is going to be returned to allow resacling etc later
+        // csys=refim::SynthesisUtils::makeUVCoords(csysA, tmpShape);
+        Int convSize = min(npixused, 2 * support + 2);
+        IPosition convShp(4, convSize, convSize, 4, freqlist.nelements());
+        refpix[0] = refpix[1] = convSize / 2;
+        csys.setReferencePixel(refpix);
+        convFunc.resize(convShp);
+        // convShp[0]=convShp[1]=2*support;
+        wtConvFunc.resize(convShp);
+        blc[0] = blc[1] = npixused / 2 - convSize / 2;
+        trc[0] = trc[1] = npixused / 2 + convSize / 2 - 1;
+      }
+      asupport[nchans - k - 1] = support;
+      IPosition blcChanplane = IPosition(4, 0, 0, 0, nchans - k - 1);
+      IPosition trcChanplane =
+          IPosition(4, convFunc.shape()[0] - 1, convFunc.shape()[1] - 1, 3,
+                    nchans - k - 1);
+
+      convFunc(blcChanplane, trcChanplane) = arr(blc, trc);
+      // (ratioOfPix * ratioOfPix) * (ratioOfIncr * ratioOfIncr);
+      wtConvFunc(blcChanplane, trcChanplane) = wtArr(blc, trc);
+      // (ratioOfPix * ratioOfPix) * (ratioOfIncr * ratioOfIncr);
+    }
+  }
 
 
-                }*/
-                //cerr << "Post FT MAX arr "<< max(wtArr) << " min "<< min(wtArr) << endl;
-        //cerr << "inpFov/pbFov " << (inpFov / pbFov) << endl;
-        supportAndNormalizeAFunc(support, arr, wtArr, (inpFov/pbFov >1) );
-		//cerr << "Post Norm MAX arr "<< max(arr) << " min "<< min(arr) << endl;
-		if(k==0){
-		
-			IPosition tmpShape=shp;
-			tmpShape[3]=freqlist.nelements();
-			//This is going to be returned to allow resacling etc later
-			//csys=refim::SynthesisUtils::makeUVCoords(csysA, tmpShape);
-			IPosition convShp(4, 2*support, 2*support, 4, freqlist.nelements());
-			refpix[0]=refpix[1]=support;
-			csys.setReferencePixel(refpix);
-			convFunc.resize(convShp);
-			//convShp[0]=convShp[1]=2*support;
-			wtConvFunc.resize(convShp);
-			blc[0]=blc[1]=npix/2-support;
-			trc[0]=trc[1]=npix/2+support-1;
-			
-		}
-		asupport[nchans-k-1]=support;
-		IPosition blcChanplane=IPosition(4, 0,0,0,nchans-k-1);
-		IPosition trcChanplane=IPosition(4, convFunc.shape()[0]-1,convFunc.shape()[1]-1,3,nchans-k-1);
-		
-		convFunc(blcChanplane, trcChanplane)=arr(blc,trc);
-		wtConvFunc(blcChanplane, trcChanplane)=wtArr(blc, trc);
-		
-	}
-	//cerr << "Post Slicing MAX arr "<< max(wtConvFunc) << " min "<< min(wtConvFunc) << endl;
-	//cerr << "@@@support " << max(asupport) << endl;
-}
 void AWConvFunc::makeSmallAConvFunc(Array<Complex> &convFunc,
                                Array<Complex> &wtConvFunc,
                                CoordinateSystem &csys, Vector<Int> &asupport,
@@ -2467,7 +2515,6 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
       /////
       itOut.next();
 	}
-	//cerr << "BEFORE convshape "<< convFunc.shape() << endl;
 	supportResizeAWConv(awsupport, convFunc,  aTsup);
 	//For now we will copy the weightConvFunc to all W's just to keep indexing the same
 	wtconv.resize(convFunc.shape());
@@ -2476,11 +2523,23 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
 	newNx=wtconv.shape()[0];
 	Int nx=pbWFT.shape()[0];
 	itw.origin();
-	IPosition blcw(4, (newNx-nx)/2, (newNx-nx)/2, 0, 0);
-	IPosition trcw(4, (newNx+nx)/2-1, (newNx+nx)/2-1, 3, nfreq-1);
-	for (int k=0; k < nw; ++k){
-		//cerr <<  "@@@ w " <<  k <<  " shape " << itw.array()(blcw,trcw).shape() <<  "  " << pbWFT.shape() <<  endl; 
-		itw.array()(blcw,trcw)=pbWFT;
+  IPosition blcin(4, 0, 0, 0, 0);
+  IPosition trcin(4, nx - 1, nx - 1, 3, nfreq - 1);
+  IPosition blcw(4, (newNx - nx) / 2, (newNx - nx) / 2, 0, 0);
+  IPosition trcw(4, (newNx+nx)/2-1, (newNx+nx)/2-1, 3, nfreq-1);
+  if(nx> newNx){
+    blcin[0] = (nx - newNx) / 2;
+    blcin[1] = (nx - newNx) / 2;
+    trcin[0]=(nx + newNx) / 2-1;
+    trcin[1] = (nx + newNx) / 2 - 1;
+    blcw[0] = 0;
+    blcw[1] = 0;
+    trcw[0] = newNx - 1;
+    trcw[1] = newNx - 1;
+  }
+  for (int k=0; k < nw; ++k){
+		//cerr <<  "@@@ w " <<  k <<  " shape " << itw.array()(blcw,trcw).shape() <<  "  " << pbWFT(blcin, trcin).shape() <<  endl; 
+		itw.array()(blcw,trcw)=pbWFT(blcin, trcin);
 		itw.next();
 	}
 	//cerr << "AFTER convshape "<< convFunc.shape() << " support " << awsupport << endl;
@@ -2547,10 +2606,18 @@ Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, con
                           sup(chan, w) = ATsup(chan);
             }
             if(w==0){
-				IPosition blc(2,-sup(chan,0)+convSize/2, -sup(chan,0)+convSize/2);
-				IPosition trc(2, sup(chan,0)+convSize/2-1, sup(chan, 0)+convSize/2-1);
-				//cerr << "chan " << chan << " blc " << blc << " trc " << trc << "  sup "<< sup(chan,0) << endl;
-				sumUnder(chan)=real(sum(convPlane(blc,trc)));
+              Int begpix = 0;
+              Int endpix = 0;
+              if (sup(chan, 0) < convSize / 2) {
+                begpix = -sup(chan, 0) + convSize / 2;
+                endpix = sup(chan, 0) + convSize / 2;
+              } else {
+                begpix = 0;
+                endpix = convSize / 2;
+              }
+              IPosition blc(2, begpix, begpix);
+              IPosition trc(2, endpix, endpix);
+              sumUnder(chan) = real(sum(convPlane(blc, trc)));
 			
 			}
 			for (Int pol=0; pol < 4; ++pol) //skip to the next pol RR plane of next chan, w
@@ -2559,14 +2626,13 @@ Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, con
 		}
 	}
 	//Some thing to expt here as we are limiting w's in a beam or slightly moer
-	Int newConvSize = 2*max(sup);
-	//Int newConvSize = 2*mean(sup);
-	if(newConvSize < convSize){
+        Int newConvSize = 2 * max(sup);
+        if(newConvSize < convSize){
 		Array<Complex> newConv(IPosition(4, newConvSize, newConvSize, 4, conv.shape()[3], conv.shape()[4]));
 		IPosition blc(5,(-newConvSize+convSize)/2, (-newConvSize+convSize)/2, 0, 0, 0);
 		IPosition trc(2, (newConvSize+convSize)/2-1, (newConvSize+convSize)/2-1, 3, conv.shape()[3]-1, conv.shape()[4]-1);
-		newConv=conv(blc,trc);
-		conv.resize();
+                newConv = conv(blc, trc);
+                conv.resize();
 		conv.assign(newConv);
 	}
 	else 
@@ -2659,32 +2725,33 @@ Bool AWConvFunc::supportAndNormalizeAFunc(Int& sup, Array<Complex>& conv, Array<
 	
 	return found;
 }
- std::pair<Quantity, int> AWConvFunc::getBeamCellSize(const String& band){
-	 //testoo
-	 Quantity fov(0.024,"rad"); //fov at 1 GHz for VLA
-	 Quantity cell=fov/256;
-	 if(band=="EVLA_S")
-		 cell=cell/2.0;
-	 else if(band=="EVLA_C" || band=="VLA_C")
-		 cell=cell/4.0;
-	 else if(band=="EVLA_X" || band=="VLA_X")
-		 cell=cell/8.0;
-	 else if(band=="EVLA_U" || band=="VLA_U")
-		 cell=cell/12.0;
-	 else if(band=="EVLA_K" || band == "VLA_K")
-		 cell = cell/18.0;
-	 else if(band == "EVLA_A")
-		 cell = cell/26.0;
-	 else if(band == "EVLA_Q" || band == "VLA_Q")
-		 cell=cell/40.0;
-	 
-	 //we can optimize this later but we'll use 512 pixels for nRow
-	 //ahem....BeamCalc starts deviating if we want to make VP and PB 
-	 //that are highly oversampled
-	 
-	 return std::pair<Quantity, int>(cell, 512);
-	 
- }
+
+std::pair<Quantity, int> AWConvFunc::getBeamCellSize(const String &band) {
+  // testoo
+  Quantity fov(0.048, "rad"); // fov at 1 GHz for VLA
+  int numpix = 256;
+  Quantity cell = fov / Float(numpix);
+  if (band == "EVLA_S")
+    cell = cell / 2.0;
+  else if (band == "EVLA_C" || band == "VLA_C")
+    cell = cell / 4.0;
+  else if (band == "EVLA_X" || band == "VLA_X")
+    cell = cell / 8.0;
+  else if (band == "EVLA_U" || band == "VLA_U")
+    cell = cell / 12.0;
+  else if (band == "EVLA_K" || band == "VLA_K")
+    cell = cell / 18.0;
+  else if (band == "EVLA_A")
+    cell = cell / 26.0;
+  else if (band == "EVLA_Q" || band == "VLA_Q")
+    cell = cell / 40.0;
+
+  // we can optimize this later but we'll use 512 pixels for nRow
+  // ahem....BeamCalc starts deviating if we want to make VP and PB
+  // that are highly oversampled
+
+  return std::pair<Quantity, int>(cell, numpix);
+}
 
   //
   //----------------------------------------------------------------------
