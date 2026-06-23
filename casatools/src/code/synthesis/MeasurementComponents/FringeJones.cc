@@ -1197,7 +1197,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             }
         }
 
-        logSink <<  "Least squares complete for correlation " << icor
+        logSink <<  " Least squares complete for correlation " << icor
                 << " after " <<  gsl_multilarge_nlinear_niter(w) << " iterations." << LogIO::POST;
 
             // << "reason for stopping: " << ((info == 1) ? "small step size" : "small gradient") << endl
@@ -1331,9 +1331,14 @@ FringeJones::FringeJones(String msname,Int MSnAnt,Int MSnSpw) :
 FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
     VisCal(msmc),             // virtual base
     VisMueller(msmc),         // virtual base
-    GJones(msmc)    // immediate parent
+    GJones(msmc),    // immediate parent
+    fftAggTime_p(0.0),
+    srchAggTime_p(0.0),
+    glsAggTime_p(0.0),
+    totalAggTime_p(0.0)
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
+
+  if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
 }
 
 FringeJones::FringeJones(Int nAnt) :
@@ -1634,6 +1639,7 @@ FringeJones::calculateSNR(Int nCorr, DelayRateFFT& drf) {
 
 void
 FringeJones::selfSolveOne(SDBList& sdbs) {
+
     solveRPar()=0.0;
     solveParOK()=false; 
     solveParErr()=1.0; // Does nothing?
@@ -1650,7 +1656,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Double dt0 = refTime() - t0;
     Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
-    logSink() << "Solving for fringes for spw=" << currSpw() << " at t="
+    logSink() << LogOrigin("FringeJones","")
+	      << "Solving for fringes in spw=" << currSpw() << " at t="
               << MVTime(refTime()/C::day).string(MVTime::YMD,7)  << LogIO::POST;
 
     std::map<Int, Double> aggregateTime;
@@ -1664,7 +1671,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         throw(AipsError("No valid reference antenna supplied."));
     }
     else {
-        logSink() << "Using reference antenna " << refant() << LogIO::POST;
+      logSink() << LogOrigin() << " Using reference antenna " << refant() << LogIO::POST;
     }
     aggregateTimeCentroid(sdbs, refant(), aggregateTime);
 
@@ -1674,6 +1681,12 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             std::cerr << it->first << " => " << it->second - t0 << std::endl;
     }
 
+
+    // Arrange to keep track of execution times
+    Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
+    time0=timer_p.real();
+
+  
     // We arrange that we can use either the DelayRateFFT based on concatenation
     // or the new one that combines spectral windows after the FFT
 
@@ -1681,20 +1694,22 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
-    logSink() << "sPok " << sPok.shape() << LogIO::POST;
+    //logSink() << "sPok " << sPok.shape() << LogIO::POST;
     
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
 
 
     DelayRateFFT *drfp;
+    const std::vector<Bool>& paramFlags = paramActive().tovector();
     if (fftSolve()) {
         logSink() << "We're doing an FFT!" << endl;
-        drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(),
+        drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags,
                                         delayWindow(), rateWindow());
     } else {
         logSink() << "We're not doing an FFT!" << endl;
-        drfp = DelayRateFFT::makeAChild(True, sdbs, refant(), delayWindow(), rateWindow());
+        drfp = DelayRateFFT::makeAChild(True, sdbs, refant(),paramFlags,
+					delayWindow(), rateWindow());
     }
 
     // small@jive.eu: New here is that we have a switch for fftsolve. I
@@ -1702,7 +1717,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     // false but I guess that may need some testing.
     if (fftSolve()) {
         drfp->FFT();
-        drfp->searchPeak();
+	fftsolvetime=timer_p.real();
+
+	drfp->searchPeak();
     
         // Map from MS antenna number to index
         // transcribe fft results to sRP
@@ -1756,10 +1773,16 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 drfp->printActive();
             }
         }
+	fftsearchtime=timer_p.real();
     }
-    // End of FFT stage logic
+    else {
+
+      fftsolvetime=fftsearchtime=timer_p.real();
+
+    }
     
     if (globalSolve()) {
+      
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of
         // FringeJones so we pass everything in, including the logSink
@@ -1771,7 +1794,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     else {
         logSink() << "Skipping least squares optimisation." << LogIO::POST;
     }
+    
 
+    
     if (DEVDEBUG) {
         cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
         cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
@@ -1840,6 +1865,35 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         std::cerr << "sPok " << sPok << endl;
     }
     delete drfp;
+
+    globsolvetime=timer_p.real();
+    totalsolvetime=globsolvetime-time0;
+    
+    
+    // Sort out timing info
+    globsolvetime-=fftsearchtime;
+    fftsearchtime-=fftsolvetime;
+    fftsolvetime-=time0;
+
+    // Accumulate aggregate times
+    fftAggTime_p+=fftsolvetime;
+    srchAggTime_p+=fftsearchtime;
+    glsAggTime_p+=globsolvetime;
+    totalAggTime_p+=totalsolvetime;
+
+    logSink() << "Solve times (s):           "
+	      << " FFT: " << fftsolvetime
+	      << " Search: " << fftsearchtime
+	      << " Global: " << globsolvetime
+	      << " Total: " << totalsolvetime
+	      << LogIO::POST;
+    logSink() << "Aggregate Solve times (s): "
+	      << " FFT: " << fftAggTime_p
+	      << " Search: " << srchAggTime_p
+	      << " Global: " << glsAggTime_p
+	      << " Total: " << totalAggTime_p
+	      << LogIO::POST;
+
 }
 
 void
