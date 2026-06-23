@@ -391,6 +391,28 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
 
     #############################################################
     @time_func
+    def predictModel(self) -> None:
+        for immod in range(0, self.NF):
+            self.tt2cube(immod)
+
+            # Assuming this came out of a minor cycle or has a common beam
+            # Divide out the common PB, Multiply by frequency-dependent PB.
+            inpcube = self.get_image_name(immod, "model")
+            pbcube = self.get_image_name(immod, "pb")
+            pblimit = self.allnormpars[str(immod)]["pblimit"]
+            if SW==False:
+                self.modify_cubemodel_with_pb(
+                    modcube=inpcube, pbcube=pbcube, pbtt0=pbcube + ".tt0", pblimit=np.fabs(pblimit)
+                )
+            else:
+                imname = self.get_dec_pars_for_immod(immod)['imagename']
+                _su.apply_freq_dep_pb(cubename=imname,mtname=imname,pblimit=np.fabs(pblimit))
+        # Now we call the cube prediction
+        super().predictModel()
+                
+        
+    ###########################################################
+    @time_func
     def updateMask(self) -> None:
         return self.mfsImager.updateMask()
 
