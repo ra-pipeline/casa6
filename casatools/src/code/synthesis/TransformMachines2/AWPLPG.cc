@@ -177,8 +177,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       freqs.push_back((f1 + f2) / 2.0);
     }
     // tell holder it is a single field or not
-    (*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
-
+    //(*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
+    (*awConvs_p).setSingleField((fields.size() == 1));
 
     Double paMax=0.0;
     if(pAs.size()>1){

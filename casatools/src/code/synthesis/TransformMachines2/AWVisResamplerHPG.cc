@@ -181,12 +181,12 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 
 			}
 			else{
-				dphaseHPG = -2.0 * M_PI * dphase[irow] * frequency / C::c;
+				dphaseHPG = -2.0 * C::pi * dphase[irow] * frequency / C::c;
+				//cindex = (convrowmap[irow] + nconvwvals - 1) * nconvchan + convchanmap[ichan];
                                 cindex = convchanmap[ichan] * (nconvwvals) + abs(convrowmap[irow]);
-			
 			}
 			//uint cindex = (convrowmap[irow]+nconvwvals-1)*nconvchan+convchanmap[ichan];
-		
+			//cindex = convchanmap[ichan] * (nconvwvals) + abs(convrowmap[irow]);
 
 			cf_index = {0,cindex};
 			// cfindex is rowindex*nconvchan+ convchanmap
@@ -329,7 +329,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //-------------------------------------------------------------------------
   std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
     AWVisResamplerHPG::loadCF(VBStore& vbs, AWConvFuncHolder& awh, 
-                              bool send_to_device, bool dopsf) {
+			  bool send_to_device, bool dopsf) {
       
       LogIO log_l(LogOrigin("AWVisResamplerHPG","loadCF"));
       Int ndatapol = vbs.vb().nCorrelations();
@@ -351,6 +351,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       uint nchan = cFreqs.nelements();
       uint nw = cWVals.nelements();
       if(dopsf) nw=1;
+      
       int sampling = awh.getOverSampling();
       uint nCF = nchan * (nw);
        //                               nBLType, nTime/PA, nW, nFreq, nPol
@@ -374,7 +375,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 		  uint wcounter = 0;
 		  for (Int iW =0; iW < Int(nw); ++iW)
         {
-		  
+          //Int wIndexToUse=dopsf ? 0 : iW;
           for(uint ipol=0; ipol < nPol; ++ipol)  // CASA CF Pol-index
           {
             Complex* convptr=NULL;
