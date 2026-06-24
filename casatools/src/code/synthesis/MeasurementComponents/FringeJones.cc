@@ -1684,21 +1684,22 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 
     // Arrange to keep track of execution times
     Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
-    time0=timer_p.real();
+    time0=timer_p.real();  // all exec timestamps relative to this
 
   
-    // We arrange that we can use either the DelayRateFFT based on concatenation
-    // or the new one that combines spectral windows after the FFT
-
     // We need these whether we do FFT stage or not
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
     //logSink() << "sPok " << sPok.shape() << LogIO::POST;
-    
+
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
 
+
+    // We arrange that we can use either the DelayRateFFT based on concatenation
+    // or the new one that combines spectral windows after the FFT,
+    // (or concat one if not doing the FFT)
 
     DelayRateFFT *drfp;
     const std::vector<Bool>& paramFlags = paramActive().tovector();
@@ -1712,13 +1713,23 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 					delayWindow(), rateWindow());
     }
 
-    // small@jive.eu: New here is that we have a switch for fftsolve. I
-    // am inferring that parameters will be set to zero if this is
-    // false but I guess that may need some testing.
+    // Initialize fringefit solutions (all zeros, all ok)
+    //  These will be updated by fft or global or both
+    sRP.set(0.0);
+    sPok.set(true);
+    sSNR.set(0.0);  // zero is ok?
+      
+    // small@jive.eu: New here is that we have a switch for fftsolve.
+    // gmoellen: If !fftSolve(), we assume parameters = 0.0 is the
+    //   correct starting point for refinement in the global solve
+
     if (fftSolve()) {
+
+        // Do FFT
         drfp->FFT();
 	fftsolvetime=timer_p.real();
 
+	// Find peak
 	drfp->searchPeak();
     
         // Map from MS antenna number to index
@@ -1776,7 +1787,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 	fftsearchtime=timer_p.real();
     }
     else {
-
+      // Ensures ~null exec time for FFT parts, when !fftSolve()
       fftsolvetime=fftsearchtime=timer_p.real();
 
     }
