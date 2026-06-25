@@ -2193,7 +2193,7 @@ to use the correct direction in which the antenna is pointing with respect to th
 				A larger value will lead to faster convergence, a smaller value will be more robust.
 				Values between 0 and 1 are allowed.
 </description>
-      <value type="float">0.5</value>
+      <value type="float">1.0</value>
     </param>    
     
 
