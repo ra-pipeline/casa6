@@ -2108,15 +2108,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       cell = cell / 4.0;
       beamfov /= 4.0;
     }
-    ////TESTOOO
-    // if(beamfov > imfov){
-    //        cell = Quantity(fabs(incr[1]), units[1]);
-    // make it have of the beamfov
-    //        convnx = Int(beamfov / fabs(incr[1]) / 4.0) * 2;
-    //        beamfov = convnx * fabs(incr[1]);
-    //      }
-    //////////////////////////////
-
+  
     float ratioOfPix = float(npix) / float(convnx);
     float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
 
@@ -2135,11 +2127,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     csysA.replaceCoordinate(stokesCoords, 1);
     csysA.replaceCoordinate(specCoord, 2);
     csys = csysA; // return the coordinate used for doing the beam
-    /// TESTOOOO
-    // csys.replaceCoordinate(stokesCoords, 1);
-    // csys.replaceCoordinate(specCoord, 2);
-
-    //////
+  
 
     IPosition shp(4, convnx, convnx, 4, 1);
     Int support = 0;
@@ -2189,8 +2177,10 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
         npixused = imfov / beamfov * convnx;
         CompositeNumber cn(uInt(npixused * 2.0));
         npixused = cn.nextLargerEven(Int(npixused));
-        npixused =
-            (npixused / 16) * 16; // need it to be divisible by 8 in places
+        npixused = npixused < 32 ? 32 : (npixused / 16) * 16; // need it to be divisible by 8 in places
+        //just in case npixused end up being larger than convnx
+        if(npixused > convnx)
+          npixused=convnx;
         IPosition blcBeam(4, (convnx - npixused) / 2, (convnx - npixused) / 2,
                           0, 0);
         IPosition trcBeam(4, (convnx + npixused) / 2 - 1,
@@ -2203,7 +2193,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
         Int radOfNull = 0;
         Bool hitnull = False;
         IPosition posOfTest(4, radOfNull, npixused / 2, 0, 0);
-        while (!hitnull) {
+        while (!hitnull && (radOfNull < (npixused/2-1))) {
           ++radOfNull;
           posOfTest[0] = npixused / 2 + radOfNull;
           hitnull = fabs(arr(posOfTest)) < 0.05;
@@ -2239,43 +2229,19 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
       wtArr.putStorage(wtarrptr, isWtCopy);
 
-      /*if(beamfov >imfov){
-
-        MathUtils m;
-        //npixused = Int(imfov / fabs(incr[0]) / 8.0) * 8;
-        //npixused = arr.shape()[0];
-        //Float fac = imfov / beamfov;
-        //npixused = Int(ceil(Float(convnx) / 8.0)) * 8;
-        Float fac = cell.get(units[0]).getValue() /
-      fabs(csys_p.increment()[0])/2; cerr << "FAC000 " << fac << endl;
-        Array<Complex> newArr = m.resample(arr, fac, fac);
-        Array<Complex> newWtArr = m.resample(wtArr, fac, fac);
-        arr.resize();
-        arr = newArr;
-            wtArr.resize();
-            npixused = arr.shape()[0];
-            wtArr = newWtArr;
-            npix = npixused;
-
-                  //arr /= fac*fac;
-          //wtArr /= fac * fac;
-      }
-      */
-
+ 
       supportAndNormalizeAFunc(support, arr, wtArr, False);
 
       if (k == 0) {
 
         IPosition tmpShape = shp;
         tmpShape[3] = freqlist.nelements();
-        // This is going to be returned to allow resacling etc later
-        // csys=refim::SynthesisUtils::makeUVCoords(csysA, tmpShape);
         Int convSize = min(npixused, 2 * support + 2);
         IPosition convShp(4, convSize, convSize, 4, freqlist.nelements());
         refpix[0] = refpix[1] = convSize / 2;
+        //This csys is returned for oversampling properly later
         csys.setReferencePixel(refpix);
         convFunc.resize(convShp);
-        // convShp[0]=convShp[1]=2*support;
         wtConvFunc.resize(convShp);
         blc[0] = blc[1] = npixused / 2 - convSize / 2;
         trc[0] = trc[1] = npixused / 2 + convSize / 2 - 1;
@@ -2287,9 +2253,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
                     nchans - k - 1);
 
       convFunc(blcChanplane, trcChanplane) = arr(blc, trc);
-      // (ratioOfPix * ratioOfPix) * (ratioOfIncr * ratioOfIncr);
       wtConvFunc(blcChanplane, trcChanplane) = wtArr(blc, trc);
-      // (ratioOfPix * ratioOfPix) * (ratioOfIncr * ratioOfIncr);
     }
   }
 
