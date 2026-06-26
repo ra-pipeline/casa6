@@ -5,7 +5,7 @@ from astropy.time import Time
 from astropy import units as u
 from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
-from casatools import quanta, measures
+from casatools import quanta, measures, calibrater
 from casatools import table as casa_table
 from casatasks import casalog
 
@@ -67,6 +67,7 @@ def _parse_and_build_input_dict(user_input_dict: dict):
 
     input_dict = {
         "ms_name": user_input_dict["vis"],
+        "cal_table": user_input_dict["caltable"],
         "mbd_table": user_input_dict["mbdtable"],
         "clk_poly_order": clk_poly_order,
         "atm_poly_order": atm_poly_order,
@@ -82,6 +83,7 @@ def _parse_and_build_input_dict(user_input_dict: dict):
         "elevation_model": _parse_delay_elevation_models(
             user_input_dict["atmospheric_delay_model"]
         ),
+        "elevation_model_name": user_input_dict["atmospheric_delay_model"],
         "first_time": first_time,
         "last_time": last_time,
         "plot_delay_solution": user_input_dict["plot_delay_solution"],
@@ -718,6 +720,61 @@ def _build_master_data_dict(input_dict: dict):
     return input_dict, _match_delays_to_elevation(data_dict)
 
 
+def _build_caltable(input_dict: dict, data_dict: dict, result_dict: dict):
+    """
+    Create a casatable of type ZENITHDELAY
+    :param input_dict: Dictionary with parsed user inputs
+    """
+
+    # Create empty caltable.
+    cb = calibrater()
+    cb.open(input_dict["ms_name"], False, False, False)
+    cb.createcaltable(input_dict["cal_table"], "Float", "ZenithDelayJones", True)
+    cb.close()
+    cb = None
+
+    ant_dict = data_dict["ant_info"]
+    n_ant = ant_dict["n_ant"]
+
+    # One solution, 9 parameters, per antenna.
+    # There's a single "channel".
+    fparam = np.empty((9, 1, n_ant), dtype=float)
+    antennas = np.empty(n_ant, dtype=int)
+
+    # Loop over antennas filling fparam.
+    for i, ant_id in enumerate(ant_dict["selected_antenna_ids"]):
+        ant_info = ant_dict[ant_id]
+        ant_key = f"ant_{ant_info['name']}"
+        this_fparam = np.hstack(
+            (
+                result_dict[ant_key]["atmos_poly"],
+                result_dict[ant_key]["clock_poly"],
+                result_dict[ant_key]["clock_poly"],
+            )
+        )  # Duplicate clock solutions for now.
+        fparam[:, 0, i] = this_fparam
+        antennas[i] = ant_id
+
+    tb_obj = casa_table()
+    tb_obj.open(input_dict["cal_table"], nomodify=False)
+    tb_obj.addrows(n_ant)
+    tb_obj.putcol("TIME", [data_dict["ref_time"]] * n_ant)
+    tb_obj.putcol("FPARAM", fparam)
+    tb_obj.putcol("ANTENNA1", antennas)
+    tb_obj.putcol("ANTENNA2", [data_dict["refant_id"][0][0][0]] * n_ant)
+    tb_obj.putcol("SPECTRAL_WINDOW_ID", [0] * n_ant)
+    tb_obj.putcol("OBSERVATION_ID", [0] * n_ant)
+    tb_obj.putcol("PARAMERR", np.ones_like(fparam))
+    tb_obj.putcol("SNR", np.full_like(fparam, 999.0))
+    tb_obj.putcol("WEIGHT", np.ones_like(fparam))
+    tb_obj.putcol("FLAG", np.zeros_like(fparam))
+    tb_obj.putcol("INTERVAL", [1.0] * n_ant)
+    tb_obj.putkeyword("AMassMod", value=input_dict["elevation_model_name"])
+    tb_obj.putkeyword("RefTime", value=data_dict["ref_time"])
+    tb_obj.close()
+    tb_obj = None
+
+
 #########################################################
 # Data transformation
 #########################################################
@@ -1345,8 +1402,10 @@ def zenithdelaycal(
     data_dict = _build_linalg_solving_matrix(input_parameters, data_dict)
     result_dict = _fit_delays_using_np_linalg(input_parameters, data_dict)
 
+    _build_caltable(input_parameters, data_dict, result_dict)
+
     # Result visualization
     _print_dict_types(result_dict, expand_arrays=True)
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
 
-    return result_dict
+    return result_dict, data_dict, input_parameters
