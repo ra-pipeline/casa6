@@ -77,11 +77,11 @@ ZenithDelayJones::~ZenithDelayJones() {
 void ZenithDelayJones::setApply(const Record& applypar) {
 
   // ***HANDLE spwmap?  Probably handled by generic?
-  logSink() << " (" << this->typeName() 
-	    << ": Overriding with spwmap=[0] since " << this->typeName() 
-	    << " is not spw-dependent)"
-	    << LogIO::POST;
-  spwMap().assign(Vector<Int>(1,0));
+  //logSink() << " (" << this->typeName() 
+	//    << ": Overriding with spwmap=[0] since " << this->typeName() 
+	//    << " is not spw-dependent)"
+	//    << LogIO::POST;
+  //spwMap().assign(Vector<Int>(1,0));
 
   // ENFORCE interp='nearest'
   // Likely not explicitly needed as the caltable should only contain
@@ -194,10 +194,6 @@ void ZenithDelayJones::calcPar() {
   clockdelay1_.set(0.0);
   zenithdelay_.set(0.0);
 
-  // Airmass model.
-  //airmassModel_=getAirmassModel();
-
-  //casacore::Double refTime_=getRefTime_();
   // This time stamp relative to the reference time.
   Double dt=currTime()-refTime_;
   Double dt2=dt*dt;
@@ -244,12 +240,12 @@ void ZenithDelayJones::calcAllJones() {
   for (Int iant=0; iant<nAnt(); iant++) {
     for (Int ich=0; ich<nChanMat(); ich++) {
       // Pol 0.
-      // currFreq is in GHz, and the delays are in ns.
-      phase=2.0*M_PI*(zenithdelay_(iant)+clockdelay0_(iant))*currFreq()(ich);
+      // currFreq is in GHz, and the delays are in s.
+      phase=2.0*M_PI*(zenithdelay_(iant)+clockdelay0_(iant))*currFreq()(ich)*1.0e9;
       currJElem()(0,ich,iant)=Complex(cos(phase),sin(phase));
       currJElemOK()(0,ich,iant)=true;
       // Pol 1.
-      phase=2.0*M_PI*(zenithdelay_(iant)+clockdelay1_(iant))*currFreq()(ich);
+      phase=2.0*M_PI*(zenithdelay_(iant)+clockdelay1_(iant))*currFreq()(ich)*1.0e9;
       currJElem()(1,ich,iant)=Complex(cos(phase),sin(phase));
       currJElemOK()(1,ich,iant)=true;
       
