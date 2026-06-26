@@ -788,7 +788,7 @@ def tclean(
                         shape = tuple(numpy.concatenate([list(CG_residual_old_tt0.shape),[nterms]]))
                         CG_residual_old = numpy.zeros(shape)
                         CG_residual_old[:,:,:,:,0] = CG_residual_old_tt0
-                        for term in range(nterms-1):
+                        for term in range(bparm["nterms"]-1):
                             _ia.open(bparm["imagename"]+r'.residual.tt'+str(term+1))
                             CG_residual_old[:,:,:,:,term+1] = _ia.getchunk()
                             _ia.close()
@@ -821,7 +821,7 @@ def tclean(
                         
                         #Get the model (z_k in CG notation)
                         #Build arrays
-                        for term in range(nterms):
+                        for term in range(bparm["nterms"]):
                             _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
                             CG_model[:,:,:,:,term] = _ia.getchunk()
                             _ia.close()
@@ -840,7 +840,7 @@ def tclean(
 
                         #Get the right hand side r_k
                         #Build arrays
-                        for term in range(nterms):
+                        for term in range(bparm["nterms"]):
                             _ia.open(bparm["imagename"]+r'.residual.tt'+str(term))
                             CG_residual[:,:,:,:,term] = _ia.getchunk()
                             _ia.close()
@@ -861,10 +861,14 @@ def tclean(
                             
                         #Put the current model theta_k into the right place such that major loop selects the right startmodel
                         #Build arrays
-                        for term in range(nterms):
+                        for term in range(bparm["nterms"]):
                             _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
                             _ia.putchunk(CG_thetak[:,:,:,:,term])
                             _ia.close()
+                            
+                        #For specmode=mvc we need to copy thetak also in the cube    
+                        if specmode == 'mvc':
+                            imager.tt2cube()
 
                         #Run major loop iteration (gradient step)    
                         t0 = time.time()
@@ -892,13 +896,13 @@ def tclean(
                             #Put an empty model into model, such that next minor loop starts empty
                             #Note, we are collecting the full image in theta_k
                             #Build arrays
-                            for term in range(nterms):
+                            for term in range(bparm["nterms"]):
                                 _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
                                 _ia.putchunk(CG_empty[:,:,:,:,term])
                                 _ia.close()
                             #Save residual before rerunning the minor loop, necessary for calculation of alpha and beta
                             #Build arrays
-                            for term in range(nterms):
+                            for term in range(bparm["nterms"]):
                                 _ia.open(bparm["imagename"]+r'.residual.tt'+str(term))
                                 CG_residual[:,:,:,:,term] = _ia.getchunk()
                                 _ia.close()
