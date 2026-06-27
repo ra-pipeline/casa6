@@ -456,7 +456,18 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,deconvolver='mtmfs',parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0',self.img+'.model.tt1',self.img+'.alpha'], imgval=[(self.img+'.psf.tt0',1.0,[50,50,0,0]),(self.img+'.psf.tt1',1.039e-05,[50,50,0,0])])
           self.assertTrue(self.check_final(pstr=report))
-
+          
+     def test_onefield_cg_majorcycle(self):
+          """ [onefield] Test_Onefield_cg_majorcycle : test cg option with different minor loop and major loop outlines """
+          self.prepData('refim_twochan.ms')
+          #multiscale
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel, majorcycle='CG')
+          report1=self.th.checkall(ret=ret1, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], imgval=[(self.img+'1.psf',1.0,[100,100,0,0])])
+          #mtmfs
+          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=100,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='mtmfs',parallel=self.parallel,majorcycle='CG')
+          report2=self.th.checkall(ret=ret2, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'2.psf.tt0', self.img+'2.residual.tt0', self.img+'2.image.tt0', self.img+'2.model.tt0',self.img+'2.model.tt1',self.img+'2.alpha'], imgval=[(self.img+'2.psf.tt0',1.0,[50,50,0,0]),(self.img+'2.psf.tt1',1.039e-05,[50,50,0,0])])
+          self.assertTrue(self.check_final(pstr=report1+report2))
+         
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """
           self.prepData('refim_twochan.ms')
@@ -7680,5 +7691,5 @@ class test_gclean(testref_base):
           # as long as we've gotten this far, then the test has passed
           pass
 
-if __name__ == '__main__':
-     unittest.main()
+#if __name__ == '__main__':
+#     unittest.main()
