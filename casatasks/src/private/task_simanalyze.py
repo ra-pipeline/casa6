@@ -612,6 +612,11 @@ def simanalyze(
             if len(modelimage) > 0 and os.path.exists(fileroot+"/"+modelimage):
                 modelimage = fileroot + "/" + modelimage
                 msg("Found modelimage, %s." % modelimage,origin='simanalyze')
+            ###tclean need units of Jy/pixel in modelimage
+            if os.path.exists(modelimage):
+                ia.open(modelimage)
+                ia.setbrightnessunit("Jy/pixel")
+                ia.done()
 
             # in simdata we use imdirection instead of model_refdir
             if not myutil.isdirection(imdirection,halt=False):

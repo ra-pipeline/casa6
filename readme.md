@@ -385,10 +385,15 @@ To install libsakura:
 
 To install casacore:
 
-Install measures data:
+Install measures data or make a link to an existing copy of the measures data:
 ```
+    # install a local copy of the measures data
     $ mkdir -p $CASAINSTALL/data
-    $ curl ftp://ftp.astron.nl/outgoing/Measures/WSRT_Measures.ztar | tar -C $CASAINSTALL/data -xzf -
+    $ curl https://www.astron.nl/iers/WSRT_Measures.ztar | tar -C $CASAINSTALL/data -xzf -
+
+    # OR link to an existing copy of the measures data, e.g. in your home ~/.casa directory
+    $ rm -rf $CASAINSTALL/data
+    $ ln -s ~/.casa/data $CASAINSTALL/data
 ```
 Compile and install with cmake (you might change the build directory or the make options):
 ```
