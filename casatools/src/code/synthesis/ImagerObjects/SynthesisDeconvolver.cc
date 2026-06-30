@@ -159,7 +159,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             // multi-plane MFS images will be slightly slowed down.
 
             bool isSingle = false;
-            itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+            itsDeconvolver.reset(new SDAlgorithmAAspCleanCASA(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
 	else
 	  {

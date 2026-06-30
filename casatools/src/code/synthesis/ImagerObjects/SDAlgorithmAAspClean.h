@@ -1,100 +1,60 @@
-//# SDAlgorithmAAspClean.h: Definition for SDAlgorithmAAspClean
-//# Copyright (C) 1996,1997,1998,1999,2000,2002
-//# Associated Universities, Inc. Washington DC, USA.
+//# SDAlgorithmAAspClean.h: casacore-FREE Adaptive Scale Pixel deconvolver driver.
 //#
-//# This library is free software; you can redistribute it and/or modify it
-//# under the terms of the GNU Library General Public License as published by
-//# the Free Software Foundation; either version 2 of the License, or (at your
-//# option) any later version.
+//# This is the ASP deconvolver as it will be lifted into astroviper (which has
+//# NO casacore) and bound with pybind11. It depends ONLY on the casacore-free
+//# ASP engine (AspMatrixCleaner) and the STL/mdspan helper layer. It knows
+//# nothing about casacore Images or the CASA imager framework.
 //#
-//# This library is distributed in the hope that it will be useful, but WITHOUT
-//# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-//# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
-//# License for more details.
-//#
-//# You should have received a copy of the GNU Library General Public License
-//# along with this library; if not, write to the Free Software Foundation,
-//# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
-//#
-//# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: casa-feedback@nrao.edu.
-//#        Postal address: AIPS++ Project Office
-//#                        National Radio Astronomy Observatory
-//#                        520 Edgemont Road
-//#                        Charlottesville, VA 22903-2475 USA
-//#
-//#
-//# $Id$
+//# The CASA-side integration (SDAlgorithmBase subclass, casacore Image get/put,
+//# PSF Gaussian fit) lives separately in SDAlgorithmAAspCleanCASA.{h,cc}, which
+//# is NOT part of this file's dependency closure and is not moved to astroviper.
 
 #ifndef SYNTHESIS_SDALGORITHMAASPCLEAN_H
 #define SYNTHESIS_SDALGORITHMAASPCLEAN_H
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
-#include <casacore/casa/System/PGPlotter.h>
-
-#include <synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/MeasurementEquations/AspArray.h>
 #include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
+
+#include <vector>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  /* Forware Declaration */
-  class SIMinorCycleController;
+class SDAlgorithmAAspClean
+{
+public:
+  using FArray = asp::Array2D<float>;
 
+  SDAlgorithmAAspClean(float fusedThreshold = 0.0f, bool isSingle = true,
+                       int largestScale = -1, int stopPointMode = -1);
+  ~SDAlgorithmAAspClean();
 
-  class SDAlgorithmAAspClean : public SDAlgorithmBase
-  {
-  public:
+  // Per-minor-cycle-start setup. The caller supplies the 2D image planes
+  // (already extracted) and the PSF Gaussian width in pixels (computed outside,
+  // since fitting it needs image metadata that does not belong in the algorithm).
+  void initializeDeconvolver(const FArray& residual, const FArray& psf,
+                             const FArray& mask, float psfGaussianWidth);
 
-    // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
-    virtual  ~SDAlgorithmAAspClean();
+  // Run one set of minor-cycle iterations. Updates `model` in place. Returns the
+  // cleaner status code (1 converged, 0 normal, -1/-2/-3 stop reasons) and sets
+  // peakresidual, modelflux, iterdone.
+  int takeOneStep(float loopgain, int cycleNiter, float cycleThreshold,
+                  FArray& model, float& peakresidual, float& modelflux,
+                  int& iterdone);
 
-  protected:
+  // The updated residual after the last takeOneStep (caller writes it back).
+  const FArray& getResidual() const { return itsResidual; }
 
-    // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    virtual void initializeDeconvolver();
-    virtual void finalizeDeconvolver();
-
-
-    /*
-    void findNextComponent( casacore::Float loopgain );
-    void updateModel();
-    void updateResidual();
-    */
-
-    /*
-    casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-    casacore::Float itsComp;
-    */
-    //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
-
-    AspMatrixCleaner itsCleaner;
-    std::vector<casacore::Float> itsScaleSizes;
-    casacore::Int itsStopPointMode;
-    casacore::Float itsFusedThreshold;
-    casacore::Int itsUserLargestScale;
-
-    /*
-    casacore::IPosition itsMaxPos;
-    casacore::Float itsPeakResidual;
-    casacore::Float itsModelFlux;
-    */
-    private:
-    casacore::Bool itsMCsetup; // if we should do setup or not   
-    casacore::Float itsPrevPsfWidth;
-    bool itsIsSingle;
-
-  };
+private:
+  AspMatrixCleaner itsCleaner;
+  std::vector<float> itsScaleSizes;
+  int   itsStopPointMode;
+  float itsFusedThreshold;
+  int   itsUserLargestScale;
+  bool  itsMCsetup;
+  float itsPrevPsfWidth;
+  bool  itsIsSingle;
+  FArray itsResidual;
+};
 
 } //# NAMESPACE CASA - END
 

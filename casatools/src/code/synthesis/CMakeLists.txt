@@ -36,6 +36,17 @@ target_sources(casacpp_synthesis
   PUBLIC
     ${synthesis_public_headers})
 
+# ASP deconvolver STL-only rewrite (CAS-14817): these two TUs use std::mdspan
+# (vendored under MeasurementEquations/vendor/) and require C++23. The tree is
+# globally forced to -std=c++17 via CMAKE_CXX_FLAGS; a source-level COMPILE_OPTIONS
+# is emitted AFTER CMAKE_CXX_FLAGS, so for GCC the later -std=c++23 wins.
+set_source_files_properties(
+  MeasurementEquations/AspMatrixCleaner.cc
+  ImagerObjects/SDAlgorithmAAspClean.cc
+  ImagerObjects/SDAlgorithmAAspCleanCASA.cc
+  MeasurementEquations/test/tAspMatrixCleaner.cc
+  PROPERTIES COMPILE_OPTIONS "-std=c++23")
+
 # External dependencies
 # directory where casacore is installed
 target_link_libraries(casacpp_synthesis PUBLIC PkgConfig::CASACORE)

@@ -1,211 +1,133 @@
+//# objfunc_alglib.h: ALGLIB L-BFGS objective for Asp scale refinement — STL port.
+//#
+//# Casacore-free rewrite of the ParamAlglibObj + objfunc_alglib pair. ALGLIB
+//# itself (vendored in-tree under lbfgs/, not casacore) is kept; only the
+//# casacore Matrix/FFTServer usage is replaced by asp::Array2D + AspFFT.
+//#
+//# Objective: for the current (amp, scale) of each Aspen, build a Gaussian Asp
+//# (and its scale-derivative dAsp), convolve with the PSF transfer function,
+//# form residual = dirty - amp*(Asp*PSF), and accumulate func = sum(res^2) and
+//# the (dAmp, dScale) gradient over the Aspen's bounding box.
+
 #ifndef SYNTHESIS_OBJFUNCALGLIB_H
 #define SYNTHESIS_OBJFUNCALGLIB_H
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/casa/Arrays/IPosition.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
+#include <synthesis/MeasurementEquations/AspArray.h>
+#include <synthesis/MeasurementEquations/AspFFT.h>
 
-#include <casacore/scimath/Mathematics/FFTServer.h>
-#include <casacore/scimath/Functionals/Gaussian2D.h>
+#include <synthesis/MeasurementEquations/lbfgs/optimization.h>  // ALGLIB (vendored)
 
-#include "lbfgs/optimization.h"
-
-#ifndef isnan
-#define isnan(x) std::isnan(x)
-#endif
+#include <cmath>
+#include <complex>
+#include <vector>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-class ParamAlglibObj
-{
-private:
-  int nX;
-  int nY;
-  unsigned int AspLen;
-  casacore::Matrix<casacore::Float> itsMatDirty;
-  casacore::Matrix<casacore::Complex> itsPsfFT;
-  std::vector<casacore::IPosition> center;
-  casacore::Matrix<casacore::Float> newResidual;
-  casacore::Matrix<casacore::Float> AspConvPsf;
-  casacore::Matrix<casacore::Float> dAspConvPsf;
-  casacore::Matrix<casacore::Float> Asp;
-  casacore::Matrix<casacore::Float> dAsp;
-
+// Parameter bundle handed to the ALGLIB callback via void*.
+class ParamAlglibObj {
 public:
-  casacore::FFTServer<casacore::Float,casacore::Complex> fft;
+  ParamAlglibObj(const asp::Array2D<float>& dirty,
+                 const asp::Array2D<std::complex<float>>& psfFT,
+                 const std::vector<asp::Pos2>& positionOptimum)
+      : nX(int(dirty.nx())), nY(int(dirty.ny())),
+        AspLen((unsigned)positionOptimum.size()),
+        itsMatDirty(dirty), itsPsfFT(psfFT), center(positionOptimum) {}
 
-  ParamAlglibObj(const casacore::Matrix<casacore::Float>& dirty,
-    const casacore::Matrix<casacore::Complex>& psf,
-    const std::vector<casacore::IPosition>& positionOptimum,
-    const casacore::FFTServer<casacore::Float,casacore::Complex>& fftin) :
-    itsMatDirty(dirty),
-    itsPsfFT(psf),
-    center(positionOptimum),
-    fft(fftin)
-  {
-    nX = itsMatDirty.shape()(0);
-    nY = itsMatDirty.shape()(1);
-    AspLen = center.size();
-    newResidual.resize(nX, nY);
-    AspConvPsf.resize(nX, nY);
-    dAspConvPsf.resize(nX, nY);
-    Asp.resize(nX, nY);
-    dAsp.resize(nX, nY);
-  }
+  const asp::Array2D<float>& getterDirty() const { return itsMatDirty; }
+  const asp::Array2D<std::complex<float>>& getterPsfFT() const { return itsPsfFT; }
+  const std::vector<asp::Pos2>& getterCenter() const { return center; }
+  unsigned int getterAspLen() const { return AspLen; }
+  int getterNX() const { return nX; }
+  int getterNY() const { return nY; }
 
-  ~ParamAlglibObj() = default;
-
-  casacore::Matrix<casacore::Float>  getterDirty() { return itsMatDirty; }
-  casacore::Matrix<casacore::Complex> getterPsfFT() { return itsPsfFT; }
-  std::vector<casacore::IPosition> getterCenter() {return center;}
-  unsigned int getterAspLen() { return AspLen; }
-  int getterNX() { return nX; }
-  int getterNY() { return nY; }
-  casacore::Matrix<casacore::Float>  getterRes() { return newResidual; }
-  void setterRes(const casacore::Matrix<casacore::Float>& res) { newResidual = res; }
-  casacore::Matrix<casacore::Float>  getterAspConvPsf() { return AspConvPsf; }
-  void setterAspConvPsf(const casacore::Matrix<casacore::Float>& m) { AspConvPsf = m; }
-  casacore::Matrix<casacore::Float>  getterDAspConvPsf() { return dAspConvPsf; }
-  casacore::Matrix<casacore::Float>  getterAsp() { return Asp; }
-  void setterAsp(const casacore::Matrix<casacore::Float>& m) { Asp = m; }
-  casacore::Matrix<casacore::Float>  getterDAsp() { return dAsp; }
+private:
+  int nX, nY;
+  unsigned int AspLen;
+  asp::Array2D<float> itsMatDirty;
+  asp::Array2D<std::complex<float>> itsPsfFT;   // half-complex (ny, nx/2+1)
+  std::vector<asp::Pos2> center;
 };
 
-void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1d_array &grad, void *ptr) 
-{
-    // retrieve params for GSL bfgs optimization
-    casa::ParamAlglibObj *MyP = (casa::ParamAlglibObj *) ptr; //re-cast back to ParamAlglibObj to retrieve images
+inline void objfunc_alglib(const alglib::real_1d_array& x, double& func,
+                           alglib::real_1d_array& grad, void* ptr) {
+  ParamAlglibObj* MyP = reinterpret_cast<ParamAlglibObj*>(ptr);
 
-    casacore::Matrix<casacore::Float> itsMatDirty(MyP->getterDirty());
-    casacore::Matrix<casacore::Complex> itsPsfFT(MyP->getterPsfFT());
-    std::vector<casacore::IPosition> center = MyP->getterCenter();
-    const unsigned int AspLen = MyP->getterAspLen();
-    const int nX = MyP->getterNX();
-    const int nY = MyP->getterNY();
-    casacore::Matrix<casacore::Float> newResidual(MyP->getterRes());
-    casacore::Matrix<casacore::Float> AspConvPsf(MyP->getterAspConvPsf());
-    casacore::Matrix<casacore::Float> Asp(MyP->getterAsp());
-    casacore::Matrix<casacore::Float> dAspConvPsf(MyP->getterDAspConvPsf());
-    casacore::Matrix<casacore::Float> dAsp(MyP->getterDAsp());
+  const asp::Array2D<float>& dirty = MyP->getterDirty();
+  const asp::Array2D<std::complex<float>>& psfFT = MyP->getterPsfFT();
+  const std::vector<asp::Pos2>& center = MyP->getterCenter();
+  const unsigned int AspLen = MyP->getterAspLen();
+  const int nX = MyP->getterNX(), nY = MyP->getterNY();
+  const std::size_t cx = asp::r2cColumns((std::size_t)nX);
+  const std::size_t ncplx = cx * (std::size_t)nY;
 
-    func = 0;
-    double amp = 1;
+  func = 0;
+  double amp = 1;
+  int minX = nX - 1, maxX = 0, minY = nY - 1, maxY = 0;
 
-    const int refi = nX/2;
-    const int refj = nY/2;
+  asp::Array2D<float> Asp((std::size_t)nY, (std::size_t)nX);
+  asp::Array2D<float> dAsp((std::size_t)nY, (std::size_t)nX);
+  asp::Array2D<float> AspConvPsf((std::size_t)nY, (std::size_t)nX);
+  asp::Array2D<float> dAspConvPsf((std::size_t)nY, (std::size_t)nX);
+  asp::Array2D<std::complex<float>> AspFT((std::size_t)nY, cx);
+  asp::Array2D<std::complex<float>> dAspFT((std::size_t)nY, cx);
+  asp::Array2D<std::complex<float>> cWork((std::size_t)nY, cx);
 
-    int minX = nX - 1;
-    int maxX = 0;
-    int minY = nY - 1;
-    int maxY = 0;
-
-    // First, get the amp * AspenConvPsf for each Aspen to update the residual
-    for (unsigned int k = 0; k < AspLen; k ++)
-    {
-        amp = x[2*k];
-        double scale = x[2*k+1];
-        //std::cout << "f: amp " << amp << " scale " << scale << std::endl;
-
-      if (isnan(amp) || scale < 0.4) // GSL scale < 0
-      {
-        //std::cout << "nan? " << amp << " neg scale? " << scale << std::endl;
-        // If scale is small (<0.4), make it 0 scale to utilize Hogbom and save time
-        scale = (scale = fabs(scale)) < 0.4 ? 0 : scale;
-        //std::cout << "reset neg scale to " << scale << std::endl;
-
-        if (scale <= 0)
-          return;
-      }
-
-      // generate a gaussian for each Asp in the Aspen set
-      // x[0]: Amplitude0,       x[1]: scale0
-      // x[2]: Amplitude1,       x[3]: scale1
-      // x[2k]: Amplitude(k), x[2k+1]: scale(k+1)
-      //casacore::Matrix<casacore::Float> Asp(nX, nY);
-      Asp = 0.0;
-      dAsp = 0.0;
-
-      const double sigma5 = 5 * scale / 2;
-      const int minI = std::max(0, (int)(center[k][0] - sigma5));
-      const int maxI = std::min(nX-1, (int)(center[k][0] + sigma5));
-      const int minJ = std::max(0, (int)(center[k][1] - sigma5));
-      const int maxJ = std::min(nY-1, (int)(center[k][1] + sigma5));
-
-      if (minI < minX)
-        minX = minI;
-      if (maxI > maxX)
-        maxX = maxI;
-      if (minJ < minY)
-        minY = minJ;
-      if (maxJ > maxY)
-        maxY = maxJ;
-
-      for (int j = minJ; j <= maxJ; j++)
-      {
-        for (int i = minI; i <= maxI; i++)
-        {
-          const int px = i;
-          const int py = j;
-
-          Asp(i,j) = (1.0/(sqrt(2*M_PI)*fabs(scale)))*exp(-(pow(i-center[k][0],2) + pow(j-center[k][1],2))*0.5/pow(scale,2));
-          dAsp(i,j)= Asp(i,j) * (((pow(i-center[k][0],2) + pow(j-center[k][1],2)) / pow(scale,2) - 1) / fabs(scale)); // verified by python
-        }
-      }
-
-      casacore::Matrix<casacore::Complex> AspFT;
-      MyP->fft.fft0(AspFT, Asp);
-      casacore::Matrix<casacore::Complex> cWork;
-      cWork = AspFT * itsPsfFT;
-      MyP->fft.fft0(AspConvPsf, cWork, false);
-      MyP->fft.flip(AspConvPsf, false, false); //need this
-
-      // gradient. 0: amplitude; 1: scale
-      // returns the gradient evaluated on x
-      casacore::Matrix<casacore::Complex> dAspFT;
-
-      //auto start = std::chrono::high_resolution_clock::now();
-      MyP->fft.fft0(dAspFT, dAsp);
-      //auto stop = std::chrono::high_resolution_clock::now();
-      //auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
-      //std::cout << "BFGS fft0 runtime " << duration.count() << " us" << std::endl;
-
-      casacore::Matrix<casacore::Complex> dcWork;
-      dcWork = dAspFT * itsPsfFT;
-      MyP->fft.fft0(dAspConvPsf, dcWork, false);
-      MyP->fft.flip(dAspConvPsf, false, false); //need this
-    } // end get amp * AspenConvPsf
-
-    // reset grad to 0. This is important to get the correct optimization.
-    double dA = 0.0;
-    double dS = 0.0;
-
-    // Update the residual using the current residual image and the latest Aspen.
-    // Sanjay used, Res = OrigDirty - active-set aspen * Psf, in 2004, instead.
-    // Both works but the current approach is simpler and performs well too.
-    for (int j = minY; j < maxY; ++j)
-    {
-      for(int i = minX; i < maxX; ++i)
-      {
-        newResidual(i, j) = itsMatDirty(i, j) - amp * AspConvPsf(i, j);
-        func = func + double(pow(newResidual(i, j), 2));
-
-        // derivatives of amplitude
-        dA += double((-2) * newResidual(i,j) * AspConvPsf(i,j));
-        // derivative of scale
-        dS += double((-2) * amp * newResidual(i,j) * dAspConvPsf(i,j));
-      }
+  // Build amp*(Asp*PSF) and amp*(dAsp*PSF) over each Aspen's support.
+  for (unsigned int k = 0; k < AspLen; ++k) {
+    amp = x[2 * k];
+    double scale = x[2 * k + 1];
+    if (std::isnan(amp) || scale < 0.4) {
+      scale = (scale = std::fabs(scale)) < 0.4 ? 0 : scale;
+      if (scale <= 0) return;
     }
-    //std::cout << "after f " << func << std::endl;
+    Asp.setZero();
+    dAsp.setZero();
 
-    grad[0] = dA;
-    grad[1] = dS; 
+    const double sigma5 = 5 * scale / 2;
+    const int cxk = int(center[k].x), cyk = int(center[k].y);
+    const int minI = std::max(0, int(cxk - sigma5));
+    const int maxI = std::min(nX - 1, int(cxk + sigma5));
+    const int minJ = std::max(0, int(cyk - sigma5));
+    const int maxJ = std::min(nY - 1, int(cyk + sigma5));
+    minX = std::min(minX, minI); maxX = std::max(maxX, maxI);
+    minY = std::min(minY, minJ); maxY = std::max(maxY, maxJ);
+
+    const double s2 = scale * scale;
+    const double norm = 1.0 / (std::sqrt(2 * M_PI) * std::fabs(scale));
+    for (int j = minJ; j <= maxJ; ++j)
+      for (int i = minI; i <= maxI; ++i) {
+        const double r2 = std::pow(i - cxk, 2) + std::pow(j - cyk, 2);
+        const double a = norm * std::exp(-r2 * 0.5 / s2);
+        Asp((std::size_t)j, (std::size_t)i) = float(a);
+        dAsp((std::size_t)j, (std::size_t)i) =
+            float(a * ((r2 / s2 - 1) / std::fabs(scale)));
+      }
+
+    asp::forwardR2C(Asp.data(), AspFT.data(), (std::size_t)nX, (std::size_t)nY);
+    asp::multiply(AspFT.data(), psfFT.data(), cWork.data(), ncplx);
+    asp::inverseC2R(cWork.data(), AspConvPsf.data(), (std::size_t)nX, (std::size_t)nY);
+    asp::flipUnflip2D(AspConvPsf.data(), (std::size_t)nX, (std::size_t)nY);
+
+    asp::forwardR2C(dAsp.data(), dAspFT.data(), (std::size_t)nX, (std::size_t)nY);
+    asp::multiply(dAspFT.data(), psfFT.data(), cWork.data(), ncplx);
+    asp::inverseC2R(cWork.data(), dAspConvPsf.data(), (std::size_t)nX, (std::size_t)nY);
+    asp::flipUnflip2D(dAspConvPsf.data(), (std::size_t)nX, (std::size_t)nY);
+  }
+
+  double dA = 0.0, dS = 0.0;
+  for (int j = minY; j < maxY; ++j)
+    for (int i = minX; i < maxX; ++i) {
+      const double nr = double(dirty((std::size_t)j, (std::size_t)i)) -
+                        amp * double(AspConvPsf((std::size_t)j, (std::size_t)i));
+      func += nr * nr;
+      dA += (-2) * nr * double(AspConvPsf((std::size_t)j, (std::size_t)i));
+      dS += (-2) * amp * nr * double(dAspConvPsf((std::size_t)j, (std::size_t)i));
+    }
+
+  grad[0] = dA;
+  grad[1] = dS;
 }
 
+} //# NAMESPACE CASA - END
 
-
-} // end namespace casa
-
-#endif // SYNTHESIS_OBJFUNCALGLIB_H
+#endif  // SYNTHESIS_OBJFUNCALGLIB_H
