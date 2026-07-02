@@ -489,10 +489,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Return the result in avgPB_p.  Cache it in the cfCache_p
     // object.  And raise the avgPBReady_p flag so that this becomes a
     // null call the next time around.
-    if (useDoubleGrid_p)
-      makeWBSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
-    else
-      makeWBSensitivityImage(griddedWeights, *avgPB_p, weights, true);
+    // CAS-12220: on a flat (PB-free) PSF pass nothing was accumulated in
+    // griddedWeights (see resampleDataToGrid). Making the sensitivity image here
+    // would latch avgPBReady_p=true and flush a zero/poisoned avgPB into the
+    // CFCache; the true avgPB comes from the later WEIGHT pass. AWProjectFT::
+    // getImage() below never touches avgPB_p, so the PSF itself is unaffected.
+    if (!inFlatPSFPass_p)
+      {
+	if (useDoubleGrid_p)
+	  makeWBSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
+	else
+	  makeWBSensitivityImage(griddedWeights, *avgPB_p, weights, true);
+      }
     //
     // This calls the overloadable method normalizeImage() which
     // normalizes the raw image by the sensitivty pattern (avgPB_p).
@@ -598,7 +606,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
    
 
-     if (!avgPBReady_p) 
+     // CAS-12220: skip on a flat (PB-free) PSF pass — no weights were accumulated
+     // (see resampleDataToGrid); the WEIGHT pass finalizes the real accumulation.
+     if (!avgPBReady_p && !inFlatPSFPass_p)
       {
 	if (useDoubleGrid_p)
 	  {
@@ -674,7 +684,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 Bool& dopsf) 
   {
     AWProjectFT::resampleDataToGrid(griddedData_l,vbs,vb,dopsf);
-    if (!avgPBReady_p)
+    // CAS-12220: on a flat (PB-free) PSF pass the VBStore carries the flat CF store
+    // (cfpsf2_p), so accumulating it here would poison the avgPB. Skip; the avgPB is
+    // built by the WEIGHT pass (gridImgWeights), which grids cfwts2_p.
+    if (!avgPBReady_p && !(flatPSF_p && dopsf))
       {
 	//
 	// Get a reference to the pixels of griddedWeights (a
@@ -693,8 +706,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 Bool& dopsf) 
   {
     AWProjectFT::resampleDataToGrid(griddedData_l,vbs,vb,dopsf);
-    
-    if (!avgPBReady_p)
+
+    // CAS-12220: see the Complex overload above — no avgPB accumulation from flat CFs.
+    if (!avgPBReady_p && !(flatPSF_p && dopsf))
       {
 	//
 	// Get a reference to the pixels of griddedWeights (a

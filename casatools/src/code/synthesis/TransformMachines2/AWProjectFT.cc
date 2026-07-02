@@ -172,7 +172,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
       pointingToImage(0), usezero_p(false), avgPB_p(nullptr), 
       epJ_p(nullptr),
-      doPBCorrection(true), conjBeams_p(true),/*cfCache_p(cfcache),*/ paChangeDetector(),
+      doPBCorrection(true), conjBeams_p(true), flatPSF_p(false), cfpsfReady_p(false), inFlatPSFPass_p(false),/*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(nullptr), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
@@ -236,7 +236,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       pointingToImage(0), usezero_p(usezero), avgPB_p(nullptr),
       // convFunc_p(), convWeights_p(),
       epJ_p(),
-      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), 
+      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), flatPSF_p(false), cfpsfReady_p(false), inFlatPSFPass_p(false),
       /*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
@@ -424,6 +424,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	paNdxProcessed_p = other.paNdxProcessed_p;
 	imRefFreq_p = other.imRefFreq_p;
 	conjBeams_p = other.conjBeams_p;
+	flatPSF_p = other.flatPSF_p;
+	cfpsf2_p = other.cfpsf2_p;
+	flatConvFuncCtor_p = other.flatConvFuncCtor_p;
+	cfpsfReady_p = other.cfpsfReady_p;
+	inFlatPSFPass_p = other.inFlatPSFPass_p;
 	rotateOTFPAIncr_p=other.rotateOTFPAIncr_p;
 	computePAIncr_p=other.computePAIncr_p;
 	runTime1_p = other.runTime1_p;
@@ -1064,9 +1069,37 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// USEFUL DEBUG MESSAGE
 	//cerr << "Freq. selection: " << expandedSpwFreqSel_p << endl << expandedSpwConjFreqSel_p << endl;
 	Bool pleaseDoAlsoFillTheCF=!dryRun();
-	convFuncCtor_p->makeConvFunction(image,vb,wConvSize, 
+	convFuncCtor_p->makeConvFunction(image,vb,wConvSize,
 					 pop_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
 					 *cfs2_p, *cfwts2_p, pleaseDoAlsoFillTheCF);
+      }
+    //
+    // CAS-12220: for the flat (PB-free) PSF pass, build a dedicated CF store once,
+    // using the A-term-off ctor (flatConvFuncCtor_p, injected from the plumbing).
+    // The spheroidal is PA-independent and rotationally symmetric, so build once
+    // (guarded by cfpsfReady_p) and never make it persistent (kept out of the on-disk
+    // CFCache). The PSF pass grids from a single store (see setupVBStore dispatch), so
+    // the weight store here is a throwaway -- the real cfwts2_p/PB is untouched.
+    if (flatPSF_p && !cfpsfReady_p)
+      {
+	if (flatConvFuncCtor_p.null())
+	  {
+	    LogIO log_l(LogOrigin("AWProjectFT2", "findConvFunction"));
+	    log_l << "flatPSF requested but the flat (A-term-off) convolution function "
+		  << "was not injected (setFlatConvFunc); cannot build a PB-free PSF."
+		  << LogIO::EXCEPTION;
+	  }
+	CFStore2 flatWtsThrowaway;
+	flatConvFuncCtor_p->setPolMap(polMap);
+	flatConvFuncCtor_p->setSpwSelection(spwChanSelFlag_p);
+	flatConvFuncCtor_p->setSpwFreqSelection(spwFreqSel_p);
+	Bool pleaseDoAlsoFillTheCF=!dryRun();
+	cfpsf2_p = new CFStore2;
+	flatConvFuncCtor_p->makeConvFunction(image,vb,wConvSize,
+					     pop_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
+					     *cfpsf2_p, flatWtsThrowaway, pleaseDoAlsoFillTheCF);
+	cfpsf2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
+	cfpsfReady_p = true;
       }
     //
     // If one-time-operations in the CFCache not yet done, set the
@@ -2181,15 +2214,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 						     chanMap,polMap,po_p);
 		       
 		     };
-    if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT))
-      cleanup_setup(cfwts2_p, vb);
+    // CAS-12220: for the flat (PB-free) PSF pass, grid from the dedicated flat CF
+    // store (A-term off) instead of cfwts2_p. The WEIGHT pass still uses cfwts2_p, so
+    // the PB/sensitivity stays A-term correct.
+    if (makingPSF && flatPSF_p)
+      {
+	inFlatPSFPass_p = true;
+	cleanup_setup(cfpsf2_p, vb);
+      }
+    else if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT))
+      {
+	inFlatPSFPass_p = false;
+	cleanup_setup(cfwts2_p, vb);
+      }
     else
       {
+	inFlatPSFPass_p = false;
 	// If the Wt. CFs are still in the memory, clear them.  They
 	// won't be required again (though with the silly check below,
 	// if the in-memory Wt. CFs are less than 1KB, they will be
 	// left in memory).
 	if (cfwts2_p->memUsage() > 1000) cfwts2_p->clear();
+	// Likewise release the flat PSF CFs once we leave the PSF pass. Reset the
+	// ready flag too, so a later PSF pass rebuilds them (they're guarded by
+	// cfpsfReady_p, unlike cfwts2_p which rebuilds via the PA-change detector).
+	if (!cfpsf2_p.null() && cfpsf2_p->memUsage() > 1000) {cfpsf2_p->clear(); cfpsfReady_p=false;}
 
 	cleanup_setup(cfs2_p,vb);
       }
