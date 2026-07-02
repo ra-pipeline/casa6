@@ -6,6 +6,7 @@ import time
 import re
 import copy
 import pdb
+import numpy as np
 
 from casatools import synthesisimager, synthesisnormalizer
 from casatasks import casalog
@@ -170,6 +171,9 @@ class PyParallelContSynthesisImager(PySynthesisImager):
                     tmpimpars = nimpars[str(fld)]
                     if "startmodel" in tmpimpars:
                         tmpimpars.pop("startmodel")
+
+                    #default precision of string print is less than double
+                    np.set_printoptions(precision=15)
 
                     joblist.append(
                         self.PH.runcmd(
