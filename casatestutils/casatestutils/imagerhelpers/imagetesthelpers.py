@@ -880,6 +880,23 @@ class TestHelpers:
 
         return result, report
 
+    def check_list_vals_multi(self, list1, list2, test, epsilon=None):
+        """ compare 2 lists. list 1 is a list and list2 is a list of lists.
+            If one of the lists in list2 matches list1, then return True. 
+            Otherwise return False.
+        """
+        report = ""
+        result = False
+        for i in range(len(list2)):
+            result, pstr = self.check_list_vals(
+                list1, list2[i], test + " list " + str(i), epsilon=epsilon
+            )
+            if result == True:
+                break
+            else:
+                report += pstr
+        return result, report
+    
     def check_dict_vals(self, exp_dict, act_dict, suffix, epsilon=0.01):
         """Compares expected dictionary with actual dictionary.
 
@@ -917,6 +934,15 @@ class TestHelpers:
         report = ""
         passed = True
         chans = 0
+
+        # check act_dict if it contains all_max_locations or all_min_locations as a key, and if so
+        # evaulation of values of max and/or min need to be tested against these list of locations instead of 
+        # what is stored in act_dict['max'] or act_dict['min']
+        if 'all_max_locations' in act_dict:
+            act_dict['max'] = act_dict['all_max_locations']
+        if 'all_min_locations' in act_dict:
+            act_dict['min'] = act_dict['all_min_locations']
+            
         for key in exp_dict:
 
             # convert the expected value in exp_dict[key] to its own dictionary
@@ -937,12 +963,23 @@ class TestHelpers:
 
             # evaluate the expected value against the actual value
             if type(v["val"]) == list:
-                result, pstr = self.check_list_vals(
-                    act_dict[key],
-                    v["val"],
-                    test=suffix + " " + key,
-                    epsilon=v["epsilon"],
-                )
+                # check if the act_dict[key] is a set of list as it would be 
+                # for the case of all_max_locations or all_min_locations
+                if len(act_dict[key]) > 1 and type(act_dict[key][0]) == list:
+                    # call check_list_vals_multi
+                    result, pstr = self.check_list_vals_multi(
+                        act_dict[key],
+                        v["val"],
+                        test=suffix + " " + key,
+                        epsilon=v["epsilon"],
+                    )
+                else:
+                    result, pstr = self.check_list_vals(
+                        act_dict[key],
+                        v["val"],
+                        test=suffix + " " + key,
+                        epsilon=v["epsilon"],
+                    )
                 report += self.check_val(
                     result, True, valname=suffix + " " + key, exact=True
                 )[1]

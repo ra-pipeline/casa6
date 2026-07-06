@@ -233,6 +233,14 @@ class test_tclean_base(unittest.TestCase):
 
         return bmin_dict, bmaj_dict, pa_dict
 
+    def get_all_peak_locations(self, data:numpy.ndarray, value:float):
+        """
+        returns all locations with the value
+        """
+        # 4-d data
+        locations = numpy.where(data==value)
+        return set(zip(*(loc.tolist() for loc in locations)))
+
     def image_stats(self, image, fit_region=None, field_regions=None, masks=None):
         """ function that takes an image file and returns a statistics
             dictionary
@@ -242,6 +250,27 @@ class test_tclean_base(unittest.TestCase):
         stats_dict = {}
 
         statistics = self._myia.statistics()
+        multiple_peak_locs = False
+        # there may be multiple locations with the same peak values
+        if 'pb' in image or 'psf' in image:
+            multiple_peak_locs = True
+            data_arr = self._myia.getchunk()
+            maxvalue = statistics['max']
+            minvalue = statistics['min']
+            all_max_locations = self.get_all_peak_locations(data_arr, maxvalue) 
+            all_min_locations = self.get_all_peak_locations(data_arr, minvalue) 
+            max_str = str(statistics['max'])
+            maxpos_str = str(statistics['maxpos'])
+            allmaxpos_str = str(all_max_locations)
+            min_str = str(statistics['min'])
+            minpos_str = str(statistics['minpos'])
+            allminpos_str = str(all_min_locations)
+            casalog.post(f'=== Debug:  stats on {image} ===')
+            casalog.post(f'max: {max_str} at {maxpos_str}')
+            casalog.post(f'all positions: {allmaxpos_str}') 
+            casalog.post(f'min: {min_str} at {minpos_str}')
+          
+
         imshape = self._myia.shape()
         npol = imshape[2]
         statisticsperpol={}
@@ -271,12 +300,17 @@ class test_tclean_base(unittest.TestCase):
         
         # stats returned for all images except .mask
         if not image.endswith('.mask'):
+                
             stats_dict['max_val'] = statistics['max'][0]
             stats_dict['max_val_pos'] = statistics['maxpos'].tolist()
+            if multiple_peak_locs:
+                stats_dict['all_max_val_pos'] = all_max_locations
             max_loc = [stats_dict['max_val_pos'][0], \
                 stats_dict['max_val_pos'][1]]
             stats_dict['min_val'] = statistics['min'][0]
             stats_dict['min_val_pos'] = statistics['minpos'].tolist()
+            if multiple_peak_locs:
+                stats_dict['all_min_val_pos'] = all_min_locations
             stats_dict['im_rms'] = statistics['rms'][0]
         # per polarization values
             if npol > 1:
