@@ -366,12 +366,15 @@ def _build_antenna_info_dict(input_dict: dict):
 
     ant_names = raw_ant_info["NAME"]
     selected_antenna_ids = _parse_antennas(ant_names, user_antenna)
+    selected_antenna_names = {}
 
     ant_idx = 0
     ant_dict = {}
     for ant_id, name in enumerate(ant_names):
         if name == user_refant:
             user_refant_id = ant_id
+        if ant_id == user_refant_id:
+            user_refant_name = name
         if ant_id in selected_antenna_ids:
             this_ant = {
                 "id": ant_id,
@@ -381,8 +384,11 @@ def _build_antenna_info_dict(input_dict: dict):
             }
             ant_dict[ant_id] = this_ant
             ant_idx += 1
+            selected_antenna_names[name] = ant_id
     ant_dict["user_refant_id"] = user_refant_id
+    ant_dict["user_refant_name"] = user_refant_name
     ant_dict["selected_antenna_ids"] = selected_antenna_ids
+    ant_dict["selected_antenna_names"] = selected_antenna_names
     ant_dict["n_ant"] = ant_idx
 
     if user_refant_id is None:
@@ -568,6 +574,9 @@ def _build_mbd_data_dict(
             "SCAN_NUMBER",
         ],
     )
+    mbd_antenna_names = _pull_columns_from_casa_table(f"{mbd_table}::ANTENNA", ["NAME"])
+    raw_mbd_info["ANTENNA_NAMES"] = mbd_antenna_names["NAME"]
+
     # Add test here to check if tables have delays in seconds or in NanoSeconds
     delays_in_nanoseconds = True
 
@@ -636,14 +645,23 @@ def _build_mbd_data_dict(
 
             for i_datum in range(this_ant_ids.shape[0]):
                 ant_id = this_ant_ids[i_datum]
+                ant_name = raw_mbd_info["ANTENNA_NAMES"][ant_id]
                 spw_id = this_spw_ids[i_datum]
                 if (
-                    ant_id in ant_dict["selected_antenna_ids"]
+                    ant_name in ant_dict["selected_antenna_names"]
                     and spw_id in selected_spw_ids
                 ):
-                    i_ant = ant_dict[ant_id]["index"]
                     i_spw = spw_dict["indices"][spw_id]
-                    this_selected_refant_ids[i_ant, i_spw] = this_refant_ids[i_datum]
+                    ant_id_ms = ant_dict["selected_antenna_names"][
+                        ant_name
+                    ]  # ID of ANTENNA1 in the MS.
+                    i_ant = ant_dict[ant_id_ms]["index"]  # Index of ANTENNA1 in the MS.
+                    ref_ant_name = raw_mbd_info["ANTENNA_NAMES"][
+                        this_refant_ids[i_datum]
+                    ]
+                    this_selected_refant_ids[i_ant, i_spw] = ant_dict[
+                        "selected_antenna_names"
+                    ][ref_ant_name]
                     for i_pol, pol_id in enumerate(pol_selection):
                         i_first = fparam_len * pol_id
                         i_last = i_first + fparam_len
