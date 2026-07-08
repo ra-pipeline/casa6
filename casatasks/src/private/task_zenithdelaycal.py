@@ -1,15 +1,10 @@
 import numpy as np
 from numpy.linalg import lstsq
 
-from astropy.time import Time
-from astropy import units as u
-from astropy.coordinates import SkyCoord, EarthLocation, AltAz
-
-from casatools import quanta, measures, calibrater
+from casatools import measures, calibrater, msmetadata
 from casatools import table as casa_table
 from casatasks import casalog
 
-_qa = quanta()
 oneday = 86400
 onehour = 3600
 rad2deg = 180 / np.pi
@@ -617,6 +612,12 @@ def _build_mbd_data_dict(
     full_selected_refant_ids = []
     full_selected_field_ids = []
     full_selected_times = []
+    full_selected_el = []
+
+    me = measures()
+    msmd = msmetadata()
+
+    msmd.open(input_dict["ms_name"])
 
     for i_cal, cal_time in enumerate(selected_times):
         time_sel = raw_mbd_info["TIME"] == cal_time
@@ -642,6 +643,9 @@ def _build_mbd_data_dict(
             this_selected_fparam = np.full((n_ant, n_spw, fparam_len, n_pol), np.nan)
             this_selected_flags = np.full((n_ant, n_spw, fparam_len, n_pol), False)
             this_selected_refant_ids = np.full((n_ant, n_spw), -1)
+            this_selected_el = np.full((n_ant), -1.0)
+
+            me.doframe(me.epoch("mjd", f"{cal_time}s"))
 
             for i_datum in range(this_ant_ids.shape[0]):
                 ant_id = this_ant_ids[i_datum]
@@ -662,6 +666,11 @@ def _build_mbd_data_dict(
                     this_selected_refant_ids[i_ant, i_spw] = ant_dict[
                         "selected_antenna_names"
                     ][ref_ant_name]
+
+                    me.doframe(msmd.antennaposition(ant_name))
+                    azel = me.measure(msmd.phasecenter(this_field_id), "azel")
+                    this_selected_el[i_ant] = azel["m1"]["value"]
+
                     for i_pol, pol_id in enumerate(pol_selection):
                         i_first = fparam_len * pol_id
                         i_last = i_first + fparam_len
@@ -678,6 +687,7 @@ def _build_mbd_data_dict(
             full_selected_refant_ids.append(this_selected_refant_ids)
             full_selected_field_ids.append(this_field_id)
             full_selected_times.append(cal_time)
+            full_selected_el.append(this_selected_el)
         else:
             continue
 
@@ -690,6 +700,7 @@ def _build_mbd_data_dict(
             "field_id": np.array(full_selected_field_ids),
             "refant_id": np.array(full_selected_refant_ids),
             "spw_info": spw_dict,
+            "antenna_elevations": np.array(full_selected_el),
         }
     )
 
@@ -735,7 +746,7 @@ def _build_master_data_dict(input_dict: dict):
 
     # Remove remaining parsing as it has been done now
     input_dict.pop("to_parse")
-    return input_dict, _match_delays_to_elevation(data_dict)
+    return input_dict, data_dict  # _match_delays_to_elevation(data_dict)
 
 
 def _build_caltable(input_dict: dict, data_dict: dict, result_dict: dict):
@@ -796,42 +807,6 @@ def _build_caltable(input_dict: dict, data_dict: dict, result_dict: dict):
 #########################################################
 # Data transformation
 #########################################################
-def _match_delays_to_elevation(data_dict: dict):
-    """
-    Generate array of antenna elevations and phase centers for the fields, antennas, and times in `data_dict`
-    :param data_dict: Dictionary with data
-    :return: Updated `data_dict` with antenna elevations and phase centers in the J2000 reference frame
-    """
-    field_dict = data_dict["field_info"]
-    ant_dict = data_dict["ant_info"]
-    times = data_dict["time"]
-    field_ids = data_dict["field_id"]
-
-    n_cals = times.shape[0]
-
-    ra_dec = np.zeros((n_cals, 2))
-    for i_field, field_id in enumerate(field_ids):
-        ra_dec[i_field, :] = field_dict[str(field_id)]["phase_dir"]
-
-    ant_el = np.zeros(data_dict["refant_id"].shape[0:2], dtype=float)
-    ap_times = Time(times / oneday, format="mjd")
-    phase_centers = SkyCoord(ra_dec[:, 0] * u.rad, ra_dec[:, 1] * u.rad, frame="fk5")
-
-    for ant_id in ant_dict["selected_antenna_ids"]:
-        ant_info = ant_dict[ant_id]
-        ant_location = EarthLocation.from_geocentric(*ant_info["position"], unit="m")
-        i_ant = ant_info["index"]
-        ant_altaz = phase_centers.transform_to(
-            AltAz(obstime=ap_times, location=ant_location)
-        )
-        ant_el[:, i_ant] = ant_altaz.alt.rad
-
-    data_dict["antenna_elevations"] = ant_el
-    data_dict["fk5_phase_centers"] = phase_centers
-
-    return data_dict
-
-
 def _get_ant_first_indices(
     i_ant: int,
     atmos_poly_order: int,
@@ -1426,4 +1401,4 @@ def zenithdelaycal(
     _print_dict_types(result_dict, expand_arrays=True)
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
 
-    return result_dict, data_dict, input_parameters
+    return result_dict
