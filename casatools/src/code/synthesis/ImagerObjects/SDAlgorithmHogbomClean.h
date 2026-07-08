@@ -29,40 +29,45 @@
 #ifndef SYNTHESIS_SDALGORITHMHOGBOMCLEAN_H
 #define SYNTHESIS_SDALGORITHMHOGBOMCLEAN_H
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-//#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
-#include <casacore/casa/System/PGPlotter.h>
+#include <vector>
 
-#include<synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/ImagerObjects/SDAlgorithmBase.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  /* Forware Declaration */
+  /* Forward Declaration */
   class SIMinorCycleController;
 
-
-  class SDAlgorithmHogbomClean : public SDAlgorithmBase 
+  // Hogbom CLEAN deconvolver.
+  //
+  // The numerical minor cycle is implemented in the casacore-free,
+  // std::mdspan-based kernel casa::stdcleaner::hogbomCleanStep (see
+  // synthesis/ImagerObjects/stdcleaner/HogbomCleanStd.h).  This adaptor only
+  // bridges the casacore SIImageStore image data to/from that kernel; the image
+  // planes are held in plain contiguous std::vector<float> buffers, laid out to
+  // match a casacore column-major (nx,ny) plane (which the kernel reads as a
+  // row-major (ny,nx) std::mdspan, with no transpose or copy of the values).
+  class SDAlgorithmHogbomClean : public SDAlgorithmBase
   {
   public:
-    
+
     // Empty constructor
     SDAlgorithmHogbomClean();
     virtual  ~SDAlgorithmHogbomClean();
-    
+
   protected:
-    
+
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    // (casacore::Float is float and casacore::Int is int, so these signatures
+    //  match the SDAlgorithmBase virtuals while staying casacore-free here.)
+    virtual void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
 
-    casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    // Contiguous STL-only image buffers for the current minor-cycle plane.
+    std::vector<float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    int itsNx = 0;
+    int itsNy = 0;
 
   };
 

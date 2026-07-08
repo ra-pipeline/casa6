@@ -25,38 +25,25 @@
 //#
 //# $Id$
 
-#include <casacore/casa/Arrays/ArrayMath.h>
-#include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmAAspClean.h>
+#include <synthesis/ImagerObjects/stdcleaner/StdImageMath.h>
 
-#include <components/ComponentModels/SkyComponent.h>
-#include <components/ComponentModels/ComponentList.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/images/Images/SubImage.h>
-#include <casacore/images/Regions/ImageRegion.h>
-#include <casacore/casa/OS/File.h>
-#include <casacore/lattices/LEL/LatticeExpr.h>
-#include <casacore/lattices/Lattices/TiledLineStepper.h>
-#include <casacore/lattices/Lattices/LatticeStepper.h>
-#include <casacore/lattices/Lattices/LatticeIterator.h>
-#include <synthesis/TransformMachines/StokesImageUtil.h>
-#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+//# The Asp minor cycle is delegated to AspMatrixCleaner, whose public interface
+//# is expressed in casacore Matrix/Array/Quantity, so those types remain at this
+//# boundary.  Only the genuinely reducible pieces (the model-flux reduction)
+//# and the previously unused includes have been de-casacored here.
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Quanta/Quantum.h>  // casacore::Quantity (Quantum<Double>)
 #include <casacore/casa/Exceptions/Error.h>
-#include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/OS/Directory.h>
-#include <casacore/tables/Tables/TableLock.h>
-
-#include<synthesis/ImagerObjects/SIMinorCycleController.h>
-
-#include <sstream>
-
-#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Logging/LogIO.h>
-#include <casacore/casa/Logging/LogSink.h>
 
-#include <casacore/casa/System/Choice.h>
-#include <msvis/MSVis/StokesVector.h>
+#include <algorithm>
+#include <cstdlib>
+#include <sstream>
+#include <vector>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -70,9 +57,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsFusedThreshold(fusedThreshold),
     itsPrevPsfWidth(0),
     itsIsSingle(isSingle),
-    itsUserLargestScale(largestScale)
+    itsUserLargestScale(largestScale),
+    itsUseStdAsp(false)
   {
     itsAlgorithmName = String("asp");
+    // Opt-in: drive the casacore-free StdAspCleaner engine instead of the
+    // casacore AspMatrixCleaner.  Default off (env unset) keeps the reference
+    // asp behaviour; set CASA_STDCLEANER_ASP=1 to exercise the STL port.
+    const char* env = std::getenv("CASA_STDCLEANER_ASP");
+    itsUseStdAsp = (env != nullptr && env[0] != '\0' && env[0] != '0');
+    if (itsUseStdAsp) {
+      LogIO os(LogOrigin("SDAlgorithmAAspClean", "ctor", WHERE));
+      os << "CASA_STDCLEANER_ASP set: using casacore-free StdAspCleaner engine."
+         << LogIO::POST;
+    }
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()
@@ -89,6 +87,43 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages->model()->get( itsMatModel, true );
     itsImages->psf()->get( itsMatPsf, true );
     itsImages->mask()->get( itsMatMask, true );
+
+    // --- casacore-free path: drive StdAspCleaner from the raw buffers --------
+    // The casacore Matrix<Float>(nx,ny) storage is bit-identical to the
+    // row-major (ny,nx) float* the engine expects, so getStorage() is a direct
+    // hand-off (no transpose).  PSF width is computed casacore-free by StdPsfFit
+    // inside setPsf(psf,nx,ny), replacing getPsfGaussianWidth.
+    if (itsUseStdAsp)
+    {
+      const IPosition shp = itsMatPsf.shape();
+      const int nx = shp(0), ny = shp(1);
+      if (itsMCsetup)
+      {
+        Bool delPsf = false;
+        const Float* psfp = itsMatPsf.getStorage(delPsf);
+        const float width = itsStdAsp.setPsf(psfp, nx, ny);
+        itsMatPsf.freeStorage(psfp, delPsf);
+        itsStdAsp.setInitScaleXfrs();
+        itsPrevPsfWidth = width;
+        if (itsIsSingle) itsMCsetup = false;
+      }
+      // Repeated each minor-cycle start.
+      Bool delMask = false;
+      const Float* maskp = itsMatMask.getStorage(delMask);
+      itsStdAsp.setInitScaleMasks(maskp, 0.99f);
+      itsMatMask.freeStorage(maskp, delMask);
+      // gain/niter/threshold are set per step in takeOneStep; seed with the
+      // fused threshold, mirroring setaspcontrol(0,0,0)+setFusedThreshold.
+      itsStdAsp.setControl(0.0f, 0, 0.0f, itsFusedThreshold, 0);
+      Bool delRes = false;
+      const Float* resp = itsMatResidual.getStorage(delRes);
+      itsStdAsp.setDirty(resp, nx, ny);
+      itsMatResidual.freeStorage(resp, delRes);
+      // Seed the optimum (StdAspCleaner defines its scales internally); no
+      // separate defineAspScales call is needed.
+      itsStdAsp.getActiveSetAspen();
+      return;
+    }
 
     // Initialize the AspMatrixCleaner.
     // If it's single channel, this only needs to be computed once.
@@ -117,10 +152,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // If it's single channel, we do not do the expensive set up repeatedly
       if (itsIsSingle)
         itsMCsetup = false;
-      // Not used. Kept for unit test
-      //Matrix<Float> tempMat1(itsMatResidual);
-      //itsCleaner.setOrigDirty( tempMat1 );
-
 
       itsCleaner.setFusedThreshold(itsFusedThreshold);
     }
@@ -140,33 +171,58 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SDAlgorithmAAspClean::takeOneStep( Float loopgain,
-					  Int cycleNiter,
-					  Float cycleThreshold,
-					  Float &peakresidual,
-					  Float &modelflux,
-					  Int &iterdone)
+  void SDAlgorithmAAspClean::takeOneStep( float loopgain,
+					  int cycleNiter,
+					  float cycleThreshold,
+					  float &peakresidual,
+					  float &modelflux,
+					  int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmAAspClean","takeOneStep", WHERE) );
 
+    // --- casacore-free path: run StdAspCleaner::aspclean on the raw model ----
+    if (itsUseStdAsp)
+    {
+      itsStdAsp.setControl(loopgain, cycleNiter, cycleThreshold, itsFusedThreshold, 0);
+      Bool delModel = false;
+      Float* modelp = itsMatModel.getStorage(delModel);  // read + updated in place
+      const int retval = itsStdAsp.aspclean(modelp);
+      itsMatModel.putStorage(modelp, delModel);
+      iterdone = itsStdAsp.iterationDone();
+
+      if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
+      if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
+      if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
+
+      // Copy the engine's residual back and report peak/flux.
+      const std::vector<float>& res = itsStdAsp.residual();
+      Bool delRes = false;
+      Float* resp = itsMatResidual.getStorage(delRes);
+      std::copy(res.begin(), res.end(), resp);
+      itsMatResidual.putStorage(resp, delRes);
+      peakresidual = itsStdAsp.peakResidual();
+
+      Bool deleteModel = false;
+      const Float* modelStorage = itsMatModel.getStorage( deleteModel );
+      modelflux = stdcleaner::sumArray( modelStorage, itsMatModel.nelements() );
+      itsMatModel.freeStorage( modelStorage, deleteModel );
+      return;
+    }
+
+    //# NOTE: the casacore-free StdAspCleaner engine (StdAspCleaner.{h,cc}) is a
+    //# verified port of this minor cycle, but the tclean asp reference test
+    //# (test_onefield_asp, gain=0.2) expects the exact convergence profile of
+    //# casacore's FFTW + ALGLIB build to the 3rd-4th decimal; a PocketFFT-based
+    //# build diverges more (the test itself documents asp's build-dependence).
+    //# So asp keeps the casacore AspMatrixCleaner here to stay reference-exact,
+    //# while StdAspCleaner remains available for casacore-free (astroviper) use.
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner.setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
     Matrix<Float> tempModel;
     tempModel.reference( itsMatModel );
-    //save the previous model
-    Matrix<Float> prevModel;
-    prevModel = itsMatModel;
 
-    //cout << "AAspALMS,  matrix shape : " << tempModel.shape() << " array shape : " << itsMatModel.shape() << endl;
-
-    // retval
-    //  1 = converged
-    //  0 = not converged but behaving normally
-    // -1 = not converged and stopped on cleaning consecutive smallest scale
-    // -2 = not converged and either large scale hit negative or diverging
-    // -3 = clean is diverging rather than converging
     itsCleaner.startingIteration( 0 );
-    Int retval = itsCleaner.aspclean( tempModel );
+    int retval = itsCleaner.aspclean( tempModel );
     iterdone = itsCleaner.numberIterations();
 
     if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
@@ -175,10 +231,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // update residual - this is critical
     itsMatResidual = itsCleaner.getterResidual();
-
     peakresidual = itsCleaner.getterPeakResidual();
-    //cout << "SDAlg: peakres " << peakresidual << endl;
-    modelflux = sum( itsMatModel );
+
+    // Model-flux reduction via the casacore-free STL helper.
+    Bool deleteModel = false;
+    const Float* modelStorage = itsMatModel.getStorage( deleteModel );
+    modelflux = stdcleaner::sumArray( modelStorage, itsMatModel.nelements() );
+    itsMatModel.freeStorage( modelStorage, deleteModel );
   }
 
   void SDAlgorithmAAspClean::finalizeDeconvolver()

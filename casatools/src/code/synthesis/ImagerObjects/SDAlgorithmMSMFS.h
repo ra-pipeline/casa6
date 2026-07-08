@@ -29,18 +29,17 @@
 #ifndef SYNTHESIS_SDALGORITHMMSMFS_H
 #define SYNTHESIS_SDALGORITHMMSMFS_H
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
 #include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
-#include <casacore/casa/System/PGPlotter.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
 
-#include<synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/ImagerObjects/SDAlgorithmBase.h>
+//# MultiTermMatrixCleaner is the casacore-based multi-term minor-cycle engine;
+//# StdMultiTermCleaner is the casacore-free STL/PocketFFT port that now drives the
+//# minor cycle (the casacore engine is retained for restore()).
 #include <synthesis/MeasurementEquations/MultiTermMatrixCleaner.h>
+#include <synthesis/ImagerObjects/stdcleaner/StdMultiTermCleaner.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -62,7 +61,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    // (casacore::Float is float and casacore::Int is int, so this matches the
+    //  SDAlgorithmBase virtual while staying casacore-free at this signature.)
+    void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     //    void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
     void initializeDeconvolver();
     void finalizeDeconvolver();
@@ -91,10 +92,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<casacore::Float> itsScaleSizes;
     casacore::Float itsSmallScaleBias;
 
-    MultiTermMatrixCleaner itsMTCleaner;
+    MultiTermMatrixCleaner itsMTCleaner;  // retained for restore()
+    casa::stdcleaner::StdMultiTermCleaner itsStdMT;  // casacore-free minor-cycle engine
 
   private:
-    casacore::Bool itsMTCsetup; 
+    casacore::Bool itsMTCsetup;
+    bool itsStdMTsetup = false;
 
   };
 

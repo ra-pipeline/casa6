@@ -25,38 +25,28 @@
 //#
 //# $Id$
 
-#include <casacore/casa/Arrays/ArrayMath.h>
-#include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmMSMFS.h>
-#include <components/ComponentModels/SkyComponent.h>
-#include <components/ComponentModels/ComponentList.h>
+#include <synthesis/ImagerObjects/stdcleaner/StdImageMath.h>
+
+//# The MTMFS minor cycle is delegated to MultiTermMatrixCleaner, whose public
+//# interface is expressed in casacore Matrix/Array, and restore() below performs
+//# casacore image-plane restoration (beam sets, LatticeExpr).  Those types stay
+//# at those boundaries; the reducible reductions in takeOneStep and the unused
+//# includes have been de-casacored here.
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Vector.h>
 #include <casacore/images/Images/TempImage.h>
-#include <casacore/images/Images/SubImage.h>
-#include <casacore/images/Regions/ImageRegion.h>
-#include <casacore/casa/OS/File.h>
 #include <casacore/lattices/LEL/LatticeExpr.h>
-#include <casacore/lattices/Lattices/TiledLineStepper.h>
-#include <casacore/lattices/Lattices/LatticeStepper.h>
-#include <casacore/lattices/Lattices/LatticeIterator.h>
-#include <synthesis/TransformMachines/StokesImageUtil.h>
-#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/OS/Directory.h>
-#include <casacore/tables/Tables/TableLock.h>
-#include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
-
-#include<synthesis/ImagerObjects/SIMinorCycleController.h>
-
-#include <sstream>
-
-#include <casacore/casa/Logging/LogMessage.h>
 #include <casacore/casa/Logging/LogIO.h>
-#include <casacore/casa/Logging/LogSink.h>
 
-#include <casacore/casa/System/Choice.h>
-#include <msvis/MSVis/StokesVector.h>
+#include <algorithm>
+#include <sstream>
+#include <vector>
 
 
 using namespace casacore;
@@ -172,6 +162,39 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             //	itsMTCleaner.setmodel( tix, itsMatModels[tix] );
         }
 
+        //// Set up the casacore-free STL/PocketFFT minor-cycle engine (drives
+        //// takeOneStep); the casacore itsMTCleaner above is kept only for restore().
+        {
+            const int nx = itsImages->getShape()[0];
+            const int ny = itsImages->getShape()[1];
+            if( itsStdMTsetup == false )
+            {
+                std::vector<float> scales( itsScaleSizes.nelements() );
+                for( uInt i=0; i<itsScaleSizes.nelements(); ++i ) scales[i] = itsScaleSizes[i];
+                itsStdMT.setNTaylorTerms( itsNTerms );
+                itsStdMT.setScales( scales );
+                itsStdMT.setDims( nx, ny );
+                itsStdMT.setSmallScaleBias( itsSmallScaleBias );
+                itsStdMT.setupScaleFunctions();
+                for( uInt tix=0; tix<2*itsNTerms-1; ++tix )
+                {
+                    Bool del=false; const Float* p = itsMatPsfs[tix].getStorage(del);
+                    itsStdMT.setPsf( tix, p );
+                    itsMatPsfs[tix].freeStorage(p, del);
+                }
+                itsStdMTsetup = true;
+            }
+            { Bool del=false; const Float* p = itsMatMask.getStorage(del);
+              itsStdMT.setMask( p, 0.9f ); itsMatMask.freeStorage(p, del); }
+            for( uInt tix=0; tix<itsNTerms; ++tix )
+            {
+                Bool dr=false; const Float* pr = itsMatResiduals[tix].getStorage(dr);
+                itsStdMT.setResidual( tix, pr ); itsMatResiduals[tix].freeStorage(pr, dr);
+                Bool dm=false; const Float* pm = itsMatModels[tix].getStorage(dm);
+                itsStdMT.setModel( tix, pm ); itsMatModels[tix].freeStorage(pm, dm);
+            }
+        }
+
         // Print some useful info about the frequency setup for this MTMFS run
         itsImages->calcFractionalBandwidth();
     }
@@ -208,42 +231,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         return mem;
     }
 
-    void SDAlgorithmMSMFS::takeOneStep( Float loopgain, Int cycleNiter, Float cycleThreshold, Float &peakresidual, Float &modelflux, Int &iterdone)
+    void SDAlgorithmMSMFS::takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone)
     {
 
-        iterdone = itsMTCleaner.mtclean( cycleNiter, 0.0, loopgain, cycleThreshold );
+        // Run the minor cycle with the casacore-free STL/PocketFFT engine.
+        iterdone = itsStdMT.mtclean( cycleNiter, 0.0f, loopgain, cycleThreshold );
 
         if( iterdone==-2 ) throw(AipsError("MT-Cleaner error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
 
+        // Copy the STL engine's updated models and residuals back into the casacore
+        // arrays (for finalizeDeconvolver / restore and the reductions below).  The
+        // arrays are laid out to match the engine's row-major (ny, nx) buffers.
         for(uInt tix=0; tix<itsNTerms; tix++)
         {
-            Matrix<Float> tempMat;
-            tempMat.reference( itsMatModels[tix] );
+            const std::vector<float>& m = itsStdMT.model(tix);
+            Bool delM=false; Float* pM = itsMatModels[tix].getStorage(delM);
+            std::copy(m.begin(), m.end(), pM);
+            itsMatModels[tix].putStorage(pM, delM);
 
-            itsMTCleaner.getmodel( tix, tempMat ); //itsMatModels[tix] );
+            const std::vector<float>& r = itsStdMT.residual(tix);
+            Bool delR=false; Float* pR = itsMatResiduals[tix].getStorage(delR);
+            std::copy(r.begin(), r.end(), pR);
+            itsMatResiduals[tix].putStorage(pR, delR);
         }
 
-        /////////////////
-        //findMaxAbs( itsMatResiduals[0], itsPeakResidual, itsMaxPos );
-        //peakresidual = itsPeakResidual;
-
-        peakresidual = itsMTCleaner.getpeakresidual();
-        // cout << "Peak res from matR : " << peakresidual << endl; // Uncomment for debugging
-
-
-        // Retrieve residual to be saved to the .residual file in finalizeDeconvolver
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        // Masked-peak and model-flux reductions, previously casacore
+        // max(abs(residual*mask)) and sum(model), now via casacore-free STL.
         {
-            casacore::Matrix<Float> tmp;
-            itsMTCleaner.getresidual(tix, tmp); // possible room for optimization here -> get residual without extra tmp copy? maybe change getResidual to accept an array?
-            itsMatResiduals[tix] = tmp;
-        }
+            Bool delRes = false, delMask = false, delMod = false;
+            const Float* resStore  = itsMatResiduals[0].getStorage( delRes );
+            const Float* maskStore = itsMatMask.getStorage( delMask );
+            peakresidual = stdcleaner::peakAbsMasked( resStore, maskStore,
+                                                      itsMatResiduals[0].nelements() );
+            itsMatResiduals[0].freeStorage( resStore, delRes );
+            itsMatMask.freeStorage( maskStore, delMask );
 
-        peakresidual = max(abs(itsMatResiduals[0]*itsMatMask));
+            const Float* modStore = itsMatModels[0].getStorage( delMod );
+            modelflux = stdcleaner::sumArray( modStore, itsMatModels[0].nelements() );
+            itsMatModels[0].freeStorage( modStore, delMod );
+        }
         // cout << "Peak res from new math : " << peakresidual << endl; // Uncomment for debugging
-        modelflux = sum( itsMatModels[0] ); // Performance hog ?
 
-    }	    
+    }
 
     void SDAlgorithmMSMFS::finalizeDeconvolver()
     {

@@ -61,3 +61,22 @@ target_include_directories(casacpp_synthesis PRIVATE ${CMAKE_BINARY_DIR}/protobu
 target_include_directories(casacpp_synthesis PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 # the top level source directory, so that we can find all the includes
 target_include_directories(casacpp_synthesis PUBLIC ${CMAKE_SOURCE_DIR})
+
+# --- STL-only, casacore-free deconvolver kernels (std::mdspan based) ---------
+# These translation units are compiled as C++23 (for std::mdspan and the
+# multidimensional subscript operator).  Only the kernel sources and their unit
+# tests are bumped; the rest of the synthesis component keeps the project-wide
+# C++ standard so that casacore headers are unaffected.  The kernels themselves
+# still compile under the project default via a std::array-subscript fallback,
+# so this is a semantic upgrade rather than a hard requirement.
+set_source_files_properties(
+    ${CMAKE_CURRENT_SOURCE_DIR}/ImagerObjects/stdcleaner/HogbomCleanStd.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/ImagerObjects/stdcleaner/StdScales.cc
+    PROPERTIES COMPILE_OPTIONS "-std=c++23")
+
+# The auto-registered C++ unit tests for the STL-only kernels use std::mdspan
+# directly and therefore need C++23 as well.
+if(TARGET tHogbomCleanStd)
+  set_target_properties(tHogbomCleanStd PROPERTIES
+      CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+endif()
