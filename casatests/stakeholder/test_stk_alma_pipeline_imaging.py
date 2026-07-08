@@ -280,6 +280,12 @@ class test_tclean_base(unittest.TestCase):
             for pol in stokes:
                 statisticsperpol[pol] = self._myia.statistics(region= \
                     _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
+                perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
+                perpol_maxvalue = statisticsperpol[po]['max']
+                perpol_minvalue = statisticsperpol[po]['max']
+                perpol_all_max_locations = self.get_all_peak_locations(perol_data_arr, perpol_maxvalue)
+                
+                
         # Return data chunk; transpose to make channel selection easier
         chunk = numpy.transpose(self._myia.getchunk(dropdeg=True))
 
