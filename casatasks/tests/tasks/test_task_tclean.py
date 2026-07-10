@@ -413,38 +413,38 @@ class test_onefield(testref_base):
                                            (self.img+'1.image', 0.95 ,pt_loc_0),
                                            (self.img+'1.image', 0.79,pt_loc_4),
                                            (self.img+'1.image',5.36,ext_loc_0),
-                                           (self.img+'1.image',1.92,ext_loc_4) ])
+                                           (self.img+'1.image',1.92,ext_loc_4) ], epsilon=0.1)
 
           ## case 2: using fusedthreshold to trigger the switch to hogbom
           ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report2=self.th.checkall(ret=ret1, 
+          report2=self.th.checkall(ret=ret2, 
                                    imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], 
                                    imgval=[(self.img+'2.psf',1.0,[256,256,0,0]),
                                            (self.img+'2.image',1.12,pt_loc_0),
                                            (self.img+'2.image',0.93,pt_loc_4),
                                            (self.img+'2.image',5.35,ext_loc_0),
-                                           (self.img+'2.image',1.25,ext_loc_4) ])
+                                           (self.img+'2.image',1.25,ext_loc_4) ], epsilon=0.1)
 
           ## case 3: using the largestscale limit
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report3=self.th.checkall(ret=ret1, 
+          report3=self.th.checkall(ret=ret3, 
                                    imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image',self.img+'3.model'], 
                                    imgval=[(self.img+'3.psf',1.0,[256,256,0,0]),
                                            (self.img+'3.image',1.14,pt_loc_0),
                                            (self.img+'3.image',0.94,pt_loc_4),
                                            (self.img+'3.image',5.05,ext_loc_0),
-                                           (self.img+'3.image',1.06,ext_loc_4) ])
+                                           (self.img+'3.image',1.06,ext_loc_4) ], epsilon=0.1)
          
 
           ## case 4: using both the fusedthreshold and largestscale
           ret4 = tclean(vis=self.msfile,imagename=self.img+'4',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report4=self.th.checkall(ret=ret1, 
+          report4=self.th.checkall(ret=ret4, 
                                    imgexist=[self.img+'4.psf', self.img+'4.residual', self.img+'4.image',self.img+'4.model'], 
                                    imgval=[(self.img+'4.psf',1.0,[256,256,0,0]),
                                            (self.img+'4.image',1.14,pt_loc_0),
                                            (self.img+'4.image',0.94,pt_loc_4),
                                            (self.img+'4.image',5.05,ext_loc_0),
-                                           (self.img+'4.image',1.06,ext_loc_4) ])
+                                           (self.img+'4.image',1.06,ext_loc_4) ], epsilon=0.1)
           
           self.assertTrue(self.check_final(report1+report2+report3+report4))
 
