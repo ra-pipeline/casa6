@@ -2174,7 +2174,8 @@ to use the correct direction in which the antenna is pointing with respect to th
 <description> Type of major loop algorithm.
 						CS: Cotton-Schwab cycles, that is regridding/fourier-transforming the current guess solution,
 						    subtracting it from the model visibilities and create next residual
-						CG: Orthogonalize update directions with Polak-Ribiere formula before performing a major loop step
+						CG: Orthogonalize update directions with Polak-Ribiere formula before performing a major loop step.
+						    Iterations need to be controlled by cycleniter. If not, we use use CS cycles as default again.
 
 </description>
       <value type="string">CS</value>

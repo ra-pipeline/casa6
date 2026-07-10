@@ -787,6 +787,9 @@ class ImagerParameters:
 
     def checkAndFixIterationPars(self):
         errs = ""
+        
+        if self.iterpars["cycleniter"] == 0 and self.alldecpars["majorcycle"] == 'CG':
+            self.alldecpars["majorcycle"] = 'CS'
 
         # Bother checking only if deconvolution iterations are requested
         if self.iterpars["niter"] > 0:
