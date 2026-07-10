@@ -267,6 +267,7 @@ class simobserve_sky(simobserve_unittest_base):
         self.refmodel = self.refpref_sd+".skymodel" # reference modified skymodel
         # reference simulated MS
         self.refms_sd = self.refpref_sd+".sd.ms"
+        self.refms_sd_noisy = self.refpref_sd+".noisy.sd.ms"
         self.refms_int = self.refpref_int+".ms"
         self.refms_int_fp = self.refpref_int+".fullpol.ms"
 
@@ -395,6 +396,33 @@ class simobserve_sky(simobserve_unittest_base):
         currms = self.project + "/" + \
                  self._get_data_prefix(sdantlist,self.project)+".sd.ms"
         self._check_msstats(currms,self.refms_sd)
+
+    def testSky_sdObs_noise(self):
+        """Test skymodel simulation: observation (SD) with added thermal noise"""
+        skymodel = self.refmodel
+        setpointings = False
+        ptgfile = self.refpref_sd + ".ptg.txt"
+        integration = "4s"
+        obsmode = "sd"
+        sdantlist = self.sdantlist
+        totaltime = "576s"
+        try:
+            simobserve(project=self.project,skymodel=skymodel,
+                       setpointings=setpointings,ptgfile=ptgfile,
+                       integration=integration,obsmode=obsmode,
+                       sdantlist=sdantlist,totaltime=totaltime,
+                       thermalnoise="tsys-manual",
+                       t_ground = 263.0, t_sky = 263.0,
+                       graphics=self.graphics)
+        except Exception:
+            self.fail()
+        # compare output MSs
+        currms = self.project + "/" + \
+                 self._get_data_prefix(sdantlist,self.project)+".sd.ms"
+        self._check_msstats(currms,self.refms_sd)
+        currms = self.project + "/" + \
+                 self._get_data_prefix(sdantlist,self.project)+".noisy.sd.ms"
+        self._check_msstats(currms,self.refms_sd_noisy)
         
 
     def testSky_intObs(self):
