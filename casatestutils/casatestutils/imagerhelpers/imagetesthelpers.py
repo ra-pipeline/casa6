@@ -859,6 +859,7 @@ class TestHelpers:
     def check_list_vals(self, list1, list2, test, epsilon=None):
         """compares 2 lists and returns if they are equivalent (within error)"""
         report = ""
+        allresults = [] 
         if len(list1) == len(list2):
             exact = epsilon is None
             i = 0
@@ -874,27 +875,35 @@ class TestHelpers:
                     report += pstr
                     # report = pstr
                     # break
+                allresults.append(result) 
                 i += 1
         else:
             result = False
 
-        return result, report
+        return all(allresults), report
 
     def check_list_vals_multi(self, list1, list2, test, epsilon=None):
-        """ compare 2 lists. list 1 is a list and list2 is a list of lists.
+        """ compare 2 lists. list 1 is a list of lists  and list2 is a list.
             If one of the lists in list2 matches list1, then return True. 
             Otherwise return False.
         """
         report = ""
         result = False
-        for i in range(len(list2)):
+        casalog.post(f'CHECK_LIST_VAL_MULTI: list1 = {list1}') 
+        casalog.post(f'CHECK_LIST_VAL_MULTI: len(list1) = {len(list1)}') 
+        casalog.post(f'CHECK_LIST_VAL_MULTI: list2 = {list2}') 
+        for i in range(len(list1)):
+            casalog.post(f'i={i} list1 = {list1[i]} result before check_list_vals={result}')
             result, pstr = self.check_list_vals(
-                list1, list2[i], test + " list " + str(i), epsilon=epsilon
+                list1[i], list2, test + " list " + str(i), epsilon=epsilon
             )
+            casalog.post(f'for {i}: result={result}, pstr={pstr}')
             if result == True:
+                report = ""
                 break
             else:
                 report += pstr
+            casalog.post('go to next') 
         return result, report
     
     def check_dict_vals(self, exp_dict, act_dict, suffix, epsilon=0.01):
@@ -938,10 +947,22 @@ class TestHelpers:
         # check act_dict if it contains all_max_locations or all_min_locations as a key, and if so
         # evaulation of values of max and/or min need to be tested against these list of locations instead of 
         # what is stored in act_dict['max'] or act_dict['min']
-        if 'all_max_locations' in act_dict:
-            act_dict['max'] = act_dict['all_max_locations']
-        if 'all_min_locations' in act_dict:
-            act_dict['min'] = act_dict['all_min_locations']
+        if 'all_max_val_pos' in act_dict:
+            act_dict['max_val_pos'] = act_dict['all_max_val_pos']
+            casalog.post('MAX VAL POS='+str(act_dict['max_val_pos']))
+        if 'all_min_val_pos' in act_dict:
+            act_dict['min_val_pos'] = act_dict['all_min_val_pos']
+        for pol in ['I', 'Q', 'U', 'V']:
+            if f'all_max_val_pos_{pol}' in act_dict:
+                pol_max_pos_key = f'max_val_pos_{pol}'
+                pol_all_max_pos_key = f'all_max_val_pos_{pol}'
+                act_dict[pol_max_pos_key] = act_dict[pol_all_max_pos_key]
+                casalog.post('POL MAX POS = '+str(act_dict[pol_max_pos_key]))
+            if f'all_min_val_pos_{pol}' in act_dict:
+                pol_min_pos_key = f'min_val_pos_{pol}'
+                pol_all_min_pos_key = f'all_min_val_pos_{pol}'
+                act_dict[pol_min_pos_key] = act_dict[pol_all_min_pos_key]
+
             
         for key in exp_dict:
 
@@ -966,6 +987,7 @@ class TestHelpers:
                 # check if the act_dict[key] is a set of list as it would be 
                 # for the case of all_max_locations or all_min_locations
                 if len(act_dict[key]) > 1 and type(act_dict[key][0]) == list:
+                    casalog.post(f'Before calling ch_list_vals_multi:  act_dict[{key}]={act_dict[key]}')
                     # call check_list_vals_multi
                     result, pstr = self.check_list_vals_multi(
                         act_dict[key],

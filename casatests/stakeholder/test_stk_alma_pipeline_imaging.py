@@ -239,7 +239,10 @@ class test_tclean_base(unittest.TestCase):
         """
         # 4-d data
         locations = numpy.where(data==value)
-        return set(zip(*(loc.tolist() for loc in locations)))
+        casalog.post(f'Locations={locations}')
+        #return set(zip(*(loc.tolist() for loc in locations)))
+        #return set(zip(*locations))
+        return [list(map(int,loc)) for loc in zip(*locations)]
 
     def image_stats(self, image, fit_region=None, field_regions=None, masks=None):
         """ function that takes an image file and returns a statistics
@@ -250,9 +253,11 @@ class test_tclean_base(unittest.TestCase):
         stats_dict = {}
 
         statistics = self._myia.statistics()
-        multiple_peak_locs = False
         # there may be multiple locations with the same peak values
-        if 'pb' in image or 'psf' in image:
+        multiple_peak_locs = False
+        all_max_locations = None
+        all_min_locations = None
+        if image.endswith('pb') or image.endswith('psf'):
             multiple_peak_locs = True
             data_arr = self._myia.getchunk()
             maxvalue = statistics['max']
@@ -267,13 +272,16 @@ class test_tclean_base(unittest.TestCase):
             allminpos_str = str(all_min_locations)
             casalog.post(f'=== Debug:  stats on {image} ===')
             casalog.post(f'max: {max_str} at {maxpos_str}')
-            casalog.post(f'all positions: {allmaxpos_str}') 
+            casalog.post(f'all max positions: {allmaxpos_str}') 
             casalog.post(f'min: {min_str} at {minpos_str}')
+            casalog.post(f'all min positions: {allminpos_str}') 
           
 
         imshape = self._myia.shape()
         npol = imshape[2]
         statisticsperpol={}
+        perpol_all_max_locations = {}
+        perpol_all_min_locations = {}
         if npol > 1:
             _rg = rgtool()
             stokes = list(self._myia.coordsys().torecord()['stokes1']['stokes'])
@@ -281,10 +289,20 @@ class test_tclean_base(unittest.TestCase):
                 statisticsperpol[pol] = self._myia.statistics(region= \
                     _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
                 perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
-                perpol_maxvalue = statisticsperpol[po]['max']
-                perpol_minvalue = statisticsperpol[po]['max']
-                perpol_all_max_locations = self.get_all_peak_locations(perol_data_arr, perpol_maxvalue)
-                
+                casalog.post(f'perpol_data_arr.shape = {perpol_data_arr.shape}')
+                perpol_maxvalue = statisticsperpol[pol]['max']
+                perpol_minvalue = statisticsperpol[pol]['min']
+                if multiple_peak_locs:
+                    perpol_all_max_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_maxvalue)
+                    perpol_all_min_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_minvalue)
+                    # fix the pol index since ia.statistics report the positions with original dimension 
+                    for loc in perpol_all_max_locations[pol]:
+                        loc[2] = stokes.index(pol)
+                    for loc in perpol_all_min_locations[pol]:
+                        loc[2] = stokes.index(pol)
+                    casalog.post(f'in stktest: perpol_all_max_locastions[{pol}]={ perpol_all_max_locations[pol]}')
+                    casalog.post(f'in stktest: perpol_all_min_locastions[{pol}]={ perpol_all_min_locations[pol]}')
+                 
                 
         # Return data chunk; transpose to make channel selection easier
         chunk = numpy.transpose(self._myia.getchunk(dropdeg=True))
@@ -309,13 +327,13 @@ class test_tclean_base(unittest.TestCase):
                 
             stats_dict['max_val'] = statistics['max'][0]
             stats_dict['max_val_pos'] = statistics['maxpos'].tolist()
-            if multiple_peak_locs:
+            if all_max_locations is not None:
                 stats_dict['all_max_val_pos'] = all_max_locations
             max_loc = [stats_dict['max_val_pos'][0], \
                 stats_dict['max_val_pos'][1]]
             stats_dict['min_val'] = statistics['min'][0]
             stats_dict['min_val_pos'] = statistics['minpos'].tolist()
-            if multiple_peak_locs:
+            if all_min_locations is not None:
                 stats_dict['all_min_val_pos'] = all_min_locations
             stats_dict['im_rms'] = statistics['rms'][0]
         # per polarization values
@@ -329,7 +347,11 @@ class test_tclean_base(unittest.TestCase):
                     rmskey = 'im_rms_'+pol
                     stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
                     stats_dict[maxposkey] = statisticsperpol[pol]['maxpos'].tolist()
+                    if multiple_peak_locs and pol in perpol_all_max_locations:
+                        stats_dict['all_max_val_pos_'+pol] = perpol_all_max_locations[pol]
                     stats_dict[minkey] = statisticsperpol[pol]['min'][0]
+                    if multiple_peak_locs and pol in perpol_all_min_locations:
+                        stats_dict['all_min_val_pos_'+pol] = perpol_all_min_locations[pol]
                     stats_dict[minposkey] = statisticsperpol[pol]['minpos'].tolist()
                     stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
 
