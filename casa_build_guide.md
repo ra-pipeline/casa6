@@ -752,6 +752,8 @@ python $CASASRC/casatasks/tests/run.py
 
 ## Makefile Shortcut
 
+> **NOTE 2026-07-01:** The Makefile process outlined below does not currently work in macOS.
+
 To streamline the installation of the different CASA modules a Makefile has been created that does everything in one go. If you use this Makefile you don't need to follow the different steps mentioned above, since they are basically encoded in the Makefile. However you still need to install the software prerequisites steps before attempting this, following the instructions outlines above.
 
 The Makefile allows to have a first installation of a branch of CASA with the following steps:
