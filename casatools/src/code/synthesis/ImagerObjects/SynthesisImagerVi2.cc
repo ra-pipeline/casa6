@@ -902,7 +902,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
               }
           }
           else{
-             os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (user provided)  " << fracBW << LogIO::POST;
+             os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (as provided)  " << fracBW << LogIO::POST;
           }
       }
       
