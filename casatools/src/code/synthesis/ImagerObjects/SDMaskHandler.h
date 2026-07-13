@@ -36,6 +36,7 @@
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/casa/Logging/LogMessage.h>
 #include <casacore/casa/Logging/LogSink.h>
+#include <synthesis/Utilities/AppRC.h>
 
 #include<synthesis/ImagerObjects/SIImageStore.h>
 #include<synthesis/ImagerObjects/SIImageStoreMultiTerm.h>
@@ -202,7 +203,8 @@ public:
                                           const casacore::Int growIterations=100,
                                           const casacore::Bool dogrowprune=true,
                                           const casacore::Bool verbose=false,
-                                          const casacore::Bool isthresholdreached=false);
+                                          const casacore::Bool isthresholdreached=false,
+                                          casacore::Double perImageBudgetMB=-1.0);
                            
 
   std::shared_ptr<casacore::ImageInterface<float> > makeMaskFromBinnedImage (
@@ -379,7 +381,11 @@ public:
                                     const casacore::ImageInterface<casacore::Float>& outImage);
   static casacore::Bool cloneImShape(const casacore::ImageInterface<casacore::Float>& inImage, const casacore::String& outImageName);
   // max MB of memory to use in TempImage
-  static inline casacore::Double memoryToUse() {return -1.0;};
+  // Respects system.resources.memory (casarc), system.resources.memfrac, and
+  // CASA_MAX_MEMORY env var via AppRC::getMemoryAvailable() (returns bytes).
+  static casacore::Double memoryToUse() {
+    return AppRC::getMemoryAvailable() / 1e6;
+  };
 
   // Calculate statistics on a residual image with additional region and LEL mask specifications
   // using classical method
