@@ -593,6 +593,51 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
 unittest.addModuleCleanup(ZenithDelayCal_tests.tearDown)
 unittest.addModuleCleanup(ZenithDelayCal_applycal_tests.tearDown)
 
+"""
+# To generate the test data the following CASA6 commands were used
+# on the VLBA dataset BA160D as downloaded from the NRAO archive.
+
+importfitsidi(fitsidifile="VLBA_BA160D_ba160d_BIN0_SRC0_0_230710T193428.idifits",
+              vis="ba160d.ms",
+              constobsid=True,
+              scanreindexgap_s=15,
+              specframe='GEO')
+fringefit(vis="ba160d.ms", 
+          caltable="ba160d.sbd", 
+          field="13",
+          scan="101", 
+          solint="inf", 
+          zerorates=True, 
+          refant="PT",
+          minsnr=10,
+          parang=True
+          )
+fringefit(vis="ba160d.ms",
+          caltable="ba160d.mbd",
+          solint="50s",
+          combine="spw",
+          field='1,2,3,4,5,6,7,8,9,10,11,14,15,16,17,19,20,21,22,23,24,25,26,27,18,19,30,31',
+          zerorates=False,
+          refant="PT,FD,OV,NL,HN,MK",
+          minsnr=10,
+          parang=True
+          )
+clearcal(vis="ba160d.ms")
+applycal(vis="ba160d.ms",
+         gaintable=["ba160d.sbd"],
+         interp=["nearest"],
+         parang=True
+         )
+split(vis="ba160d.ms",
+      outputvis="ba160d.split.ms",
+      scan=233,
+      antenna="LA&OV;PT&OV;PT&LA",
+      width="1",
+      datacolumn="corrected",
+      keepflags=False,
+     )
+"""
+
 
 if __name__ == "__main__":
     unittest.main()
