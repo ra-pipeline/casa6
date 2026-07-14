@@ -1,5 +1,5 @@
 #########################################################################
-# test_task_fringefit.py
+# test_task_zenithdelaycal.py
 # Copyright (C) 2018
 # Associated Universities, Inc. Washington DC, USA.
 #
@@ -13,6 +13,8 @@
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
 # License for more details.
 #
+# CASR ticket: https://open-jira.nrao.edu/browse/CASR-715
+# CAS ticket: https://open-jira.nrao.edu/browse/CAS-14763
 #
 # Based on the requirements listed in casadocs found here:
 # https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.calibration.zenithdelaycal.html
