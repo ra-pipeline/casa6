@@ -24,10 +24,12 @@ import shutil
 import unittest
 import numpy as np
 
-from casatools import ms, ctsys, table
+from casatools import ms, ctsys, table, msmetadata
 from casatasks import zenithdelaycal, applycal, rmtables
 
 tblocal = table()
+mslocal = ms()
+msmdlocal = msmetadata()
 
 datapath = ctsys.resolve("unittest/zenithdelaycal/")
 
@@ -62,7 +64,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             refant=self.refant,
         )
 
-        self.assertTrue(os.path.exists(self.caltable))
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
         tblocal.open(self.caltable)
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
@@ -77,14 +79,89 @@ class ZenithDelayCal_tests(unittest.TestCase):
         tblocal.close()
         fp_expected *= 1e9
         # Compare tables.
-        self.assertTrue(np.all(np.isclose(fp, fp_expected)))
+        self.assertTrue(
+            np.all(np.isclose(fp, fp_expected)), "FPARAM are not as expected."
+        )
         # Second order atmos term is zero.
-        self.assertTrue(np.all(fp[2, :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[2, :, :] == 0.0), "Second order atmospheric terms are not zero."
+        )
         # First and second order clock terms are zero.
-        self.assertTrue(np.all(fp[[4, 5, 7, 8], :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[[4, 5, 7, 8], :, :] == 0.0),
+            "First and second order clock terms are not zero.",
+        )
         # Clock for pol1 is the same as for pol0.
         # This might break once we solve for both pols.
-        self.assertTrue(np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]))
+        self.assertTrue(
+            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            "clock0 and clock1 are not the same.",
+        )
+
+    def test_invalid_poly_order(self):
+        """
+        Test for invalid polynomial order.
+        """
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid polynomial order."
+        ):
+            zenithdelaycal(
+                self.msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                clock_polynomial_order=3,
+            )
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid polynomial order."
+        ):
+            zenithdelaycal(
+                self.msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                atmospheric_polynomial_order=3,
+            )
+
+    def test_no_clock(self):
+        """
+        Test for solutions without clock terms.
+        """
+        zenithdelaycal(
+            self.msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            clock_polynomial_order=-1,
+        )
+
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
+        tblocal.open(self.caltable)
+        fp = tblocal.getcol("FPARAM")
+        tblocal.close()
+        fp *= 1e9
+        self.assertTrue(
+            np.all(fp[[3, 4, 5, 6, 7, 8]] == 0), "Clock terms are not zero."
+        )
+
+    def test_no_atmos(self):
+        """
+        Test for solutions without atmosphere.
+        """
+        zenithdelaycal(
+            self.msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            atmospheric_polynomial_order=-1,
+        )
+
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
+        tblocal.open(self.caltable)
+        fp = tblocal.getcol("FPARAM")
+        tblocal.close()
+        fp *= 1e9
+        self.assertTrue(np.all(fp[[0, 1, 2]] == 0), "Atmospheric terms are not zero.")
 
     def test_clock_linear(self):
         """
@@ -98,7 +175,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             clock_polynomial_order=1,
         )
 
-        self.assertTrue(os.path.exists(self.caltable))
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
         tblocal.open(self.caltable)
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
@@ -112,14 +189,22 @@ class ZenithDelayCal_tests(unittest.TestCase):
         tblocal.close()
         fp_expected *= 1e9
         # Compare tables.
-        self.assertTrue(np.all(np.isclose(fp, fp_expected)))
+        self.assertTrue(
+            np.all(np.isclose(fp, fp_expected)), "FPARAM are not as expected."
+        )
         # Second order atmos term is zero.
-        self.assertTrue(np.all(fp[2, :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[2, :, :] == 0.0), "Second order atmospheric terms are not zero."
+        )
         # Second order clock terms are zero.
-        self.assertTrue(np.all(fp[[5, 8], :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[[5, 8], :, :] == 0.0), "Second order clock terms are not zero."
+        )
         # Clock for pol1 is the same as for pol0.
-        # This might break once we solve for both pols.
-        self.assertTrue(np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]))
+        self.assertTrue(
+            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            "clock0 and clock1 are not the same.",
+        )
 
     def test_clock_quadratic(self):
         """
@@ -133,7 +218,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             clock_polynomial_order=2,
         )
 
-        self.assertTrue(os.path.exists(self.caltable))
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
         tblocal.open(self.caltable)
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
@@ -147,12 +232,18 @@ class ZenithDelayCal_tests(unittest.TestCase):
         tblocal.close()
         fp_expected *= 1e9
         # Compare tables.
-        self.assertTrue(np.all(np.isclose(fp, fp_expected)))
+        self.assertTrue(
+            np.all(np.isclose(fp, fp_expected)), "FPARAM are not as expected."
+        )
         # Second order atmos term is zero.
-        self.assertTrue(np.all(fp[2, :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[2, :, :] == 0.0), "Second order atmospheric terms are not zero."
+        )
         # Clock for pol1 is the same as for pol0.
-        # This might break once we solve for both pols.
-        self.assertTrue(np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]))
+        self.assertTrue(
+            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            "clock0 and clock1 are not the same.",
+        )
 
     def test_atmos_const(self):
         """
@@ -166,7 +257,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             atmospheric_polynomial_order=0,
         )
 
-        self.assertTrue(os.path.exists(self.caltable))
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
         tblocal.open(self.caltable)
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
@@ -180,14 +271,50 @@ class ZenithDelayCal_tests(unittest.TestCase):
         tblocal.close()
         fp_expected *= 1e9
         # Compare tables.
-        self.assertTrue(np.all(np.isclose(fp, fp_expected)))
+        self.assertTrue(
+            np.all(np.isclose(fp, fp_expected)), "FPARAM are not as expected."
+        )
         # First and second order atmos terms are zero.
-        self.assertTrue(np.all(fp[[1, 2], :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[[1, 2], :, :] == 0.0),
+            "First and second order atmospheric terms are not zero.",
+        )
         # First and second order clock terms are zero.
-        self.assertTrue(np.all(fp[[4, 5, 7, 8], :, :] == 0.0))
+        self.assertTrue(
+            np.all(fp[[4, 5, 7, 8], :, :] == 0.0),
+            "First and second order clock terms are not zero.",
+        )
         # Clock for pol1 is the same as for pol0.
-        # This might break once we solve for both pols.
-        self.assertTrue(np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]))
+        self.assertTrue(
+            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            "clock0 and clock1 are not the same.",
+        )
+
+    def test_per_pol_clock(self):
+        """
+        Per polarization clock solution.
+        """
+        r = zenithdelaycal(
+            self.msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            clock_polynomial_order=2,
+            per_pol_clock=True,
+        )
+
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
+        tblocal.open(self.caltable)
+        fp = tblocal.getcol("FPARAM")
+        tblocal.close()
+        fp *= 1e9
+        # Clock for pol1 is not the same as for pol0, except for the reference antenna.
+        i = r[0][f"ant_{self.refant}"]["index"]
+        a = [j for j in range(3) if j != i]
+        self.assertTrue(
+            np.all(fp[[3, 4, 5], 0, :][:, a] != fp[[6, 7, 8], 0, :][:, a]),
+            "clock0 and clock1 are not the same.",
+        )
 
     def test_plot_files(self):
         """
@@ -201,7 +328,10 @@ class ZenithDelayCal_tests(unittest.TestCase):
             plot_delay_solution=True,
         )
 
-        self.assertTrue(os.path.exists("zenithdelaycal_delay_plot_ant_PT.png"))
+        self.assertTrue(
+            os.path.exists("zenithdelaycal_delay_plot_ant_PT.png"),
+            "Plots were not writen.",
+        )
 
         # Cleanup.
         for filename in os.listdir("."):
@@ -221,15 +351,27 @@ class ZenithDelayCal_tests(unittest.TestCase):
             antenna="0," + self.refant,
         )
 
-        self.assertTrue(os.path.exists(self.caltable))
+        self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
         tblocal.open(self.caltable)
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
-        self.assertEqual(fp.shape, (9, 1, 2))
+        self.assertEqual(fp.shape, (9, 1, 2), "FPARAM shape is not as expected.")
+
+        # Using an antenna not in the MS raises an exception.
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid antenna selection."
+        ):
+            zenithdelaycal(
+                self.msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                antenna="12," + self.refant,
+            )
 
     def test_airmass_model(self):
         """
-        Check that airmass model is applied.
+        Tests for airmass model.
         """
         zenithdelaycal(
             self.msfile,
@@ -259,11 +401,22 @@ class ZenithDelayCal_tests(unittest.TestCase):
         self.assertTrue(np.all(fp[2, 0, :] == 0.0))
         self.assertTrue(am == "secant cubed", "Airmass model is not secant cubed")
 
-    def test_field_selection(self):
+        # Using an unrecognized airmass model raises an exception.
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid atmospheric_delay_model"
+        ):
+            zenithdelaycal(
+                self.msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                atmospheric_delay_model="secant tripled",
+            )
 
-        # vhd = vishead(self.msfile, mode="list", listitems="field")
-        # The above returns all fields in the original MS...
-        # fields = ",".join(vhd["field"][0][1:-2])
+    def test_field_selection(self):
+        """
+        Tests for field selection argument.
+        """
         field = "J2253+16"
         zenithdelaycal(
             self.msfile,
@@ -272,6 +425,18 @@ class ZenithDelayCal_tests(unittest.TestCase):
             refant=self.refant,
             field=field,
         )
+
+        # Using a non-existing field raises an exception.
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid field."
+        ):
+            zenithdelaycal(
+                self.msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                field="definitely not here",
+            )
 
 
 class ZenithDelayCal_applycal_tests(unittest.TestCase):
@@ -291,9 +456,10 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
             os.path.join(datapath, f"zenithdelaycal_reference/{self.caltable}"),
             self.caltable,
         )
+        shutil.copytree(os.path.join(datapath, self.mbdtable), self.mbdtable)
 
     def tearDown(self):
-        rmtables([self.msfile, self.caltable])
+        rmtables([self.msfile, self.caltable, self.mbdtable])
 
     def test_applycal_zenithdelaycal(self):
 
@@ -330,6 +496,97 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
         # Test for an absolute value of the delay.
         self.assertTrue(
             abs(pfit_cor[0]) < 2e-2, "Corrected delay is greater than 2e-2 deg."
+        )
+        # Orthogonal polarizations had the same solution applied.
+        mslocal.open(self.msfile)
+        mslocal.selectinit(datadescid=0)
+        ms_data = mslocal.getdata(["phase", "corrected_phase"])
+        mslocal.close()
+        data_diff = np.unwrap(ms_data["phase"][0, :, :] - ms_data["phase"][-1, :, :])
+        corr_diff = np.unwrap(
+            ms_data["corrected_phase"][0, :, :] - ms_data["corrected_phase"][-1, :, :]
+        )
+        self.assertTrue(
+            np.all(np.isclose(data_diff, corr_diff, atol=1e-5)),
+            "Orthogonal polarizations had different phase solutions applied.",
+        )
+
+    def test_applycal_zenithdelaycal_per_pol(self):
+        """
+        Test that orthogonal polarizations get different phase corrections applied
+        whe using `per_pol_clock=True` in `zenithdelaycal`.
+        """
+        zenithdelaycal(
+            self.msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            per_pol_clock=True,
+        )
+        applycal(self.msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
+
+        mslocal.open(self.msfile)
+        mslocal.selectinit(datadescid=0)
+        ms_data = mslocal.getdata(["phase", "corrected_phase"])
+        mslocal.close()
+        # Check that the difference between orthogonal polarizations is not the same in
+        # phase and corrected phase.
+        data_diff = ms_data["phase"][0, :, :] - ms_data["phase"][-1, :, :]
+        corr_diff = (
+            ms_data["corrected_phase"][0, :, :] - ms_data["corrected_phase"][-1, :, :]
+        )
+        self.assertTrue(np.all(~np.isclose(data_diff, corr_diff, atol=1e-5)))
+        # Check that the phase is flatter.
+        # Will fit a straight line to the phase as a function of channel,
+        # and compare its slope between phase and corrected_phase.
+        msmdlocal.open(self.msfile)
+        nspw = msmdlocal.nspw(includewvr=False)
+        nchn = msmdlocal.nchan(
+            0
+        )  # Assume all spectral windows the same number of channels.
+        msmdlocal.close()
+        x = np.arange(nspw * (nchn - 4))
+        # Ignore edge channels.
+        s = slice(2, -2)
+        data_phase = np.zeros((2, nspw, nchn), dtype=complex)
+        corr_phase = np.zeros((2, nspw, nchn), dtype=complex)
+        mslocal.open(self.msfile)
+        for i in range(nspw):
+            mslocal.selectinit(datadescid=i)
+            ms_data = mslocal.getdata(["phase", "corrected_phase"])
+            data_phase[0, i, :] = ms_data["phase"][0, :, 0]  # First time and pol.
+            corr_phase[0, i, :] = ms_data["corrected_phase"][0, :, 0]
+            data_phase[1, i, :] = ms_data["phase"][
+                -1, :, 0
+            ]  # First time and second pol.
+            corr_phase[1, i, :] = ms_data["corrected_phase"][-1, :, 0]
+            mslocal.selectinit(reset=True)
+        mslocal.close()
+        print(x[s].shape, data_phase[0, :, :].flatten()[s].shape)
+        pfit_data = np.polyfit(x, data_phase[0, :, s].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[0, :, s].flatten(), 1)
+        # Corrected delay is less than in data.
+        self.assertTrue(
+            abs(pfit_corr[0]) < abs(pfit_data[0]),
+            "Corrected delay is larger than raw for the first polarization.",
+        )
+        # Test for an absolute value of the delay.
+        self.assertTrue(
+            abs(pfit_corr[0]) < 2e-2,
+            "Corrected delay is greater than 2e-2 deg for the first polarization.",
+        )
+        # Same for the second polarization.
+        pfit_data = np.polyfit(x, data_phase[1, :, s].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[1, :, s].flatten(), 1)
+        # Corrected delay is less than in data.
+        self.assertTrue(
+            abs(pfit_corr[0]) < abs(pfit_data[0]),
+            "Corrected delay is larger than raw for the second polarization.",
+        )
+        # Test for an absolute value of the delay.
+        self.assertTrue(
+            abs(pfit_corr[0]) < 2e-2,
+            "Corrected delay is greater than 2e-2 deg for the second polarization.",
         )
 
 
