@@ -128,7 +128,7 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
   itsStopAtLargeScaleNegative(false),
   itsStopPointMode(-1),
   itsDidStopPointMode(false),
-  itsdimensionsareeven(true),
+  itsDimensionsAreEven(true),
   itsJustStarting(true),
   noClean_p(false)
 {
@@ -324,7 +324,8 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
                          Bool /*showProgress*/)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
-  itsdimensionsareeven = (model.shape()(0) == 2*(model.shape()(0)/2));
+  itsDimensionsAreEven = (model.shape()(0) == 2*(model.shape()(0)/2));
+  AlwaysAssert( itsDimensionsAreEven == (model.shape()(1) == 2*(model.shape()(1)/2)), AipsError );
   LogIO os(LogOrigin("MatrixCleaner", "clean()", WHERE));
 
   Float tmpMaximumResidual=0.0;
@@ -678,7 +679,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
     
-    if (itsdimensionsareeven == false){
+    if (itsDimensionsAreEven == false){
 		blc = positionOptimum-support/2+1;
 	    trc = positionOptimum+support/2-1;
 	    LCBox::verify(blc, trc, inc, model.shape());
@@ -1305,7 +1306,7 @@ Bool MatrixCleaner::makeScaleMasks()
     fft.fft0(newResidual, modelFT, false);
     fft.flip(newResidual, false, false);
     
-    if (itsdimensionsareeven == false){
+    if (itsDimensionsAreEven == false){
 	  IPosition support(model.shape());
 	  IPosition nullnull(2,0);
       Matrix<Float> shift(psfShape_p);
