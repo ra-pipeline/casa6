@@ -82,6 +82,7 @@ def _parse_and_build_input_dict(user_input_dict: dict):
         "first_time": first_time,
         "last_time": last_time,
         "plot_delay_solution": user_input_dict["plot_delay_solution"],
+        "per_pol_clk": user_input_dict["per_pol_clock"],
         "to_parse": {
             "refant": user_input_dict["refant"],
             "antenna": user_input_dict["antenna"],
@@ -777,10 +778,10 @@ def _build_caltable(input_dict: dict, data_dict: dict, result_dict: dict):
         this_fparam = np.hstack(
             (
                 result_dict[ant_key]["atmos_poly"],
-                result_dict[ant_key]["clock_poly"],
-                result_dict[ant_key]["clock_poly"],
+                result_dict[ant_key]["clock0_poly"],
+                result_dict[ant_key]["clock1_poly"],
             )
-        )  # Duplicate clock solutions for now.
+        )
         fparam[:, 0, i] = this_fparam
         antennas[i] = ant_id
 
@@ -881,6 +882,7 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
     :param data_dict: Dictionary with data
     :return: `data_dict` updated with the matrix and vector
     """
+    per_pol_clk = input_dict["per_pol_clk"]
     clk_poly_order = input_dict["clk_poly_order"]
     atm_poly_order = input_dict["atm_poly_order"]
     elevation_model = input_dict["elevation_model"]
@@ -906,12 +908,15 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
     # atm_0_a1 (atm_1_a1*t (atm_2_a1*t2)) ... atm_0_an (atm_1_an*t (atm_2_an*t2))
     # And then:
     # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
+    # Finally, the terms for the second clock, if solving for two clock terms.
     # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
     dispersion_fit = False
     if dispersion_fit:
         raise RuntimeError("Not yet implemented")
     else:
-        line_len = (atm_poly_order + 1) * n_ant + (clk_poly_order + 1) * (n_ant - 1)
+        line_len = (atm_poly_order + 1) * n_ant + (clk_poly_order + 1) * (n_ant - 1) * (
+            2 - int(not per_pol_clk)
+        )
         line_builder = _fill_system_line_no_dispersion
     i_user_refant = ant_dict[user_refant_id]["index"]
 
@@ -950,9 +955,23 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
                                     line_len,
                                     time,
                                     ant_atm_f_idx,
-                                    ant_clk_f_idx,
+                                    (
+                                        None
+                                        if ant_clk_f_idx is None
+                                        else ant_clk_f_idx
+                                        + ((n_ant - 1) * (clk_poly_order + 1))
+                                        * i_pol
+                                        * int(per_pol_clk)
+                                    ),
                                     refant_atm_f_idx,
-                                    refant_clk_f_idx,
+                                    (
+                                        None
+                                        if refant_clk_f_idx is None
+                                        else refant_clk_f_idx
+                                        + ((n_ant - 1) * (clk_poly_order + 1))
+                                        * i_pol
+                                        * int(per_pol_clk)
+                                    ),
                                     atm_poly_order,
                                     clk_poly_order,
                                     ant_el_fac,
@@ -988,7 +1007,8 @@ def _compute_phase_at_ref_time(
     data_dict: dict,
     i_ant: int,
     atm_poly: np.ndarray,
-    clk_poly: np.ndarray,
+    clk0_poly: np.ndarray,
+    clk1_poly: np.ndarray,
     dsp_poly: np.ndarray,
 ):
     """
@@ -997,13 +1017,14 @@ def _compute_phase_at_ref_time(
     :param data_dict: Dictionary with data
     :param i_ant: Antenna index
     :param atm_poly: Coefficients describing the time evolution of the atmospheric zenith delay
-    :param clk_poly: Coefficients describing the time evolution of the clock
+    :param clk0_poly: Coefficients describing the time evolution of the clock for polarization 0
+    :param clk1_poly: Coefficients describing the time evolution of the clock for polarization 1
     :param dsp_poly: Coefficients describing the time evolution of the dispersive delay
     :return: Phase at reference time in radians and wrapped
     """
     twopi = 2 * np.pi
     elevation_model = input_dict["elevation_model"]
-
+    all_clk_poly = {0: clk0_poly, 1: clk1_poly}
     spw_info = data_dict["spw_info"]
     selected_spws = spw_info["selected_spw_ids"]
     ant_el = data_dict["antenna_elevations"]
@@ -1020,6 +1041,7 @@ def _compute_phase_at_ref_time(
         # VVV when units are clear this factor should be corrected.
         dsp_fac = 1.0
         for i_pol in range(n_pol):
+            clk_poly = all_clk_poly[i_pol]
             if ant_phase_flags[i_reftime, i_spw, i_pol]:
                 # phase at reftime is flagged
                 i_time = None
@@ -1069,6 +1091,7 @@ def _fit_delays_using_np_linalg(
     residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
     clk_poly_order = input_dict["clk_poly_order"]
     atm_poly_order = input_dict["atm_poly_order"]
+    per_pol_clk = input_dict["per_pol_clk"]
 
     result_dict = {
         "residuals_rms": residual_rms,
@@ -1080,7 +1103,8 @@ def _fit_delays_using_np_linalg(
         ant_info = ant_dict[ant_id]
         i_ant = ant_info["index"]
         atm_poly = np.zeros(max_poly_order + 1)
-        clk_poly = np.zeros(max_poly_order + 1)
+        clk0_poly = np.zeros(max_poly_order + 1)
+        clk1_poly = np.zeros(max_poly_order + 1)
         dsp_poly = np.zeros(max_poly_order + 1)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
             i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
@@ -1089,19 +1113,26 @@ def _fit_delays_using_np_linalg(
             ant_atm_f_idx : ant_atm_f_idx + atm_poly_order + 1
         ]
         if ant_clk_f_idx is not None:
-            clk_poly[: clk_poly_order + 1] = system_coeffs[
+            clk0_poly[: clk_poly_order + 1] = system_coeffs[
                 ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
+            ]
+            clk1_off = 0
+            if per_pol_clk:
+                clk1_off = (n_ant - 1) * (clk_poly_order + 1)
+            clk1_poly[: clk_poly_order + 1] = system_coeffs[
+                ant_clk_f_idx + clk1_off : ant_clk_f_idx + clk1_off + clk_poly_order + 1
             ]
 
         phase_at_ref_time = _compute_phase_at_ref_time(
-            input_dict, data_dict, i_ant, atm_poly, clk_poly, dsp_poly
+            input_dict, data_dict, i_ant, atm_poly, clk0_poly, clk1_poly, dsp_poly
         )
         ant_key = f"ant_{ant_info['name']}"
         result_dict[ant_key] = {
             "id": ant_id,
             "name": ant_info["name"],
             "atmos_poly": atm_poly,
-            "clock_poly": clk_poly,
+            "clock0_poly": clk0_poly,
+            "clock1_poly": clk1_poly,
             "dispe_poly": dsp_poly,
             "index": i_ant,
             "phase": phase_at_ref_time,
@@ -1361,6 +1392,7 @@ def zenithdelaycal(
     dispersive_polynomial_order: int,
     atmospheric_delay_model: str,
     plot_delay_solution: bool,
+    per_pol_clock: bool,
 ):
     """
     Atmospheric zenith delay and clock separation
@@ -1379,6 +1411,7 @@ def zenithdelaycal(
     :param dispersive_polynomial_order: Degree of the polynomial used to describe the time dependency of the dispersive delay (not implemented)
     :param atmospheric_delay_model: Model used to evaluate the airmass
     :param plot_delay_solution: Generate delay solution plots. The plots are saved to disk
+    :param per_clock_pol: Compute a clock delay for each polarization
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
     """

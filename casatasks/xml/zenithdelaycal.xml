@@ -104,6 +104,13 @@
 		</description>
                 <value>False</value>
             </param>
+            <param type="bool" name="per_pol_clock" mustexist="false">
+                <shortdescription>Plot delay solutions</shortdescription>
+    <description>
+    Derive a clock solution for each polarization. If set to False, a single solution will be derived for both clocks, using the delays for the polarizations specified by `polarization`
+    </description>
+                <value>False</value>
+            </param>
         </input>
     </task>
 </casaxml>
