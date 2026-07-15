@@ -461,6 +461,10 @@ namespace sdmbin {
      */
     std::vector<asdm::Tag>       getCrossDataDescriptionId();
 
+      // to be used during debugging / learning how this works, removes when done
+      // show the contents of the internal values to std::cout
+      void show(std::string prefix);
+
 
   protected:
     std::vector<asdm::Tag>                 v_dataDescriptionIdArray_;//!< the input array of dataDescription identifiers
@@ -491,7 +495,21 @@ namespace sdmbin {
     std::vector<unsigned long>       v_numAutoData_;           //!< Number of auto-correlations per antenna (size numDataDesc_) 
     std::vector<unsigned long>       v_numCrossData_;          //!< Number of cross-correlations per antenna pair (size numDataDesc_) 
     std::vector<unsigned long>       v_autoSize_;              //!< Size, in nb PDT values, for every dataDesc (size numDataDesc_) 
-    std::vector<unsigned long>       v_crossSize_;             //!< Size, in nb PDT values, for every dataDesc (size numDataDesc_) 
+    std::vector<unsigned long>       v_crossSize_;             //!< Size, in nb PDT values, for every dataDesc (size numDataDesc_)
+
+      // sizes to use for indexing into actualDurations and actualTimes, if present
+      // note that the the two *Act*_ members are relevant for just the ANT portion of the BAL ANT axis.
+      // To use them the total size of the BAL portion must be added.
+      // this assumes that the actualDurations and actualTimes fields have the equivalent
+      // axes to the auto and data fields except for the exclusion of the SPP axis.
+      unsigned long sumActAutoSize_;
+      unsigned long sumActCrossSize_;
+      std::vector<unsigned long> v_cumulActAutoSize_;
+      std::vector<unsigned long> v_cumulActCrossSize_;
+      std::vector<unsigned long> v_numActAutoData_;
+      std::vector<unsigned long> v_numActCrossData_;
+      std::vector<unsigned long> v_actAutoSize_;
+      std::vector<unsigned long> v_actCrossSize_;
 
 
     std::vector<asdm::Tag>                 v_crossDataDescriptionId_;//!< Vector of dataDecsritionId for the cross-correlations (size numDataDesc_)

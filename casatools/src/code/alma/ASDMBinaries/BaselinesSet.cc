@@ -47,10 +47,12 @@ BaselinesSet::BaselinesSet( vector<Tag>               v_antennaIdArray,
   if(coutest)cout << "numBaselines_=" << numBaselines_ << endl;
   numEffBaselines_  = (numEffAntennas_*(numEffAntennas_-1))/2;    // number of effective cross-correlation baselines
   if(coutest)cout << "numEffBaselines_=" << numEffBaselines_ << endl;
+
+  actBalSize_ = sumActCrossSize_ * numBaselines_ * numFeeds_;
+  if (coutest) cout << "actBalSize =" << actBalSize_ << endl;
 }
 
 BaselinesSet::BaselinesSet(const BaselinesSet & a) : DataDescriptionsSet(a) {
-  cout << "Copy constructor BaselinesSet" << endl;
 
   // attributes inherited from the class SwitchCyclesList:
   m_bn_v_scId_              = a.m_bn_v_scId_;
@@ -106,6 +108,7 @@ BaselinesSet::BaselinesSet(const BaselinesSet & a) : DataDescriptionsSet(a) {
   numBaselines_             = a.numBaselines_;
   numEffBaselines_          = a.numEffBaselines_;
   v_effAntennaIdArray_      = a.v_effAntennaIdArray_;
+  actBalSize_               = a.actBalSize_;
 }
 
 BaselinesSet::~BaselinesSet(){}
@@ -266,8 +269,10 @@ unsigned int BaselinesSet::feedIndex(Tag antId, int feedId) {
    // nBaselines in general will reflect what has been actually scheduled in antenna resource to do the
    // observations. 
    if(effective && e_dc[FLAGS]==false){
-     if(es_an[ANT])nAntennas = numEffAntennas_;; if(e_dc[CROSS_DATA])nAntennas =0;
-     if(es_an[BAL])nBaselines= numEffBaselines_; if(e_dc[AUTO_DATA]) nBaselines=0;
+     if(es_an[ANT])nAntennas = numEffAntennas_;
+     if(e_dc[CROSS_DATA])nAntennas =0;
+     if(es_an[BAL])nBaselines= numEffBaselines_;
+     if(e_dc[AUTO_DATA]) nBaselines=0;
    }
 
    map<BasebandName,vector<DataDescParams> >::iterator 
@@ -368,6 +373,15 @@ unsigned int BaselinesSet::transferId(unsigned int na, unsigned int ndd, unsigne
   return transferId(na,nfe,ndd,nbin);
 }
 
+unsigned int BaselinesSet::actAntTransferId(unsigned int na, unsigned int ndd, unsigned int nbin){
+  unsigned int nfe=0;
+  return actAntTransferId(na,nfe,ndd,nbin);
+}
+
+unsigned int BaselinesSet::getActBalSize() {
+    return actBalSize_;
+}
+
 unsigned int BaselinesSet::transferId(unsigned int na, unsigned int nfe, unsigned int ndd, unsigned int nbin){
   unsigned int v_cumulAutoSize_ndd=0; 
   if(v_cumulAutoSize_.size()!=0)v_cumulAutoSize_ndd=v_cumulAutoSize_[ndd];
@@ -380,9 +394,34 @@ unsigned int BaselinesSet::transferId(unsigned int na, unsigned int nfe, unsigne
     nbin*(v_autoSize_ndd/numBin(ndd));                              // /antenna/feed/datadesc/bin
 }
 
+unsigned int BaselinesSet::actAntTransferId(unsigned int na, unsigned int nfe, unsigned int ndd, unsigned int nbin){
+  unsigned int v_cumulActAutoSize_ndd=0; 
+  if(v_cumulActAutoSize_.size()!=0)v_cumulActAutoSize_ndd=v_cumulActAutoSize_[ndd];
+  unsigned int v_actAutoSize_ndd=0;
+  if(v_actAutoSize_.size()!=0)v_actAutoSize_ndd=v_actAutoSize_[ndd];
+  return 
+    na*numFeeds_*sumActAutoSize_ +                                     // /antenna
+    nfe*sumActAutoSize_ +                                              // /antenna/feed
+    v_cumulActAutoSize_ndd +                                           // /antenna/feed/datadesc
+    nbin*(v_actAutoSize_ndd/numBin(ndd));                              // /antenna/feed/datadesc/bin
+}
 
 
 unsigned int BaselinesSet::transferId(unsigned int na1, unsigned int na2, unsigned int ndd, unsigned int nbin, unsigned int napc){
   unsigned int nfe=0;
   return transferId(na1,na2, nfe, ndd, nbin, napc);
+}
+
+unsigned int BaselinesSet::actBalTransferId(unsigned int na1, unsigned int na2, unsigned int ndd, unsigned int nbin){
+  unsigned int nfe=0;
+  return actBalTransferId(na1,na2, nfe, ndd, nbin);
+}
+
+void BaselinesSet::show(std::string prefix) {
+    DataDescriptionsSet::show(prefix);
+    cout << prefix << "BaselinesSet internal values ..." << endl;
+    cout << prefix << "   numFeeds_ " << numFeeds_ << endl;
+    cout << prefix << "   numAntennas_ " << numAntennas_ << endl;
+    cout << prefix << "   numEffAntennas_ " << numEffAntennas_ << endl;
+    cout << prefix << "   numEffBaselines_ " << numEffBaselines_ << endl;
 }
