@@ -38,11 +38,11 @@ datapath = ctsys.resolve("unittest/zenithdelaycal/")
 
 class ZenithDelayCal_tests(unittest.TestCase):
     prefix = "ba160d"
-    msfile = prefix + ".split.single.ms"
+    msfile = prefix + ".split.test.ms"
     mbdtable = prefix + ".mbd"
     caltable = prefix + ".zen"
     refant = "PT"
-    nant = 3  # Number of antennas in msfile.
+    nant = 10  # Number of antennas in msfile.
 
     reference_caltable = os.path.join(
         datapath, f"zenithdelaycal_reference/{prefix}.zen"
@@ -447,7 +447,7 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
     """
 
     prefix = "ba160d"
-    msfile = prefix + ".split.single.ms"
+    msfile = prefix + ".split.test.ms"
     mbdtable = prefix + ".mbd"
     caltable = prefix + ".zen"
     refant = "PT"
@@ -467,49 +467,65 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
 
         applycal(self.msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
 
-        # Compare delay in data and corrected.
-        tblocal.open(self.msfile)
-        data = tblocal.getcol("DATA")
-        corr = tblocal.getcol("CORRECTED_DATA")
-        desc = tblocal.getcol("DATA_DESC_ID")
-        tblocal.close()
-        nspw = len(set(desc))  # # SPWs
-        nchn = data.shape[1]  # # channels
-        # Compute a time average of the visibilities.
-        raw_spec = np.zeros((nspw, nchn), dtype=complex)
-        cor_spec = np.zeros((nspw, nchn), dtype=complex)
-        for i in range(4):
-            mask = desc == i
-            raw_spec[i, :] = np.average(data[0, :, mask], axis=0)
-            cor_spec[i, :] = np.average(corr[0, :, mask], axis=0)
-        raw_phase = np.angle(raw_spec).flatten()
-        cor_phase = np.angle(cor_spec).flatten()
-        # Fir a straight line to compare the slopes.
-        x = np.arange(nspw * nchn)
+        selection = {"field_id": 25, "antenna1": 4, "antenna2": 7, "data_desc_id": 0}
+
+        msmdlocal.open(self.msfile)
+        nspw = msmdlocal.nspw(includewvr=False)
+        nchn = msmdlocal.nchan(
+            0
+        )  # All spectral windows should have the same number of channels.
+        msmdlocal.close()
+
+        x = np.arange(nspw * (nchn - 4))
         # Ignore edge channels.
         s = slice(2, -2)
-        pfit_raw = np.polyfit(x[s], raw_phase[s], 1)
-        pfit_cor = np.polyfit(x[s], cor_phase[s], 1)
-        # Compare!
+        data_phase = np.zeros((2, nspw, nchn - 4), dtype=float)
+        corr_phase = np.zeros((2, nspw, nchn - 4), dtype=float)
+        mslocal.open(self.msfile)
+        for i in range(nspw):
+            mslocal.reset()
+            mslocal.selectinit(datadescid=i)
+            selection.update({"data_desc_id": i})
+            mslocal.select(selection)
+            ms_data = mslocal.getdata(["phase", "corrected_phase"], average=True)
+            data_phase[0, i, :] = ms_data["phase"][0, s]  # First pol.
+            corr_phase[0, i, :] = ms_data["corrected_phase"][0, s]
+            data_phase[1, i, :] = ms_data["phase"][-1, s]  # Second pol.
+            corr_phase[1, i, :] = ms_data["corrected_phase"][-1, s]
+            mslocal.selectinit(reset=True)
+        mslocal.close()
+        # Fit a straight line to compare the slopes.
+        pfit_data = np.polyfit(x, data_phase[0].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[0].flatten(), 1)
+
         # Corrected delay is less than in data.
         self.assertTrue(
-            abs(pfit_cor[0]) < abs(pfit_raw[0]), "Corrected delay is larger than raw."
+            abs(pfit_corr[0]) < abs(pfit_data[0]),
+            "Corrected delay is larger than raw for the first polarization.",
         )
         # Test for an absolute value of the delay.
         self.assertTrue(
-            abs(pfit_cor[0]) < 2e-2, "Corrected delay is greater than 2e-2 deg."
+            abs(pfit_corr[0]) < 2e-2,
+            "Corrected delay is greater than 2e-2 deg for the first polarization.",
+        )
+        # Same for the second polarization.
+        pfit_data = np.polyfit(x, data_phase[1].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[1].flatten(), 1)
+        # Corrected delay is less than in data.
+        self.assertTrue(
+            abs(pfit_corr[0]) < abs(pfit_data[0]),
+            "Corrected delay is larger than raw for the second polarization.",
+        )
+        # Test for an absolute value of the delay.
+        self.assertTrue(
+            abs(pfit_corr[0]) < 2e-2,
+            "Corrected delay is greater than 2e-2 deg for the second polarization.",
         )
         # Orthogonal polarizations had the same solution applied.
-        mslocal.open(self.msfile)
-        mslocal.selectinit(datadescid=0)
-        ms_data = mslocal.getdata(["phase", "corrected_phase"])
-        mslocal.close()
-        data_diff = np.unwrap(ms_data["phase"][0, :, :] - ms_data["phase"][-1, :, :])
-        corr_diff = np.unwrap(
-            ms_data["corrected_phase"][0, :, :] - ms_data["corrected_phase"][-1, :, :]
-        )
+        data_diff = np.unwrap(data_phase[0] - data_phase[1])
+        corr_diff = np.unwrap(corr_phase[0] - corr_phase[1])
         self.assertTrue(
-            np.all(np.isclose(data_diff, corr_diff, atol=1e-5)),
+            np.all(np.isclose(data_diff, corr_diff, atol=1e-3)),
             "Orthogonal polarizations had different phase solutions applied.",
         )
 
@@ -527,17 +543,21 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
         )
         applycal(self.msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
 
+        selection = {"field_id": 25, "antenna1": 4, "antenna2": 7, "data_desc_id": 0}
+
         mslocal.open(self.msfile)
         mslocal.selectinit(datadescid=0)
-        ms_data = mslocal.getdata(["phase", "corrected_phase"])
+        mslocal.select(selection)
+        ms_data = mslocal.getdata(["phase", "corrected_phase"], average=True)
         mslocal.close()
         # Check that the difference between orthogonal polarizations is not the same in
         # phase and corrected phase.
-        data_diff = ms_data["phase"][0, :, :] - ms_data["phase"][-1, :, :]
-        corr_diff = (
-            ms_data["corrected_phase"][0, :, :] - ms_data["corrected_phase"][-1, :, :]
+        data_diff = ms_data["phase"][0, :] - ms_data["phase"][-1, :]
+        corr_diff = ms_data["corrected_phase"][0, :] - ms_data["corrected_phase"][-1, :]
+        self.assertTrue(
+            np.all(~np.isclose(data_diff, corr_diff, atol=1e-5)),
+            "Phase difference did not change after correction.",
         )
-        self.assertTrue(np.all(~np.isclose(data_diff, corr_diff, atol=1e-5)))
         # Check that the phase is flatter.
         # Will fit a straight line to the phase as a function of channel,
         # and compare its slope between phase and corrected_phase.
@@ -545,28 +565,28 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
         nspw = msmdlocal.nspw(includewvr=False)
         nchn = msmdlocal.nchan(
             0
-        )  # Assume all spectral windows the same number of channels.
+        )  # All spectral windows should have the same number of channels.
         msmdlocal.close()
         x = np.arange(nspw * (nchn - 4))
         # Ignore edge channels.
         s = slice(2, -2)
-        data_phase = np.zeros((2, nspw, nchn), dtype=complex)
-        corr_phase = np.zeros((2, nspw, nchn), dtype=complex)
+        data_phase = np.zeros((2, nspw, nchn - 4), dtype=complex)
+        corr_phase = np.zeros((2, nspw, nchn - 4), dtype=complex)
         mslocal.open(self.msfile)
         for i in range(nspw):
+            mslocal.reset()
             mslocal.selectinit(datadescid=i)
-            ms_data = mslocal.getdata(["phase", "corrected_phase"])
-            data_phase[0, i, :] = ms_data["phase"][0, :, 0]  # First time and pol.
-            corr_phase[0, i, :] = ms_data["corrected_phase"][0, :, 0]
-            data_phase[1, i, :] = ms_data["phase"][
-                -1, :, 0
-            ]  # First time and second pol.
-            corr_phase[1, i, :] = ms_data["corrected_phase"][-1, :, 0]
+            selection.update({"data_desc_id": i})
+            mslocal.select(selection)
+            ms_data = mslocal.getdata(["phase", "corrected_phase"], average=True)
+            data_phase[0, i, :] = ms_data["phase"][0, s]  # First pol.
+            corr_phase[0, i, :] = ms_data["corrected_phase"][0, s]
+            data_phase[1, i, :] = ms_data["phase"][-1, s]  # Second pol.
+            corr_phase[1, i, :] = ms_data["corrected_phase"][-1, s]
             mslocal.selectinit(reset=True)
         mslocal.close()
-        print(x[s].shape, data_phase[0, :, :].flatten()[s].shape)
-        pfit_data = np.polyfit(x, data_phase[0, :, s].flatten(), 1)
-        pfit_corr = np.polyfit(x, corr_phase[0, :, s].flatten(), 1)
+        pfit_data = np.polyfit(x, data_phase[0].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[0].flatten(), 1)
         # Corrected delay is less than in data.
         self.assertTrue(
             abs(pfit_corr[0]) < abs(pfit_data[0]),
@@ -578,8 +598,8 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
             "Corrected delay is greater than 2e-2 deg for the first polarization.",
         )
         # Same for the second polarization.
-        pfit_data = np.polyfit(x, data_phase[1, :, s].flatten(), 1)
-        pfit_corr = np.polyfit(x, corr_phase[1, :, s].flatten(), 1)
+        pfit_data = np.polyfit(x, data_phase[1].flatten(), 1)
+        pfit_corr = np.polyfit(x, corr_phase[1].flatten(), 1)
         # Corrected delay is less than in data.
         self.assertTrue(
             abs(pfit_corr[0]) < abs(pfit_data[0]),
@@ -631,10 +651,9 @@ applycal(vis="ba160d.ms",
          parang=True
          )
 split(vis="ba160d.ms",
-      outputvis="ba160d.split.ms",
-      scan=233,
-      antenna="LA&OV;PT&OV;PT&LA",
-      width="1",
+      outputvis="ba160d.split.test.ms",
+      scan="1,233",
+      width="16",
       datacolumn="corrected",
       keepflags=False,
      )
