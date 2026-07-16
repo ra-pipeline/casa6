@@ -1,49 +1,49 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
 
 <task category="calibration" name="getantposalma" type="function">
-  <shortdescription>Retrieve antenna positions by querying ALMA web service.</shortdescription>
+  <shortdescription>Retrieve antenna positions for an EB by querying ALMA Antenna Position web service.</shortdescription>
   <description>
-    Query an ALMA-specific web service and retrieves antenna positions. The positions
-    retrieved can faill within a specified time window, be greater than a specified
+    Query an ALMA-specific Antenna Position web service and retrieve antenna positions for an
+    EB. The positions retrieved can fall within a specified time window, be greater than a specified
     signal-to-noise level, etc. The task writes this data to a specified output file.
     This file can then be read by gaincal to apply antenna position corrections.
   </description>
   <input>
     <param name="outfile" type="path">
-      <shortdescription>Name of output file to which to write retrieved antenna positions.</shortdescription>
-      <description>Name of output file to which to write antenna positions. If a file by this name already exists, it will be silently overwritten. The written file will be in JSON format.
+      <shortdescription>Name of output file to which to write retrieved antenna positions. Required.</shortdescription>
+      <description>Name of output file to which to write antenna positions. If a file by this name already exists an exception will be thrown unless the overwrite parameter is False. The written file will be in JSON format. A non-empty value is required.
 default: none
 Example: outfile='my_alma_antenna_positions.json'
       </description>
       <value/>
     </param>
     <param name="overwrite" type="bool">
-        <shortdescription>Overwrite a file by the same name if it exists?</shortdescription>
-        <description> Overwrite a file by the same name if it exists? If False and a file
-            with the same name exists, and exception will be thrown.</description>
+        <shortdescription>When True, overwrite the outfile if it exists.</shortdescription>
+        <description> If outfile already exists and overwrite is True then that file will be overwritten. If False and a file
+            with the same name exists an exception will be thrown.</description>
         <value>False</value>
     </param>
     <param name="asdm" type="string">
-      <shortdescription>The associated ASDM UID.</shortdescription>
+      <shortdescription>The associated ASDM UID. Required.</shortdescription>
       <description>The associated ASDM UID. The ASDM is not required to be on the file system; this value is simply passed to the web service.
-                   default: ''
+                   default: ''. A non-empty string value is required.
                    Example:asdm='uid://A002/X10ac6bc/X896d'
       </description>
       <value/>
     </param>
 
     <param name="tw" type="string">
-      <shortdescription>Optional time window in which to consider baseline measurements in the database, when calculating the antenna positions.</shortdescription>
-      <description>Optional time window in which to consider baseline measurements in the database, when calculating the antenna positions. Format is of the form begin_time,end_time, where times must be specified in YYYY-MM-DDThh:mm:ss.sss format and end_time must be later than begin time. Times should be UTC.
+      <shortdescription>The time window to search the positions. By default this is 30 days before and after the observation date.</shortdescription>
+      <description>The time window in which to consider baseline measurements in the database, when calculating the antenna positions. Format is of the form 'begin_time,end_time', where times must be specified in YYYY-MM-DDThh:mm:ss.sss format and end_time must be later than begin_time. Times should be UTC. The end time must be later than the begin time. The default value when not supplied is 30 days before and after the observation date.
       Example: tw='2023-03-14T00:40:20,2023-03-20T17:58:20'
 </description>
       <value/>
     </param>
 
     <param name="snr" type="any">
-        <shortdescription>Optional signal-to-noise. Must be either &quot;default&quot; or a non-negative number.</shortdescription>
-        <description>Optional signal-to-noise. Must be either &quot;default&quot; or a non-negative number. Antenna positions which have corrections with S/N less than this value will not be retrieved nor written. If not specified, the default value used by the web service will be used, and that may change over time.
-        default: "default" (the current default value as defined by the web service will be used) 
+        <shortdescription>The signal-to-noise to filter the positions. Must be either &quot;default&quot; or a non-negative number. Default is set by the web service and is currently  5.</shortdescription>
+        <description>The signal-to-noise to filter the positions. Must be either &quot;default&quot; or a non-negative number. Antenna positions which have corrections with S/N less than this value will not be retrieved nor written. Setting this to 0 will result in all antenna positions being returned. If not specified, the default value of the web service is used. The current default value is 5 but that value may be changed at any time by the web service. See the documentation for the web service at the link in the Description for more details.
+        default: "default" (the current default value of the web service will be used, currently that value is 5)
         Example: snr=5.0
       </description>
       <value type="string">default</value>
@@ -51,23 +51,21 @@ Example: outfile='my_alma_antenna_positions.json'
     </param>
 
     <param name="search" type="string">
-      <shortdescription>Search algorithm to use.</shortdescription>
-      <description>Search algorithm to use. Supported values are &quot;both_latest&quot; and &quot;both_closest&quot;. For &quot;both_latest&quot;, the last updated position for each antenna within 30 days after the observation will be returned, taking into account snr if specified. If provided, tw will override the 30 day default value. For &quot;both_closest&quot;, the position of each antenna closest in time to the observation, within 30 days (before or after the observation) will be returned, subject to the value of snr if it is specified. If specified, the value of tw will override the default 30 days. The default algorithm to use will be &quot;both_latest&quot;.
+      <shortdescription>The search algorithm to use. Options are &quot;both_latest&quot;, &quot;both_closest&quot;, and &quot;auto&quot;.</shortdescription>
+      <description>The search algorithm to use. Supported values are &quot;both_latest&quot;, &quot;both_closest&quot;, and &quot;auto&quot;. The task passes this value to the web service, meaning that users can take advantage of new search algorithms as the web service team brings them online. The default algorithm is &quot;both_latest&quot;. In general, the search is limited in time to the specified value of tw (time window). For &quot;both_latest&quot;, the last updated position for each antenna within the specified time window or, if tw is not specified, within 30 days after the observation will be returned, taking into account snr if specified. For &quot;both_closest&quot;, the position of each antenna closest in time to the observation, within the time window or within 30 days before or after the observation if tw is not specified, will be returned, subject to the value of snr if it is specified. The exact meaning of  &quot;auto&quot; is set by the web service, see the link the Description for the current specifics. At the time this documentation was produced &quot;auto&quot; uses  &quot;both_latest&quot; for observations before Cycle 9 and  &quot;both_closest&quot; for observations from Cycle 9 onward.
       Example: search=&quot;both_closest&quot;
       </description>
       <value>both_latest</value>
     </param>
     <param name="hosts" type="stringVec">
       <shortdescription>Priority-ranked list of hosts to query.</shortdescription>
-      <description>Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
-        Example: hosts=[&quot;server1.alma.cl&quot;, &quot;server2.alma.cl&quot;]
+      <description>Priority-ranked list of hosts to query to obtain positions. Hosts are queried in the order given. The first host that responds with a valid result is used. No additional hosts are queried after a valid result is returned. Note that this is the full URL to the web service to use, not simply a hostname.
         </description>
-        <!-- WARN default is production server -->
         <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
     </param>
     <param name="firstintegration" type="bool">
-      <shortdescription>If True, exclude the calibrations with the first integration flag to find the positions in the database</shortdescription>
-      <description>If True, the first integration calibrations in the database are excluded from the analysis to estimate the antenna positions. If False, the first integration calibrations are used to estimate the antenna positions.</description>
+      <shortdescription>If True, exclude the positions with the first integration flag to find the positions in the database</shortdescription>
+      <description>If True, the first integration positions in the database are excluded from the analysis to estimate the antenna positions. If False, the first integration positions are used to estimate the antenna positions. Default value is True.</description>
       <value>True</value>
     </param>
         <param name="nretry" type="int">
