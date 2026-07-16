@@ -319,7 +319,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
             return
         super().makePB()
         pblimit = self.allnormpars['0']["pblimit"]
-        if( pblimit < 0.0 and (self.allgridpars["0"]['gridder']  in ['standard', 'wproject']) ):
+        if( pblimit < 0.0 and (self.allgridpars["0"]['gridder']  in ['standard', 'wproject', 'widefiled']) ):
            self.outer_pb_ones(pbcube)
         suffixes = ["pb"]
         for immod in range(0, self.NF):
