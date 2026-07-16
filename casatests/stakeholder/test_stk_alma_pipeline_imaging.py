@@ -107,6 +107,7 @@ from casatestutils import plotutils
 from casatools import ctsys, image
 from casatools import regionmanager as rgtool
 from casatasks import tclean, immoments
+from casatasks import casalog
 #from casaviewer import imview
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 #from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelImagerHelper
