@@ -311,7 +311,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         tblocal.close()
         fp *= 1e9
         # Clock for pol1 is not the same as for pol0, except for the reference antenna.
-        i = r[0][f"ant_{self.refant}"]["index"]
+        i = r[f"ant_{self.refant}"]["index"]
         a = [j for j in range(3) if j != i]
         self.assertTrue(
             np.all(fp[[3, 4, 5], 0, :][:, a] != fp[[6, 7, 8], 0, :][:, a]),
