@@ -889,21 +889,15 @@ class TestHelpers:
         """
         report = ""
         result = False
-        casalog.post(f'CHECK_LIST_VAL_MULTI: list1 = {list1}') 
-        casalog.post(f'CHECK_LIST_VAL_MULTI: len(list1) = {len(list1)}') 
-        casalog.post(f'CHECK_LIST_VAL_MULTI: list2 = {list2}') 
         for i in range(len(list1)):
-            casalog.post(f'i={i} list1 = {list1[i]} result before check_list_vals={result}')
             result, pstr = self.check_list_vals(
                 list1[i], list2, test + " list " + str(i), epsilon=epsilon
             )
-            casalog.post(f'for {i}: result={result}, pstr={pstr}')
             if result == True:
                 report = ""
                 break
             else:
                 report += pstr
-            casalog.post('go to next') 
         return result, report
     
     def check_dict_vals(self, exp_dict, act_dict, suffix, epsilon=0.01):

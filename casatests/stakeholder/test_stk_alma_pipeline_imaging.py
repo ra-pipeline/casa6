@@ -264,17 +264,12 @@ class test_tclean_base(unittest.TestCase):
             minvalue = statistics['min']
             all_max_locations = self.get_all_peak_locations(data_arr, maxvalue) 
             all_min_locations = self.get_all_peak_locations(data_arr, minvalue) 
-            max_str = str(statistics['max'])
-            maxpos_str = str(statistics['maxpos'])
-            allmaxpos_str = str(all_max_locations)
-            min_str = str(statistics['min'])
-            minpos_str = str(statistics['minpos'])
-            allminpos_str = str(all_min_locations)
-            casalog.post(f'=== Debug:  stats on {image} ===')
-            casalog.post(f'max: {max_str} at {maxpos_str}')
-            casalog.post(f'all max positions: {allmaxpos_str}') 
-            casalog.post(f'min: {min_str} at {minpos_str}')
-            casalog.post(f'all min positions: {allminpos_str}') 
+            #max_str = str(statistics['max'])
+            #maxpos_str = str(statistics['maxpos'])
+            #allmaxpos_str = str(all_max_locations)
+            #min_str = str(statistics['min'])
+            #minpos_str = str(statistics['minpos'])
+            #allminpos_str = str(all_min_locations)
           
 
         imshape = self._myia.shape()
@@ -289,7 +284,6 @@ class test_tclean_base(unittest.TestCase):
                 statisticsperpol[pol] = self._myia.statistics(region= \
                     _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
                 perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
-                casalog.post(f'perpol_data_arr.shape = {perpol_data_arr.shape}')
                 perpol_maxvalue = statisticsperpol[pol]['max']
                 perpol_minvalue = statisticsperpol[pol]['min']
                 if multiple_peak_locs:
@@ -300,8 +294,6 @@ class test_tclean_base(unittest.TestCase):
                         loc[2] = stokes.index(pol)
                     for loc in perpol_all_min_locations[pol]:
                         loc[2] = stokes.index(pol)
-                    casalog.post(f'in stktest: perpol_all_max_locastions[{pol}]={ perpol_all_max_locations[pol]}')
-                    casalog.post(f'in stktest: perpol_all_min_locastions[{pol}]={ perpol_all_min_locations[pol]}')
                  
                 
         # Return data chunk; transpose to make channel selection easier
