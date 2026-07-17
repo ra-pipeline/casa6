@@ -240,9 +240,6 @@ class test_tclean_base(unittest.TestCase):
         """
         # 4-d data
         locations = numpy.where(data==value)
-        casalog.post(f'Locations={locations}')
-        #return set(zip(*(loc.tolist() for loc in locations)))
-        #return set(zip(*locations))
         return [list(map(int,loc)) for loc in zip(*locations)]
 
     def image_stats(self, image, fit_region=None, field_regions=None, masks=None):
@@ -265,13 +262,6 @@ class test_tclean_base(unittest.TestCase):
             minvalue = statistics['min']
             all_max_locations = self.get_all_peak_locations(data_arr, maxvalue) 
             all_min_locations = self.get_all_peak_locations(data_arr, minvalue) 
-            #max_str = str(statistics['max'])
-            #maxpos_str = str(statistics['maxpos'])
-            #allmaxpos_str = str(all_max_locations)
-            #min_str = str(statistics['min'])
-            #minpos_str = str(statistics['minpos'])
-            #allminpos_str = str(all_min_locations)
-          
 
         imshape = self._myia.shape()
         npol = imshape[2]
