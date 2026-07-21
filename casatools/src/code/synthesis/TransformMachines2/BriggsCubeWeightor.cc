@@ -109,7 +109,8 @@ String BriggsCubeWeightor::initImgWeightCol(
     vi::VisibilityIterator2 &vi, const ImageInterface<Complex> &templateimage,
     const RecordInterface &inRec) {
 
-  // cout << "BriggsCubeWeightor::initImgWeightCol " << endl;
+  // debug comment out 
+  cout << "BriggsCubeWeightor::initImgWeightCol " << endl;
 
   CoordinateSystem cs = templateimage.coordinates();
 
@@ -200,12 +201,18 @@ String BriggsCubeWeightor::initImgWeightCol(
   // inOneGo=True;
 
   /////////////////////////////
+  
+  //debug comment out
+  cerr << inOneGo << endl;
   if (inOneGo) {
     fillImgWeightCol(vi, inRec, -1, fieldsToUse, allSwingPad,
                      templateimage.shape(), cs);
   } else {
     /// Lets process the ms independently as swingpad can become very large for
     /// MSs seperated by large epochs
+
+   //debug
+    cerr << "estimgateSwingChanPad begins..." << endl;
     uInt maxswingpad=0;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       uInt swingpad = estimateSwingChanPad(vi, *msiter, cs,
@@ -213,6 +220,7 @@ String BriggsCubeWeightor::initImgWeightCol(
       if(maxswingpad < swingpad)
         maxswingpad=swingpad;
     }
+    cerr << "fillImgWeightCol begins..." << endl;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       fillImgWeightCol(vi, inRec, *msiter, fieldsToUse, maxswingpad,
                        templateimage.shape(), cs);
