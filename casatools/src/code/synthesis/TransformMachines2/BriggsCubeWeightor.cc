@@ -228,6 +228,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
   initialized_p = True;
   wgtTab_p->unlock();
+  cerr << "BriggsCubeWeightor::initImgWeightCol done. imWgtColName_p " << imWgtColName_p << endl;
   return imWgtColName_p;
 }
 
@@ -235,6 +236,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
     vi::VisibilityIterator2 &vi, const Record &inRec, const Int msid,
     std::vector<pair<Int, Int>> &fieldsToUse, const uInt swingpad,
     const IPosition &origShp, CoordinateSystem csOrig) {
+  cerr << "BriggsCubeWeightor::fillImgWeightCol msid " << msid << " swingpad " << swingpad << endl;
   vi::VisBuffer2 *vb = vi.getVisBuffer();
   for (uInt k = 0; k < fieldsToUse.size(); ++k) {
     vi.originChunks();
@@ -386,6 +388,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
   ////Lets reset vi before returning
   vi.originChunks();
   vi.origin();
+  cerr << "BriggsCubeWeightor::fillImgWeightCol done. msid " << msid << endl;
 }
 
 Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
