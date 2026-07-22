@@ -333,14 +333,18 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         super().makePSFCore()
         time1 = time.time()
          #####have to ensure the pb is made
-        self.makePB()
-        
+        super().makePB()
+        pblimit = self.allnormpars['0']["pblimit"]
+        ##can't call self.makePB at this srage as the SIImageStore for MT will barf without psf on disk
+        pbcube = self.get_image_name(0, "pb")
+        if( pblimit < 0.0 and (self.allgridpars["0"]['gridder']  in ['standard', 'wproject', 'widefield']) ):
+            self.outer_pb_ones(pbcube)
         #print("USING PB2TTPB from makePSF")
         #self.cubePB2ttPB(pbcube, pbcube + ".tt0", cubewt, np.fabs(pblimit))
         #suffixes = ["psf", "sumwt", "weight"]
         ##cube2tt in c++ becasue of siimagestore is finicky it has to have psf before handling pb
         ##but then it has to have pb to do the psf tts 
-        suffixes = ["psf", "sumwt"]
+        suffixes = ["pb", "psf", "sumwt"]
         for immod in range(0, self.NF):
             self.cube2tt(immod, suffixes=suffixes)
             #now that we donot call dividepsfbyweight which did the fitting
