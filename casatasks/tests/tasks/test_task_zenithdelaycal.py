@@ -642,6 +642,8 @@ fringefit(vis="ba160d.ms",
           zerorates=False,
           refant="PT,FD,OV,NL,HN,MK",
           minsnr=10,
+          gaintable=["ba160d.sbd"],
+          interp=["nearest"],
           parang=True
           )
 clearcal(vis="ba160d.ms")

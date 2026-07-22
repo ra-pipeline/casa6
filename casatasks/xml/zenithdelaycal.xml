@@ -69,19 +69,19 @@
             <param type="int" name="clock_polynomial_order" mustexist="false">
                 <shortdescription>Clock polynomial order</shortdescription>
 		<description>
-			Order of the polynomial used to describe the time evolution of the clock. Must be between -1 and 2. -1 disables the clock fitting
+			Order of the polynomial used to describe the time evolution of the clock. Must be between -1 and 2. 0 will use a constant term, 1 will use a linear polynomial and 2 a quadratic polynomial. -1 disables the clock fitting
 		</description>
-                <value>0</value>
+                <value>1</value>
             </param>
             <param type="int" name="atmospheric_polynomial_order" mustexist="false">
                 <shortdescription>Atmospheric zenith delay polynomial order</shortdescription>
 		<description>
-			Order of the polynomial used to describe the time evolution of the atmospheric zenith delay. Must be between -1 and 2. -1 disables the atmospheric zenith delay fitting
+			Order of the polynomial used to describe the time evolution of the atmospheric zenith delay. Must be between -1 and 2. 0 will use a constant term, 1 will use a linear polynomial and 2 a quadratic polynomial. -1 disables the atmospheric zenith delay fitting
 		</description>
                 <value>1</value>
             </param>
             <param type="int" name="dispersive_polynomial_order" mustexist="false">
-                <shortdescription>Dispersive delay polynomial order</shortdescription>
+                <shortdescription>Not implemented. Dispersive delay polynomial order</shortdescription>
 		<description>
 			Order of the polynomial used to describe the time evolution of the dispersive delay. Must be between -1 and 2. -1 disables the dispersive delay fitting.
 			Not yet implemented.
