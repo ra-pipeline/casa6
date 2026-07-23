@@ -258,8 +258,8 @@ class test_tclean_base(unittest.TestCase):
         if image.endswith('pb') or image.endswith('psf'):
             multiple_peak_locs = True
             data_arr = self._myia.getchunk()
-            maxvalue = statistics['max']
-            minvalue = statistics['min']
+            maxvalue = statistics['max'][0]
+            minvalue = statistics['min'][0]
             all_max_locations = self.get_all_peak_locations(data_arr, maxvalue) 
             all_min_locations = self.get_all_peak_locations(data_arr, minvalue) 
 
@@ -274,10 +274,10 @@ class test_tclean_base(unittest.TestCase):
             for pol in stokes:
                 statisticsperpol[pol] = self._myia.statistics(region= \
                     _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
-                perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
-                perpol_maxvalue = statisticsperpol[pol]['max']
-                perpol_minvalue = statisticsperpol[pol]['min']
                 if multiple_peak_locs:
+                    perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
+                    perpol_maxvalue = statisticsperpol[pol]['max'][0]
+                    perpol_minvalue = statisticsperpol[pol]['min'][0]
                     perpol_all_max_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_maxvalue)
                     perpol_all_min_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_minvalue)
                     # fix the pol index since ia.statistics report the positions with original dimension 
@@ -608,9 +608,15 @@ class test_tclean_base(unittest.TestCase):
                 pickle.dump(nestedDict, outf)
         elif outformat== 'JSON':
             with open(outfilename+casaversion+'.json', 'w') as outf:
-                json.dump(nestedDict, outf)
+                json.dump(nestedDict, outf, default=self.numpy_converter)
         else:
             print("no saving with format:", outformat)
+
+    def numpy_converter(self, obj):
+        ''' convert int64 to int '''
+        if isinstance(obj, numpy.integer):
+            return int(obj)
+        raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
     def modify_dict(self, output=None, testname=None, parallel=None):
         ''' Modified test_dict constructed by casatestutils add_to_dict to include only
@@ -5226,8 +5232,10 @@ class Test_polarization(test_tclean_base):
             savedict['psf_stats_dict']=psf_stats_dict
             savedict['model_stats_dict']=model_stats_dict
             savedict['resid_stats_dict']=resid_stats_dict
-            savedict['sumwt_stats_dict']=sumwt_statGs_dict
-
+            savedict['sumwt_stats_dict']=sumwt_stats_dict
+            # debug
+            print(f"pb_stats_dict={pb_stats_dict}")
+            print(f"psf_stats_dict={psf_stats_dict}")
             self.save_dict_to_file(test_name, savedict, test_name+'_cur_stats')
 
         self.assertTrue(th.check_final(pstr = report), \

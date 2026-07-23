@@ -859,32 +859,29 @@ class TestHelpers:
     def check_list_vals(self, list1, list2, test, epsilon=None):
         """compares 2 lists and returns if they are equivalent (within error)"""
         report = ""
+        if len(list1) != len(list2):
+            return False, report
         allresults = [] 
-        if len(list1) == len(list2):
-            exact = epsilon is None
-            i = 0
-            while i < len(list1):
-                result, pstr = self.check_val(
+        exact = epsilon is None
+        i = 0
+        for i in range(len(list1)):
+            result, pstr = self.check_val(
                     list1[i],
                     list2[i],
                     valname=test + " index " + str(i),
                     exact=exact,
                     epsilon=epsilon,
                 )
-                if result == False:
-                    report += pstr
-                    # report = pstr
-                    # break
-                allresults.append(result) 
-                i += 1
-        else:
-            result = False
-
+            if not result:
+                report += pstr
+                # report = pstr
+                # break
+            allresults.append(result) 
         return all(allresults), report
 
     def check_list_vals_multi(self, list1, list2, test, epsilon=None):
         """ compare 2 lists. list 1 is a list of lists  and list2 is a list.
-            If one of the lists in list2 matches list1, then return True. 
+            If one of the lists in list1 matches list2, then return True. 
             Otherwise return False.
         """
         report = ""
@@ -938,26 +935,6 @@ class TestHelpers:
         passed = True
         chans = 0
 
-        # check act_dict if it contains all_max_locations or all_min_locations as a key, and if so
-        # evaulation of values of max and/or min need to be tested against these list of locations instead of 
-        # what is stored in act_dict['max'] or act_dict['min']
-        if 'all_max_val_pos' in act_dict:
-            act_dict['max_val_pos'] = act_dict['all_max_val_pos']
-            casalog.post('MAX VAL POS='+str(act_dict['max_val_pos']))
-        if 'all_min_val_pos' in act_dict:
-            act_dict['min_val_pos'] = act_dict['all_min_val_pos']
-        for pol in ['I', 'Q', 'U', 'V']:
-            if f'all_max_val_pos_{pol}' in act_dict:
-                pol_max_pos_key = f'max_val_pos_{pol}'
-                pol_all_max_pos_key = f'all_max_val_pos_{pol}'
-                act_dict[pol_max_pos_key] = act_dict[pol_all_max_pos_key]
-                casalog.post('POL MAX POS = '+str(act_dict[pol_max_pos_key]))
-            if f'all_min_val_pos_{pol}' in act_dict:
-                pol_min_pos_key = f'min_val_pos_{pol}'
-                pol_all_min_pos_key = f'all_min_val_pos_{pol}'
-                act_dict[pol_min_pos_key] = act_dict[pol_all_min_pos_key]
-
-            
         for key in exp_dict:
 
             # convert the expected value in exp_dict[key] to its own dictionary
@@ -978,20 +955,23 @@ class TestHelpers:
 
             # evaluate the expected value against the actual value
             if type(v["val"]) == list:
-                # check if the act_dict[key] is a set of list as it would be 
-                # for the case of all_max_locations or all_min_locations
-                if len(act_dict[key]) > 1 and type(act_dict[key][0]) == list:
-                    casalog.post(f'Before calling ch_list_vals_multi:  act_dict[{key}]={act_dict[key]}')
+                # Check if the act_dict[key] has  lists of locations with
+                # stored in act_dict[f"all_{key}"].  
+                # In such a case, expected value is checked against lists of locations in
+                # act_dict[f"all_{key}"] instead of act_dict[key]. 
+                aval = act_dict[key]   
+                all_aval_key = f"all_{key}"
+                if aval and all_aval_key in act_dict:
                     # call check_list_vals_multi
                     result, pstr = self.check_list_vals_multi(
-                        act_dict[key],
+                        act_dict[all_aval_key],
                         v["val"],
                         test=suffix + " " + key,
                         epsilon=v["epsilon"],
                     )
                 else:
                     result, pstr = self.check_list_vals(
-                        act_dict[key],
+                        aval,
                         v["val"],
                         test=suffix + " " + key,
                         epsilon=v["epsilon"],
