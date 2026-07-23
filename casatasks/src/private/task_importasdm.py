@@ -40,7 +40,8 @@ def importasdm(
     bdfflags=None,
     with_pointing_correction=None,
     convert_ephem2geo=None,
-    polyephem_tabtimestep=None
+    polyephem_tabtimestep=None,
+    use_durations=None
     ):
     """Convert an ALMA Science Data Model observation into a CASA visibility file (MS) or single-dish data format (Scantable).
            The conversion of the ALMA SDM archive format into a measurement set.  This version
@@ -156,7 +157,11 @@ def importasdm(
 
        polyephem_tabtimestep -- Timestep (days) for the tabulation of polynomial ephemerides. A value <= 0 disables tabulation.
                    Presently, VLA data can contain polynomial ephemerides. ALMA data uses tabulated values.
-                   default: 0.          
+                   default: 0.
+
+       use_durations -- if True, use any actualDurations values to fill the EXPOSURE column, 
+                        if False or none available use the same value as the INTERVAL column.
+                        default : False
 
         """
 
@@ -264,7 +269,7 @@ def importasdm(
                                     process_flags, tbuff, applyflags, savecmds, outfile, flagbackup,
                                     verbose, overwrite, bdfflags,
                                     with_pointing_correction, convert_ephem2geo,
-                                    polyephem_tabtimestep )
+                                    polyephem_tabtimestep, use_durations )
 
         if exitcode != True:
             casalog.post("initial creation of the measurement set failed", 'SEVERE')

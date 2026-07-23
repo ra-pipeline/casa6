@@ -900,13 +900,13 @@ namespace casac {
                     double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                     bool flagbackup, bool verbose, bool overwrite,
                     bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                    double polyephem_tabtimestep ) {
+                    double polyephem_tabtimestep, bool use_durations ) {
         sdm::verbose = verbose;
         if ( gen_ms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling, ocorr_mode, compression,
                      lazy, asis, wvr_corrected_data, scans, ignore_time, process_syspower, process_caldevice,
                      process_pointing, process_flags, tbuff, applyflags, savecmds, outfile, flagbackup, verbose,
                      overwrite, bdfflags, with_pointing_correction,
-                     convert_ephem2geo, polyephem_tabtimestep ) ) {
+                     convert_ephem2geo, polyephem_tabtimestep, use_durations ) ) {
             if ( bdfflags ) {
                 bool uncorrected_data = false;
                 if (wvr_corrected_data.compare("no") == 0)
@@ -924,7 +924,7 @@ namespace casac {
                       double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                       bool flagbackup, bool verbose, bool overwrite,
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                      double polyephem_tabtimestep ) {
+                      double polyephem_tabtimestep, bool use_durations ) {
 
         string dsName;
         string msNamePrefix;
@@ -1229,6 +1229,9 @@ namespace casac {
         // otherwise the filling process will stop.
         //
         sdmbin::SDMBinData sdmBinData(ds, dsName);
+
+        // set use_durations as indicated
+        sdmBinData.setUseDurations(use_durations);
 
         // Define the SDM Main table subset of rows to be accepted
         sdmBinData.select( es_cm, es_srt, es_ts);   

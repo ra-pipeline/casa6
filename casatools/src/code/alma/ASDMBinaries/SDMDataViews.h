@@ -42,6 +42,7 @@ namespace sdmbin{
         double                      interval;             //!< requested duration (sec) for the observations       
         double                      timeCentroid;         //!< the default epoch for the observations, not using actualTimes
         double                      exposure;             //!< the default duration for the observations, not using actualDurations
+                                                          //!< Note that v_actualExposure and v_actualTimeCentroid are not set in SDMBinData unless useDurations is true (default is false)
         std::vector<double>         v_actualExposure;     //!< the actual exposure from actualDurations, all stokes values (must be reduced to a single scalar before use), size is 0 if not available
         std::vector<double>         v_actualTimeCentroid; //!< the actual epoch for the observations from actualTimes, all stokes values (must be reduced to a single scalar before use), size is 0 if not available
         std::vector<unsigned int>   projectPath;          //!< from BINARIES the relative project-path URI these data belongs to.
@@ -88,8 +89,6 @@ namespace sdmbin{
         std::vector<int>                v_dataDescId;         //!< from SDM      auto-find for the auto-correlation if correlMode=2
         std::vector<double>             v_timeCentroid;       //!< from BINARIES expected epoch for the observations, not from actualTimes
         std::vector<double>             v_exposure;           //!< from BINARIES expected duration for the observations, not from actualDurations
-        std::vector<double>             v_actualTimeCentroid; //!< from BINARIES using actualTimes, averaged over all stokes OR v_timeCentroid if no actualTimes available for that element
-        std::vector<double>             v_actualExposure;     //!< from BINARIES using actualDurations, averaged over all stokes OR v_exposure if no actualDurations available for that element
         std::vector<int>                v_numData;            //!< from SDM      number of auto-correlations or cross-correlation
         std::vector<std::vector<unsigned int> >   vv_dataShape;         //!< from SDM      numPol,numChan,numApc=1
         std::vector<std::map<AtmPhaseCorrectionMod::AtmPhaseCorrection,float*> > v_m_data;     //!< from BINARIES vector of maps (size num MS rows), map size=v_atmPhaseCorrection.size()

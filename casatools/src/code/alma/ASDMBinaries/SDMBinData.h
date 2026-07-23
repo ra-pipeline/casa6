@@ -140,6 +140,16 @@ namespace sdmbin{
         */
         void setPriorityDataDescription();
 
+        // a method to turn on or off the use of the actualDurations in setting values in VMSData structs
+        // if false, the value for exposure comes from the interval value for each data subset
+        // if true then the values are gathered into a MSData view and then appropriate averages are
+        // used to set the exposure in the VMSData struct.
+        // if true then the actualTimes are also to set values in the MSData views but those values
+        // are not currently being used.
+        // This must be set before the data object is opened or attached, typically before openMainRow
+        // or acceptMainRow are called.
+        void setUseDurations(bool use_durations);
+
         /** Accessor to the sequence of time centroids.
             @return An indexed sequence of time centroids
             @note The returned sequence has the required informations concerning transpositions to 
@@ -372,6 +382,8 @@ namespace sdmbin{
 
         bool                                ddfirst_;  // true ==> output sequences of time for every dataDescription
 
+        bool useDurations_;   // when true, gather any actual* values into MSData views and use them to set exposures in VMSData views
+
         asdm::MainRow*                         mainRowPtr_;
         std::string                              dataOID_;
         asdmbinaries::SDMDataObjectReader                  blob_r_;  // current read-only BLOB
@@ -406,6 +418,7 @@ namespace sdmbin{
         // checks that any actual* fields have axes that work with the assumptions used
         // in getData and getCalibratedData. Sets actualSkipped_ and actualSkippedReason_.
         // this should be called whenever sdmosr is attached to a new dataOID
+        // note that if useDurations_ is false then this immediately returns since it's not necessary to check anything
         void checkActualAxes();
         
         bool actualSkipped_; // true when actual* fields exist and their axes do not meet the assumptions in the get* routines
