@@ -2433,7 +2433,7 @@ class asdm_import8(test_base):
         self.assertTrue(retValue['success'],retValue['error_msgs'])
 
 class asdm_import9(test_base):
-    # these of use_durations which fills using actualDurations when available
+    # test the of use_durations which fills using actualDurations when available
     
     def setUp(self):
         pass  # each test gets things ready to fill
@@ -2499,47 +2499,25 @@ class asdm_import9(test_base):
 
         return result
 
-    def test_no_actual_durations(self):
-        # this ASDM does not have any actualDurations and so the resulting MS is identical
+    def test_actual_durations(self):
+        # file one small SDM with actualDurations to test that use_durations has the expected result
+        # more SDMs are tested in importasdm
 
-        sdmPath = datapath + "uid___X5f_X18951_X1"
+        sdmPath = datapath + "/uid___A002_X6218fb_X264"
         msNameOn = 'useDir.on.ms'
         msNameOff = 'useDir.off.ms'
 
         mysdm = sdm(sdmPath)
-        self.res = mysdm.toms(vis="useDir.on.ms", use_durations=True)
+        self.res = mysdm.toms(vis="useDir.on.ms", overwrite=True, use_durations=True)
         self.assertTrue(self.res)
-        
-        self.res = mysdm.toms(vis="useDir.off.ms")   # default should be use_durations=False
-        self.assertTrue(self.res)
-
-        checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = False)
-        self.assertTrue((len(checkValue)==0), checkValue)
-
-    def test_actual_durations(self):
-        # fill three available SDMs with actualDurations to test use_durations=True
-        # note that the last one is the VLA example data that was given when actualDurations
-        # were requested to be used by the tool
-
-        sdmList = ["uid___A002_X72bc38_X000","uid___A002_X6218fb_X264","TRFI0001_sb42534863_1_1.59814.8897497338"]
-
-        for sdmItem in sdmList:
-            # print(sdmItem)
-            sdmPath = datapath + "/" + sdmItem
-            msNameOn = 'useDir.on.ms'
-            msNameOff = 'useDir.off.ms'
-
-            mysdm = sdm(sdmPath)
-            self.res = mysdm.toms(vis="useDir.on.ms", overwrite=True, use_durations=True)
-            self.assertTrue(self.res)
             
-            self.res = mysdm.toms(vis="useDir.off.ms", overwrite=True)   # default should be use_durations=False
-            self.assertTrue(self.res)
+        self.res = mysdm.toms(vis="useDir.off.ms", overwrite=True)   # default should be use_durations=False
+        self.assertTrue(self.res)
 
-            checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = True)
-            if len(checkValue)>0:
-                checkValue = "failure checking " + sdmItem + ": " + checkValue
-                self.fail(checkValue)
+        checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = True)
+        if len(checkValue)>0:
+            checkValue = "failure checking " + sdmItem + ": " + checkValue
+            self.fail(checkValue)
 
 if __name__ == '__main__':
     unittest.main()
