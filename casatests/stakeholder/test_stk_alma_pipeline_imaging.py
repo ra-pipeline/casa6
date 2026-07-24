@@ -5233,9 +5233,6 @@ class Test_polarization(test_tclean_base):
             savedict['model_stats_dict']=model_stats_dict
             savedict['resid_stats_dict']=resid_stats_dict
             savedict['sumwt_stats_dict']=sumwt_stats_dict
-            # debug
-            print(f"pb_stats_dict={pb_stats_dict}")
-            print(f"psf_stats_dict={psf_stats_dict}")
             self.save_dict_to_file(test_name, savedict, test_name+'_cur_stats')
 
         self.assertTrue(th.check_final(pstr = report), \
