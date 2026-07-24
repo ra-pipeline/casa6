@@ -608,15 +608,10 @@ class test_tclean_base(unittest.TestCase):
                 pickle.dump(nestedDict, outf)
         elif outformat== 'JSON':
             with open(outfilename+casaversion+'.json', 'w') as outf:
-                json.dump(nestedDict, outf, default=self.numpy_converter)
+                json.dump(nestedDict, outf)
         else:
             print("no saving with format:", outformat)
 
-    def numpy_converter(self, obj):
-        ''' convert int64 to int '''
-        if isinstance(obj, numpy.integer):
-            return int(obj)
-        raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
     def modify_dict(self, output=None, testname=None, parallel=None):
         ''' Modified test_dict constructed by casatestutils add_to_dict to include only
