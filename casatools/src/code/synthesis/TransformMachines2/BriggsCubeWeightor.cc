@@ -162,7 +162,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend
       << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt;
 
-  // cerr << "STRING " << oss.str() << endl;;
+  cerr << "STRING " << oss.str() << endl;;
   imWgtColName_p = makeScratchImagingWeightTable(wgtTab_p, oss.str());
   if (wgtTab_p->nrow() == nrows) {
     // cerr << "REUSING "<< wgtTab_p << endl;
@@ -171,7 +171,7 @@ String BriggsCubeWeightor::initImgWeightCol(
     wgtTab_p->lock(True, 100);
     wgtTab_p->removeRow(wgtTab_p->rowNumbers());
   }
-  // cerr << "CREATING "<< wgtTab_p << endl;
+  cerr << "CREATING "<< wgtTab_p << endl;
   vbrowms2wgtrow_p.clear();
   if (fieldsToUse.size() == 0)
     fieldsToUse.push_back(make_pair(Int(-1), Int(-1)));
@@ -241,8 +241,8 @@ void BriggsCubeWeightor::fillImgWeightCol(
   for (uInt k = 0; k < fieldsToUse.size(); ++k) {
     vi.originChunks();
     vi.origin();
-    // cerr << "####nchannels " << vb->nChannels() << " swingpad " << swingpad
-    // << endl;
+     cerr << "####nchannels " << vb->nChannels() << " swingpad " << swingpad
+     << endl;
     IPosition shp = origShp;
     nx_p = shp[0];
     ny_p = shp[1];
@@ -263,18 +263,18 @@ void BriggsCubeWeightor::fillImgWeightCol(
     Vector<Double> refpix = cs.referencePixel();
     refpix[3] += swingpad / 2;
     cs.setReferencePixel(refpix);
-    // cerr << "REFPIX " << refpix << " new SHAPE " << shp  << " swigpad " <<
-    // swingpad  << " msid "<< msid << " fieldToUse.msid "
-    // <<fieldsToUse[k].first << " fieldid " <<  fieldsToUse[k].second << endl;
+    cerr << "REFPIX " << refpix << " new SHAPE " << shp  << " swigpad " <<
+     swingpad  << " msid "<< msid << " fieldToUse.msid "
+     <<fieldsToUse[k].first << " fieldid " <<  fieldsToUse[k].second << endl;
     TempImage<Complex> newTemplate(shp, cs);
     Matrix<Double> sumWgts;
 
     initializeFTMachine(0, newTemplate, inRec);
     Matrix<Float> dummy;
-    // cerr << "new template shape " << newTemplate.shape() << endl;
+    cerr << "new template shape " << newTemplate.shape() << endl;
     ft_p[0]->initializeToSky(newTemplate, dummy, *vb);
     Vector<Double> convFunc(2 + superUniformBox_p, 1.0);
-    // cerr << "superuniform box " << superUniformBox_p << endl;
+    cerr << "superuniform box " << superUniformBox_p << endl;
     ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
@@ -289,11 +289,11 @@ void BriggsCubeWeightor::fillImgWeightCol(
     }
     Array<Float> griddedWeight;
     ft_p[0]->getGrid(griddedWeight);
-    // cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;
+    cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;
     // grids_p[index]->put(griddedWeight.reform(newTemplate.shape()));
     sumWgts = ft_p[0]->getSumWeights();
-    // cerr << "sumweight " << sumWgts[index] << endl;
-    // clear the ftmachine
+     //cerr << "sumweight " << sumWgts[index] << endl;
+     //clear the ftmachine
     ft_p[0]->finalizeToSky();
 
     Int nchan = newTemplate.shape()(3);
@@ -334,6 +334,8 @@ void BriggsCubeWeightor::fillImgWeightCol(
 
     // std::ofstream myfile;
     // myfile.open (wgtTab_p->tableName()+".txt");
+    //TT debug
+    cerr << "fill imweight with getWeightUniform "<<endl;
     vi.originChunks();
     vi.origin();
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
