@@ -55,15 +55,16 @@ class ZenithDelayCal_tests(unittest.TestCase):
     def tearDown(self):
         rmtables([self.msfile, self.mbdtable, self.caltable])
 
-    def test_defaults(self):
+    def test_clock_constant(self):
         """
-        Test solver with default arguments.
+        Test solver with constant clock error.
         """
         zenithdelaycal(
             self.msfile,
             caltable=self.caltable,
             mbdtable=self.mbdtable,
             refant=self.refant,
+            clock_polynomial_order=0,
         )
 
         self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
@@ -257,6 +258,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             mbdtable=self.mbdtable,
             refant=self.refant,
             atmospheric_polynomial_order=0,
+            clock_polynomial_order=0,
         )
 
         self.assertTrue(os.path.exists(self.caltable), "No caltable writen.")
@@ -381,6 +383,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
             mbdtable=self.mbdtable,
             refant=self.refant,
             atmospheric_delay_model="secant cubed",
+            clock_polynomial_order=0,
         )
 
         self.assertTrue(os.path.exists(self.caltable))

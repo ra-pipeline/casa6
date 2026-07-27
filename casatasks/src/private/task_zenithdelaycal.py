@@ -1375,6 +1375,30 @@ def _print_dict_types(
             print(f"{line} = {value}")
 
 
+def _log_delays(result_dict) -> None:
+    """
+    Print best fit results to the casalogger.
+
+    :param result_dict: Dictionary with zenithdelaycal results.
+    """
+
+    casalog.origin("zenithdelaycal")
+
+    conversion_factors = {
+        "mm": 3e11,
+        "mm/day": 3e11 * 24 * 3600,
+        "mm/day/day": 3e11 * 24 * 3600 * 24 * 3600,
+    }
+    terms = ["atmos", "clock0", "clock1"]
+
+    for k, v in result_dict.items():
+        if k.startswith("ant"):
+            for p in terms:
+                for f, (u, c) in enumerate(conversion_factors.items()):
+                    msg = f"{k} {p} t^{f}  {v[f"{p}_poly"][f]*c:.2f} {u}"
+                    casalog.post(msg, priority="INFO")
+
+
 def zenithdelaycal(
     vis: str,
     caltable: str,
@@ -1431,7 +1455,8 @@ def zenithdelaycal(
     _build_caltable(input_parameters, data_dict, result_dict)
 
     # Result visualization
-    _print_dict_types(result_dict, expand_arrays=True)
+    # _print_dict_types(result_dict, expand_arrays=True)
+    _log_delays(result_dict)
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
 
     return result_dict
