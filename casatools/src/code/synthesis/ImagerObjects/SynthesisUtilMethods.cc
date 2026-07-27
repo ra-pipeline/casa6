@@ -196,8 +196,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
     std::shared_ptr<SIImageStore> imstore;
-    if( nterms>1 )
-      { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, nterms, true, true ));   }
+    // mtmfs writes multi-term (.tt0) products even at nterms=1, so we cannot rely
+    // on nterms>1 to detect a multi-term store. Probe for the .psf.tt0 on disk
+    // instead (the psf must exist to fit its beam). CAS-14825; temporary until an
+    // nterms=1 run defaults to hogbom.
+    Bool isMultiTerm = nterms>1 || File(imagename + ".psf.tt0").exists();
+    if( isMultiTerm )
+      { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, (nterms>1 ? nterms : 1), true, true ));   }
     else
       { imstore = std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true, true ));   }
   
