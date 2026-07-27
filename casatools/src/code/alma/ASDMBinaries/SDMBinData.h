@@ -140,15 +140,18 @@ namespace sdmbin{
         */
         void setPriorityDataDescription();
 
-        // a method to turn on or off the use of the actualDurations in setting values in VMSData structs
-        // if false, the value for exposure comes from the interval value for each data subset
-        // if true then the values are gathered into a MSData view and then appropriate averages are
-        // used to set the exposure in the VMSData struct.
-        // if true then the actualTimes are also to set values in the MSData views but those values
+        // a method to turn on or off the use of the actualTimes and actualDuration
+        // current only actualTimes are used in setting the exposure of the VMSData struct.
+        // Interally, actualTimes are also set to set fields in the MSData view.
+        // For VMSData, if this is false then the exposure comes from the interval value
+        // for each data subset. If true then the appropriate values of actualDuration are
+        // put in to the MSData view and an average over all valeus for that element of the
+        // VMSData struct is used to set the exposure in the VMSData struct.
+        // If true then the actualTimes are also to set values in the MSData views but those values
         // are not currently being used.
         // This must be set before the data object is opened or attached, typically before openMainRow
         // or acceptMainRow are called.
-        void setUseDurations(bool use_durations);
+        void setUseActuals(bool use_actuals);
 
         /** Accessor to the sequence of time centroids.
             @return An indexed sequence of time centroids
@@ -237,6 +240,24 @@ namespace sdmbin{
         // getCalibratedData. This should rarely, if ever, happen. Please notify a
         // developer when that becomes a significant issue.
         std::string actualSkippedReason();
+
+        // returns true if actualDurations exist in this BDF, useActuals_ is
+        // true and they were skipped at any point during the fill). See
+        // actualSkippedReason() for the reason they were skipped.
+        // This should be checked after each call that returns a MSData or VMSData view
+        // or after all such calls have happened. It is set when each data subset is
+        // evaluated. It's likely true or false after the first data subset, but
+        // waiting until the end ensures that this is known for the BDF in question.
+        bool actualDurationsSkipped();
+
+        // returns true if actualTimes exist in this BDF, useActuals_ is true
+        // and they were skipped (actualSkipped is true). See
+        // actualSkippedReason() for the reson they were skipped.
+        // This should be checked after each call that returns a MSData view
+        // or after all such calls have happened .It is set when each data subset is
+        // evaluated. It's likely true or false after the first data subset, but
+        // waiting until the end ensures that this is known for the BDF in question.
+        bool actualTimesSkipped();
 
         /**
            @todo 
@@ -382,7 +403,7 @@ namespace sdmbin{
 
         bool                                ddfirst_;  // true ==> output sequences of time for every dataDescription
 
-        bool useDurations_;   // when true, gather any actual* values into MSData views and use them to set exposures in VMSData views
+        bool useActuals_;   // when true, gather any actual* values into MSData views and use them to set exposures in VMSData views
 
         asdm::MainRow*                         mainRowPtr_;
         std::string                              dataOID_;
@@ -418,12 +439,16 @@ namespace sdmbin{
         // checks that any actual* fields have axes that work with the assumptions used
         // in getData and getCalibratedData. Sets actualSkipped_ and actualSkippedReason_.
         // this should be called whenever sdmosr is attached to a new dataOID
-        // note that if useDurations_ is false then this immediately returns since it's not necessary to check anything
+        // note that if useActuals_ is false then this immediately returns since it's not necessary to check anything
         void checkActualAxes();
         
         bool actualSkipped_; // true when actual* fields exist and their axes do not meet the assumptions in the get* routines
         std::string actualSkippedReason_; // the reason actualSkipped_ is true, empty when that is false
         bool actualHasBALaxis_; // true when the actual* axes includes the BAL axis, set in checkActualAxes
+        bool hasActualDurations_; // true when this BDF has actualDurations AND useAactual_ is true
+        bool hasActualTimes_; // true when this BDF has actualTimes AND use_actual_ is true
+        bool actualDurationsSkipped_; // true when the code could have used actualDurations but did not for actualSkippedReason_
+        bool actualTimesSkipped_; // true when the code could have used actualTimes but did not for actualSkippedReason_
 
         bool verbose_ ;  // A variable to turn on/off the verbosity of the code, traditionnally based on the existence of env var "ASDM_DEBUG"
     };

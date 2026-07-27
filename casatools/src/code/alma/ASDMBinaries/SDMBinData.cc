@@ -36,7 +36,9 @@ using namespace TimeSamplingMod;
 namespace sdmbin {
 
     SDMBinData::SDMBinData( ASDM* const datasetPtr, string execBlockDir)
-        : useDurations_(false), actualSkipped_(true), actualSkippedReason_("actual axes never checked")
+        : useActuals_(false), actualSkipped_(true), actualSkippedReason_("actual axes never checked, this should never happen"),
+          actualHasBALaxis_(false), hasActualDurations_(false), hasActualTimes_(false), actualDurationsSkipped_(false),
+          actualTimesSkipped_(false)
     {
         // Are we going to be verbose ?
         verbose_ = getenv("ASDM_DEBUG") != NULL;
@@ -263,8 +265,8 @@ namespace sdmbin {
         ddfirst_=true;
     }
 
-    void SDMBinData::setUseDurations(bool use_durations) {
-        useDurations_ = use_durations;
+    void SDMBinData::setUseActuals(bool use_actuals) {
+        useActuals_ = use_actuals;
     }
 
     bool SDMBinData::dataDescriptionFirst()const{
@@ -2006,7 +2008,7 @@ namespace sdmbin {
 
 
         // extract actualTimes and actualDurations when appropriate
-        if (useDurations_ && !actualSkipped()) {
+        if (useActuals_ && !actualSkipped()) {
             // the axes are OK and things are safe to use
             // size and index to the start - will be the same for both
             unsigned int actFieldStartIndx = baselinesSet_->actAntTransferId(na,ndd,nbin);
@@ -2030,10 +2032,9 @@ namespace sdmbin {
                 }
             }
         } else {
-            // TBD this needs to be something that propogates up to be used by the tool to report this issue
-            if (useDurations_ && (actualTimesPtr_ || actualDurationsPtr_)) {
-                cout << "actualSkipped is true even through at least one of the pointers is set : " << actualSkippedReason() << endl;
-            }
+            // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
+            actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
+            actualTimesSkipped_ = actualTimesSkipped_ || (useActuals_ && actualTimesPtr_);
         }
         
         if (verbose_) cout << "SDMBinData::getData : exiting for SD" << endl;
@@ -2144,7 +2145,7 @@ namespace sdmbin {
         // exactly the same as as getData for the auto-case
         // TBD? move both to a separate method
         // TBD in the check for axes, there should be no APC axis for the actual* fields
-        if (!useDurations_ && !actualSkipped()) {
+        if (!useActuals_ && !actualSkipped()) {
             // the axes are OK and things are safe to use
             // size and index to the start - will be the same for both
             unsigned int actFieldStartIndx = baselinesSet_->actAntTransferId(na,ndd,nbin);
@@ -2168,10 +2169,9 @@ namespace sdmbin {
                 }
             }
         } else {
-            // TBD this needs to be something that propogates up to be used by the tool to report this issue
-            if (useDurations_ && (actualTimesPtr_ || actualDurationsPtr_)) {
-                cout << "actualSkipped is true even through at least one of the pointers is set : " << actualSkippedReason() << endl;
-            }
+            // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
+            actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
+            actualTimesSkipped_ = actualTimesSkipped_ || (useActuals_ && actualTimesPtr_);
         }
         
         if(coutest)cout << "Exit getCalibratedData for SD" << endl;
@@ -2235,7 +2235,7 @@ namespace sdmbin {
 
         // much of this can be moved to a separate method to be shared everywhere
         // extract the actual* fields as appropriate
-        if (useDurations_ && !actualSkipped()) {
+        if (useActuals_ && !actualSkipped()) {
             // TBD here and in the auto case : earlier in the checkAxes make sure that if it
             // gets here it includes the BAL axis and earlier that it includes the ANT axis
             // the axes are OK and things are safe to use
@@ -2259,10 +2259,9 @@ namespace sdmbin {
                 }
             }
         } else {
-            // TBD this needs to be something that propogates up to be used by the tool to report this issue
-            if (useDurations_ && (actualTimesPtr_ || actualDurationsPtr_)) {
-                cout << "actualSkipped is true even through at least one of the pointers is set : " << actualSkippedReason() << endl;
-            }
+            // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
+            actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
+            actualTimesSkipped_ = actualTimesSkipped_ || (useActuals_ && actualTimesPtr_);
         }
   
         return msDataPtr_;
@@ -2479,7 +2478,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -2568,7 +2567,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actaualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -2778,7 +2777,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -2865,7 +2864,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -3032,7 +3031,7 @@ namespace sdmbin {
                 vmsData_p->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsData_p->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -3122,7 +3121,7 @@ namespace sdmbin {
                 vmsData_p->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsData_p->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useDurations_) {
+                if (useActuals_) {
                     // set exposure to the average over all values of v_actualExposure in msDataPtr
                     // or use exposure if v_actualExposure is empty
                     if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
@@ -4072,6 +4071,14 @@ namespace sdmbin {
         return actualSkippedReason_;
     }
 
+    bool SDMBinData::actualDurationsSkipped() {
+        return actualDurationsSkipped_;
+    }
+
+    bool SDMBinData::actualTimesSkipped() {
+        return actualTimesSkipped_;
+    }
+
     bool SDMBinData::baselineReverse(){
         return SDMBinData::baselineReverse_;
     }
@@ -4106,18 +4113,20 @@ namespace sdmbin {
     // time information.
     // This should be called whenever sdmdosr is attached to a new dataOID.
     // If this function is not called as expected then actualSkipped_ is true and actualSkippedReason_
-    // is "actual axes never checked"
-    // IF useDurations_ is false then the actual* values are never used so there's no need to
+    // is "actual axes never checked, this should never happen"
+    // IF useActuals_ is false then the actual* values are never used so there's no need to
     // check the actual axes and this routine immediately returns
     void SDMBinData::checkActualAxes() {
-        if (!useDurations_) return;
+        if (!useActuals_) return;
         
         // initialize the values as if checkActual was never called, just in case this exits
         // unexpectedly in an exception
         actualSkipped_ = true;
-        actualSkippedReason_ = "actual axes never checked";
+        actualSkippedReason_ = "actual axes never checked, this should never happen";
         actualHasBALaxis_ = false;  // set appropriately later
-        
+        actualDurationsSkipped_ = false; // set true when an attempt is actually made to use them and it doesn't but could have
+        actualTimesSkipped_ = false; // set to true wnen attempt is actually made to use them and it doesn't but could have
+
         // the actual check assumes it's OK until it finds it's not
         // the checking stops here at the first sign it's not OK
         bool axes_ok = true;
@@ -4144,11 +4153,11 @@ namespace sdmbin {
             // useful to know when the field exists
             bool hasCrossData = sdmdosr.dataStruct().crossData().size()>0;
             bool hasAutoData = sdmdosr.dataStruct().autoData().size()>0;
-            bool hasActualTimes = sdmdosr.dataStruct().actualTimes().size()>0;
-            bool hasActualDurations = sdmdosr.dataStruct().actualDurations().size()>0;
+            hasActualTimes_ = sdmdosr.dataStruct().actualTimes().size()>0;
+            hasActualDurations_ = sdmdosr.dataStruct().actualDurations().size()>0;
 
-            if ((hasActualTimes == 0) && (hasActualDurations == 0)) {
-                // no reason to go on if hasActualTimes and hasActualDurations are both empty
+            if ((hasActualTimes_ == 0) && (hasActualDurations_ == 0)) {
+                // no reason to go on if hasActualTimes_ and hasActualDurations_ are both empty
                 // but just in case, this also skips all fo the subsequent tests
                 axes_ok = false;
                 notOkReason = "no actualTimes or actualDurations fields are in this BDF, this should never be seen, please report it if seen";
@@ -4173,7 +4182,7 @@ namespace sdmbin {
             }
 
             // actualTimes and actualDurations axes must match if they both exist
-            if (axes_ok && hasActualTimes && hasActualDurations) {
+            if (axes_ok && hasActualTimes_ && hasActualDurations_) {
                 axes_ok = actTimesAxes.size() == actDurationsAxes.size();
                 if (!axes_ok) {
                     notOkReason = "actualTimes and actualDuration have different axis lengths";
@@ -4226,7 +4235,7 @@ namespace sdmbin {
                 } // that covers all of the allowed options for CorrelationMode, something must be in v_expectedFirstAxes
                 actCheckAxesIndex = v_expectedFirstAxes.size();
                 
-                if (hasActualDurations) {
+                if (hasActualDurations_) {
                     axes_ok = actDurationsAxes.size() >= v_expectedFirstAxes.size();
                     if (axes_ok) {
                         for (unsigned int indx=0;(axes_ok && indx<v_expectedFirstAxes.size());indx++) {
@@ -4235,7 +4244,7 @@ namespace sdmbin {
                         // use this vector of axes as actCheckAxes_ptr if not already set
                         if (axes_ok && !actCheckAxes_ptr) actCheckAxes_ptr = &actDurationsAxes;
                     }
-                } else if (hasActualTimes) {
+                } else if (hasActualTimes_) {
                     axes_ok = actTimesAxes.size() >= v_expectedFirstAxes.size();
                     if (axes_ok) {
                         for (unsigned int indx=0;(axes_ok && indx<v_expectedFirstAxes.size());indx++) {
@@ -4251,7 +4260,7 @@ namespace sdmbin {
             }
         
             // axes names must match after that, skippin any SPP axis in the cross and auto axes when comparing.
-            if (axes_ok && (hasActualTimes || hasActualDurations)) {
+            if (axes_ok && (hasActualTimes_ || hasActualDurations_)) {
                 unsigned int checkAxesIndex = 1;
 
                 // one special case to handle outside of the while block
