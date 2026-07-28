@@ -2089,9 +2089,9 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     String bandname =
         EVLAAperture::getVLABandName(freqlist[int(freqlist.nelements() / 2)],
                                      atermMaker_p->getTelescopeName());
-    // cerr << "BANDNAME " << bandname << " telescip " <<
-    //	atermMaker_p->getTelescopeName()  << " csys tel " <<
-    //	csys.obsInfo().telescope() << endl;
+    //cerr << "BANDNAME " << bandname << " telescip " <<
+    // atermMaker_p->getTelescopeName()  << " csys tel " <<
+    //  csys.obsInfo().telescope()  << endl;
     std::tie(cell, convnx) = getBeamCellSize(bandname);
     csys_p = csys;
     Vector<String> units = csys_p.worldAxisUnits();
@@ -2187,6 +2187,13 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       if (beamfov > 2 * imfov) {
 
         npixused = imfov / beamfov * convnx;
+        if(npixused < 16){
+          LogIO log_l(LogOrigin("AWConvFunc", "makeAConvFunc"));
+          log_l << "Field of view of image is small  wrt beam fov "<< imfov/beamfov << "...consider using wproject or standard gridder " <<  LogIO::WARN <<  LogIO::POST;
+          npixused=32;
+
+        }
+          
         CompositeNumber cn(uInt(npixused * 2.0));
         npixused = cn.nextLargerEven(Int(npixused));
         npixused =
@@ -2226,7 +2233,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
           }
         }
       }
-      wtArr = arr * conj(arr);
+      wtArr = arr * conj(arr); 
       Complex *arrptr = arr.getStorage(isCopy);
       Complex *wtarrptr = wtArr.getStorage(isWtCopy);
       for (uint j = 0; j < 4; ++j) {
