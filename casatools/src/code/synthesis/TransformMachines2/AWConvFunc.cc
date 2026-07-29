@@ -2390,7 +2390,7 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
 	Vector<Int> aTsup;
 	Int nfreq = freqlist.nelements();
     Int nw = wVals.nelements();
-    log_l << "[AWP2-MEM] makeAWConvFunc: nw=" << nw << " wVals=" << wVals << LogIO::POST;
+    log_l << "[AWP2-MEM] makeAWConvFunc: nw=" << nw << " wVals=" << wVals << LogIO::DEBUG1;
 	if(dosquint && nw >1){
           makeSmallAConvFunc(pbFT, pbWFT, csys, aTsup, npix, freqlist, 
                              pa);
@@ -2478,7 +2478,7 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
           << Double(newConvSize)*newConvSize*4*nfreq*nw*sizeof(Complex)/(1024.0*1024.0*1024.0)
           << " GB (pre-trim-before-fill would have been [" << newNx << "]^2 = "
           << Double(newNx)*newNx*4*nfreq*nw*sizeof(Complex)/(1024.0*1024.0*1024.0)
-          << " GB)" << LogIO::POST;
+          << " GB)" << LogIO::DEBUG1;
 
     placePlaneInCube(scratch, 0, convFunc);
     if (nw > 1) {
