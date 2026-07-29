@@ -58,7 +58,7 @@ public:
   // Return the type enum
   // This sets the location of the Jones matrix in the measurement equation.
   // It does not need to be the same as the parent class type.
-  virtual Type type() { return VisCal::T; };
+  virtual Type type() { return VisCal::G; };
 
   // Return type name as string
   virtual casacore::String typeName()     { return "ZenithDelayJones"; };
