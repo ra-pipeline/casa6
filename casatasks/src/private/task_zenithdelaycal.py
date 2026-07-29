@@ -1,5 +1,5 @@
 import numpy as np
-from numpy.linalg import lstsq
+from numpy.linalg import lstsq, pinv
 
 from casatools import measures, calibrater, msmetadata
 from casatools import table as casa_table
@@ -678,6 +678,7 @@ def _build_mbd_data_dict(
                         this_selected_fparam[i_ant, i_spw, :, i_pol] = this_fparam[
                             i_first:i_last, i_datum
                         ]
+
                         this_selected_flags[i_ant, i_spw, :, i_pol] = this_flags[
                             i_first:i_last, i_datum
                         ]
@@ -1087,7 +1088,12 @@ def _fit_delays_using_np_linalg(
     system_coeffs, _, _, _ = lstsq(system, vector)
     n_ant = ant_dict["n_ant"]
 
+    covariance = pinv(system.T @ system)
     estimates = system @ system_coeffs
+    dof = system.shape[0] - system.shape[1]
+    errors = vector - estimates
+    sigma2 = np.sum(errors**2.0) / dof
+    standard_error = np.sqrt(np.diag(sigma2 * covariance))
     residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
     clk_poly_order = input_dict["clk_poly_order"]
     atm_poly_order = input_dict["atm_poly_order"]
@@ -1097,6 +1103,7 @@ def _fit_delays_using_np_linalg(
         "residuals_rms": residual_rms,
         "reference_time": data_dict["ref_time"],
         "system_coeffs": system_coeffs,
+        "standard_error": standard_error,
     }
     i_user_refant = ant_dict[ant_dict["user_refant_id"]]["index"]
     for ant_id in ant_dict["selected_antenna_ids"]:
@@ -1105,6 +1112,9 @@ def _fit_delays_using_np_linalg(
         atm_poly = np.zeros(max_poly_order + 1)
         clk0_poly = np.zeros(max_poly_order + 1)
         clk1_poly = np.zeros(max_poly_order + 1)
+        atm_poly_se = np.zeros(max_poly_order + 1)
+        clk0_poly_se = np.zeros(max_poly_order + 1)
+        clk1_poly_se = np.zeros(max_poly_order + 1)
         dsp_poly = np.zeros(max_poly_order + 1)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
             i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
@@ -1112,14 +1122,23 @@ def _fit_delays_using_np_linalg(
         atm_poly[: atm_poly_order + 1] = system_coeffs[
             ant_atm_f_idx : ant_atm_f_idx + atm_poly_order + 1
         ]
+        atm_poly_se[: atm_poly_order + 1] = standard_error[
+            ant_atm_f_idx : ant_atm_f_idx + atm_poly_order + 1
+        ]
         if ant_clk_f_idx is not None:
             clk0_poly[: clk_poly_order + 1] = system_coeffs[
+                ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
+            ]
+            clk0_poly_se[: clk_poly_order + 1] = standard_error[
                 ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
             ]
             clk1_off = 0
             if per_pol_clk:
                 clk1_off = (n_ant - 1) * (clk_poly_order + 1)
             clk1_poly[: clk_poly_order + 1] = system_coeffs[
+                ant_clk_f_idx + clk1_off : ant_clk_f_idx + clk1_off + clk_poly_order + 1
+            ]
+            clk1_poly_se[: clk_poly_order + 1] = standard_error[
                 ant_clk_f_idx + clk1_off : ant_clk_f_idx + clk1_off + clk_poly_order + 1
             ]
 
@@ -1134,6 +1153,9 @@ def _fit_delays_using_np_linalg(
             "clock0_poly": clk0_poly,
             "clock1_poly": clk1_poly,
             "dispe_poly": dsp_poly,
+            "atmos_poly_stderr": atm_poly_se,
+            "clock0_poly_stderr": clk0_poly_se,
+            "clock1_poly_stderr": clk1_poly_se,
             "index": i_ant,
             "phase": phase_at_ref_time,
         }
@@ -1395,7 +1417,7 @@ def _log_delays(result_dict) -> None:
         if k.startswith("ant"):
             for p in terms:
                 for f, (u, c) in enumerate(conversion_factors.items()):
-                    msg = f"{k} {p} t^{f}  {v[f"{p}_poly"][f]*c:.2f} {u}"
+                    msg = f"{k} {p} t^{f}  {v[f"{p}_poly"][f]*c:.2f} ({v[f"{p}_poly_stderr"][f]*c:.2f}) {u}"
                     casalog.post(msg, priority="INFO")
 
 
@@ -1454,7 +1476,7 @@ def zenithdelaycal(
 
     _build_caltable(input_parameters, data_dict, result_dict)
 
-    # Result visualization
+    # Result reporting and visualization
     # _print_dict_types(result_dict, expand_arrays=True)
     _log_delays(result_dict)
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
