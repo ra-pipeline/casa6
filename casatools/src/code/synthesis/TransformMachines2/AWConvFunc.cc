@@ -2104,9 +2104,17 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     float imfov = fabs(incr[0]) * npix;
     if (beamfov > 8.0 * imfov) {
       // image is well inside mainlobe
-      // reduce the fov
+      // reduce the beam fov
       cell = cell / 4.0;
+      //convnx*=2;
       beamfov /= 4.0;
+      if(beamfov > 20*imfov){
+        
+        LogIO log_l(LogOrigin("AWConvFunc", "makeAConvFunc"));
+        log_l << "Field of view of image is small  wrt beam fov "<< imfov/beamfov << "...consider using standard gridder \n"<< "The flux density values will suffer from aliasing and \n ripples due to truncation of beam being used as A-convolution function" <<  LogIO::WARN <<  LogIO::POST;
+        cell=cell*double(convnx)/1024.0;
+        convnx = 1024;
+      }
     }
     ////TESTOOO
     // if(beamfov > imfov){
@@ -2117,8 +2125,8 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     //      }
     //////////////////////////////
 
-    float ratioOfPix = float(npix) / float(convnx);
-    float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
+    // float ratioOfPix = float(npix) / float(convnx);
+    //float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
      
     Int npixused = convnx;
     incr[0] = cell.get(units[0]).getValue();
@@ -2157,7 +2165,6 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       npixused = Int(imfov / fabs(incr[0]) / 2.0) * 2;
     }*/
     npix = npixused; // this is what is returned
-
     for (uInt k = 0; k < nchans; ++k) {
       // higest freq will have largest supp ..so going through freqlist
       // backwards
@@ -2184,33 +2191,36 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       //   "BEAM_IMAGE_"+String::toString(k)+".im"); goo.copyData(pbim);
       // }
       /////
-      if (beamfov > 2 * imfov) {
+      
+    if (beamfov > 2 * imfov) {
 
-        npixused = imfov / beamfov * convnx;
-        if(npixused < 16){
-          LogIO log_l(LogOrigin("AWConvFunc", "makeAConvFunc"));
-          log_l << "Field of view of image is small  wrt beam fov "<< imfov/beamfov << "...consider using wproject or standard gridder " <<  LogIO::WARN <<  LogIO::POST;
-          npixused=32;
-
-        }
+      Float orignpixused = imfov / beamfov * convnx;
+      npixused=Int(std::floor(orignpixused));
+        
+      npixused =
+        std::floor(npixused / 16) * 16; // need it to be divisible by 8 in places
+      if(npixused < 16){
           
-        CompositeNumber cn(uInt(npixused * 2.0));
-        npixused = cn.nextLargerEven(Int(npixused));
-        npixused =
-            (npixused / 16) * 16; // need it to be divisible by 8 in places
-        IPosition blcBeam(4, (convnx - npixused) / 2, (convnx - npixused) / 2,
-                          0, 0);
-        IPosition trcBeam(4, (convnx + npixused) / 2 - 1,
+        throw(AipsError("Will not deal with such a small field of view w.r.t the beam size"));
+
+      }
+      
+     
+      IPosition blcBeam(4, (convnx - npixused) / 2, (convnx - npixused) / 2,
+                        0, 0);
+      IPosition trcBeam(4, (convnx + npixused) / 2 - 1,
                           (convnx + npixused) / 2 - 1, 3, 0);
+
+      npix=npixused;
+
         Array<Complex> newArr = arr(blcBeam, trcBeam);
         arr.resize();
         arr = std::move(newArr);
-        npix = npixused;
-      } else if (isSingleField) {
+    } else if (isSingleField) {
         Int radOfNull = 0;
         Bool hitnull = False;
         IPosition posOfTest(4, radOfNull, npixused / 2, 0, 0);
-        while (!hitnull) {
+        while (!hitnull  && (radOfNull < (npixused/2-1))) {
           ++radOfNull;
           posOfTest[0] = npixused / 2 + radOfNull;
           hitnull = fabs(arr(posOfTest)) < 0.05;
