@@ -587,7 +587,7 @@ def simobserve(
                     pointingspacing = "%fPB" % (gridratio_tp/pbcoeff) 
             if str.upper(pointingspacing)=="NYQUIST":
                 pointingspacing="%fPB" % nyquist
-            q = re.compile('(\d+.?\d+)\s*PB')
+            q = re.compile(r'(\d+.?\d+)\s*PB')
             qq = q.match(pointingspacing.upper())
             if qq:
                 z = qq.groups()
@@ -833,7 +833,7 @@ def simobserve(
             # predict observation
 
             # if someone has the old style refdate with the included, discard
-            q = re.compile('(\d*/\d+/\d+)([/:\d]*)')
+            q = re.compile(r'(\d*/\d+/\d+)([/:\d]*)')
             qq = q.match(refdate)
             if not qq:
                 emsg = "Invalid reference date "+refdate
