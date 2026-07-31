@@ -2104,13 +2104,23 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     float imfov = fabs(incr[0]) * npix;
     if (beamfov > 8.0 * imfov) {
       // image is well inside mainlobe
-      // reduce the fov
+      // reduce the beam fov
       cell = cell / 4.0;
       beamfov /= 4.0;
+      //still small
+      if(beamfov > 20*imfov){
+        
+        LogIO log_l(LogOrigin("AWConvFunc", "makeAConvFunc"));
+        log_l << "Field of view of image is small  wrt beam fov "<< imfov/beamfov << "...consider using standard gridder \n"<< "The flux density values will suffer from aliasing and \n ripples due to truncation of beam being used as A-convolution function" <<  LogIO::WARN <<  LogIO::POST;
+        cell=cell*double(convnx)/1024.0;
+        convnx = 1024;
+      }
+
+      
     }
   
-    float ratioOfPix = float(npix) / float(convnx);
-    float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
+    //float ratioOfPix = float(npix) / float(convnx);
+    //float ratioOfIncr = fabs(incr[1] / cell.get(units[0]).getValue());
 
     Int npixused = convnx;
     incr[0] = cell.get(units[0]).getValue();
@@ -2173,11 +2183,17 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       // }
       /////
       if (beamfov > 2 * imfov) {
+        Float orignpixused = imfov / beamfov * convnx;
+        npixused=Int(std::floor(orignpixused));
+        
+        npixused =
+          std::floor(npixused / 16) * 16; // need it to be divisible by 8 in places
+        if(npixused < 16){
+          
+          throw(AipsError("Will not deal with such a small field of view w.r.t the beam size"));
 
-        npixused = imfov / beamfov * convnx;
-        CompositeNumber cn(uInt(npixused * 2.0));
-        npixused = cn.nextLargerEven(Int(npixused));
-        npixused = npixused < 32 ? 32 : (npixused / 16) * 16; // need it to be divisible by 8 in places
+        }
+      
         //just in case npixused end up being larger than convnx
         if(npixused > convnx)
           npixused=convnx;
