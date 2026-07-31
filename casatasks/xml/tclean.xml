@@ -469,8 +469,10 @@ To find the nearest optimal imsize to that desired by the user, please use the f
                                                         Note : There is currently no option to turn off wideband pb correction
                                                         as part of the flat-sky normalization between the major and minor cycles.
                                                         Therefore, 'mvc' with the 'standard' and 'wproject' gridders will also apply
-                                                        pblimits per channel, masking all regions outside of pblimit.                 	
-                                                        An option to retain sources outside the pblimit will be added in a future release. 
+                                                        pblimits per channel, masking all regions outside of pblimit when pblimit is +ve.                 	
+                                                        If pblimit is set to a -ve number then for the region outside the pblimit value
+                                                        is imaged but will be incorrect for flux and spectral index in that region. This is just
+                                                        to allow removal of artifact inside the pblimit due to outside sources.
 
                                                         Note : Below is some guidance for choosing 'nchan' and 'reffreq' :
                                   
