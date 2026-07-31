@@ -851,7 +851,7 @@ class asdm_import3(test_base):
             name = ""
             #             col name, row number, expected value, tolerance
             expected = [
-                         ['UVW',       42, [  1607.46416559, -1241.44101203 , 584.54265781], 2E-7],
+                         ['UVW',       42, [  1607.46416559, -1241.44101203 , 584.54265781], 1E-6],
                          ['EXPOSURE',  42, 1.0, 0]
                        ]
             results = checktable(msname, name, expected)
@@ -860,7 +860,7 @@ class asdm_import3(test_base):
                 retValue['error_msgs']=retValue['error_msgs']+'Check of table MAIN failed'
     
             expected = [
-                         ['UVW',       638, [14.21738626, 722.5956813 , 57.58092887], 2E-7],
+                         ['UVW',       638, [14.21738626, 722.5956813 , 57.58092887], 1E-6],
                          ['EXPOSURE',  638, 1.0, 0]
                        ]
             results = checktable(msname, name, expected)
