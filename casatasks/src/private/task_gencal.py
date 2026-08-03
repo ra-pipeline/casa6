@@ -15,7 +15,7 @@ def gencal(vis=None, caltable=None, caltype=None, infile='None',
            endpoint='asdm', timeout=180, retry=3, retry_wait_time=5, ant_pos_time_limit=0,
            spw=None, antenna=None, pol=None,
            parameter=None, uniform=None):
-    r"""Externally specify calibration solutions of various types.
+    """Externally specify calibration solutions of various types.
 
     Arguments:
         vis {str} -- The file path stored the visibility data.
@@ -79,7 +79,7 @@ class GeneralGencal():
                            uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post(f"UserWarning: {instance}", 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
@@ -96,14 +96,14 @@ class AntposGencal():
             _cb.open(filename=vis, compress=False, addcorr=False, addmodel=False)
 
             # use the corrected anteanna positions from a JSON file
-            if infile != "None" and infile != "":
-                if antenna != "" or pol != "" or len(parameter) != 0:
-                    raise ValueError("When using infile for ALMA the caltype is "
-                                     "antpos, antenna, pol and parameter must be empty")
+            if infile != 'None' and infile != '':
+                if antenna != '' or pol != '' or len(parameter) != 0:
+                    raise ValueError('When using infile for ALMA the caltype is '
+                                     'antpos, antenna, pol and parameter must be empty')
                 antenna, parameter = getantposns.correct_ant_posns_alma_json(vis, infile)
 
             # call a Python function to retreive ant position offsets automatically (EVLA only)
-            elif antenna == "":
+            elif antenna == '':
                 casalog.post(" Determine antenna position offsets from the baseline correction database")
                 # correct_ant_posns returns a list , [return_code, antennas, offsets]
                 antenna_offsets = getantposns.correct_ant_posns(vis, False, ant_pos_time_limit)
@@ -123,15 +123,14 @@ class AntposGencal():
                            uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post(f"UserWarning {instance}", 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
 
 
 class JyperkGencal():
-    """
-    A class to generate caltable using the Jy/K DB or the factor CSV file.
+    """A class to generate caltable using the Jy/K DB or the factor CSV file.
 
     This class will be called if the caltype is 'jyperk'.
     """
@@ -162,7 +161,7 @@ class JyperkGencal():
                                parameter=param, infile='', uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post(f"UserWarning: {instance}", 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
@@ -222,8 +221,7 @@ class JyperkGencal():
         return pol
 
 class EOPGencal():
-    """
-    A class to generate caltable from update EOP values.
+    """A class to generate caltable from update EOP values.
 
     This class will be called if the caltype is 'eop'.
     """
@@ -242,7 +240,7 @@ class EOPGencal():
             generate_eop(vis, caltable, infile)
 
         except UserWarning as instance:
-            casalog.post(f"UserWarning: {instance}", 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()

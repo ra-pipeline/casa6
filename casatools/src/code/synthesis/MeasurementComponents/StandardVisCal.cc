@@ -505,9 +505,42 @@ void TJones::initTrivDJ() {
 
 }
 
-  
+// Same as GJones setSolve?
+void TJones::setSolve(const Record& solve) {
+
+  // call parent to get general stuff
+  SolvableVisJones::setSolve(solve);
+
+  // parse solmode and rmsthresh
+  solmode()=String("");
+  if (solve.isDefined("solmode"))
+    solmode()=solve.asString("solmode");
+  solmode().upcase();
+  rmsthresh().resize(0);
+  if (solve.isDefined("rmsthresh")) {
+    Vector<Double> rmsth;
+    rmsth=solve.asArrayDouble("rmsthresh");  // parse from record as Vector<Double>
+    Int nrms=rmsth.nelements();
+    rmsthresh().resize(0);
+    if (nrms>0) {
+      rmsthresh().resize(nrms);
+      convertArray(rmsthresh(), rmsth); // convert into Float array
+    }
+  }
+  Int nrms=rmsthresh().nelements();
+  if (nrms==0 && solmode().contains("R")) {
+    rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
+  }
+
+  if (typeName()=="G Jones" || typeName()=="T Jones") {
+    if (solmode().contains("L1"))
+      logSink() << "Doing L1 solution." << LogIO::POST;
+    if (solmode().contains("R"))
+      logSink() << "Doing iterative outlier rejection using thresholds=" << rmsthresh() << LogIO::POST;
+  }
 
 
+}
 
 
 

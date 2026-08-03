@@ -43,7 +43,7 @@ LightSpeedQuantity = qa.constants('c')
 LightSpeed = qa.convert(LightSpeedQuantity, 'km/s')['value'] # speed of light in km/s
 DPIDetail = 130
 
-dsyb = r"$^\circ$"
+dsyb = r'$^\circ$'
 hsyb = ':'
 msyb = ':'
 

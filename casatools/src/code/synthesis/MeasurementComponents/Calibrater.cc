@@ -3690,8 +3690,16 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   Int nGood(0);
   vi.originChunks();
   Int nGlobalChunks=0;  // counts VI chunks globally
+
+  Int reportInterval(max(1,Int((nSol-1)/10.+0.5)));  // report solution count every ~10%
   for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
+    if (isol>0 && isol%reportInterval==0 && 100*isol<95*nSol) 
+      logSink() << "Beginning solution interval " << isol << "/" <<  nSol 
+		<< " (~" << floor(100.0*isol/nSol) << "% complete)"
+		<< LogIO::POST;
+
+    
 #ifdef _OPENMP
     time0=omp_get_wtime();
 #endif
@@ -3779,7 +3787,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
 
     if (sdbs.Ok()) {
-        
+
       // Some unflagged data, so Attempting a solution                                                                      
       natt(thisSpw)+=1;
 
@@ -3803,8 +3811,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       Int nChanSol=svc_p->sizeSolveParCurrSpw((svc_p->freqDepPar() ? sdbs.nChannels() : 1));
 
       if (svc_p->useGenericSolveOne()) {
-
-        // We'll use the generic solver                                                                                     
+        // We'll use the generic solver
         VisCalSolver2 vcs(svc_p->solmode(),svc_p->rmsthresh());
 
         // Guess from the data                                                                                              
@@ -3920,7 +3927,10 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   calCounts->updateRefants(msmc_p->nSpw(), msmc_p->nAnt(), refantMap);
   // Compile all accumulated counts into a record
   resRec_ = calCounts->makeRecord(msmc_p->nAnt(), vi.nPolarizationIds());
-      
+
+
+  if (svc_p->typeName() != "Fringe Jones") {  // don't log useless info for Fringe Jones (yet)
+
   // print a matrix to the logger
   logSink() << "----- PER ANTENNA INFO -----" << LogIO::POST;
   // print the antenna list
@@ -3963,6 +3973,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   logSink() << calCounts->totalMapVal("above_minsnr");
   logSink() << LogIO::POST;
 
+  } // !Fringe Jones
+  
   // Fill activity record
   
   actRec_ = Record();

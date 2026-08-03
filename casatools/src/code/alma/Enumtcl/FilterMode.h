@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<FilterModeMod::FilterMode> : public enum_set_traiter<FilterModeMod::FilterMode,4,FilterModeMod::UNDEFINED> {};
+ struct enum_set_traits<FilterModeMod::FilterMode> : public enum_set_traiter<FilterModeMod::FilterMode,5,FilterModeMod::FILTER_PFB> {};
 
 template<>
 class enum_map_traits<FilterModeMod::FilterMode,void> : public enum_map_traiter<FilterModeMod::FilterMode,void> {
@@ -43,6 +43,8 @@ public:
      (FilterModeMod::FILTER_TFB,ep((int)FilterModeMod::FILTER_TFB,"FILTER_TFB","un-documented")));
     m_.insert(std::pair<FilterModeMod::FilterMode,EnumPar<void> >
      (FilterModeMod::UNDEFINED,ep((int)FilterModeMod::UNDEFINED,"UNDEFINED","un-documented")));
+    m_.insert(std::pair<FilterModeMod::FilterMode,EnumPar<void> >
+     (FilterModeMod::FILTER_PFB,ep((int)FilterModeMod::FILTER_PFB,"FILTER_PFB","un-documented")));
     return true;
   }
   static std::map<FilterModeMod::FilterMode,EnumPar<void> > m_;

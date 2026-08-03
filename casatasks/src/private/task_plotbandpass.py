@@ -1497,7 +1497,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
         solutionTimeSpread = np.max(uniqueTimes)-np.min(uniqueTimes)
     casalogPost(debug,"Found solutions with %d unique times across all spws and fields (within a threshold of 1.0 second)." % (nUniqueTimes))
 
-    casalogPost(True,"Median difference between solution times = %f sec" % (np.median(np.diff(uniqueTimes))))
+    casalogPost(True,"Median difference between solution times = %f sec" % (np.median(np.diff(times))))
     if cal_scans is None or VisCal == 'SDSKY_PS':                                    ### added 2024Aug
         # this will show the spectrum for every solution / integration (appropriate for old Tsys tables and SDsky spectra)
         uniqueTimes = sloppyUnique(np.unique(times), solutionTimeThresholdSeconds)   ### indented 2024Aug
@@ -2127,9 +2127,6 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
        antennasToPlot = np.intersect1d(uniqueAntennaIds,antlist)
     else:
        antennasToPlot = uniqueAntennaIds
-    if (len(antennasToPlot) < 2 and overlayAntennas):
-        print("More than 1 antenna is required for overlay='antenna'.")
-        return()
     casalogPost(debug,"antennasToPlot = %s" % (str(antennasToPlot)))
 
     # Parse the field string to emulate plotms
