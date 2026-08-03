@@ -441,6 +441,13 @@ namespace sdmbin{
         // this should be called whenever sdmosr is attached to a new dataOID
         // note that if useActuals_ is false then this immediately returns since it's not necessary to check anything
         void checkActualAxes();
+
+        // set actualExposure and actualTimeCentroid field in msDataPtr_ given an offset for the actual* fields
+        // and number of polarization elements to use (or stokes)
+        void setMSDataActuals(unsigned int actualOffset, unsigned int nPol);
+
+        // append to v_exposure in thisVMSDataPtr_ using v_actualExposure in thisMSDataPtr as appropriate
+        void setVMSFromActuals(const MSData* thisMSDataPtr, VMSData* thisVMSDataPtr);
         
         bool actualSkipped_; // true when actual* fields exist and their axes do not meet the assumptions in the get* routines
         std::string actualSkippedReason_; // the reason actualSkipped_ is true, empty when that is false

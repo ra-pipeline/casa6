@@ -2009,28 +2009,13 @@ namespace sdmbin {
 
         // extract actualTimes and actualDurations when appropriate
         if (useActuals_ && !actualSkipped()) {
-            // the axes are OK and things are safe to use
-            // size and index to the start - will be the same for both
+
             unsigned int actFieldStartIndx = baselinesSet_->actAntTransferId(na,ndd,nbin);
             if (actualHasBALaxis_) actFieldStartIndx += baselinesSet_->getActBalSize();
 
-            // and there are onl the polarization axis to use, SD pol because auto data here
-            unsigned int nPol = baselinesSet_->numSdPol(ndd);
+            // SD pol because auto data here
+            setMSDataActuals(actFieldStartIndx, baselinesSet_->numSdPol(ndd));
             
-            if (actualDurationsPtr_) {
-                msDataPtr_->v_actualExposure.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualExposure[indx] = (double) actualDurationsPtr_[actFieldStartIndx+indx] / 1000000000LL;
-                }
-            }
-            if (actualTimesPtr_) {
-                msDataPtr_->v_actualTimeCentroid.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualTimeCentroid[indx] = (double) actualTimesPtr_[actFieldStartIndx+indx] / 1000000000LL;
-                }
-            }
         } else {
             // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
             actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
@@ -2143,31 +2128,14 @@ namespace sdmbin {
 
         // extract actualTimes and actualDurations where appropriate
         // exactly the same as as getData for the auto-case
-        // TBD? move both to a separate method
-        // TBD in the check for axes, there should be no APC axis for the actual* fields
         if (!useActuals_ && !actualSkipped()) {
-            // the axes are OK and things are safe to use
-            // size and index to the start - will be the same for both
+            
             unsigned int actFieldStartIndx = baselinesSet_->actAntTransferId(na,ndd,nbin);
             if (actualHasBALaxis_) actFieldStartIndx += baselinesSet_->getActBalSize();
 
-            // and there are onl the polarization axis to use, SD pol because auto data here
-            unsigned int nPol = baselinesSet_->numSdPol(ndd);
+            // SD pol because auto data here
+            setMSDataActuals(actFieldStartIndx, baselinesSet_->numSdPol(ndd));
             
-            if (actualDurationsPtr_) {
-                msDataPtr_->v_actualExposure.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualExposure[indx] = (double) actualDurationsPtr_[actFieldStartIndx+indx] / 1000000000LL;
-                }
-            }
-            if (actualTimesPtr_) {
-                msDataPtr_->v_actualTimeCentroid.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualTimeCentroid[indx] = (double) actualTimesPtr_[actFieldStartIndx+indx] / 1000000000LL;
-                }
-            }
         } else {
             // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
             actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
@@ -2233,31 +2201,13 @@ namespace sdmbin {
             }
         }
 
-        // much of this can be moved to a separate method to be shared everywhere
         // extract the actual* fields as appropriate
         if (useActuals_ && !actualSkipped()) {
-            // TBD here and in the auto case : earlier in the checkAxes make sure that if it
-            // gets here it includes the BAL axis and earlier that it includes the ANT axis
-            // the axes are OK and things are safe to use
-            // size and index to the start - will be the same for both
+            
             unsigned int actFieldStartIndx = baselinesSet_->actBalTransferId(na1, na2, nfe, ndd, nbin);
-            // there are only the polarization axis to use
-            // TBD : check that the POL axis always ends in checkAxess
-            unsigned int nPol = baselinesSet_->numPol(ndd);
-            if (actualDurationsPtr_) {
-                msDataPtr_->v_actualExposure.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualExposure[indx] = (double) actualDurationsPtr_[actFieldStartIndx+indx] / 1000000000LL;
-                }
-            }
-            if (actualTimesPtr_) {
-                msDataPtr_->v_actualTimeCentroid.resize(nPol);
-                for (unsigned int indx=0; indx<nPol; indx++) {
-                    // convert int64 nanoseconds value to double seconds
-                    msDataPtr_->v_actualTimeCentroid[indx] = (double) actualTimesPtr_[actFieldStartIndx+indx] /  1000000000LL;
-                }
-            }
+
+            setMSDataActuals(actFieldStartIndx, baselinesSet_->numPol(ndd));
+
         } else {
             // see actualSkippedReason_ for the reason - can only set these to true, if already true leave at true
             actualDurationsSkipped_ = actualDurationsSkipped_ || (useActuals_ && actualDurationsPtr_);
@@ -2478,59 +2428,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsDataPtr_->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsDataPtr_->v_exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                    
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    // use exposure (interval)
-                    vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsDataPtr_);
                 
                 vmsDataPtr_->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsDataPtr_->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
@@ -2567,59 +2465,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actaualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsDataPtr_->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-                
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsDataPtr_->v_exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                    
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsDataPtr_);
 
                 vmsDataPtr_->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsDataPtr_->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
@@ -2777,58 +2623,8 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsDataPtr_->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsDataPtr_->v_exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                        
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsDataPtr_);
+
                 vmsDataPtr_->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsDataPtr_->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
                 vmsDataPtr_->v_phaseDir.push_back(v_msDataPtr_[n]->phaseDir);
@@ -2864,58 +2660,7 @@ namespace sdmbin {
                 vmsDataPtr_->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsDataPtr_->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsDataPtr_->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsDataPtr_->v_exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                        
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsDataPtr_);
 
                 vmsDataPtr_->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsDataPtr_->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
@@ -3031,59 +2776,7 @@ namespace sdmbin {
                 vmsData_p->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsData_p->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsData_p->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsData_p->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-               
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsData_p->exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                    
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->v_timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    vmsData_p->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsData_p);
 
                 vmsData_p->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsData_p->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
@@ -3121,58 +2814,7 @@ namespace sdmbin {
                 vmsData_p->v_dataDescId.push_back(v_msDataPtr_[n]->dataDescId);
                 vmsData_p->v_timeCentroid.push_back(v_msDataPtr_[n]->timeCentroid);
 
-                if (useActuals_) {
-                    // set exposure to the average over all values of v_actualExposure in msDataPtr
-                    // or use exposure if v_actualExposure is empty
-                    if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                        double sumActExp = 0.0;
-                        for (double num : v_msDataPtr_[n]->v_actualExposure) {
-                            sumActExp += num;
-                        }
-                        double avgActExp = sumActExp / v_msDataPtr_[n]->v_actualExposure.size();
-                        vmsDataPtr_->v_exposure.push_back(avgActExp);
-                    } else {
-                        vmsDataPtr_->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                    }
-                    if (verbose_) {
-                        // TBD: useful during initial debugging, consider removing or greatly trimming this section
-                        if (v_msDataPtr_[n]->v_actualExposure.size() > 0) {
-                            cout << "actualExposure [" << n << "] : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualExposure[indx];
-                            }
-                            double avgExp = vmsDataPtr_->exposure.back();
-                            cout << "]  average = " << avgExp;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualExposure.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualExposure[indx]-avgExp);
-                            }
-                            cout << "] scalar exposure = " << v_msDataPtr_[n]->exposure << endl;
-                        }
-                        
-                        if (v_msDataPtr_[n]->v_actualTimeCentroid.size() > 0) {
-                            cout << "actualTimeCentroid [" << n << "] : [";
-                            double sumActTime = 0.0;
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                                sumActTime += v_msDataPtr_[n]->v_actualTimeCentroid[indx];
-                            }
-                            double avgTimeCent = sumActTime / v_msDataPtr_[n]->v_actualTimeCentroid.size();
-                            cout << "]  average = " << avgTimeCent;
-                            cout << " difference : [";
-                            for (unsigned int indx=0; indx<v_msDataPtr_[n]->v_actualTimeCentroid.size(); indx++) {
-                                if (indx>0) cout << ",";
-                                cout << (v_msDataPtr_[n]->v_actualTimeCentroid[indx]-avgTimeCent);
-                            }
-                            cout << "] scalar timeCentroid = " << v_msDataPtr_[n]->timeCentroid << endl;
-                        }
-                    }
-                } else {
-                    vmsData_p->v_exposure.push_back(v_msDataPtr_[n]->exposure);
-                }
+                setVMSFromActuals(v_msDataPtr_[n], vmsData_p);
 
                 vmsData_p->v_numData.push_back(v_msDataPtr_[n]->numData);
                 vmsData_p->vv_dataShape.push_back(v_msDataPtr_[n]->v_dataShape);
@@ -4300,6 +3942,99 @@ namespace sdmbin {
 
         actualSkipped_ = !axes_ok;
         actualSkippedReason_ = notOkReason;
+    }
+
+    void SDMBinData::setMSDataActuals(unsigned int actualOffset, unsigned int nPol) {
+        // set the actualExposure and actualTimeCentroid fields in msDataPtr_ using
+        // the supplied actualOffset to the start of the values to use and nPol as the number
+        // of values to use (should be the number of polarization or stokes values, which
+        // should be the last axis in the actualTimes and actualDurations fields
+        // the checkAxes function ensures that actualTimes and actualDurations fields have
+        // the same axes when both are present so the same offset can be used for both
+        // the offset and nPol values to use depend on whether this is AUTO or CROSS
+        // values to transfer and that should be taken into account before calling this
+       
+
+        if (actualDurationsPtr_) {
+            msDataPtr_->v_actualExposure.resize(nPol);
+            for (unsigned int indx=0; indx<nPol; indx++) {
+                // convert int64 nanoseconds value to double seconds
+                msDataPtr_->v_actualExposure[indx] = (double) actualDurationsPtr_[actualOffset+indx] / 1000000000LL;
+            }
+        }
+        if (actualTimesPtr_) {
+            msDataPtr_->v_actualTimeCentroid.resize(nPol);
+            for (unsigned int indx=0; indx<nPol; indx++) {
+                // convert int64 nanoseconds value to double seconds
+                msDataPtr_->v_actualTimeCentroid[indx] = (double) actualTimesPtr_[actualOffset+indx] /  1000000000LL;
+            }
+        }
+    }
+ 
+    void SDMBinData::setVMSFromActuals(const MSData* thisMSDataPtr, VMSData* thisVMSDataPtr) {
+        // append to v_exposure in thisVMSDataPtr_ using v_actualExposure in thisMSDataPtr as appropriate
+        //
+        // uses the exposure value in thisMSDataPtr if useActuals_ is false or
+        // if v_actualExposure in thisMSDataPtr is empty
+        //
+        // this always adds a value to the end of the v_exposure vector in thisVMSDataPtr
+        //
+        // Eventually this routine could also be used to set v_timeCentroid
+        // using actualTimeCentroid in thisMSDataPtr
+
+        if (useActuals_) {
+            // set exposure to the average over all values of v_actualExposure in thisMSDataPtr
+            // or use exposure if v_actualExposure is empty
+            if (thisMSDataPtr->v_actualExposure.size() > 0) {
+                double sumActExp = 0.0;
+                for (double num : thisMSDataPtr->v_actualExposure) {
+                    sumActExp += num;
+                }
+                double avgActExp = sumActExp / thisMSDataPtr->v_actualExposure.size();
+                thisVMSDataPtr->v_exposure.push_back(avgActExp);
+            } else {
+                thisVMSDataPtr->v_exposure.push_back(thisMSDataPtr->exposure);
+            }
+        } else {
+            thisVMSDataPtr->v_exposure.push_back(thisMSDataPtr->exposure);
+        }
+
+        // useful during initial debugging
+        if (verbose_ && useActuals_) {
+            if (thisMSDataPtr->v_actualExposure.size() > 0) {
+                cout << "actualExposure  : [";
+                for (unsigned int indx=0; indx<thisMSDataPtr->v_actualExposure.size(); indx++) {
+                    if (indx>0) cout << ",";
+                    cout << thisMSDataPtr->v_actualExposure[indx];
+                }
+                double avgExp = thisVMSDataPtr->v_exposure.back();
+                cout << "]  average = " << avgExp;
+                cout << " difference : [";
+                for (unsigned int indx=0; indx<thisMSDataPtr->v_actualExposure.size(); indx++) {
+                    if (indx>0) cout << ",";
+                    cout << (thisMSDataPtr->v_actualExposure[indx]-avgExp);
+                }
+                cout << "] scalar exposure = " << thisMSDataPtr->exposure << endl;
+            }
+
+            if (thisMSDataPtr->v_actualTimeCentroid.size() > 0) {
+                cout << "actualTimeCentroid : [";
+                double sumActTime = 0.0;
+                for (unsigned int indx=0; indx<thisMSDataPtr->v_actualTimeCentroid.size(); indx++) {
+                    if (indx>0) cout << ",";
+                    cout << thisMSDataPtr->v_actualTimeCentroid[indx];
+                    sumActTime += thisMSDataPtr->v_actualTimeCentroid[indx];
+                }
+                double avgTimeCent = sumActTime / thisMSDataPtr->v_actualTimeCentroid.size();
+                cout << "]  average = " << avgTimeCent;
+                cout << " difference : [";
+                for (unsigned int indx=0; indx<thisMSDataPtr->v_actualTimeCentroid.size(); indx++) {
+                    if (indx>0) cout << ",";
+                    cout << (thisMSDataPtr->v_actualTimeCentroid[indx]-avgTimeCent);
+                }
+                cout << "] scalar timeCentroid = " << thisMSDataPtr->timeCentroid << endl;
+            }
+        }
     }
 
 
