@@ -41,7 +41,7 @@ more information.
                         field='0,4,5~7'; field ids 0,4,5,6,7
                         field='3C286,3C295'; field named 3C286 and
                         3C295
-                        field = '3,4C*'; field id 3, all names
+                        field = '3,4C\*'; field id 3, all names
                         starting with 4C
 </description>
                 <value/>
@@ -58,7 +58,7 @@ more information.
                         (i.e. 0,1)
                         spw='0:5~61'; spw 0, channels 5 to 61,
                         INCLUSIVE
-                        spw='*:5~61'; all spw with channels 5 to 61
+                        spw='\*:5~61'; all spw with channels 5 to 61
                         spw='0,10,3:3~45'; spw 0,10 all channels, spw
                         3, channels 3 to 45.
                         spw='0~2:2~6'; spw 0,1,2 with channels 2
@@ -78,7 +78,7 @@ more information.
 <description>Select observing intent
                      default: '' (no selection by intent)
 
-                        Example: intent='*BANDPASS*'  (selects data
+                        Example: intent='\*BANDPASS\*'  (selects data
                         labelled with BANDPASS intent)
 </description>
                 <value/>

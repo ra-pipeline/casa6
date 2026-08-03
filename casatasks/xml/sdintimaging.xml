@@ -104,7 +104,7 @@ Effective dish diameter of the SD telescope (meters)
                  field='0~2'; field ids 0,1,2
                  field='0,4,5~7'; field ids 0,4,5,6,7
                  field='3C286,3C295'; field named 3C286 and 3C295
-                 field = '3,4C*'; field id 3, all names starting with 4C
+                 field = '3,4C\*'; field id 3, all names starting with 4C
                  For multiple MS input, a list of field strings can be used:
                  field = ['0~2','0~4']; field ids 0-2 for the first MS and 0-4
                          for the second
@@ -190,11 +190,11 @@ Effective dish diameter of the SD telescope (meters)
                    If antenna string is a non-negative integer, it is
                    assumed to be an antenna index, otherwise, it is
                    considered an antenna name.
-                   antenna='5&amp;6'; baseline between antenna index 5 and
+                   antenna='5\&amp;6'; baseline between antenna index 5 and
                                  index 6.
-                   antenna='VA05&amp;VA06'; baseline between VLA antenna 5
+                   antenna='VA05\&amp;VA06'; baseline between VLA antenna 5
                                        and 6.
-                   antenna='5&amp;6;7&amp;8'; baselines 5-6 and 7-8
+                   antenna='5\&amp;6;7\&amp;8'; baselines 5-6 and 7-8
                    antenna='5'; all baselines with antenna index 5
                    antenna='05'; all baselines with antenna number 05
                                 (VLA old name)
@@ -202,7 +202,7 @@ Effective dish diameter of the SD telescope (meters)
                                    index number
                    For multiple MS input, a list of antenna strings can be
                    used:
-                   antenna=['5','5&amp;6'];
+                   antenna=['5','5\&amp;6'];
                    antenna='5'; antenna index 5 for all input MSes
                    antenna='!DV14'; use all antennas except DV14
 
@@ -243,7 +243,7 @@ Effective dish diameter of the SD telescope (meters)
                    default: '' (all)
                    example: intent='TARGET_SOURCE'
                    example: intent='TARGET_SOURCE1,TARGET_SOURCE2'
-                   example: intent='TARGET_POINTING*'
+                   example: intent='TARGET_POINTING\*'
 </description>
       <type>string</type><type>stringVec</type>
       <value type="string"/>
@@ -288,7 +288,7 @@ Effective dish diameter of the SD telescope (meters)
                        plus the following extra output images.
                        try.alpha            - spectral index
                        try.alpha.error   - estimate of error on spectral index
-                       try.beta              - spectral curvature (if nterms &gt; 2)
+                       try.beta              - spectral curvature (if nterms \&gt; 2)
 
                        Tip : Include a directory name in 'imagename' for all
                                output images to be sent there instead of the
@@ -622,14 +622,14 @@ To find the nearest optimal imsize to that desired by the user, please use the f
                        The different types (with F = f/f0, the frequency ratio), are:
 
                        Z = (-1 + 1/F)
-                      RATIO = (F) *
+                      RATIO = (F) \*
                       RADIO = (1 - F)
                       OPTICAL == Z
                       BETA = ((1 - F2)/(1 + F2))
-                      GAMMA = ((1 + F2)/2F) *
+                      GAMMA = ((1 + F2)/2F) \*
                       RELATIVISTIC == BETA (== v/c)
                       DEFAULT == RADIO
-                      Note that the ones with an '*' have no real interpretation
+                      Note that the ones with an '\*' have no real interpretation
                       (although the calculation will proceed) if given as a velocity.
 
 </description>
@@ -1375,7 +1375,7 @@ to use the correct direction in which the antenna is pointing with respect to th
      <shortdescription>Biases the scale selection when using multi-scale or mtmfs deconvolvers </shortdescription>
      <description>A numerical control to bias the scales when using multi-scale or mtmfs algorithms.
                       The peak from each scale's smoothed residual is
-                      multiplied by ( 1 - smallscalebias * scale/maxscale )
+                      multiplied by ( 1 - smallscalebias \* scale/maxscale )
                       to increase or decrease the amplitude relative to other scales,
                       before the scale with the largest peak is chosen. 
                       Smallscalebias can be varied between -1.0 and 1.0. 
@@ -1503,7 +1503,7 @@ to use the correct direction in which the antenna is pointing with respect to th
                                                           a well behaved PSF can help the reconstruction.
 
                        weighting='briggs' :  Gridding weights per visibility data point are given by
-                                                         'data_weight / ( A * total_wt_per_cell + B ) ' where
+                                                         'data_weight / ( A \* total_wt_per_cell + B ) ' where
                                                          A and B vary according to the 'robust' parameter.
 
                                                          robust = -2.0 maps to A=1,B=0 or uniform weighting.
@@ -1516,7 +1516,7 @@ to use the correct direction in which the antenna is pointing with respect to th
                                                          imaging sensitivity.
                         weighting='briggsabs' : Experimental option.
                                                          Same as Briggs except the formula is different A=
-                                                         robust*robust and B is dependent on the
+                                                         robust\*robust and B is dependent on the
                                                          noise per visibility estimated. Giving noise='0Jy'
                                                          is a not a reasonable option.
                                                          In this mode (or formula)  robust values
@@ -1534,7 +1534,7 @@ to use the correct direction in which the antenna is pointing with respect to th
                                                                    natural weighting. The peak sensitivity is also
                                                                    closer to natural weighting.
 
-                       weighting='radial' : Gridding weights are given by ' data_weight * uvdistance '
+                       weighting='radial' : Gridding weights are given by ' data_weight \* uvdistance '
 
                                                       This method approximately minimizes rms sidelobes
                                                       for an east-west synthesis array.
@@ -1735,10 +1735,10 @@ to use the correct direction in which the antenna is pointing with respect to th
                                  'cyclethreshold' is computed as follows using the settings in
                                   parameters 'cyclefactor','minpsffraction','maxpsffraction','threshold' :
 
-                                psf_fraction = max_psf_sidelobe_level * 'cyclefactor'
+                                psf_fraction = max_psf_sidelobe_level \* 'cyclefactor'
                                 psf_fraction = max(psf_fraction, 'minpsffraction');
                                 psf_fraction = min(psf_fraction, 'maxpsffraction');
-                                cyclethreshold = peak_residual * psf_fraction
+                                cyclethreshold = peak_residual \* psf_fraction
                                 cyclethreshold = max( cyclethreshold, 'threshold' )
 
                                 If nsigma is set (&gt;0.0), the N-sigma threshold is calculated (see
@@ -1758,7 +1758,7 @@ to use the correct direction in which the antenna is pointing with respect to th
      <shortdescription>Multiplicative factor for rms-based threshold stopping</shortdescription>
 <description>Multiplicative factor for rms-based threshold stopping
 
-                       N-sigma threshold is calculated as nsigma * rms value per image plane determined
+                       N-sigma threshold is calculated as nsigma \* rms value per image plane determined
                        from a robust statistics. For nsigma &gt; 0.0, in a minor cycle, a maximum of the two values,
                        the N-sigma threshold and cyclethreshold, is used to trigger a major cycle
                        (see also the descreption under 'threshold').
@@ -2077,34 +2077,34 @@ to use the correct direction in which the antenna is pointing with respect to th
     
     
     <param subparam="true" name="sidelobethreshold" type="double">
-           <shortdescription>sidelobethreshold *  the max sidelobe level * peak residual</shortdescription>
+           <shortdescription>sidelobethreshold \*  the max sidelobe level \* peak residual</shortdescription>
            <value type="double">3.0</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold based on sidelobe levels:  sidelobethreshold * max_sidelobe_level * peak residual
+<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold based on sidelobe levels:  sidelobethreshold \* max_sidelobe_level \* peak residual
 
 </description>
     </param>
     <param subparam="true" name="noisethreshold" type="double">
-    <shortdescription>noisethreshold * rms in residual image + location(median) </shortdescription>
+    <shortdescription>noisethreshold \* rms in residual image + location(median) </shortdescription>
            <value type="double">5.0</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold based on the noise level: noisethreshold * rms + location (=median)
+<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold based on the noise level: noisethreshold \* rms + location (=median)
 
-              The rms is calculated from MAD with rms = 1.4826*MAD.
+              The rms is calculated from MAD with rms = 1.4826\*MAD.
 </description>
     </param>
     <param subparam="true" name="lownoisethreshold" type="double">
-    <shortdescription>lownoisethreshold * rms in residual image + location(median) </shortdescription>
+    <shortdescription>lownoisethreshold \* rms in residual image + location(median) </shortdescription>
            <value type="double">1.5</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold to grow previously masked regions via binary dilation:   lownoisethreshold * rms in residual image + location (=median)
+<description>Sub-parameter for &quot;auto-multithresh&quot;:  mask threshold to grow previously masked regions via binary dilation:   lownoisethreshold \* rms in residual image + location (=median)
 
-              The rms is calculated from MAD with rms = 1.4826*MAD.
+              The rms is calculated from MAD with rms = 1.4826\*MAD.
 </description>
     </param>
     <param subparam="true" name="negativethreshold" type="double">
-           <shortdescription>negativethreshold * rms in residual image + location(median) </shortdescription>
+           <shortdescription>negativethreshold \* rms in residual image + location(median) </shortdescription>
            <value type="double">0.0</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;: mask threshold  for negative features: -1.0* negativethreshold * rms + location(=median)
+<description>Sub-parameter for &quot;auto-multithresh&quot;: mask threshold  for negative features: -1.0* negativethreshold \* rms + location(=median)
 
-              The rms is calculated from MAD with rms = 1.4826*MAD.
+              The rms is calculated from MAD with rms = 1.4826\*MAD.
 </description>
     </param>
     <param subparam="true" name="smoothfactor" type="double">
@@ -2116,14 +2116,14 @@ to use the correct direction in which the antenna is pointing with respect to th
     <param subparam="true" name="minbeamfrac" type="double">
            <shortdescription>minimum beam fraction for pruning</shortdescription>
            <value type="double">0.3</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;:  minimum beam fraction in size to prune masks smaller than mimbeamfrac * beam
+<description>Sub-parameter for &quot;auto-multithresh&quot;:  minimum beam fraction in size to prune masks smaller than mimbeamfrac \* beam
                        &lt;=0.0 : No pruning
 </description>
     </param>
     <param subparam="true" name="cutthreshold" type="double">
            <shortdescription>threshold to cut the smoothed mask to create a final mask</shortdescription>
            <value type="double">0.01</value>
-<description>Sub-parameter for &quot;auto-multithresh&quot;: threshold to cut the smoothed mask to create a final mask: cutthreshold * peak of the smoothed mask
+<description>Sub-parameter for &quot;auto-multithresh&quot;: threshold to cut the smoothed mask to create a final mask: cutthreshold \* peak of the smoothed mask
 </description>
     </param>
     <param subparam="true" name="growiterations" type="int">

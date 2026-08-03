@@ -206,7 +206,7 @@ Current antenna-based gencal options (caltype) are:
                            Examples: spw='0~2,4'; spectral windows 0,1,2,4 (all channels) spw='&lt;2';  spectral windows less than 2 (i.e. 0,1) spw='0:5~61'; spw 0, channels 5 to 61 spw='0,10,3:3~45'; spw 0,10 all channels, spw
                            3 - chans 3 to 45. spw='0~2:2~6'; spw 0,1,2 with channels 2
                            through 6 in each.
-                           spw = '*:3~64'  channels 3 through 64 for all sp id's
+                           spw = '\*:3~64'  channels 3 through 64 for all sp id's
                            spw = ' :3~64' will NOT work.
       </description>
       <value/>
