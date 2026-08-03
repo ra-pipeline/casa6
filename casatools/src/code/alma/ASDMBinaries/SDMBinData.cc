@@ -3901,30 +3901,52 @@ namespace sdmbin {
                 }
             }
         
-            // axes names must match after that, skippin any SPP axis in the cross and auto axes when comparing.
+            // axes names must match after that, skipping any SPP axis in the cross and auto axes when comparing.
             if (axes_ok && (hasActualTimes_ || hasActualDurations_)) {
                 unsigned int checkAxesIndex = 1;
 
                 // one special case to handle outside of the while block
-                // the alt axes are just the initial ones already checked but the data axes have additional
-                // elements. The only case when that acceptable is if that additional element is SPP. Check that here.
-                if (actCheckAxesIndex==actCheckAxes_ptr->size() && (checkAxes_ptr->size() == (checkAxesIndex+1))) {
-                    axes_ok = checkAxes_ptr->at(checkAxesIndex) == AxisNameMod::SPP;
-                    if (axes_ok) {
-                        checkAxesIndex++;
+                // The alt axes check is at the end but there are additional elements on the data axes
+                // those can only be SPP or APC.
+                if (actCheckAxesIndex==actCheckAxes_ptr->size() && (checkAxes_ptr->size() >= (checkAxesIndex+1))) {
+                    // step through all of the additional data axies and check that they are either SPP or APC
+                    while (axes_ok && (checkAxesIndex < checkAxes_ptr->size())) {
+                        axes_ok = (checkAxes_ptr->at(checkAxesIndex) == AxisNameMod::SPP) ||
+                            (checkAxes_ptr->at(checkAxesIndex) == AxisNameMod::APC);
+                        if (axes_ok) {
+                            checkAxesIndex++;
+                        } else {
+                            notOkReason = "additional data axis seen that is not SPP or APC, can not retrieve actual* values";
+                        }
                     }
                     // still do the while block after exiting her even if axes_ok is true
                     // that will catch the case where there's more elements in checkAxes_ptr, in which case false,
                     // and the while block is skipped and the axes are OK if the data axes only have the expected initial element
                 }
 
-                
+                // it is an error for any of the actual axes to be SPP or APC
+                bool unexpectedActAxes = false;
+                bool stoOrPolNotAtEnd = false;
                 while (axes_ok && (checkAxesIndex<checkAxes_ptr->size()) && (actCheckAxesIndex<actCheckAxes_ptr->size())) {
                     if (checkAxes_ptr->at(checkAxesIndex) == AxisNameMod::SPP) {
                         checkAxesIndex++;
                     } else {
-                        axes_ok = (checkAxes_ptr->at(checkAxesIndex) == actCheckAxes_ptr->at(actCheckAxesIndex));
+                        axes_ok = !((actCheckAxes_ptr->at(actCheckAxesIndex) == AxisNameMod::SPP) ||
+                                    (actCheckAxes_ptr->at(actCheckAxesIndex) == AxisNameMod::APC));
+                        if (!axes_ok) {
+                            unexpectedActAxes = true;
+                        }
+                        axes_ok = axes_ok && (checkAxes_ptr->at(checkAxesIndex) == actCheckAxes_ptr->at(actCheckAxesIndex));
                         if (axes_ok) {
+                            // is this act axis a POL or STO axis (for a later check)
+                            if ((actCheckAxes_ptr->at(actCheckAxesIndex) == AxisNameMod::STO) ||
+                                (actCheckAxes_ptr->at(actCheckAxesIndex) == AxisNameMod::POL)) {
+                                // when seen, this must be at the end of the actCheckAxes_ptr
+                                if ((actCheckAxesIndex+1) != actCheckAxes_ptr->size()) {
+                                    stoOrPolNotAtEnd = true;
+                                    axes_ok = false;
+                                }
+                            }
                             checkAxesIndex++;
                             actCheckAxesIndex++;
                         }
@@ -3935,8 +3957,16 @@ namespace sdmbin {
                     axes_ok = (checkAxesIndex >= checkAxes_ptr->size()) && (actCheckAxesIndex >= actCheckAxes_ptr->size());
                 }
                 if (!axes_ok) {
-                    notOkReason = "the data axes and actual axes do not agree after the initial elements, skipping any SPP element in the data axes";
+                    if (unexpectedActAxes) {
+                        notOkReason = "the actualDurations or actualTimes fields have an unexpected SPP or APC axis";
+                    } else if (stoOrPolNotAtEnd) {
+                        notOkReason = "the STO or POL axis in actuDurations or actualTimes was not found at the end";
+                    } else {
+                        notOkReason = "the data axes and actual axes do not agree after the initial elements, skipping any SPP or APC element in the data axes";
+                    }
                 }
+
+                // final check if there is a POL or STO axis it must come last
             }
         }
 
