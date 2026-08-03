@@ -276,6 +276,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
     Vector<Double> convFunc(2 + superUniformBox_p, 1.0);
     cerr << "superuniform box " << superUniformBox_p << endl;
     ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
+    cerr << "modifyConvFunc done"<<endl;
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
         // cerr << "key and index "<< key << "   " << index << "   " <<
@@ -283,10 +284,12 @@ void BriggsCubeWeightor::fillImgWeightCol(
         if ((vb->fieldId()[0] == fieldsToUse[k].second &&
              vb->msId() == fieldsToUse[k].first) ||
             fieldsToUse[k].first == -1) {
+          cerr<<"do ft_p->put for PSF" << endl;
           ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
         }
       }
     }
+    cerr<<" end of for loop for ft->put"<<endl;
     Array<Float> griddedWeight;
     ft_p[0]->getGrid(griddedWeight);
     cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;

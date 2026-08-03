@@ -1275,7 +1275,9 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 		ss >> nlocal_procs;
 	}
 	// assumes all processes need the same amount of memory with a 10% overhead
-	required_mem *= nlocal_procs*1.1;
+	//required_mem *= nlocal_procs*1.1;
+	required_mem *= nlocal_procs*1.2;
+        
 	Double usr_memfrac, usr_mem;
 	AipsrcValue<Double>::find(usr_memfrac, "system.resources.memfrac", 80.);
 	AipsrcValue<Double>::find(usr_mem, "system.resources.memory", -1.);
