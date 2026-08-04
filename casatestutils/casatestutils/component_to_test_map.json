@@ -1511,6 +1511,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_zenithdelaycal",
+            "testType":"casatasks",
+            "maintainer":"Pedro Salas",
+            "maintainerEmail":"psalas@nrao.edu",
+            "testOptions":[],
+            "testGroup":["Calibration","zenithdelaycal"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_imagerhelpers_gclean",
             "testType":"casatasks",
             "maintainer":"Krishna Sekhar",
