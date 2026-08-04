@@ -6,6 +6,7 @@ from casatasks import casalog
 from .setjy_helper import testerrs
 from . import solar_system_setjy as SSSetjy
 from casatasks.private.predictcomp_helper import *
+from casatasks.private.plotcomp import plotcomp
 
 _qa = quanta( )
 
@@ -188,10 +189,17 @@ def predictcomp(objname=None, standard=None, epoch=None,
             retval['spectrum']['bl0flux']={}
             retval['spectrum']['bl0flux']['value']=zeroblf[0]
             retval['spectrum']['bl0flux']['unit']='Jy'
-            retval['savedfig'] = None
+            retval['savedfig'] = savefig if savefig else None
             
             if not bl0flux:
                 zeroblf=[0.0]
+            if showplot or savefig:
+                retval.update(
+                    plotcomp( retval, showplot, wantdict=True, symb=symb,
+                              include0amp=include0amp, include0bl=include0bl,
+                              blunit=blunit, bl0flux=zeroblf[0]
+                    )
+                )
             
         else:
             retval['savedfig'] = None
