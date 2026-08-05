@@ -162,6 +162,9 @@
                                        - Subtract scaled,smoothed,shifted PSF (within a small patch size
                                          per scale) from all smoothed Taylor residual images
                                        - Repeat from step 2
+                       component-relaxation : Experimental Högbom CLEAN with a terminal
+                                       joint image-domain relaxation of component fluxes
+                                       and subpixel positions at the end of each minor cycle.
 					     
       </description>
       <value type="string">hogbom</value>
@@ -175,6 +178,7 @@
         <value>mtmfs</value>
         <value>mem</value>
         <value>asp</value>
+        <value>component-relaxation</value>
 
       </allowed>
     </param>
@@ -758,6 +762,10 @@
           <default param="smallscalebias"><value>0.0</value></default>
         </equals>
         <equals type="string" value="asp">
+          <default param="fusedthreshold"><value>0.0</value></default>
+          <default param="largestscale"><value>-1</value></default>
+        </equals>
+        <equals type="string" value="component-relaxation">
           <default param="fusedthreshold"><value>0.0</value></default>
           <default param="largestscale"><value>-1</value></default>
         </equals>

@@ -161,6 +161,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             bool isSingle = false;
             itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
+	else if (decpars.algorithm==String("component-relaxation"))
+	  {
+            bool isSingle = false;
+            itsDeconvolver.reset(new SDAlgorithmAAspClean(
+                decpars.fusedThreshold, isSingle, decpars.largestscale,
+                -1, true));
+	  }
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );
@@ -1291,4 +1298,3 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cerr << "SETT::ItsRobustStats " << Vector<Double>(itsRobustStats.asArrayDouble("min")) << endl;
   }
 } //# NAMESPACE CASA - END
-

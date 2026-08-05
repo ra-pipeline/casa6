@@ -40,6 +40,7 @@
 
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
 #include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
+#include <memory>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -52,7 +53,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0,
+        bool isSingle = true, casacore::Int largestScale = -1,
+        casacore::Int stoppointmode = -1,
+        bool componentRelaxation = false);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
@@ -78,7 +82,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
-    AspMatrixCleaner itsCleaner;
+    std::unique_ptr<AspMatrixCleaner> itsCleaner;
     std::vector<casacore::Float> itsScaleSizes;
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;

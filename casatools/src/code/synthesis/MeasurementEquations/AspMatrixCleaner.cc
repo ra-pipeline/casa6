@@ -148,7 +148,6 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   LogIO os(LogOrigin("AspMatrixCleaner", "aspclean()", WHERE));
   os << LogIO::NORMAL1 << "Asp clean algorithm" << LogIO::POST;
 
-
   //Int scale;
 
   AlwaysAssert(itsScalesValid, AipsError);
@@ -735,6 +734,42 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     os << "Failed to reach stopping threshold" << LogIO::POST;
 
   return converged;
+}
+
+Matrix<Float> AspMatrixCleaner::convolveWithPsf(const Matrix<Float>& image)
+{
+  Matrix<Complex> imageFT;
+  fft.fft0(imageFT, image);
+  Matrix<Complex> product = imageFT * (*itsXfr);
+  Matrix<Float> result(image.shape());
+  fft.fft0(result, product, false);
+  fft.flip(result, false, false);
+  return result;
+}
+
+Int AspMatrixCleaner::runHogbomMinorCycle(
+    Matrix<Float>& model, Bool doPlotProgress)
+{
+  MatrixCleaner::setcontrol(CleanEnums::HOGBOM, itsMaxNiter, itsGain,
+                            itsThreshold, itsFracThreshold);
+  Vector<Float> pointScale(1, 0.0f);
+  MatrixCleaner::setscales(pointScale);
+  const Int result = MatrixCleaner::clean(model, doPlotProgress);
+  residualMatrix() = MatrixCleaner::residual();
+  refreshPeakResidual();
+  return result;
+}
+
+void AspMatrixCleaner::refreshPeakResidual()
+{
+  Float maxVal = 0.0f;
+  Float minVal = 0.0f;
+  IPosition posmin(residualMatrix().shape().nelements(), 0);
+  IPosition posmax(residualMatrix().shape().nelements(), 0);
+  minMaxMasked(minVal, maxVal, posmin, posmax, residualMatrix(),
+               itsInitScaleMasks[0]);
+  itsPeakResidual = (fabs(maxVal) > fabs(minVal))
+      ? fabs(maxVal) : fabs(minVal);
 }
 
 

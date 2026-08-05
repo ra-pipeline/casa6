@@ -28,6 +28,7 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmAAspClean.h>
+#include <synthesis/MeasurementEquations/ComponentRelaxationMatrixCleaner.h>
 
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -61,18 +62,22 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
+  SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle,
+      Int largestScale, Int stoppointmode, bool componentRelaxation):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
-    itsCleaner(),
+    itsCleaner(componentRelaxation
+        ? std::unique_ptr<AspMatrixCleaner>(new ComponentRelaxationMatrixCleaner())
+        : std::unique_ptr<AspMatrixCleaner>(new AspMatrixCleaner())),
     itsStopPointMode(stoppointmode),
-    itsMCsetup(true),
     itsFusedThreshold(fusedThreshold),
+    itsUserLargestScale(largestScale),
+    itsMCsetup(true),
     itsPrevPsfWidth(0),
-    itsIsSingle(isSingle),
-    itsUserLargestScale(largestScale)
+    itsIsSingle(isSingle)
   {
-    itsAlgorithmName = String("asp");
+    itsAlgorithmName = componentRelaxation
+        ? String("component-relaxation") : String("asp");
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()
@@ -97,23 +102,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (itsMCsetup)
     {
       Matrix<Float> tempMat(itsMatPsf);
-      itsCleaner.setPsf(tempMat);
+      itsCleaner->setPsf(tempMat);
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
-      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
+      const Float width = itsCleaner->getPsfGaussianWidth(*(itsImages->psf()));
       //if user does not provide the largest scale, we calculate it internally.
-      itsCleaner.setUserLargestScale(itsUserLargestScale);
+      itsCleaner->setUserLargestScale(itsUserLargestScale);
       // we do not use the shortest baseline approach below b/c of reasons in CAS-940 dated around Jan 2022
       // itsCleaner.getLargestScaleSize(*(itsImages->psf()));
 
       if (itsPrevPsfWidth != width)
       {
         itsPrevPsfWidth = width;
-        itsCleaner.setInitScaleXfrs(width);
+        itsCleaner->setInitScaleXfrs(width);
       }
 
-      itsCleaner.stopPointMode( itsStopPointMode );
-      itsCleaner.ignoreCenterBox( true ); // Clean full image
+      itsCleaner->stopPointMode( itsStopPointMode );
+      itsCleaner->ignoreCenterBox( true ); // Clean full image
       // If it's single channel, we do not do the expensive set up repeatedly
       if (itsIsSingle)
         itsMCsetup = false;
@@ -122,21 +127,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //itsCleaner.setOrigDirty( tempMat1 );
 
 
-      itsCleaner.setFusedThreshold(itsFusedThreshold);
+      itsCleaner->setFusedThreshold(itsFusedThreshold);
     }
 
     // Parts to be repeated at each minor cycle start....
-    itsCleaner.setInitScaleMasks(itsMatMask);
-    itsCleaner.setaspcontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
+    itsCleaner->setInitScaleMasks(itsMatMask);
+    itsCleaner->setaspcontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
 
     Matrix<Float> tempMat1;
     tempMat1.reference(itsMatResidual);
-    itsCleaner.setDirty( tempMat1 );
+    itsCleaner->setDirty( tempMat1 );
     // InitScaleXfrs and InitScaleMasks should already be set
     itsScaleSizes.clear();
-    itsScaleSizes = itsCleaner.getActiveSetAspen();
+    itsScaleSizes = itsCleaner->getActiveSetAspen();
     itsScaleSizes.push_back(0.0); // put 0 scale
-    itsCleaner.defineAspScales(itsScaleSizes);
+    itsCleaner->defineAspScales(itsScaleSizes);
   }
 
 
@@ -150,7 +155,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SDAlgorithmAAspClean","takeOneStep", WHERE) );
 
     Quantity thresh(cycleThreshold, "Jy");
-    itsCleaner.setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
+    itsCleaner->setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
     Matrix<Float> tempModel;
     tempModel.reference( itsMatModel );
     //save the previous model
@@ -165,18 +170,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // -1 = not converged and stopped on cleaning consecutive smallest scale
     // -2 = not converged and either large scale hit negative or diverging
     // -3 = clean is diverging rather than converging
-    itsCleaner.startingIteration( 0 );
-    Int retval = itsCleaner.aspclean( tempModel );
-    iterdone = itsCleaner.numberIterations();
+    itsCleaner->startingIteration( 0 );
+    Int retval = itsCleaner->aspclean( tempModel );
+    iterdone = itsCleaner->numberIterations();
 
     if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
     if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
     if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
 
     // update residual - this is critical
-    itsMatResidual = itsCleaner.getterResidual();
+    itsMatResidual = itsCleaner->getterResidual();
 
-    peakresidual = itsCleaner.getterPeakResidual();
+    peakresidual = itsCleaner->getterPeakResidual();
     //cout << "SDAlg: peakres " << peakresidual << endl;
     modelflux = sum( itsMatModel );
   }
