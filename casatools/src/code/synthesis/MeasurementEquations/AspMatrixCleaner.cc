@@ -97,7 +97,6 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
   itsFusedThreshold(0.0),
-  itsDimensionsAreEven(true),
   itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
   itsUserLargestScale(-1.0)
@@ -256,8 +255,10 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   Float initRMSResidual = 1000.0;
   float initModelFlux = 0.0;
   
-  itsDimensionsAreEven = (psfShape_p(0) == 2*(psfShape_p(0)/2));
-  AlwaysAssert( itsDimensionsAreEven == (psfShape_p(1) == 2*(psfShape_p(1)/2)), AipsError );
+  // Odd-length axes need the psf shifted by two pixels (itsPsfConvScale is the
+  // psf convolved with the scale, so each factor contributes one).  Each axis
+  // is treated independently, so mixed even/odd images work.  CAS-14778.
+  itsOddShift = IPosition(2, psfShape_p(0) % 2, psfShape_p(1) % 2);
 
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
   vector<Float> tempScaleSizes;
@@ -566,14 +567,16 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
     //Avoid pixel shifting error for odd number of pixels
-    if (itsDimensionsAreEven == false){
-	  IPosition nullnull(2,0);
-      Matrix<Float> shift(psfShape_p);
-      shift.assign_conforming(itsPsfConvScale);
-      Matrix<Float> sub = itsPsfConvScale(nullnull+2,support-1);
-      sub.assign_conforming(shift(nullnull,support-3));
+    if (itsOddShift != IPosition(2, 0)) {
+      const IPosition origin(2, 0);
+      const IPosition shift = itsOddShift*2;
+      Matrix<Float> unshifted(psfShape_p);
+      unshifted.assign_conforming(itsPsfConvScale);
+      Matrix<Float> sub = itsPsfConvScale(shift, support-1);
+      sub.assign_conforming(unshifted(origin, support-1-shift));
     }
-    
+
+
     Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
     Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 

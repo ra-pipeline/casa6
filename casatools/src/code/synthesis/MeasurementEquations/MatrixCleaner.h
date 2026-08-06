@@ -300,7 +300,10 @@ protected:
   casacore::Bool itsScalesValid;
   casacore::Int itsNscales;
   casacore::Float itsMaskThreshold;
-  casacore::Bool itsDimensionsAreEven;
+  // Per-axis correction for images with an odd number of pixels: 1 on an axis
+  // of odd length, 0 on an axis of even length.  Set at the start of each
+  // clean() / aspclean() / mtclean() call.  See CAS-14778.
+  casacore::IPosition itsOddShift;
 
   //# The following functions are used in various places in the code and are
   //# documented in the .cc file. Static functions are used when the functions

@@ -85,6 +85,7 @@ MatrixCleaner::MatrixCleaner():
   itsMask( ),
   itsSmallScaleBias(0.0),
   itsMaskThreshold(0.9),
+  itsOddShift(2, 0),
   itsDirty( ),
   itsXfr( ),
   itsScaleSizes(0),
@@ -118,6 +119,7 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
 				  const Matrix<Float> &dirty):
   itsMask( ),
   itsSmallScaleBias(0.0),
+  itsOddShift(2, 0),
   itsScaleSizes(0),
   itsMaximumResidual(0.0),
   itsStrengthOptimum(0.),
@@ -128,7 +130,6 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
   itsStopAtLargeScaleNegative(false),
   itsStopPointMode(-1),
   itsDidStopPointMode(false),
-  itsDimensionsAreEven(true),
   itsJustStarting(true),
   noClean_p(false)
 {
@@ -202,6 +203,7 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
     itsStrengthOptimum = other.itsStrengthOptimum;
     itsTotalFlux=other.itsTotalFlux;
     itsMaskThreshold = other.itsMaskThreshold;
+    itsOddShift = other.itsOddShift;
     psfShape_p.resize(0, false);
     psfShape_p=other.psfShape_p;
     noClean_p=other.noClean_p;
@@ -324,8 +326,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
                          Bool /*showProgress*/)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
-  itsDimensionsAreEven = (model.shape()(0) == 2*(model.shape()(0)/2));
-  AlwaysAssert( itsDimensionsAreEven == (model.shape()(1) == 2*(model.shape()(1)/2)), AipsError );
+  // Odd-length axes need the peak box shifted by one pixel; each axis is
+  // treated independently, so mixed even/odd images are handled.  CAS-14778.
+  itsOddShift = IPosition(2, model.shape()(0) % 2, model.shape()(1) % 2);
   LogIO os(LogOrigin("MatrixCleaner", "clean()", WHERE));
 
   Float tmpMaximumResidual=0.0;
@@ -664,32 +667,26 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //support(1)=min(Int(support(1)), (trcDirty(1)-blcDirty(1)+
     //				Int(2*abs(positionOptimum(1)-blcDirty(1)/2.0-trcDirty(1)/2.0))));
 
-    IPosition blc(positionOptimum-support/2);
+    // itsOddShift is zero on an even-length axis, so this reduces to the
+    // original even-image boxes.  On an odd-length axis the extra pixel at the
+    // start of the model box, and the two pixels removed from the end of the
+    // psf box, make makeBoxesSameSize() re-centre both boxes one pixel over,
+    // which is the correction this ticket is about.  CAS-14778.
+    IPosition blc(positionOptimum-support/2+itsOddShift);
     IPosition trc(positionOptimum+support/2-1);
     LCBox::verify(blc, trc, inc, model.shape());
-    
+
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
 
     IPosition blcPsf(blc+itsPositionPeakPsf-positionOptimum);
-    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum);
+    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum-itsOddShift*2);
     LCBox::verify(blcPsf, trcPsf, inc, model.shape());
     makeBoxesSameSize(blc,trc,blcPsf,trcPsf);
     // cout << "blcPsf " << blcPsf.asVector() << " trcPsf " << trcPsf.asVector() << endl;
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
-    
-    if (itsDimensionsAreEven == false){
-		blc = positionOptimum-support/2+1;
-	    trc = positionOptimum+support/2-1;
-	    LCBox::verify(blc, trc, inc, model.shape());
-	    
-	    blcPsf = blc+itsPositionPeakPsf-positionOptimum;
-		trcPsf = trc+itsPositionPeakPsf-positionOptimum-2;
-		LCBox::verify(blcPsf, trcPsf, inc, model.shape());
-		makeBoxesSameSize(blc,trc,blcPsf,trcPsf);
-    }
-    
+
     Matrix<Float> modelSub=model(blc, trc);
     Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
     
@@ -1306,15 +1303,18 @@ Bool MatrixCleaner::makeScaleMasks()
     fft.fft0(newResidual, modelFT, false);
     fft.flip(newResidual, false, false);
     
-    if (itsDimensionsAreEven == false){
-	  IPosition support(model.shape());
-	  IPosition nullnull(2,0);
-      Matrix<Float> shift(psfShape_p);
-      shift.assign_conforming(newResidual);
-      Matrix<Float> sub = newResidual(nullnull+1,support-1);
-      sub.assign_conforming(shift(nullnull,support-2));
+    // Shift the convolved model by one pixel on each odd-length axis, to match
+    // the box shift applied in clean().  CAS-14778.
+    if (itsOddShift != IPosition(2, 0)) {
+      const IPosition shape(newResidual.shape());
+      const IPosition origin(2, 0);
+      Matrix<Float> unshifted(shape);
+      unshifted.assign_conforming(newResidual);
+      Matrix<Float> sub = newResidual(itsOddShift, shape-1);
+      sub.assign_conforming(unshifted(origin, shape-1-itsOddShift));
     }
-    
+
+
     newResidual=(*itsDirty)-newResidual;
     return newResidual;
   }

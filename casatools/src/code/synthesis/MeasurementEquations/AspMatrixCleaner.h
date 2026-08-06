@@ -174,7 +174,6 @@ private:
 
   const casacore::Int itsDefaultNorm = 1;
   casacore::Int itsNormMethod;
-  casacore::Bool itsDimensionsAreEven;
   casacore::Float itsFusedThreshold;
   casacore::Int itsBinSizeForSumFlux ;   // number of bins for histogram of the sum of Flux
   unsigned int itsNumNoChange; // number of times peakres rarely changes

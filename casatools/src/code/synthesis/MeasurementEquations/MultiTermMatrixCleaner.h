@@ -133,7 +133,6 @@ private:
   casacore::Float prev_max_p;
   casacore::Float min_max_p;
   casacore::Float rmaxval_p;
-  casacore::Bool itsDimensionsAreEven;
 
   casacore::IPosition psfsupport_p;
   casacore::IPosition psfpeak_p;
