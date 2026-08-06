@@ -615,9 +615,6 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
         )
 
 
-unittest.addModuleCleanup(ZenithDelayCal_tests.tearDown)
-unittest.addModuleCleanup(ZenithDelayCal_applycal_tests.tearDown)
-
 """
 # To generate the test data the following CASA6 commands were used
 # on the VLBA dataset BA160D as downloaded from the NRAO archive.
