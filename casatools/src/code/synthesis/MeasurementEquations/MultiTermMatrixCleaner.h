@@ -110,7 +110,10 @@ private:
 
   using MatrixCleaner::findMaxAbs;
   using MatrixCleaner::findMaxAbsMask;
-  using MatrixCleaner::makeScale;
+  using MatrixCleaner::findMaxAbsBox;
+  using MatrixCleaner::findMaxAbsMaskBox;
+  using MatrixCleaner::addScaledBox;
+  using MatrixCleaner::linearCombination;
   //  using MatrixCleaner::addTo;
   using MatrixCleaner::makeBoxesSameSize;
   using MatrixCleaner::validatePsf;
