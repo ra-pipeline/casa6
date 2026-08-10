@@ -219,7 +219,7 @@ String BriggsCubeWeightor::initImgWeightCol(
       if (obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin();
              obsIdIter != obsiter->second.end(); ++obsIdIter) {
-          cerr << "fillImgWeightCol for obsid "<< *obsIdIter << endl;:wq
+          cerr << "fillImgWeightCol for obsid "<< *obsIdIter << endl;
           fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
                            allSwingPad, templateimage.shape(), cs);
         }
