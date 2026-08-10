@@ -29,6 +29,8 @@
 //#
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Matrix.h>
+#include <map>
+#include <set>
 #include <casacore/casa/Arrays/Slice.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Record.h>
@@ -84,6 +86,7 @@ BriggsCubeWeightor::BriggsCubeWeightor(
   superUniformBox_p = superUniformBox;
   multiField_p = multiField;
   multiFieldMap_p.clear();
+  msObsMap_p.clear();
   fracBW_p = fracBW;
 }
 
@@ -142,6 +145,11 @@ String BriggsCubeWeightor::initImgWeightCol(
     for (vi.origin(); vi.more(); vi.next()) {
       nrows += vb->nRows();
       msInUse.insert(vb->msId());
+      Int vbObsId = -1;
+      if (vb->observationId().nelements() > 0) {
+        vbObsId = vb->observationId()(0);
+      }
+      msObsMap_p[vb->msId()].insert(vbObsId);
       if (multiField_p) {
 
         pair<Int, Int> ms_field = make_pair(vb->msId(), vb->fieldId()[0]);
@@ -181,6 +189,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   uInt allSwingPad = 4;
   // if multifield each field weight density are independent so no other field
   // or ms  fields would contribute
+  cerr << "multiField_p " << multiField_p << endl;
   if (!multiField_p) {
     allSwingPad =
         estimateSwingChanPad(vi, -1, cs, templateimage.shape()[3], ephemtab);
@@ -205,25 +214,47 @@ String BriggsCubeWeightor::initImgWeightCol(
   //debug comment out
   cerr << inOneGo << endl;
   if (inOneGo) {
-    fillImgWeightCol(vi, inRec, -1, fieldsToUse, allSwingPad,
-                     templateimage.shape(), cs);
+    for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
+      auto obsiter = msObsMap_p.find(*msiter);
+      if (obsiter != msObsMap_p.end()) {
+        for (auto obsIdIter = obsiter->second.begin();
+             obsIdIter != obsiter->second.end(); ++obsIdIter) {
+          cerr << "fillImgWeightCol for obsid "<< *obsIdIter << endl;:wq
+          fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
+                           allSwingPad, templateimage.shape(), cs);
+        }
+      } else {
+        fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, allSwingPad,
+                         templateimage.shape(), cs);
+      }
+    }
   } else {
     /// Lets process the ms independently as swingpad can become very large for
     /// MSs seperated by large epochs
 
-   //debug
+    //debug
     cerr << "estimgateSwingChanPad begins..." << endl;
-    uInt maxswingpad=0;
+    uInt maxswingpad = 0;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       uInt swingpad = estimateSwingChanPad(vi, *msiter, cs,
                                            templateimage.shape()[3], ephemtab);
-      if(maxswingpad < swingpad)
-        maxswingpad=swingpad;
+      if (maxswingpad < swingpad) {
+        maxswingpad = swingpad;
+      }
     }
     cerr << "fillImgWeightCol begins..." << endl;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
-      fillImgWeightCol(vi, inRec, *msiter, fieldsToUse, maxswingpad,
-                       templateimage.shape(), cs);
+      auto obsiter = msObsMap_p.find(*msiter);
+      if (obsiter != msObsMap_p.end()) {
+        for (auto obsIdIter = obsiter->second.begin();
+             obsIdIter != obsiter->second.end(); ++obsIdIter) {
+          fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
+                           maxswingpad, templateimage.shape(), cs);
+        }
+      } else {
+        fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
+                         templateimage.shape(), cs);
+      }
     }
   }
   initialized_p = True;
@@ -234,8 +265,8 @@ String BriggsCubeWeightor::initImgWeightCol(
 
 void BriggsCubeWeightor::fillImgWeightCol(
     vi::VisibilityIterator2 &vi, const Record &inRec, const Int msid,
-    std::vector<pair<Int, Int>> &fieldsToUse, const uInt swingpad,
-    const IPosition &origShp, CoordinateSystem csOrig) {
+    const Int obsid, std::vector<pair<Int, Int>> &fieldsToUse,
+    const uInt swingpad, const IPosition &origShp, CoordinateSystem csOrig) {
   cerr << "BriggsCubeWeightor::fillImgWeightCol msid " << msid << " swingpad " << swingpad << endl;
   vi::VisBuffer2 *vb = vi.getVisBuffer();
   for (uInt k = 0; k < fieldsToUse.size(); ++k) {
@@ -279,12 +310,18 @@ void BriggsCubeWeightor::fillImgWeightCol(
     cerr << "modifyConvFunc done"<<endl;
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
+        Int vbObsId = -1;
+        if (vb->observationId().nelements() > 0) {
+          vbObsId = vb->observationId()(0);
+        }
         // cerr << "key and index "<< key << "   " << index << "   " <<
         // multiFieldMap_p[key] << endl;
-        if ((vb->fieldId()[0] == fieldsToUse[k].second &&
-             vb->msId() == fieldsToUse[k].first) ||
-            fieldsToUse[k].first == -1) {
-          cerr<<"do ft_p->put for PSF" << endl;
+        if ((msid < 0 || vb->msId() == msid) &&
+            (obsid < 0 || vbObsId == obsid) &&
+            ((vb->fieldId()[0] == fieldsToUse[k].second &&
+              vb->msId() == fieldsToUse[k].first) ||
+             fieldsToUse[k].first == -1)) {
+          cerr << "do ft_p->put for PSF" << endl;
           ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
         }
       }
@@ -343,7 +380,12 @@ void BriggsCubeWeightor::fillImgWeightCol(
     vi.origin();
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
-        if ((msid < 0) || ((vb->msId()) == (msid))) {
+        Int vbObsId = -1;
+        if (vb->observationId().nelements() > 0) {
+          vbObsId = vb->observationId()(0);
+        }
+        if ((msid < 0 || vb->msId() == msid) &&
+            (obsid < 0 || vbObsId == obsid)) {
           if ((vb->fieldId()[0] == fieldsToUse[k].second &&
                vb->msId() == fieldsToUse[k].first) ||
               fieldsToUse[k].first == -1) {
