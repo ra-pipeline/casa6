@@ -458,15 +458,18 @@ class test_onefield(testref_base):
           self.assertTrue(self.check_final(pstr=report))
           
      def test_onefield_cg_majorcycle(self):
-          """ [onefield] Test_Onefield_cg_majorcycle : test cg option with different minor loop and major loop outlines """
+          """ [onefield] Test_Onefield_cg_majorcycle : test cg option and storage backends with different minor loop and major loop outlines """
           self.prepData('refim_twochan.ms')
-          #multiscale
-          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel, majorcycle='CG')
+          # multiscale, in-memory state
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel,majorcycle='CG',cgstorage='memory')
           report1=self.th.checkall(ret=ret1, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], imgval=[(self.img+'1.psf',1.0,[100,100,0,0])])
-          #mtmfs
-          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=100,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='mtmfs',parallel=self.parallel,majorcycle='CG')
-          report2=self.th.checkall(ret=ret2, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'2.psf.tt0', self.img+'2.residual.tt0', self.img+'2.image.tt0', self.img+'2.model.tt0',self.img+'2.model.tt1',self.img+'2.alpha'], imgval=[(self.img+'2.psf.tt0',1.0,[50,50,0,0]),(self.img+'2.psf.tt1',1.039e-05,[50,50,0,0])])
-          self.assertTrue(self.check_final(pstr=report1+report2))
+          # multiscale, disk-backed state: same expected numerical result
+          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel,majorcycle='CG',cgstorage='disk')
+          report2=self.th.checkall(ret=ret2, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], imgval=[(self.img+'2.psf',1.0,[100,100,0,0])])
+          # MT-MFS, disk-backed state
+          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=100,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='mtmfs',parallel=self.parallel,majorcycle='CG',cgstorage='disk')
+          report3=self.th.checkall(ret=ret3, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'3.psf.tt0', self.img+'3.residual.tt0', self.img+'3.image.tt0', self.img+'3.model.tt0',self.img+'3.model.tt1',self.img+'3.alpha'], imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0]),(self.img+'3.psf.tt1',1.039e-05,[50,50,0,0])])
+          self.assertTrue(self.check_final(pstr=report1+report2+report3))
          
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """

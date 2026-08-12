@@ -21,23 +21,35 @@ _MAX_AUTO_MEMORY_BYTES = 2 * 1024**3
 _AUTO_MEMORY_FRACTION = 0.125
 
 
-def _log_duration(label, started):
+def _log_duration(label, started, preposition="for"):
     casalog.post(
-        "***Time for {}: {:.2f} sec".format(label, time.time() - started),
+        "***Time {} {}: {:.2f} sec".format(
+            preposition, label, time.time() - started
+        ),
         "INFO3",
         "task_tclean",
     )
 
 
 def _validated_relaxation(value):
-    if isinstance(value, (int, float)) and 0.0 <= value <= 1.0:
-        return value
-    casalog.post(
-        "Invalid CG relaxation; using 1.0 instead",
-        "INFO3",
-        "task_tclean",
-    )
-    return 1.0
+    # Keep the validation and messages from the original task_tclean CG code.
+    CG_relaxation = 1.0
+    if isinstance(value, (int, float)):
+        if value <= 1.0 and value >= 0:
+            CG_relaxation = value
+        else:
+            casalog.post(
+                "Relaxation outside of allowed parameter range, use 1 instead",
+                "INFO3",
+                "task_tclean",
+            )
+    else:
+        casalog.post(
+            "Relaxation parameter invlaid, use 1 instead",
+            "INFO3",
+            "task_tclean",
+        )
+    return CG_relaxation
 
 
 class _ImagePlanes:
@@ -110,15 +122,21 @@ class _ImagePlanes:
 
 
 class _DiskBackedState:
-    """CG work arrays stored as memory maps, indexed by term and channel."""
+    """CG work arrays stored as memory maps, indexed by term and channel.
+
+    State layout is ``(Taylor term, channel, x, y, polarization)``.  A normal
+    (non-MT-MFS) image has one Taylor term.  This is the only material layout
+    change from the original in-task implementation; the leading indices let
+    the algorithm load and process one image plane at a time.
+    """
 
     _NAMES = (
-        "residual_old",
-        "residual_backup",
-        "model_old",
-        "pk",
-        "Bpk",
-        "thetak",
+        "CG_residual_old",
+        "CG_residual_backup",
+        "CG_model_old",
+        "CG_pk",
+        "CG_Bpk",
+        "CG_thetak",
     )
 
     def __init__(self, directory, shape, dtype):
@@ -209,17 +227,26 @@ def run_conjugate_gradient_major_cycles(
     storage="auto",
     convert_taylor_terms_to_cube=False,
 ):
-    """Run CG major cycles with channel-bounded image access."""
+    """Run the original tclean CG algorithm with channel-bounded image access.
 
-    relaxation = _validated_relaxation(relaxation)
+    The CG equations, variable names, comments, and operation order below are
+    intentionally kept close to the former inline implementation.  Plane I/O
+    and state allocation are the two abstractions needed to support large
+    images without retaining every CG array in memory.
+    """
+
+    CG_relaxation = _validated_relaxation(relaxation)
     planes = _ImagePlanes(imagename, nterms, multiterm)
 
-    started = time.time()
-    converged = imager.hasConverged()
+    t0 = time.time()
+    isit = imager.hasConverged()
     imager.updateMask()
-    converged = imager.hasConverged()
-    _log_duration("update mask", started)
-    if converged:
+    # if((type(usemask)==str) and ('auto' in usemask)):
+    #    isit = imager.hasConverged()
+    isit = imager.hasConverged()
+    _log_duration("update mask", t0, "to")
+    if isit:
+        planes.close()
         return imager.getSummary(fullsummary)
 
     state_shape = (planes.nterms, planes.nchan) + planes.plane_shape
@@ -243,118 +270,127 @@ def run_conjugate_gradient_major_cycles(
     )
 
     with _cg_state(selected_storage, state_shape, state_dtype) as state:
+        # Read in the old residual (before minor loop).  For MT-MFS this is
+        # equivalent to building the old array from tt0, tt1, tt2, ... .
         for term in range(planes.nterms):
             for channel in range(planes.nchan):
-                residual = planes.read("residual", term, channel)
-                state["residual_old"][term, channel] = residual
-                state["residual_backup"][term, channel] = residual
+                CG_residual_old = planes.read("residual", term, channel)
+                state["CG_residual_old"][term, channel] = CG_residual_old
+                # First beta update is zero.
+                state["CG_residual_backup"][term, channel] = CG_residual_old
         planes.close()
 
-        cg_count = 0
-        while not converged:
-            started = time.time()
-            done_minor = imager.runMinorCycle()
-            _log_duration("minor cycle", started)
+        CG_count = 0
+        while not isit:
+            t0 = time.time()
+
+            ### sometimes after automasking it does not do anything
+            doneMinor = imager.runMinorCycle()
+            _log_duration("minor cycle", t0)
 
             for term in range(planes.nterms):
                 for channel in range(planes.nchan):
                     index = (term, channel)
 
-                    # Get the model z_k produced by the minor cycle.  For
-                    # MT-MFS this reads the matching Taylor-term plane.
-                    z_k = planes.read("model", term, channel)
-                    residual_old = state["residual_old"][index]
+                    # Get the model (z_k in CG notation).
+                    CG_model = planes.read("model", term, channel)
+                    CG_residual_old = state["CG_residual_old"][index]
 
-                    # r_{k+1}^T z_{k+1}, evaluated independently for each
-                    # polarization, channel, and Taylor term.
-                    numerator = numpy.sum(
-                        residual_old.conj() * z_k, axis=(0, 1)
+                    # CG notation: r_{k+1}^T z_{k+1}
+                    CG_nominator = numpy.sum(
+                        CG_residual_old.conj() * CG_model, axis=(0, 1)
                     )
 
-                    if cg_count > 0:
-                        # Compute beta with the Polak-Ribiere formula.  This
-                        # nonlinear form is used because the minor cycle gives
-                        # only an approximate solution:
-                        #
-                        # beta = (r_{k+1}^T z_{k+1} - r_k^T z_{k+1})
-                        #        / (r_k^T z_k)
-                        denominator = numpy.sum(
-                            state["residual_backup"][index].conj()
-                            * state["model_old"][index],
+                    if CG_count > 0:
+                        # Compute beta.
+                        # CG notation: r_k^T z_k
+                        CG_denominator = numpy.sum(
+                            state["CG_residual_backup"][index].conj()
+                            * state["CG_model_old"][index],
                             axis=(0, 1),
                         )
-                        nonlinear_numerator = numpy.sum(
-                            state["residual_backup"][index].conj() * z_k,
+                        # We use Polak-Ribiere here since the minor loop is
+                        # only an approximate solution.
+                        # CG notation: r_k^T z_{k+1}
+                        CG_nominator_nonlinear = numpy.sum(
+                            state["CG_residual_backup"][index].conj()
+                            * CG_model,
                             axis=(0, 1),
                         )
                         with numpy.errstate(divide="ignore", invalid="ignore"):
-                            beta = numpy.nan_to_num(
-                                (numerator - nonlinear_numerator) / denominator
+                            CG_beta = numpy.nan_to_num(
+                                (CG_nominator - CG_nominator_nonlinear)
+                                / CG_denominator
                             )
                     else:
-                        # The first CG update has no previous search direction.
-                        beta = numpy.zeros(numerator.shape, dtype=numerator.dtype)
+                        CG_beta = numpy.zeros(
+                            CG_nominator.shape, dtype=CG_nominator.dtype
+                        )
 
-                    # Update the CG search direction: p_{k+1} = z_k + beta p_k.
-                    pk = beta * state["pk"][index] + z_k
-                    state["pk"][index] = pk
+                    # Update search direction.
+                    CG_pk = CG_beta * state["CG_pk"][index] + CG_model
+                    state["CG_pk"][index] = CG_pk
 
-                    # Get the current right-hand side (residual) r_k.
-                    residual = planes.read("residual", term, channel)
+                    # Get the right hand side r_k.
+                    CG_residual = planes.read("residual", term, channel)
 
-                    # Apply the normal operator B to the updated search
-                    # direction without an explicit convolution:
-                    #
-                    # B p_{k+1} = B z_k + beta B p_k
-                    #             = r_{k+1} - r_k + beta B p_k
-                    Bpk = (
-                        residual_old
-                        - residual
-                        + beta * state["Bpk"][index]
+                    # Compute alpha: B*p_{k+1} = B*z_k + beta B*p_k
+                    # = r_{k+1} - r_k + beta B*p_k.
+                    CG_Bpk = (
+                        CG_residual_old
+                        - CG_residual
+                        + CG_beta * state["CG_Bpk"][index]
                     )
-                    state["Bpk"][index] = Bpk
+                    state["CG_Bpk"][index] = CG_Bpk
 
-                    # alpha = (r_k^T z_k) / (p_k^T B p_k), followed by the
-                    # user-selected relaxation of the CG step size.
-                    denominator = numpy.sum(
-                        Bpk.conj() * pk, axis=(0, 1)
+                    # alpha = (r_k^T z_k) / (p_k^T B p_k)
+                    CG_denominator = numpy.sum(
+                        CG_Bpk.conj() * CG_pk, axis=(0, 1)
                     )
                     with numpy.errstate(divide="ignore", invalid="ignore"):
-                        alpha = relaxation * (
-                            numpy.nan_to_num(numerator / denominator) - 1.0
+                        CG_alpha = CG_relaxation * (
+                            numpy.nan_to_num(CG_nominator / CG_denominator) - 1.0
                         ) + 1.0
 
-                    # Accumulate the final model theta_k and preserve the
-                    # quantities required by beta during the next iteration.
-                    thetak = alpha * pk + state["thetak"][index]
-                    state["thetak"][index] = thetak
-                    state["model_old"][index] = z_k
-                    state["residual_backup"][index] = residual_old
+                    # Update the final model theta_k.
+                    CG_thetak = (
+                        CG_alpha * CG_pk + state["CG_thetak"][index]
+                    )
+                    state["CG_thetak"][index] = CG_thetak
 
-                    # Put theta_k in .model so the major cycle uses the
-                    # accumulated CG solution as its start model.
-                    planes.write("model", term, channel, thetak)
+                    # We need the residual before regridding and minor loop
+                    # later again to compute beta, so save it here.
+                    # We need the model (z_k) before regridding and minor loop
+                    # later again to compute beta, so save it here.
+                    state["CG_model_old"][index] = CG_model
+                    state["CG_residual_backup"][index] = CG_residual_old
+
+                    # Put the current model theta_k into the right place such
+                    # that major loop selects the right startmodel.
+                    planes.write("model", term, channel, CG_thetak)
 
             planes.close()
             if convert_taylor_terms_to_cube:
-                # specmode='mvc' also needs theta_k in the model cube.
+                # For specmode=mvc we need to copy thetak also in the cube.
                 imager.tt2cube()
 
-            # Run the major-loop gradient step.
-            started = time.time()
-            if done_minor:
+            # Run major loop iteration (gradient step).
+            t0 = time.time()
+            if doneMinor:
                 imager.runMajorCycle()
-            _log_duration("major cycle", started)
+            _log_duration("major cycle", t0)
 
-            started = time.time()
+            t1 = time.time()
             imager.updateMask()
-            _log_duration("update mask", started)
-            converged = imager.hasConverged() or not done_minor
+            _log_duration("update mask", t1, "to")
+            isit = imager.hasConverged() or (not doneMinor)
 
-            if not converged:
-                # theta_k is retained in the disk-backed state.  Clear the
-                # CASA model so the next minor cycle starts from zero, then
-                # save the new residual needed to calculate alpha and beta.
+            if not isit:
+                # If not ended, we need to prepare for the next round.
+                # Note, currently theta_k is stored in '.model', as it should
+                # be. Put an empty model into model, such that next minor loop
+                # starts empty. Note, we are collecting the full image in
+                # theta_k.
                 for term in range(planes.nterms):
                     for channel in range(planes.nchan):
                         index = (term, channel)
@@ -364,12 +400,15 @@ def run_conjugate_gradient_major_cycles(
                             channel,
                             numpy.zeros(planes.plane_shape, dtype=state_dtype),
                         )
-                        state["residual_old"][index] = planes.read(
+                        # Save residual before rerunning the minor loop,
+                        # necessary for calculation of alpha and beta.
+                        state["CG_residual_old"][index] = planes.read(
                             "residual", term, channel
                         )
                 planes.close()
-                cg_count += 1
+                CG_count += 1
                 state.flush()
 
         planes.close()
+        # Get summary from iterbot.
         return imager.getSummary(fullsummary)
