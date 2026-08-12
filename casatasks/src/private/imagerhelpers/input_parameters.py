@@ -117,6 +117,7 @@ class ImagerParameters:
         nmajor=-1,
         majorcycle='CS',
         cgrelaxation=1.0,
+        cgstorage='auto',
         deconvolver="hogbom",
         scales=[],
         nterms=1,
@@ -320,6 +321,7 @@ class ImagerParameters:
                 "restoringbeam": restoringbeam,
                 "majorcycle" : majorcycle,
                 "cgrelaxation" : cgrelaxation,
+                "cgstorage" : cgstorage,
                 "usemask": usemask,
                 "mask": mask,
                 "pbmask": pbmask,
@@ -1350,6 +1352,5 @@ def sanitize_tclean_inputs(inpparams):
     )
 
     return inpparams, defparm
-
 
 

@@ -8,7 +8,6 @@
 import platform
 import os
 import shutil
-import numpy
 import copy
 import filecmp
 import time
@@ -24,9 +23,9 @@ from casatasks.private.imagerhelpers.imager_parallel_cube import PyParallelCubeS
 from casatasks.private.imagerhelpers.imager_mtmfs_via_cube import  PyMtmfsViaCubeSynthesisImager
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
+from casatasks.private.imagerhelpers.cg_major_cycle import run_conjugate_gradient_major_cycles
 from .cleanhelper import write_tclean_history, get_func_params
 from casatools import table
-from casatools import image
 from casatools import synthesisutils
 from casatools import synthesisimager
 
@@ -129,6 +128,7 @@ def tclean(
     fullsummary,#=False,
     majorcycle,#='CS'
     cgrelaxation,#=1.0
+    cgstorage,#='auto'
 
     ##### (new) Mask parameters
     usemask,  # ='user',
@@ -597,152 +597,17 @@ def tclean(
 
             ## Do deconvolution and iterations
             if niter > 0:
-                if majorcycle=='CG' and deconvolver!='mtmfs':
-					
-                    #Read and check the relaxation first
-                    CG_relaxation = 1.0
-                    if isinstance(cgrelaxation, (int,float)):
-                        if cgrelaxation <= 1.0 and cgrelaxation >=0:
-                            CG_relaxation = cgrelaxation
-                        else:	
-                            casalog.post(
-                                "Relaxation outside of allowed parameter range, use 1 instead",
-                                "INFO3",
-                                "task_tclean",
-                                )
-                    else:
-                        casalog.post(
-                            "Relaxation parameter invlaid, use 1 instead",
-                            "INFO3",
-                            "task_tclean",
-                            )
-					
-					
-                    #We need to read and write some images from disk
-                    _ia = image()
-                    t0 = time.time()
-
-                    isit = imager.hasConverged()
-                    imager.updateMask()
-                    # if((type(usemask)==str) and ('auto' in usemask)):
-                    #    isit = imager.hasConverged()
-                    isit = imager.hasConverged()
-                    t1 = time.time()
-                    casalog.post(
-                        "***Time to update mask: " + "%.2f" % (t1 - t0) + " sec",
-                        "INFO3",
-                        "task_tclean",
+                if majorcycle == 'CG':
+                    retrec = run_conjugate_gradient_major_cycles(
+                        imager=imager,
+                        imagename=bparm["imagename"],
+                        nterms=bparm["nterms"],
+                        multiterm=deconvolver == 'mtmfs',
+                        relaxation=cgrelaxation,
+                        fullsummary=fullsummary,
+                        storage=cgstorage,
+                        convert_taylor_terms_to_cube=specmode == 'mvc',
                     )
-                    
-                    #Initialize CG controls
-                    if not isit:
-                        #Read in the old residual (before minor loop)
-                        _ia.open(bparm["imagename"]+r'.residual')
-                        CG_residual_old = _ia.getchunk()
-                        _ia.close()
-                        #Initialize some helpers to zero
-                        CG_empty = 0*CG_residual_old.copy() #empty image
-                        CG_thetak = CG_empty.copy() #handler for the final model
-                        CG_pk = CG_empty.copy() #CG update direction
-                        CG_Bpk = CG_empty.copy() #CG update direction convolved with beam
-                        #First beta update is zero
-                        CG_residual_backup = CG_residual_old.copy()
-                        CG_model_old = 0 * CG_residual_old.copy()
-                        CG_beta = numpy.zeros(CG_residual_old.shape[2:])
-                        
-                    CG_count = 0
-                    while not isit:
-                        t0 = time.time()
-
-                        ### sometimes after automasking it does not do anything
-                        doneMinor = imager.runMinorCycle()
-                        t1 = time.time()
-                        casalog.post(
-                            "***Time for minor cycle: " + "%.2f" % (t1 - t0) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-                        
-                        #Get the model (z_k in CG notation)
-                        _ia.open(bparm["imagename"]+r'.model')
-                        CG_model = _ia.getchunk()
-                        _ia.close() 
-                            
-                        CG_nominator = numpy.sum(CG_residual_old.conj() * CG_model, axis=(0, 1)) #CG notation: r_{k+1}^T z_{k+1}
-                        if CG_count > 0:
-                            #Compute beta
-                            CG_denominator = numpy.sum(CG_residual_backup.conj() * CG_model_old, axis=(0, 1)) #CG notation: r_{k}^T z_{k}
-                            #We use Polak-Ribiere here since the minor loop is only approximate solution
-                            CG_nominator_nonlinear = numpy.sum(CG_residual_backup.conj() * CG_model, axis=(0, 1)) #CG notation: r_k^T z_{k+1}
-                            CG_beta = numpy.nan_to_num( (CG_nominator-CG_nominator_nonlinear)/CG_denominator )
-                        
-                            
-                        #Update search direction
-                        CG_pk = CG_beta*CG_pk + CG_model
-
-                        #Get the right hand side r_k
-                        _ia.open(bparm["imagename"]+r'.residual')
-                        CG_residual = _ia.getchunk()
-                        _ia.close() 
-
-                        #Compute alpha: B*p_{k+1} = B*z_k + beta B*p_k = r_{k+1} - r_k + beta B*p_k
-                        CG_Bpk = CG_residual_old - CG_residual + CG_beta * CG_Bpk
-                        #alpha = (r_k^T z_k) / (p_k^T B p_k)
-                        CG_denominator = numpy.sum(CG_Bpk.conj() * CG_pk, axis=(0, 1))
-                        CG_alpha = CG_relaxation * ( numpy.nan_to_num( CG_nominator/CG_denominator ) - 1.0 ) + 1.0
-                        
-                        #update the final model theta_k
-                        CG_thetak = CG_alpha * CG_pk + CG_thetak
-                        
-                        #We need the residual before regridding and minor loop later again to compute beta, so save it here
-                        #We need the model (z_k) before regridding and minor loop later again to compute beta, so save it here
-                        CG_model_old = CG_model.copy()
-                        CG_residual_backup = CG_residual_old.copy()
-                            
-                        #Put the current model theta_k into the right place such that major loop selects the right startmodel
-                        _ia.open(bparm["imagename"]+r'.model')
-                        _ia.putchunk(CG_thetak)
-                        _ia.close() 
-
-                        #Run major loop iteration (gradient step)    
-                        t0 = time.time()
-                        if doneMinor:
-                            imager.runMajorCycle()
-                        t1 = time.time()
-                        casalog.post(
-                            "***Time for major cycle: " + "%.2f" % (t1 - t0) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-
-                        imager.updateMask()
-                        t2 = time.time()
-                        casalog.post(
-                            "***Time to update mask: " + "%.2f" % (t2 - t1) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-                        isit = imager.hasConverged() or (not doneMinor)
-                                               
-                        if not isit:
-                            #If not ended, we need to prepare for the next round
-                            #Note, currently theta_k is stored in '.model', as it should be
-                            #Put an empty model into model, such that next minor loop starts empty
-                            #Note, we are collecting the full image in theta_k
-                            _ia.open(bparm["imagename"]+r'.model')
-                            _ia.putchunk(CG_empty)
-                            _ia.close() 
-                            #Save residual before rerunning the minor loop, necessary for calculation of alpha and beta
-                            _ia.open(bparm["imagename"]+r'.residual')
-                            CG_residual = _ia.getchunk()
-                            _ia.close() 
-                            CG_residual_old = CG_residual.copy()
-                            
-                            CG_count += 1
-                            
-                    ## Get summary from iterbot
-                    #if type(interactive) != bool:
-                    retrec=imager.getSummary(fullsummary);
 
                     if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
                         paramList.resetParameters()
@@ -752,190 +617,6 @@ def tclean(
                         imager.initializeImagers()
                         imager.predictModel()
 
-
-                elif majorcycle=='CG' and deconvolver=='mtmfs':
-					
-                    #Read and check the relaxation first
-                    CG_relaxation = 1.0
-                    if isinstance(cgrelaxation, (int,float)):
-                        if cgrelaxation <= 1.0 and cgrelaxation >=0:
-                            CG_relaxation = cgrelaxation
-                        else:	
-                            casalog.post(
-                                "Relaxation outside of allowed parameter range, use 1 instead",
-                                "INFO3",
-                                "task_tclean",
-                                )
-                    else:
-                        casalog.post(
-                            "Relaxation parameter invlaid, use 1 instead",
-                            "INFO3",
-                            "task_tclean",
-                            )
-					
-					
-                    #We need to read and write some images from disk
-                    _ia = image()
-                    t0 = time.time()
-
-                    isit = imager.hasConverged()
-                    imager.updateMask()
-                    # if((type(usemask)==str) and ('auto' in usemask)):
-                    #    isit = imager.hasConverged()
-                    isit = imager.hasConverged()
-                    t1 = time.time()
-                    casalog.post(
-                        "***Time to update mask: " + "%.2f" % (t1 - t0) + " sec",
-                        "INFO3",
-                        "task_tclean",
-                    )
-                    
-                    #Initialize CG controls
-                    if not isit:
-                        #Read in the old residual (before minor loop)
-                        #We need to build the array from tt0, tt1, tt2, ...
-                        _ia.open(bparm["imagename"]+r'.residual.tt0')
-                        CG_residual_old_tt0 = _ia.getchunk()
-                        _ia.close()
-                        #shape: xdim, ydim, freqs, pol, terms
-                        shape = tuple(numpy.concatenate([list(CG_residual_old_tt0.shape),[nterms]]))
-                        CG_residual_old = numpy.zeros(shape)
-                        CG_residual_old[:,:,:,:,0] = CG_residual_old_tt0
-                        for term in range(bparm["nterms"]-1):
-                            _ia.open(bparm["imagename"]+r'.residual.tt'+str(term+1))
-                            CG_residual_old[:,:,:,:,term+1] = _ia.getchunk()
-                            _ia.close()
-                        #Initialize some helpers to zero
-                        CG_empty = 0*CG_residual_old.copy() #empty image
-                        CG_thetak = CG_empty.copy() #handler for the final model
-                        CG_pk = CG_empty.copy() #CG update direction
-                        CG_Bpk = CG_empty.copy() #CG update direction convolved with beam
-                        #First beta update is zero
-                        CG_residual_backup = CG_residual_old.copy()
-                        CG_model_old = 0 * CG_residual_old.copy()
-                        CG_beta = numpy.zeros(CG_residual_old.shape[2:])
-                        
-                        #Now we also initialize all arrays with the correct shape for the reading
-                        CG_model = CG_empty.copy()
-                        CG_residual = CG_empty.copy()
-                        
-                    CG_count = 0
-                    while not isit:
-                        t0 = time.time()
-
-                        ### sometimes after automasking it does not do anything
-                        doneMinor = imager.runMinorCycle()
-                        t1 = time.time()
-                        casalog.post(
-                            "***Time for minor cycle: " + "%.2f" % (t1 - t0) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-                        
-                        #Get the model (z_k in CG notation)
-                        #Build arrays
-                        for term in range(bparm["nterms"]):
-                            _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
-                            CG_model[:,:,:,:,term] = _ia.getchunk()
-                            _ia.close()
-                            
-                        CG_nominator = numpy.sum(CG_residual_old.conj() * CG_model, axis=(0, 1)) #CG notation: r_{k+1}^T z_{k+1}
-                        if CG_count > 0:
-                            #Compute beta
-                            CG_denominator = numpy.sum(CG_residual_backup.conj() * CG_model_old, axis=(0, 1)) #CG notation: r_{k}^T z_{k}
-                            #We use Polak-Ribiere here since the minor loop is only approximate solution
-                            CG_nominator_nonlinear = numpy.sum(CG_residual_backup.conj() * CG_model, axis=(0, 1)) #CG notation: r_k^T z_{k+1}
-                            CG_beta = numpy.nan_to_num( (CG_nominator-CG_nominator_nonlinear)/CG_denominator )
-                        
-                            
-                        #Update search direction
-                        CG_pk = CG_beta*CG_pk + CG_model
-
-                        #Get the right hand side r_k
-                        #Build arrays
-                        for term in range(bparm["nterms"]):
-                            _ia.open(bparm["imagename"]+r'.residual.tt'+str(term))
-                            CG_residual[:,:,:,:,term] = _ia.getchunk()
-                            _ia.close()
-
-                        #Compute alpha: B*p_{k+1} = B*z_k + beta B*p_k = r_{k+1} - r_k + beta B*p_k
-                        CG_Bpk = CG_residual_old - CG_residual + CG_beta * CG_Bpk
-                        #alpha = (r_k^T z_k) / (p_k^T B p_k)
-                        CG_denominator = numpy.sum(CG_Bpk.conj() * CG_pk, axis=(0, 1))
-                        CG_alpha = CG_relaxation * ( numpy.nan_to_num( CG_nominator/CG_denominator ) - 1.0 ) + 1.0
-                        
-                        #update the final model theta_k
-                        CG_thetak = CG_alpha * CG_pk + CG_thetak
-                        
-                        #We need the residual before regridding and minor loop later again to compute beta, so save it here
-                        #We need the model (z_k) before regridding and minor loop later again to compute beta, so save it here
-                        CG_model_old = CG_model.copy()
-                        CG_residual_backup = CG_residual_old.copy()
-                            
-                        #Put the current model theta_k into the right place such that major loop selects the right startmodel
-                        #Build arrays
-                        for term in range(bparm["nterms"]):
-                            _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
-                            _ia.putchunk(CG_thetak[:,:,:,:,term])
-                            _ia.close()
-                            
-                        #For specmode=mvc we need to copy thetak also in the cube    
-                        if specmode == 'mvc':
-                            imager.tt2cube()
-
-                        #Run major loop iteration (gradient step)    
-                        t0 = time.time()
-                        if doneMinor:
-                            imager.runMajorCycle()
-                        t1 = time.time()
-                        casalog.post(
-                            "***Time for major cycle: " + "%.2f" % (t1 - t0) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-
-                        imager.updateMask()
-                        t2 = time.time()
-                        casalog.post(
-                            "***Time to update mask: " + "%.2f" % (t2 - t1) + " sec",
-                            "INFO3",
-                            "task_tclean",
-                        )
-                        isit = imager.hasConverged() or (not doneMinor)
-                                               
-                        if not isit:
-                            #If not ended, we need to prepare for the next round
-                            #Note, currently theta_k is stored in '.model', as it should be
-                            #Put an empty model into model, such that next minor loop starts empty
-                            #Note, we are collecting the full image in theta_k
-                            #Build arrays
-                            for term in range(bparm["nterms"]):
-                                _ia.open(bparm["imagename"]+r'.model.tt'+str(term))
-                                _ia.putchunk(CG_empty[:,:,:,:,term])
-                                _ia.close()
-                            #Save residual before rerunning the minor loop, necessary for calculation of alpha and beta
-                            #Build arrays
-                            for term in range(bparm["nterms"]):
-                                _ia.open(bparm["imagename"]+r'.residual.tt'+str(term))
-                                CG_residual[:,:,:,:,term] = _ia.getchunk()
-                                _ia.close()
-                            CG_residual_old = CG_residual.copy()
-                            
-                            CG_count += 1
-                            
-                    ## Get summary from iterbot
-                    #if type(interactive) != bool:
-                    retrec=imager.getSummary(fullsummary);
-
-                    if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
-                        paramList.resetParameters()
-                        if parallel and specmode == "mfs":
-                            # For parallel mfs, also needs to reset the parameters for each node
-                            imager.resetSaveModelParams(paramList)
-                        imager.initializeImagers()
-                        imager.predictModel()
-
-                    
                 else:
                     t0 = time.time()
 
