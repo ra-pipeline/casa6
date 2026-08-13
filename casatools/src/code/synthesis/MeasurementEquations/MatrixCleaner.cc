@@ -516,7 +516,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       for (scale=0; scale<nScalesToClean; ++scale) {
 	// Find absolute maximum for the dirty image
 	//	cout << "in omp loop for scale : " << scale << " : " << blcDirty << " : " << trcDirty << " :: " << itsDirtyConvScales.nelements() << endl;
-        Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);   
+    /*    Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
 	work = 0.0;
 	work = work + (itsDirtyConvScales[scale])(blcDirty,trcDirty);
 	maxima(scale)=0;
@@ -527,6 +527,13 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 				maxima(scale), posMaximum[scale]);
 	} else {
 	  findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
+	}*/
+	maxima(scale)=0;
+	posMaximum[scale]=IPosition(model.shape().nelements(), 0);
+	if (!itsMask.null()) {
+		findMaxAbsMaskBox(itsDirtyConvScales[scale], itsScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
+	} else {
+		findMaxAbsBox(itsDirtyConvScales[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
 	}
 	
 	// Remember to adjust the position for the window and for 
@@ -687,23 +694,26 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
 
-    Matrix<Float> modelSub=model(blc, trc);
-    Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
-    
- 
+    //Matrix<Float> modelSub=model(blc, trc);
+    //Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
+
     // Now do the addition of this scale to the model image....
-    modelSub += scaleFactor*scaleSub;
+    //modelSub += scaleFactor*scaleSub;
+
+    addScaledBox(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor);
 
     #pragma omp parallel default(shared) private(scale) num_threads(nth)
     {
-      #pragma omp  for 			
+      #pragma omp  for
       for (scale=0;scale<nScalesToClean; ++scale) {
-      
-	Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
+
+	//Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
 	//AlwaysAssert(itsPsfConvScales[index(scale,optimumScale)], AipsError);
-	Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
-	dirtySub -= scaleFactor*psfSub;
-	    
+	//Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
+	//dirtySub -= scaleFactor*psfSub;
+
+	addScaledBox(itsDirtyConvScales[scale], itsPsfConvScales[index(scale,optimumScale)], blc, trc, blcPsf, trcPsf, -scaleFactor);
+
       }
     }//End parallel
     
@@ -786,7 +796,40 @@ Bool MatrixCleaner::findMaxAbs(const Matrix<Float>& lattice,
 }
 
 
+Bool MatrixCleaner::findMaxAbsBox(const Matrix<Float>& lattice,
+                                const IPosition& blc,
+                                const IPosition& trc,
+                                Float& maxAbs,
+                                IPosition& posMaxAbs)
+{
+  posMaxAbs = IPosition(2, 0);
+  maxAbs = 0.0;
 
+  Float bestAbs = 0.0;
+  Float bestVal = 0.0;
+  Int bestX = blc(0);
+  Int bestY = blc(1);
+
+  for (Int y = blc(1); y <= trc(1); ++y) {
+    for (Int x = blc(0); x <= trc(0); ++x) {
+      const Float val = lattice(x, y);
+      const Float absVal = abs(val);
+
+      if (absVal > bestAbs) {
+        bestAbs = absVal;
+        bestVal = val;
+        bestX = x;
+        bestY = y;
+      }
+    }
+  }
+
+  maxAbs = bestVal;
+  posMaxAbs(0) = bestX;
+  posMaxAbs(1) = bestY;
+
+  return true;
+}
 
 
 Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
@@ -808,6 +851,108 @@ Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
   return true;
 }
 
+
+Bool MatrixCleaner::findMaxAbsMaskBox(const Matrix<Float>& lattice,
+                                    const Matrix<Float>& mask,
+                                    const IPosition& blc,
+                                    const IPosition& trc,
+                                    Float& maxAbs,
+                                    IPosition& posMaxAbs)
+{
+  posMaxAbs = IPosition(2, 0);
+  maxAbs = 0.0;
+
+  Float bestAbs = 0.0;
+  Float bestVal = 0.0;
+  Int bestX = blc(0);
+  Int bestY = blc(1);
+
+  for (Int y = blc(1); y <= trc(1); ++y) {
+    for (Int x = blc(0); x <= trc(0); ++x) {
+      if (mask(x, y) > 0.0f) {
+        const Float val = lattice(x, y);
+        const Float absVal = abs(val);
+
+        if (absVal > bestAbs) {
+          bestAbs = absVal;
+          bestVal = val;
+          bestX = x;
+          bestY = y;
+        }
+      }
+    }
+  }
+
+  maxAbs = bestVal;
+  posMaxAbs(0) = bestX;
+  posMaxAbs(1) = bestY;
+
+  return true;
+}
+
+void MatrixCleaner::addScaledBox(Matrix<Float>& target,const Matrix<Float>& source,IPosition blcTarget,IPosition trcTarget,IPosition blcSource,IPosition trcSource,Float factor)
+{
+#ifndef NDEBUG
+  AlwaysAssert(
+      (trcTarget(0) - blcTarget(0)) ==
+      (trcSource(0) - blcSource(0)),
+      AipsError);
+
+  AlwaysAssert(
+      (trcTarget(1) - blcTarget(1)) ==
+      (trcSource(1) - blcSource(1)),
+      AipsError);
+#endif
+
+  const Int nxTarget = target.shape()(0);
+  const Int nxSource = source.shape()(0);
+
+  Float* targetData = target.data();
+  const Float* sourceData = source.data();
+
+  const Int x0 = blcTarget(0);
+  const Int y0 = blcTarget(1);
+  const Int x1 = trcTarget(0);
+  const Int y1 = trcTarget(1);
+
+  const Int sx0 = blcSource(0);
+  const Int sy0 = blcSource(1);
+
+  for (Int y = y0; y <= y1; ++y) {
+    const Int dy = y - y0;
+
+    const Int targetOffset = y * nxTarget;
+    const Int sourceOffset = (sy0 + dy) * nxSource;
+
+    for (Int x = x0; x <= x1; ++x) {
+      const Int dx = x - x0;
+
+      targetData[targetOffset + x] +=
+          factor * sourceData[sourceOffset + sx0 + dx];
+    }
+  }
+}
+
+void MatrixCleaner::linearCombination(Matrix<Float>& out,
+                                      const Matrix<Float>& a,
+                                      Float alpha,
+                                      const Matrix<Float>& b,
+                                      Float beta)
+{
+  AlwaysAssert(a.shape() == b.shape(), AipsError);
+
+  out.resize(a.shape());
+
+  const Int n = a.nelements();
+
+  Float* outData = out.data();
+  const Float* aData = a.data();
+  const Float* bData = b.data();
+
+  for (Int k = 0; k < n; ++k) {
+    outData[k] = alpha * aData[k] + beta * bData[k];
+  }
+}
 
 
 Bool MatrixCleaner::setscales(const Int nscales, const Float scaleInc)

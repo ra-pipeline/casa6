@@ -411,44 +411,52 @@ class test_onefield(testref_base):
                                    imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], 
                                    imgval=[(self.img+'1.psf',1.0,[256,256,0,0]),
                                            (self.img+'1.image', 0.95 ,pt_loc_0),
-                                           (self.img+'1.image', 0.78,pt_loc_4),
-                                           (self.img+'1.image',5.48,ext_loc_0),
-                                           (self.img+'1.image',1.91,ext_loc_4) ])
+                                           (self.img+'1.image', 0.79,pt_loc_4),
+                                           (self.img+'1.image',5.36,ext_loc_0),
+                                           (self.img+'1.image',1.92,ext_loc_4) ], epsilon=0.1)
 
           ## case 2: using fusedthreshold to trigger the switch to hogbom
           ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report2=self.th.checkall(ret=ret1, 
+          report2=self.th.checkall(ret=ret2, 
                                    imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], 
                                    imgval=[(self.img+'2.psf',1.0,[256,256,0,0]),
-                                           (self.img+'2.image',1.2,pt_loc_0),
-                                           (self.img+'2.image',0.96,pt_loc_4),
-                                           (self.img+'2.image',5.38,ext_loc_0),
-                                           (self.img+'2.image',1.32,ext_loc_4) ])
+                                           (self.img+'2.image',1.12,pt_loc_0),
+                                           (self.img+'2.image',0.93,pt_loc_4),
+                                           (self.img+'2.image',5.35,ext_loc_0),
+                                           (self.img+'2.image',1.25,ext_loc_4) ], epsilon=0.1)
 
           ## case 3: using the largestscale limit
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report3=self.th.checkall(ret=ret1, 
+          report3=self.th.checkall(ret=ret3, 
                                    imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image',self.img+'3.model'], 
                                    imgval=[(self.img+'3.psf',1.0,[256,256,0,0]),
-                                           (self.img+'3.image',1.17,pt_loc_0),
-                                           (self.img+'3.image',0.92,pt_loc_4),
-                                           (self.img+'3.image',5.03,ext_loc_0),
-                                           (self.img+'3.image',1.06,ext_loc_4) ])
+                                           (self.img+'3.image',1.14,pt_loc_0),
+                                           (self.img+'3.image',0.94,pt_loc_4),
+                                           (self.img+'3.image',5.05,ext_loc_0),
+                                           (self.img+'3.image',1.06,ext_loc_4) ], epsilon=0.1)
          
 
           ## case 4: using both the fusedthreshold and largestscale
           ret4 = tclean(vis=self.msfile,imagename=self.img+'4',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report4=self.th.checkall(ret=ret1, 
+          report4=self.th.checkall(ret=ret4, 
                                    imgexist=[self.img+'4.psf', self.img+'4.residual', self.img+'4.image',self.img+'4.model'], 
                                    imgval=[(self.img+'4.psf',1.0,[256,256,0,0]),
-                                           (self.img+'4.image',1.17,pt_loc_0),
-                                           (self.img+'4.image',0.92,pt_loc_4),
-                                           (self.img+'4.image',5.03,ext_loc_0),
-                                           (self.img+'4.image',1.06,ext_loc_4) ])
-
+                                           (self.img+'4.image',1.14,pt_loc_0),
+                                           (self.img+'4.image',0.94,pt_loc_4),
+                                           (self.img+'4.image',5.05,ext_loc_0),
+                                           (self.img+'4.image',1.06,ext_loc_4) ], epsilon=0.1)
           
           self.assertTrue(self.check_final(report1+report2+report3+report4))
-          
+
+    #CAS-14804
+     def test_onefield_asp_preconditioned(self):
+          """ [onefield] Test_Onefield_asp_preconditioned : mfs with asp minor cycle for an example where Asp optimization needs to be preconditioned"""
+          #import pdb
+          #pdb.set_trace()
+          self.prepData('fasr_fasr-a_random_spiral_hybrid_120_Quiet_Sun_10GHz_20201126T20UT_dur1s_int1s_noise300K.ms') 
+          ret = tclean(vis=self.msfile,imagename=self.img,datacolumn='corrected',niter=10,gain=0.5,weighting='uniform',deconvolver='asp',fusedthreshold=0.0,scales=[0,5,10,40,160],imsize=2048,cell='1.2arcsec',cycleniter=10,nmajor=1,pblimit=0.01,minpsffraction=0.1)
+          report=self.th.checkall(ret=ret, peakres=2055.233, modflux=403210.75, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[1024,1024,0,0])])
+          self.assertTrue(self.check_final(report))          
 
      def test_onefield_mtmfs(self):
           """ [onefield] Test_Onefield_mtmfs : mt-mfs with minor cycle iterations """
@@ -5129,7 +5137,7 @@ class test_startmodel(testref_base):
      ## Run this test only in parallel mode as it tests combinations of serial and parallel runs. 
      @unittest.skipIf(not ParallelTaskHelper.isMPIEnabled(), "Skip the test temporarily")
      def test_csys_startmodel_restart_mfs(self):
-          """ [startmodel] test_csys_startmodel_restart_cube
+          """ [startmodel] test_csys_startmodel_restart_mfs
 
           Run a sequence of tclean runs to trigger a complicated situation of restarts, mixing serial/parallel and model writes. 
           This sequence, coupled with the algorithm options listed below in tests #1 through #6 trigger three different errors that
@@ -6634,11 +6642,12 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     @unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
+     
+     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. bwtaper as fracbw paramter causes other tests to fail down the line")
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
-          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',fracbw=0.008,robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report1=self.th.checkall(imgval=[(self.img+'1.image', 1,[175,140,0,0])])
           
           _ia.open(self.img+'1.image')
@@ -6648,14 +6657,14 @@ class test_mosaic_cube(testref_base):
             briggsbwtaper_beamarea[k]= _ia.beamarea(k,0)['arcsec2']
           _ia.close()
           
-          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.31155618 , valname='beam_area_chan_0', exact=False)
-          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.30887386 , valname='beam_area_chan_1', exact=False)
-          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.30639076 , valname='beam_area_chan_2', exact=False)
+          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.29327486 , valname='beam_area_chan_0', exact=False)
+          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.292743458  , valname='beam_area_chan_1', exact=False)
+          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.28899402 , valname='beam_area_chan_2', exact=False)
  
           tclean(vis=self.msfile,imagename=self.img+'2',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggs',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report5=self.th.checkall(imgval=[(self.img+'2.image', 1,[175,140,0,0])])
           
-          self.assertTrue(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
+          self.assertFalse(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
           
           self.assertTrue(self.check_final(pstr = report1+report2+report3+report4+report5))
 

@@ -97,6 +97,7 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
   itsFusedThreshold(0.0),
+  itsRescale(1.0),
   itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
   itsUserLargestScale(-1.0)
@@ -251,10 +252,10 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   Int converged=0;
   Int stopPointModeCounter = 0;
   Float tmpMaximumResidual = 0.0;
-  Float minMaximumResidual = 1000.0;
+  //Float minMaximumResidual = 1000.0;
   Float initRMSResidual = 1000.0;
   float initModelFlux = 0.0;
-  
+
   // Odd-length axes need the psf shifted by two pixels (itsPsfConvScale is the
   // psf convolved with the scale, so each factor contributes one).  Each axis
   // is treated independently, so mixed even/odd images work.  CAS-14778.
@@ -443,8 +444,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     }
 
     //save the min peak residual
-    if (abs(minMaximumResidual) > abs(itsPeakResidual))
-      minMaximumResidual = abs(itsPeakResidual);
+    //if (abs(minMaximumResidual) > abs(itsPeakResidual))
+    //  minMaximumResidual = abs(itsPeakResidual);
 
     // Various ways of stopping:
     //    0. stop if below cycle threshold.- same as MS-Clean
@@ -514,12 +515,10 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     }*/
     //5. Diverging for some other reason; may just need another CS-style reconciling
     if((abs(itsStrengthOptimum)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) ||
-       (abs(itsPeakResidual)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) ||
-       (abs(itsPeakResidual)-abs(minMaximumResidual)) > (abs(minMaximumResidual)/2.0))
+       (abs(itsPeakResidual)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) )
     {
       os << LogIO::NORMAL3 << "Diverging due to unknown reason" << LogIO::POST;
       os << LogIO::NORMAL3 << "tmpMaximumResidual " << abs(tmpMaximumResidual) << " itsStrengthOptimum " << abs(itsStrengthOptimum) << " itsPeakResidual " << abs(itsPeakResidual) << LogIO::POST;
-      os << LogIO::NORMAL3 << "minMaximumResidual " << abs(minMaximumResidual) << LogIO::POST;
 
       converged=-3;
       itsSwitchedToHogbom = false;
@@ -553,12 +552,11 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     //trcDirty = trc;
 
     // Update the model image
-    Matrix<Float> modelSub = model(blc, trc);
     Float scaleFactor;
     scaleFactor = itsGain * itsStrengthOptimum;
-    Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
-    modelSub += scaleFactor * scaleSub;
     
+    addScaledBox(model, itsScale, blc, trc, blcPsf, trcPsf, scaleFactor);
+
     // Now update the residual image
     // PSF * model
     Matrix<Complex> cWork;
@@ -575,10 +573,6 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       Matrix<Float> sub = itsPsfConvScale(shift, support-1);
       sub.assign_conforming(unshifted(origin, support-1-shift));
     }
-
-
-    Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
-    Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
     /* debug info
     float maxvalue;
@@ -598,7 +592,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
-    dirtySub -= scaleFactor * psfSub;
+    addScaledBox(*itsDirty, itsPsfConvScale, blc, trc, blcPsf, trcPsf, -scaleFactor);
 
     // further update the model and residual with the remaining aspen of the active-set
     // This is no longer needed since we found out using the last Aspen to update model/residual is good enough
@@ -1403,16 +1397,16 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     const int nx = itsDirty->shape()[0];
     const int ny = itsDirty->shape()[1];
     gip = IPosition(2, nx, ny);
-    Block<casacore::Matrix<Float>> vecWork_p;
-    vecWork_p.resize(itsNInitScales);
+    //Block<casacore::Matrix<Float>> vecWork_p;
+    //vecWork_p.resize(itsNInitScales);
 
     for (int scale = 0; scale < itsNInitScales; ++scale)
     {
       // Find absolute maximum of each smoothed residual
-      vecWork_p[scale].resize(gip);
-      Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
-      work = 0.0;
-      work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
+      //vecWork_p[scale].resize(gip);
+      //Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
+      //work = 0.0;
+      //work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
 
       maxima(scale) = 0;
       posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
@@ -1430,11 +1424,11 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       // this is using patch already
       if (!itsMask.null())
       {
-        findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
-          maxima(scale), posMaximum[scale]);
+        findMaxAbsMaskBox(itsDirtyConvInitScales[scale], itsInitScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
       }
-      else
-        findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
+      else{
+        findMaxAbsBox(itsDirtyConvInitScales[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
+      }
 
       if (itsNormMethod == 2)
       {
@@ -2018,8 +2012,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
   //cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
-  // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
-  // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
+  //cout << " its itsDirty is " << (*itsDirty)(positionOptimum) << endl;
+  //cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2] << endl;
 
 
   itsStrengthOptimum = strengthOptimum;
@@ -2041,6 +2035,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     tempx.push_back(itsInitScaleSizes[optimumScale]);
     activeSetCenter.push_back(positionOptimum);
 
+    itsRescale = abs(strengthOptimum / itsPsfWidth);
+
     // initialize alglib option
 	  unsigned int length = tempx.size();
     real_1d_array x;
@@ -2053,14 +2049,14 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	  // initialize starting point
 	  for (unsigned int i = 0; i < length; i+=2)
 	  {
-	      x[i] = tempx[i]; //amp
+	      x[i] = tempx[i] / itsRescale; //amp
 	      x[i+1] = tempx[i+1]; //scale
 
-        s[i] = tempx[i]; //amp
+        s[i] = tempx[i] / itsRescale; //amp
         s[i+1] = tempx[i+1]; //scale
 	  }
 
-	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
+	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft, itsRescale);
     ParamAlglibObj *ptrParam;
     ptrParam = &optParam;
 
@@ -2082,7 +2078,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
 	  // end alglib bfgs optimization
 
-    double amp = x[0]; // i
+    double amp = x[0] * itsRescale; // i
     double scale = x[1]; // i+1
 
     if (fabs(scale) < 0.4)
@@ -2103,7 +2099,6 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
     // debug
     os << LogIO::NORMAL3 << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
-    //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << " at " << itsPositionOptimum << endl;
 
   } // finish bfgs optimization
 

@@ -587,7 +587,7 @@ def simobserve(
                     pointingspacing = "%fPB" % (gridratio_tp/pbcoeff) 
             if str.upper(pointingspacing)=="NYQUIST":
                 pointingspacing="%fPB" % nyquist
-            q = re.compile('(\d+.?\d+)\s*PB')
+            q = re.compile(r'(\d+.?\d+)\s*PB')
             qq = q.match(pointingspacing.upper())
             if qq:
                 z = qq.groups()
@@ -833,7 +833,7 @@ def simobserve(
             # predict observation
 
             # if someone has the old style refdate with the included, discard
-            q = re.compile('(\d*/\d+/\d+)([/:\d]*)')
+            q = re.compile(r'(\d*/\d+/\d+)([/:\d]*)')
             qq = q.match(refdate)
             if not qq:
                 emsg = "Invalid reference date "+refdate
@@ -956,8 +956,11 @@ def simobserve(
                 msg(" spectral window set at %s" % qa.tos(model_specrefval),
                     origin='simobserve')
 
-            sm.setlimits(shadowlimit=0.01, elevationlimit='10deg')
-
+                sm.setlimits(shadowlimit=0.01, elevationlimit='10deg')
+                msg(" Setting shadowlimit to 0.01 and elevationlimit to 10 deg", origin="simobserve")     
+            else:
+                msg(" shadowlimit and elevationlimit left at their default values", origin="simobserve")     
+                
             if uvmode:
                 sm.setauto(0.0)
             else: #Single-dish
@@ -1280,61 +1283,62 @@ def simobserve(
             msg("Can't corrupt SD data with polarization leakage",
                 priority="warn", origin='leak')
             
+        fullpolmsroot=None
         if leakage > 0 and uvmode and predict: 
             noise_any = True
-            noisymsroot = fileroot + "/" + project + ".fullpol"
+            fullpolmsroot = fileroot + "/" + project + ".fullpol"
             if os.path.exists(msfile):
                 msg('Copying '+msfile+' to ' + 
-                    noisymsroot+'.ms and adding polarization leakage ...',
+                    fullpolmsroot+'.ms and adding polarization leakage ...',
                     origin="leak",priority="warn")
-                if os.path.exists(noisymsroot+".ms"):
-                    shutil.rmtree(noisymsroot+".ms")
-                shutil.copytree(msfile,noisymsroot+".ms")
+                if os.path.exists(fullpolmsroot+".ms"):
+                    shutil.rmtree(fullpolmsroot+".ms")
+                shutil.copytree(msfile,fullpolmsroot+".ms")
                 if sm.name() != '':
                     emsg = "table persistence error on %s" % sm.name()
                     raise RuntimeError(emsg)
 
-                sm.openfromms(noisymsroot+".ms")    # an existing MS
+                sm.openfromms(fullpolmsroot+".ms")    # an existing MS
                 sm.setdata(fieldid=[]) # force to get all fields
-                sm.setleakage(amplitude=leakage,table=noisymsroot+".cal")
+                sm.setleakage(amplitude=leakage,table=fullpolmsroot+".cal")
                 sm.corrupt();
                 sm.done();
 
-            msroot = noisymsroot
             msg('Created '+msroot+'.ms',origin="leak")
 
             
         if thermalnoise != "":
-            msg('Applying thermal noise to '+msroot+'.ms ...',origin="noise", priority="warn")
+            msg('Applying thermal noise ...',origin="noise", priority="warn")
             
+            # Cosmic background radiation temperature in K.
+            t_cmb = 2.725
+
             knowntelescopes = ["ALMASD", "ALMA", "ACA", "SMA", "EVLA", "VLA"]
 
             noise_any = True
 
             noisymsroot = msroot + ".noisy"
-            if msroot == fileroot+"/"+project:
-                noisymsroot = fileroot + "/" + project + ".noisy"
-            else:
-                noisymsroot = fileroot + "/" + project + ".noisier"
 
-            if not uvmode: #Single-dish
+            if not uvmode: # Single-dish
                 msroot += ".sd"
                 noisymsroot += ".sd"
- 
-            # Cosmic background radiation temperature in K.
-            t_cmb = 2.725
-
-
-            # check for interferometric ms:
-            if not os.path.exists(msroot+".ms"):
-                msg("Couldn't find "+msroot+".ms",priority="error", origin="noise")
+                mstocopy = msroot+".ms"
+            elif fullpolmsroot!=None: # interferometric in full pol
+                noisymsroot = msroot + ".noisier"
+                mstocopy = fullpolmsroot+".ms"
+            else: # interferometric in standard pol
+                mstocopy = msroot+".ms"
+                
+                
+            if not os.path.exists(mstocopy):
+                msg("Couldn't find "+mstocopy, priority="error", origin="noise")
 
             # MS exists
-            msg('Copying '+msroot+'.ms to '+noisymsroot+'.ms and adding thermal noise ...',origin="noise",priority="warn")
+            msg('Copying '+mstocopy+' to '+noisymsroot+'.ms and adding thermal noise ...',origin="noise",priority="warn")
 
             if os.path.exists(noisymsroot+".ms"):
                 shutil.rmtree(noisymsroot+".ms")
-            shutil.copytree(msroot+".ms", noisymsroot+".ms")
+            shutil.copytree(mstocopy, noisymsroot+".ms")
             if sm.name() != '':
                 emsg = "table persistence error on %s" % sm.name()
                 raise RuntimeError(emsg)
