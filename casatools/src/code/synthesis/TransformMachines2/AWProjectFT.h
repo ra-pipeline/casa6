@@ -559,11 +559,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<CFStore2> cfpsf2_p;
     casacore::CountedPtr<ConvolutionFunction> flatConvFuncCtor_p;
     casacore::Bool cfpsfReady_p;
-    // True while the grid currently being made is a flat (PB-free) PSF — latched in
-    // setupVBStore, which is the only place that knows both makingPSF and flatPSF_p.
-    // Needed by AWProjectWBFT::getImage/finalizeToSky (no dopsf argument there) to
-    // keep the fused avgPB accumulation off the flat PSF pass.
-    casacore::Bool inFlatPSFPass_p;
     casacore::Vector<casacore::Int> ConjCFMap_p, CFMap_p;
 
     casacore::Timer timer_p;

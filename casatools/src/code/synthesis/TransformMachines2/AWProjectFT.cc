@@ -172,7 +172,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
       pointingToImage(0), usezero_p(false), avgPB_p(nullptr), 
       epJ_p(nullptr),
-      doPBCorrection(true), conjBeams_p(true), flatPSF_p(false), cfpsfReady_p(false), inFlatPSFPass_p(false),/*cfCache_p(cfcache),*/ paChangeDetector(),
+      doPBCorrection(true), conjBeams_p(true), flatPSF_p(false), cfpsfReady_p(false),/*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(nullptr), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
@@ -236,7 +236,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       pointingToImage(0), usezero_p(usezero), avgPB_p(nullptr),
       // convFunc_p(), convWeights_p(),
       epJ_p(),
-      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), flatPSF_p(false), cfpsfReady_p(false), inFlatPSFPass_p(false),
+      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), flatPSF_p(false), cfpsfReady_p(false),
       /*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
@@ -428,7 +428,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfpsf2_p = other.cfpsf2_p;
 	flatConvFuncCtor_p = other.flatConvFuncCtor_p;
 	cfpsfReady_p = other.cfpsfReady_p;
-	inFlatPSFPass_p = other.inFlatPSFPass_p;
 	rotateOTFPAIncr_p=other.rotateOTFPAIncr_p;
 	computePAIncr_p=other.computePAIncr_p;
 	runTime1_p = other.runTime1_p;
@@ -1089,6 +1088,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  << "was not injected (setFlatConvFunc); cannot build a PB-free PSF."
 		  << LogIO::EXCEPTION;
 	  }
+	// The CF builder sizes the CFBuffer pol axis from pop_p's pol matrices,
+	// which are otherwise made only in the NOTCACHED branch above -- i.e.
+	// never when the real CFs come from the disk CFCache, leaving pop_p
+	// empty and the flat store with zero pol planes. The make*Mat() calls
+	// are idempotent, so fill pop_p here unconditionally.
+	{
+	  Vector<Int> visPolMap(vb.correlationTypes());
+	  pop_p->makePolMat(visPolMap,polMap);
+	  pop_p->makePol2CFMat(visPolMap,polMap);
+	  pop_p->makeConjPolMat(visPolMap,polMap);
+	  pop_p->makeConjPol2CFMat(visPolMap,polMap);
+	}
 	CFStore2 flatWtsThrowaway;
 	flatConvFuncCtor_p->setPolMap(polMap);
 	flatConvFuncCtor_p->setSpwSelection(spwChanSelFlag_p);
@@ -2219,17 +2230,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // the PB/sensitivity stays A-term correct.
     if (makingPSF && flatPSF_p)
       {
-	inFlatPSFPass_p = true;
 	cleanup_setup(cfpsf2_p, vb);
       }
     else if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT))
       {
-	inFlatPSFPass_p = false;
 	cleanup_setup(cfwts2_p, vb);
       }
     else
       {
-	inFlatPSFPass_p = false;
 	// If the Wt. CFs are still in the memory, clear them.  They
 	// won't be required again (though with the silly check below,
 	// if the in-memory Wt. CFs are less than 1KB, they will be
@@ -2246,7 +2254,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // For AzElApertures, this rotates the CFs.
     //
-    convFuncCtor_p->prepareConvFunction(vb,*vb2CFBMap_p);
+    // CAS-12220: skip on the flat PSF pass — the prolate spheroidal is
+    // rotationally symmetric so OTF PA-rotation is a no-op, and the real
+    // (A-term) ctor must not touch the flat store's cells.
+    if (!(makingPSF && flatPSF_p))
+      convFuncCtor_p->prepareConvFunction(vb,*vb2CFBMap_p);
     
     vbs.accumCFs_p=((vbs.uvw_p.nelements() == 0) && dopsf);
     visResampler_p->setVB2CFMap(vb2CFBMap_p);
