@@ -413,6 +413,7 @@ def tclean(
 
     #casalog.post('parameters {}'.format(bparm))    
     paramList=ImagerParameters(**bparm)
+    majorcycle = paramList.getDecPars()["0"]["majorcycle"]
 
     ## Setup Imager objects, for different parallelization schemes.
     imagerInst = PySynthesisImager

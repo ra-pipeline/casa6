@@ -1,8 +1,11 @@
 """Conjugate-gradient major-cycle support for :func:`casatasks.tclean`.
 
-Image data is read one spectral plane at a time for both storage backends.
-The selected backend controls whether persistent CG state is held in NumPy
-arrays or temporary disk-backed arrays.
+CASA image data is always read and written one channel and Taylor-term plane at
+a time.  ``cgstorage`` controls only the six persistent CG state arrays:
+``memory`` keeps them in NumPy arrays, ``disk`` keeps them in temporary
+disk-backed arrays, and ``auto`` selects between those backends from the
+estimated state size and host memory.  Temporary disk state is removed when
+the CG run finishes.
 """
 
 import os
@@ -188,7 +191,14 @@ def _physical_memory_bytes():
 
 
 def select_cg_storage(storage, state_bytes, physical_memory=None):
-    """Resolve ``auto`` to ``memory`` or ``disk`` for the estimated state."""
+    """Resolve the requested CG state-storage backend.
+
+    ``memory`` and ``disk`` force in-memory and temporary disk-backed arrays,
+    respectively.  ``auto`` selects memory only when the estimated six-array
+    state fits within the smaller of 2 GiB and 12.5 percent of physical RAM;
+    otherwise it selects disk.  When physical RAM cannot be determined, the
+    2-GiB limit is used.
+    """
     if storage in ("memory", "disk"):
         return storage
     if storage != "auto":
@@ -210,6 +220,7 @@ def select_cg_storage(storage, state_bytes, physical_memory=None):
 
 @contextmanager
 def _cg_state(storage, shape, dtype):
+    """Provide CG state in memory or an automatically removed temp directory."""
     if storage == "memory":
         yield _InMemoryState(shape, dtype)
         return
@@ -233,6 +244,14 @@ def run_conjugate_gradient_major_cycles(
     intentionally kept close to the former inline implementation.  Plane I/O
     and state allocation are the two abstractions needed to support large
     images without retaining every CG array in memory.
+
+    The ``storage`` argument corresponds to the public ``cgstorage`` parameter:
+    ``memory`` retains all six CG state arrays in RAM; ``disk`` stores them in
+    temporary NumPy memory-mapped files that are removed after the run; and
+    ``auto`` uses memory only when their estimated size fits within the smaller
+    of 2 GiB and 12.5 percent of physical RAM.  CASA model and residual images
+    are accessed one channel and Taylor-term plane at a time in every mode, so
+    the selected backend does not change the CG calculations or results.
     """
 
     CG_relaxation = _validated_relaxation(relaxation)

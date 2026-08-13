@@ -790,8 +790,13 @@ class ImagerParameters:
     def checkAndFixIterationPars(self):
         errs = ""
         
-        if self.iterpars["cycleniter"] == 0 and self.alldecpars["majorcycle"] == 'CG':
-            self.alldecpars["majorcycle"] = 'CS'
+        if (
+            self.iterpars["cycleniter"] <= 0
+            and self.alldecpars[self.defaultKey]["majorcycle"] == "CG"
+        ):
+            for decpars in self.alldecpars.values():
+                decpars["majorcycle"] = "CS"
+            self.allparameters["majorcycle"] = "CS"
 
         # Bother checking only if deconvolution iterations are requested
         if self.iterpars["niter"] > 0:
@@ -1352,5 +1357,4 @@ def sanitize_tclean_inputs(inpparams):
     )
 
     return inpparams, defparm
-
 

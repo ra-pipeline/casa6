@@ -2202,11 +2202,13 @@ to use the correct direction in which the antenna is pointing with respect to th
       <description>Only relevant if majorcycle='CG'. The CG algorithm retains six
       state arrays between major cycles. 'auto' estimates their combined size
       from the image shape, Taylor-term count, and arithmetic precision. It uses
-      memory when the estimate fits within a conservative host-memory budget and
-      otherwise uses temporary disk-backed arrays. 'memory' forces all state
-      arrays to remain in RAM and can be faster for small continuum images.
-      'disk' forces disk-backed arrays and bounds active memory to approximately
-      one channel plane, which is safer for large cubes.</description>
+      memory when the estimate fits within the smaller of 2 GiB and 12.5 percent
+      of physical RAM, and otherwise uses temporary disk-backed arrays. 'memory'
+      forces all state arrays to remain in RAM and can be faster for small
+      continuum images. 'disk' forces disk-backed arrays, which are removed when
+      the task finishes. In every mode, CASA model and residual images are read
+      and written one channel and Taylor-term plane at a time, making 'disk' the
+      safest choice for large cubes.</description>
       <value type="string">auto</value>
       <allowed kind="enum">
         <value>auto</value>
