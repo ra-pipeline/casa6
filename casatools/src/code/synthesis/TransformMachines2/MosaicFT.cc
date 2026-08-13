@@ -41,6 +41,7 @@
 #include <synthesis/TransformMachines2/MosaicFT.h>
 #include <synthesis/TransformMachines2/SimplePBConvFunc.h>
 #include <synthesis/TransformMachines2/HetArrayConvFunc.h>
+#include <synthesis/TransformMachines2/PSTerm.h>
 #include <synthesis/TransformMachines/PBMath.h>
 #include <synthesis/TransformMachines2/VPSkyJones.h>
 #include <casacore/scimath/Mathematics/RigidVector.h>
@@ -98,7 +99,7 @@ using namespace casa::refim;
     isTiled(false),
     maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
     mspc(0), msac(0), pointingToImage(0), usezero_p(usezero), convSampling(1),
-    skyCoverage_p( ), machineName_p("MosaicFT"), stokes_p(stokes), useConjConvFunc_p(useConjConvFunc), usePointingTable_p(usePointing),timemass_p(0.0), timegrid_p(0.0), timedegrid_p(0.0)
+    skyCoverage_p( ), machineName_p("MosaicFT"), stokes_p(stokes), useConjConvFunc_p(useConjConvFunc), usePointingTable_p(usePointing),timemass_p(0.0), timegrid_p(0.0), timedegrid_p(0.0), flatPSF_p(false), flatConvSampling_p(-1)
 {
   convSize=0;
   lastIndex_p=0;
@@ -113,7 +114,7 @@ using namespace casa::refim;
 }
 
 MosaicFT::MosaicFT(const RecordInterface& stateRec)
-  : FTMachine()
+  : FTMachine(), flatPSF_p(false), flatConvSampling_p(-1)
 {
   // Construct from the input state record
   String error;
@@ -131,6 +132,9 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     FTMachine::operator=(other);
      
     convSampling=other.convSampling;
+    flatPSF_p=other.flatPSF_p;
+    flatConvFunc_p.assign(other.flatConvFunc_p);
+    flatConvSampling_p=other.flatConvSampling_p;
     sj_p=other.sj_p;
     imageCache=other.imageCache;
     cachesize=other.cachesize;
@@ -270,7 +274,7 @@ CountedPtr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
 }
 
 void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
-				const vi::VisBuffer2& vb, const Matrix<Double>& /*rotateduvw*/, const bool /*ispsf*/) {
+				const vi::VisBuffer2& vb, const Matrix<Double>& /*rotateduvw*/, const bool ispsf) {
   
   
   //oversample if image is small
@@ -308,7 +312,56 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
     convSupport=0;
   else
     convSupport=max(convSupportPlanes_p);
-  				 
+
+  // CAS-12220: flat (PB-free) PSF — grid the PSF with the standard gridder's
+  // prolate-spheroidal kernel instead of the PB kernel, so the mtmfs spectral
+  // PSFs don't inherit the PB frequency dependence. Only convFunc is swapped;
+  // weightConvFunc_p and the shared supports/sizes/maps are untouched, so the
+  // weight/sensitivity gridding (gmoswgt*) in the same put() stays PB-correct.
+  // pbConvFunc_p re-fills convFunc on every call, so the rebind heals itself
+  // on the next non-PSF pass.
+  if(flatPSF_p && ispsf && convSupport > 0){
+    if(!flatConvFunc_p.shape().isEqual(convFunc.shape()) || flatConvSampling_p != convSampling)
+      makeFlatConvFunc();
+    convFunc.reference(flatConvFunc_p);
+  }
+
+}
+
+void MosaicFT::makeFlatConvFunc(){
+  // The prolate-spheroidal anti-aliasing kernel, evaluated by PSTerm — the same
+  // class, and the same libreSpheroidal profile, that the AWProject gridders use
+  // for the PS term of their flat kernel, so both PB-aware paths carry an
+  // identical taper under psfmode='flat'. PSTerm is RADIAL: C(nu)=(1-nu^2)*
+  // spheroidal(nu) with nu=r/(3 image cells), i.e. a 3-cell disc of support, set
+  // by psScale=1/(3*convSampling). (It replaced a separable wtx*wty kernel that
+  // reproduced the fortran standard gridder — square support, 3% more total
+  // weight in the corners. Unification won over matching the old dual-imager.)
+  // PSTerm::applySky centres at nx/2 in BOTH axes, which is what the fortran
+  // lookup xind = sampling*ix + off + convsize/2 + 1 (sectgmosd2) wants, and is
+  // correct only for a square convFunc — SimplePBConvFunc/HetArrayConvFunc
+  // always make one, so guard rather than silently mis-centre in y. Every plane
+  // gets the same kernel so the row/chan/pol conv maps remain valid; pixels
+  // beyond the 3-cell support stay zero (the gridding loops run to the larger PB
+  // support shared with the weight kernel).
+  const IPosition shp=convFunc.shape();
+  if(shp(0) != shp(1))
+    throw(AipsError("MosaicFT::makeFlatConvFunc: psfmode='flat' needs a square "
+		    "convolution function; got "+String::toString(shp(0))+"x"+
+		    String::toString(shp(1))));
+  Matrix<Complex> plane(shp(0), shp(1));
+  plane=Complex(0.0);
+  PSTerm ps;
+  ps.init(IPosition(2, shp(0), shp(1)), uvScale, uvOffset,
+	  1.0/Double(3*convSampling));
+  ps.applySky(plane);
+  flatConvFunc_p.resize(shp);
+  ArrayIterator<Complex> planeIter(flatConvFunc_p, IPosition(2,0,1));
+  while(!planeIter.pastEnd()){
+    planeIter.array()=plane;
+    planeIter.next();
+  }
+  flatConvSampling_p=convSampling;
 }
 
 void MosaicFT::initializeToVis(ImageInterface<Complex>& iimage,
@@ -761,7 +814,7 @@ Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
 #define locuvw locuvw_
 #endif
 
-extern "C" { 
+extern "C" {
   void locuvw(const Double*, const Double*, const Double*, const Int*, const Double*, const Double*, const Int*, 
 	      Int*, Int*, Complex*, const Int*, const Int*, const Double*);
   void gmoswgtd(const Int*/*nvispol*/, const Int*/*nvischan*/,
