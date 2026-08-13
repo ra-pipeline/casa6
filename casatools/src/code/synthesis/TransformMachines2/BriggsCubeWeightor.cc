@@ -195,15 +195,26 @@ String BriggsCubeWeightor::initImgWeightCol(
         estimateSwingChanPad(vi, -1, cs, templateimage.shape()[3], ephemtab);
   }
   if (msInUse.size() > 1) {
+    // also treat MSs that contain multiple observation IDs like multiple MSes
+    // to avoid processing everything "in one go" when channel-swing padding
+    // can become large for different epochs packed in a single MS.
+    bool multiObsInMS = false;
+    for (auto msit = msInUse.begin(); msit != msInUse.end(); ++msit) {
+      auto obsiter = msObsMap_p.find(*msit);
+      if (obsiter != msObsMap_p.end() && obsiter->second.size() > 1) {
+        multiObsInMS = true;
+        break;
+      }
+    }
     SpectralCoordinate spCoord =
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
     if (((allSwingPad > 4) &&
-        (allSwingPad > uInt(templateimage.shape()[3] / 10))) 
-         || ephemtab.size() > 0 || freqframe==MFrequency::REST){
-  
+         (allSwingPad > uInt(templateimage.shape()[3] / 10))) ||
+        ephemtab.size() > 0 || freqframe == MFrequency::REST ||
+        multiObsInMS) {
       inOneGo = False;
-         }
+    }
   }
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
@@ -426,6 +437,9 @@ void BriggsCubeWeightor::fillImgWeightCol(
             ScalarColumn<uInt> col3(*wgtTab_p, "ROWID");
 
             col3.putColumnRange(sl2, rowids);
+            // release large griddedWeight memory now that imweights have been
+            // computed and written into the table
+           // griddedWeight = Array<Float>();
           }
         }
       }
