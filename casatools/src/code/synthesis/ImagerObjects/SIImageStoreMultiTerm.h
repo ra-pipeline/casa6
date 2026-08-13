@@ -136,9 +136,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void addImages( std::shared_ptr<SIImageStore> imagestoadd, 
 		  casacore::Bool addpsf, casacore::Bool addresidual, casacore::Bool addweight, casacore::Bool adddensity);
 
-  void dividePSFByWeight(const casacore::Float pblimit=casacore::C::minfloat);
+  void dividePSFByWeight(const casacore::Float pblimit=FLT_MIN);
   void divideWeightBySumwt();
-  void normalizePrimaryBeam(const float pblimit=casacore::C::minfloat);
+  void normalizePrimaryBeam(const float pblimit=FLT_MIN);
 
   void divideResidualByWeight(const casacore::Float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
   //  void divideSensitivityPatternByWeight();
