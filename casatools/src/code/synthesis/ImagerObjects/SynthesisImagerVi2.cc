@@ -1108,7 +1108,7 @@ void SynthesisImagerVi2::appendToMapperList(
   else if (ftm->name() == "GridFT") {
     fudge_factor = 9;
   }
-   std::tie(procInfo, std::ignore, std::ignore) =
+  std::tie(procInfo, std::ignore, std::ignore) =
     nSubCubeFitInMemory(fudge_factor, imshape, padding);
 
   // chanchunks auto-calculation block, for now still here for awproject
@@ -2670,6 +2670,13 @@ void SynthesisImagerVi2::unlockMSs()
   {
     LogIO os( LogOrigin("SynthesisImagerVi2","createAWPFTMachine",WHERE));
 
+    // CAS-12220: the HPG machine keeps its CFs GPU-side; the flat-PSF CF store
+    // is CPU-only so far. Fail early and clearly rather than silently making a
+    // PB-weighted PSF.
+    if (gridpars_p.psfMode == "flat" && ftmName == "awphpg")
+      throw(AipsError("psfmode='flat' is not yet supported with gridder='awphpg'."
+                      " Use gridder='awproject' or 'mosaic', or psfmode='pbweighted'."));
+
     if (wprojPlane<=1)
       {
 	os << LogIO::NORMAL
@@ -2783,6 +2790,25 @@ void SynthesisImagerVi2::unlockMSs()
 				       /*true */usePointing, pointingOffsetSigDev ,doPBCorr,
 				       tile, computePAStep, pbLimit_l, true,conjBeams,
 				       useDoublePrec);
+
+      // CAS-12220: flat (PB-free) PSF. Build a second CF ctor identical to
+      // awConvFunc except the A-term is off and the PS-term is forced on —
+      // PS-term alone is the prolate spheroidal, i.e. the standard gridder's
+      // kernel. W/wbAWP/conjBeams mirror the real ctor so the CF-store
+      // indexing (w-planes, freq axis) matches what the resampler expects.
+      // Built here because makeCFObject needs telescopeName; consumed in
+      // AWProjectFT::findConvFunction to fill cfpsf2_p, used only on PSF
+      // passes — data and weight/PB gridding keep awConvFunc.
+      if (gridpars_p.psfMode == "flat")
+	{
+	  CountedPtr<refim::ConvolutionFunction> flatConvFunc =
+	    refim::AWProjectFT::makeCFObject(telescopeName,
+					     false /*aTermOn*/, true /*psTermOn*/,
+					     (wprojPlane > 1), false /*mTermOn*/,
+					     wbAWP, conjBeams);
+	  static_cast<refim::AWProjectWBFT &>(*theFT).setFlatConvFunc(flatConvFunc);
+	  static_cast<refim::AWProjectWBFT &>(*theFT).setFlatPSF(true);
+	}
     }
   if(ftmName != "awphpg"){
     cfCacheObj = new refim::CFCache();
@@ -2877,6 +2903,12 @@ void SynthesisImagerVi2::unlockMSs()
    //cerr << "rec " << rec << " kpb " << kpb << endl;
    //cerr <<  "createMOs ftname " <<  gridpars_p.ftmachine <<  endl;
    if (!gridpars_p.ftmachine.contains("mos")) {
+     // CAS-12220: AWPLPG (gridder='awp2') overrides findConvFunction with its
+     // own phase-gradient CF machinery, bypassing the MosaicFT flat-PSF
+     // substitution. Fail clearly rather than silently making a PB-weighted PSF.
+     if (gridpars_p.psfMode == "flat")
+       throw(AipsError("psfmode='flat' is not yet supported with gridder='awp2'."
+                       " Use gridder='awproject' or 'mosaic', or psfmode='pbweighted'."));
      //cerr <<  "PASTERP " <<  rotatePAStep <<  "   " <<  gridpars_p.computePAStep <<  endl;
      bool dosquint = (gridpars_p.computePAStep < 180);       //anything beneath 180 deg ...you are not serious about squint correction  
     //  TESTOO
@@ -2912,6 +2944,10 @@ void SynthesisImagerVi2::unlockMSs()
    
     theFT = new refim::MosaicFTNew(vps, mLocation_p, stokes, 1000000000, 16, useAutoCorr, 
 				   useDoublePrec, doConjBeams, gridpars_p.usePointing);
+    // CAS-12220: flat (PB-free) PSF — MosaicFT swaps in the prolate-spheroidal
+    // kernel on PSF passes; the weight/PB path is unaffected.
+    if (gridpars_p.psfMode == "flat")
+      static_cast<refim::MosaicFTNew &>(*theFT).setFlatPSF(true);
     PBMathInterface::PBClass pbtype=((kpb==PBMath::EVLA) || multiTel)? PBMathInterface::COMMONPB: PBMathInterface::AIRY;
     if(rec.asString("name")=="IMAGE")
        pbtype=PBMathInterface::IMAGE;
@@ -3367,8 +3403,7 @@ void SynthesisImagerVi2::unlockMSs()
      ///We will bother with the first image. As A projection style gridding
      ///usually is done on that first image.
      /// if necessary in the future we will need to migrate this to SIMapper to
-     /// do it for all fields if multiple fields are A-projected.
-
+     /// do it for all fields if multiple fields are A-projected. 
      if(!itsMappers.getFTM2(0))
        return False;
      /////////////////
@@ -3378,7 +3413,7 @@ void SynthesisImagerVi2::unlockMSs()
        resetAWPHPG();
      }
 
-     cout << " Making the weight image " << endl;
+          
 
     vi::VisBuffer2* vb=vi_p->getVisBuffer();
      vi_p->originChunks();
@@ -3433,7 +3468,6 @@ void SynthesisImagerVi2::unlockMSs()
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       if(donesumwt){
-	cout << "Loading existing weightimage" << endl;
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
         CountedPtr<ImageInterface<Float> > wgtim=new TempImage<Float>(shp, cs);
@@ -3563,23 +3597,11 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-	  //    if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
-	  
-	  cout << "Inside makePB for gridder : " <<  (itsMappers.getFTM2(0))->name() << endl;
-	  
+          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
             if(!loadMosaicSensitivity()){
-	      Bool made = makeMosaicSensitivity();
-              if(!made)
+              if(!makeMosaicSensitivity())
                 throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
-	      else
-		{
-		  // Do the divideWeightbySumWt that Cube does in CubeMajorCycleAlgorithm.cc
-		  // TBD : Do this always, or only for FTM of MultiTermFTNew ? 
-		  itsMappers.imageStore(0)->divideWeightBySumwt();
-		}
             }
-	    
-	    
 	}
       else
 	{
