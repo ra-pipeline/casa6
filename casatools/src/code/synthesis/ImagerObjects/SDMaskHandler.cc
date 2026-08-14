@@ -3175,7 +3175,7 @@ itsTooLongForFname = false;
       }
 
       //if (thresholdtype(ichan).contains("noise") && isthresholdreached && !chanFlag(ichan)) {
-      if (thresholdtype.nrow() > 0 && thresholdtype.ncolumn() > ichan && thresholdtype(0, ichan).contains("noise") && !chanFlag(ichan)) {
+      if (thresholdtype(0, ichan).contains("noise") && !chanFlag(ichan)) {
         Array<Float> prevmaskdata;
         prevmask.doGetSlice(prevmaskdata,sl);
         Float prevmaskpix = sum(prevmaskdata);
