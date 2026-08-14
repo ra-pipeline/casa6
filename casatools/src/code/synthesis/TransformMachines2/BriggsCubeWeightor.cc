@@ -194,6 +194,8 @@ String BriggsCubeWeightor::initImgWeightCol(
     allSwingPad =
         estimateSwingChanPad(vi, -1, cs, templateimage.shape()[3], ephemtab);
   }
+  cerr << "allSwingPad = " << allSwingPad << endl;
+  cerr << "msInUse.size() = " << msInUse.size() << endl;
   if (msInUse.size() > 1) {
     // also treat MSs that contain multiple observation IDs like multiple MSes
     // to avoid processing everything "in one go" when channel-swing padding
@@ -218,12 +220,12 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
-  // inOneGo=True;
+  inOneGo=True;
 
   /////////////////////////////
   
   //debug comment out
-  cerr << inOneGo << endl;
+  cerr << "inOneGo = " << inOneGo << endl;
   if (inOneGo) {
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
@@ -250,10 +252,12 @@ String BriggsCubeWeightor::initImgWeightCol(
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       uInt swingpad = estimateSwingChanPad(vi, *msiter, cs,
                                            templateimage.shape()[3], ephemtab);
+      cerr<< "msid " << *msiter << " swingpad " << swingpad << endl;
       if (maxswingpad < swingpad) {
         maxswingpad = swingpad;
       }
     }
+    cerr << "maxswingpad = " << maxswingpad << endl;
     cerr << "fillImgWeightCol begins..." << endl;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
