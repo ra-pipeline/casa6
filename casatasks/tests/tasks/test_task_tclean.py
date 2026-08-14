@@ -464,6 +464,24 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,deconvolver='mtmfs',parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0',self.img+'.model.tt1',self.img+'.alpha'], imgval=[(self.img+'.psf.tt0',1.0,[50,50,0,0]),(self.img+'.psf.tt1',1.039e-05,[50,50,0,0])])
           self.assertTrue(self.check_final(pstr=report))
+          
+     def test_onefield_odd_number_of_pixels(self):
+        """  [onefield] Test_Onefield_Odd_Number_Of_Pixels: Test whether the algorithms are still converging when facing an odd number of pixels"""
+        self.prepData('refim_twochan.ms')
+        
+        ret1 = tclean(vis=self.msfile,imagename=self.img+'0',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='multiscale',parallel=self.parallel)
+        report1=self.th.checkall(ret=ret1, peakres=0.131, modflux=1.063, iterdone=22,imgval=[(self.img+'0.psf',1.0,[50,50,0,0])])
+        
+        ret2 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='hogbom',parallel=self.parallel)
+        report2=self.th.checkall(ret=ret2, peakres=0.131, modflux=1.063, iterdone=21,imgval=[(self.img+'1.psf',1.0,[50,50,0,0])])
+        
+        ret3 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='asp',parallel=self.parallel)
+        report3=self.th.checkall(ret=ret3, peakres=0.123, modflux=1.343, iterdone=25,imgval=[(self.img+'2.psf',1.0,[50,50,0,0])])
+        
+        ret4 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='mtmfs',parallel=self.parallel)
+        report4=self.th.checkall(ret=ret4, peakres=0.825, modflux=1.094, iterdone=10,imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0])])
+        
+        self.assertTrue(self.check_final(report1+report2+report3+report4))
 
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """
