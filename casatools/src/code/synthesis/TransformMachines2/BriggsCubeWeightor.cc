@@ -221,7 +221,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
    cerr << "inOneGo before = " << inOneGo << endl;
-  if (multiObsInMS) inOneGo=True;
+  if (multiObsInMS) inOneGo=False;
 
   /////////////////////////////
   
