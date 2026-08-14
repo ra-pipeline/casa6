@@ -196,18 +196,19 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
   cerr << "allSwingPad = " << allSwingPad << endl;
   cerr << "msInUse.size() = " << msInUse.size() << endl;
+  bool multiObsInMS = false;
+  for (auto msit = msInUse.begin(); msit != msInUse.end(); ++msit) {
+    auto obsiter = msObsMap_p.find(*msit);
+    if (obsiter != msObsMap_p.end() && obsiter->second.size() > 1) {
+      multiObsInMS = true;
+      break;
+    }
+  }
+
   if (msInUse.size() > 1) {
     // also treat MSs that contain multiple observation IDs like multiple MSes
     // to avoid processing everything "in one go" when channel-swing padding
     // can become large for different epochs packed in a single MS.
-    bool multiObsInMS = false;
-    for (auto msit = msInUse.begin(); msit != msInUse.end(); ++msit) {
-      auto obsiter = msObsMap_p.find(*msit);
-      if (obsiter != msObsMap_p.end() && obsiter->second.size() > 1) {
-        multiObsInMS = true;
-        break;
-      }
-    }
     SpectralCoordinate spCoord =
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
