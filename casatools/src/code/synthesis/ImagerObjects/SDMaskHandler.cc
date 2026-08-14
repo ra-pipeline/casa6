@@ -3152,19 +3152,36 @@ itsTooLongForFname = false;
     Int naxis = shp.size();
     CoordinateSystem csys = curmask.coordinates();
     Int specaxis = CoordinateUtil::findSpectralAxis(csys); 
-    Int nchan = shp(specaxis);
+    Int nchan = 1;
+    if (specaxis >= 0 && specaxis < naxis) {
+      nchan = shp(specaxis);
+    }
+    if (nchan <= 0) {
+      nchan = 1;
+    }
     // Assumption here is skipChannels applied to stokes I only to keep track which channels 
     // to skip for new automasking
     IPosition blc(naxis,0);
-    IPosition trc=shp-1;
+    IPosition trc = shp - 1;
+    chanFlag.resize(nchan);
     zeroChanMask.resize(nchan);
     os<<LogIO::DEBUG1<<"Inside skipChannels....after zeroChanMask init"<<LogIO::POST;
     for (Int ichan=0; ichan<nchan; ichan++) {
-      blc(specaxis)=ichan;
-      trc(specaxis)=ichan;
+      if (specaxis >= 0 && specaxis < naxis) {
+        blc(specaxis)=ichan;
+        trc(specaxis)=ichan;
+      }
       Slicer sl(blc,trc,Slicer::endIsLast);
       Array<Float> curmaskdata;
-      curmask.doGetSlice(curmaskdata,sl);
+      Array<Float> prevmaskdata;
+      if (specaxis >= 0 && specaxis < naxis) {
+        curmask.doGetSlice(curmaskdata,sl);
+        prevmask.doGetSlice(prevmaskdata,sl);
+      }
+      else {
+        curmask.get(curmaskdata);
+        prevmask.get(prevmaskdata);
+      }
       Float curmaskpix = sum(curmaskdata);
       // sepearately store zero channel mask info maybe combined in future to streamline
       if (curmaskpix==0) {
@@ -3174,10 +3191,13 @@ itsTooLongForFname = false;
          zeroChanMask(ichan) = False;
       }
 
+      Bool useNoiseThreshold = false;
+      if (thresholdtype.nrow() > 0 && thresholdtype.ncolumn() > 0) {
+        Int thresholdIndex = std::min(ichan, thresholdtype.ncolumn() - 1);
+        useNoiseThreshold = thresholdtype(0, thresholdIndex).contains("noise");
+      }
       //if (thresholdtype(ichan).contains("noise") && isthresholdreached && !chanFlag(ichan)) {
-      if (thresholdtype(0, ichan).contains("noise") && !chanFlag(ichan)) {
-        Array<Float> prevmaskdata;
-        prevmask.doGetSlice(prevmaskdata,sl);
+      if (useNoiseThreshold && !chanFlag(ichan)) {
         Float prevmaskpix = sum(prevmaskdata);
 	//cerr<<"prevmaskpix="<<prevmaskpix<<" curemaskpix="<<curmaskpix<<endl;
 	//cerr<<"fracChnage="<<fracChange<<endl;
