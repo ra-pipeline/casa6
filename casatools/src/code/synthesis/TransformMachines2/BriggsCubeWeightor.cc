@@ -220,12 +220,13 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
-  inOneGo=True;
+   cerr << "inOneGo before = " << inOneGo << endl;
+  if (multiObsInMS) inOneGo=True;
 
   /////////////////////////////
   
   //debug comment out
-  cerr << "inOneGo = " << inOneGo << endl;
+  cerr << "inOneGo now = " << inOneGo << endl;
   if (inOneGo) {
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
