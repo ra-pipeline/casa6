@@ -1659,10 +1659,22 @@ itsTooLongForFname = false;
     //check Stokes and spectral axes
     IPosition shp = res.shape();
     Int specaxis = CoordinateUtil::findSpectralAxis(res.coordinates());
-    uInt nchan = shp(specaxis);
+    uInt nchan = 1;
+    if (specaxis >= 0 && specaxis < (Int) shp.nelements()) {
+      nchan = shp(specaxis);
+    }
     Vector<Stokes::StokesTypes> whichPols;
     Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, res.coordinates());
-    uInt nStokes= shp(stokesaxis);
+    uInt nStokes = 1;
+    if (stokesaxis >= 0 && stokesaxis < (Int) shp.nelements()) {
+      nStokes = shp(stokesaxis);
+    }
+    if (nchan == 0) {
+      nchan = 1;
+    }
+    if (nStokes == 0) {
+      nStokes = 1;
+    }
     uInt iaxis2;
     uInt iaxis3;
    
