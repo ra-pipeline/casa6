@@ -260,6 +260,10 @@ String BriggsCubeWeightor::initImgWeightCol(
       }
     }
     cerr << "maxswingpad = " << maxswingpad << endl;
+    if (multiObsInMS) {
+       maxswingpad=8;
+       cerr << "multiple obs ids, overwriting maxswingpad to " << maxswingpad << endl;
+    }
     cerr << "fillImgWeightCol begins..." << endl;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
