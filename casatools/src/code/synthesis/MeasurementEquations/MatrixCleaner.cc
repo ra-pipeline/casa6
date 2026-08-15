@@ -1071,6 +1071,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
 
   itsDirtyConvScales.resize(itsNscales);
   itsScaleMasks.resize(itsNscales);
+  itsScales.resize(itsNscales);
   itsScaleXfrs.resize(itsNscales);
   itsPsfConvScales.resize((itsNscales+1)*(itsNscales+1));
   for(scale=0; scale<itsNscales;scale++) {
