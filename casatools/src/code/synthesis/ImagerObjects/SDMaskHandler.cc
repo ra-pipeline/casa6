@@ -1376,13 +1376,26 @@ itsTooLongForFname = false;
     //check Stokes and spectral axes
     //IPosition shp = tempres->shape();
     IPosition shp = res.shape();
+    Int ndim = shp.nelements();
     //Int specaxis = CoordinateUtil::findSpectralAxis(tempres->coordinates());
     Int specaxis = CoordinateUtil::findSpectralAxis(res.coordinates());
-    uInt nchan = shp(specaxis);
+    uInt nchan = 1;
+    if (specaxis >= 0 && specaxis < ndim) {
+      nchan = shp(specaxis);
+    }
     Vector<Stokes::StokesTypes> whichPols;
     //Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, tempres->coordinates());
     Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, res.coordinates());
-    uInt nStokes= shp(stokesaxis);
+    uInt nStokes = 1;
+    if (stokesaxis >= 0 && stokesaxis < ndim) {
+      nStokes = shp(stokesaxis);
+    }
+    if (nchan == 0) {
+      nchan = 1;
+    }
+    if (nStokes == 0) {
+      nStokes = 1;
+    }
     uInt iaxis2;
     uInt iaxis3;
    
@@ -1399,7 +1412,9 @@ itsTooLongForFname = false;
     }
 
     //for stats storage
-    IPosition statshape(2, shp(2), shp(3));
+    Int outStokesLen = (ndim > 2 ? shp(2) : 1);
+    Int outChanLen = (ndim > 3 ? shp(3) : nchan);
+    IPosition statshape(2, outStokesLen, outChanLen);
     Array<Double> outMins(statshape);
     Array<Double> outMaxs(statshape);
     Array<Double> outRmss(statshape);
@@ -1425,8 +1440,22 @@ itsTooLongForFname = false;
         //IPosition blc(naxis,0);
         //IPosition trc=maskshape-1;
         //Slicer sl(blc,trc,Slicer::endIsLast);
-        IPosition start(4, 0, 0, iaxis2, iaxis3);
-        IPosition length(4, shp(0),shp(1), 1, 1);
+        IPosition start(ndim, 0);
+        IPosition length(ndim, 1);
+        if (ndim > 0) {
+          length(0) = shp(0);
+        }
+        if (ndim > 1) {
+          length(1) = shp(1);
+        }
+        if (ndim > 2 && stokesaxis >= 0 && stokesaxis < ndim) {
+          start(stokesaxis) = iaxis2;
+          length(stokesaxis) = 1;
+        }
+        if (ndim > 3 && specaxis >= 0 && specaxis < ndim) {
+          start(specaxis) = iaxis3;
+          length(specaxis) = 1;
+        }
         Slicer sl(start, length);
         //os<<"slicer for subimage start="<<start<<" length="<<length<<LogIO::POST;
         // create subimage (slice) of tempres
@@ -1591,7 +1620,9 @@ itsTooLongForFname = false;
     } // stokes-for-loop end
 
     Record theOutStatRec;
-    if (shp(2) == 1) { //Single Stokes plane
+    Int outStokesDim = (ndim > 2 ? shp(2) : 1);
+    Int outChanDim = (ndim > 3 ? shp(3) : 1);
+    if (outStokesDim == 1) { //Single Stokes plane
       // remove degenerate axis 
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,1)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,1)));
@@ -1601,7 +1632,7 @@ itsTooLongForFname = false;
         theOutStatRec.define("median", outMdns.nonDegenerate(IPosition(1,1)));
       }
     }
-    else if(shp(3) == 1) { //Single channel plane
+    else if(outChanDim == 1) { //Single channel plane
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("rms", outRmss.nonDegenerate(IPosition(1,0)));
@@ -1658,15 +1689,16 @@ itsTooLongForFname = false;
     // do stats on a whole cube at once for each algrithms
     //check Stokes and spectral axes
     IPosition shp = res.shape();
+    Int ndim = shp.nelements();
     Int specaxis = CoordinateUtil::findSpectralAxis(res.coordinates());
     uInt nchan = 1;
-    if (specaxis >= 0 && specaxis < (Int) shp.nelements()) {
+    if (specaxis >= 0 && specaxis < ndim) {
       nchan = shp(specaxis);
     }
     Vector<Stokes::StokesTypes> whichPols;
     Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, res.coordinates());
     uInt nStokes = 1;
-    if (stokesaxis >= 0 && stokesaxis < (Int) shp.nelements()) {
+    if (stokesaxis >= 0 && stokesaxis < ndim) {
       nStokes = shp(stokesaxis);
     }
     if (nchan == 0) {
@@ -1691,7 +1723,9 @@ itsTooLongForFname = false;
     }
 
     //for stats storage
-    IPosition statshape(2, shp(2), shp(3));
+    Int outStokesLen = (ndim > 2 ? shp(2) : 1);
+    Int outChanLen = (ndim > 3 ? shp(3) : nchan);
+    IPosition statshape(2, outStokesLen, outChanLen);
     Array<Double> outMins(statshape);
     Array<Double> outMaxs(statshape);
     Array<Double> outRmss(statshape);
@@ -1742,7 +1776,7 @@ itsTooLongForFname = false;
     thestatsNoMask.get(RecordFieldId("min"), arrminsNoMask);
     thestatsNoMask.get(RecordFieldId("max"), arrmaxsNoMask);
     thestatsNoMask.get(RecordFieldId("rms"), arrrmssNoMask);
-    IPosition statsind(arrmins.ndim(), 0);
+    IPosition statsind((arrminsNoMask.ndim() > 1) ? 2 : 1, 0);
     //robust = True only 
     if (robust) { 
       thestatsNoMask.get(RecordFieldId("medabsdevmed"), arrmadsNoMask);
@@ -1784,8 +1818,22 @@ itsTooLongForFname = false;
         if (chanflag.nelements()==0 || !chanflag(ichan)) { // get new stats
         // check if mask is empty (evaulated as the whole input mask )
         Array<Float> maskdata; 
-        IPosition start(4, 0, 0, iaxis2, iaxis3);
-        IPosition length(4, shp(0),shp(1), 1, 1);
+        IPosition start(ndim, 0);
+        IPosition length(ndim, 1);
+        if (ndim > 0) {
+          length(0) = shp(0);
+        }
+        if (ndim > 1) {
+          length(1) = shp(1);
+        }
+        if (ndim > 2 && stokesaxis >= 0 && stokesaxis < ndim) {
+          start(stokesaxis) = iaxis2;
+          length(stokesaxis) = 1;
+        }
+        if (ndim > 3 && specaxis >= 0 && specaxis < ndim) {
+          start(specaxis) = iaxis3;
+          length(specaxis) = 1;
+        }
         Slicer sl(start, length);
         //os<<"slicer for subimage start="<<start<<" length="<<length<<LogIO::POST;
         // create subimage (slice) of tempres
@@ -1896,7 +1944,9 @@ itsTooLongForFname = false;
     } // stokes-for-loop end
 
     Record theOutStatRec;
-    if (shp(2) == 1) { //Single Stokes plane
+    Int outStokesDim = (ndim > 2 ? shp(2) : 1);
+    Int outChanDim = (ndim > 3 ? shp(3) : 1);
+    if (outStokesDim == 1) { //Single Stokes plane
       // remove degenerate axis 
       //os<<"Stokes axis has a single Stokes"<<LogIO::POST;
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,1)));
@@ -1907,7 +1957,7 @@ itsTooLongForFname = false;
         theOutStatRec.define("median", outMdns.nonDegenerate(IPosition(1,1)));
       }
     }
-    else if(shp(3) == 1) { //Single channel plane
+    else if(outChanDim == 1) { //Single channel plane
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("rms", outRmss.nonDegenerate(IPosition(1,0)));
