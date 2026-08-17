@@ -33,6 +33,7 @@
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentList.h>
 #include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/PagedImage.h>
 #include <casacore/images/Images/SubImage.h>
 #include <casacore/images/Regions/ImageRegion.h>
 #include <casacore/casa/OS/File.h>
@@ -47,9 +48,12 @@
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/OS/Directory.h>
 #include <casacore/tables/Tables/TableLock.h>
+#include <casacore/tables/Tables/TableUtil.h>
 
 #include<synthesis/ImagerObjects/SIMinorCycleController.h>
 
+#include <algorithm>
+#include <cmath>
 #include <sstream>
 
 #include <casacore/casa/Logging/LogMessage.h>
@@ -63,7 +67,16 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
   SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle,
-      Int largestScale, Int stoppointmode, bool componentRelaxation):
+      Int largestScale, Int stoppointmode, bool componentRelaxation,
+      Float relaxConstraintRadius, Int relaxMaxComponents, Int relaxMaxIter,
+      Bool relaxPositive, Int relaxBlockIter, Int relaxWalkSteps,
+      Float relaxWalkRadius, Float relaxWalkCooling,
+      Float relaxMovedFraction, Int relaxSeed, const String& relaxObjective,
+      Bool relaxSuperresolve, Bool relaxFixedFlux,
+      Float relaxAmplitudeReg, Float relaxPositionReg,
+      Float relaxMinImprovement, Float relaxMaxPeakRatio,
+      Float relaxMaxRoughnessRatio, Int relaxBacktrackSteps,
+      Float relaxBacktrackFactor):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
     itsCleaner(componentRelaxation
@@ -74,10 +87,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsUserLargestScale(largestScale),
     itsMCsetup(true),
     itsPrevPsfWidth(0),
-    itsIsSingle(isSingle)
+    itsIsSingle(isSingle),
+    itsComponentRelaxation(componentRelaxation),
+    itsRelaxSuperresolve(relaxSuperresolve),
+    itsCumulativeRelaxationRmsRatio(1.0),
+    itsSuperresolutionBeamFactor(1.0)
   {
     itsAlgorithmName = componentRelaxation
         ? String("component-relaxation") : String("asp");
+    if (componentRelaxation) {
+      static_cast<ComponentRelaxationMatrixCleaner*>(itsCleaner.get())
+          ->setRelaxationControl(
+              relaxConstraintRadius, relaxMaxComponents, relaxMaxIter,
+              relaxPositive, relaxBlockIter, relaxWalkSteps,
+              relaxWalkRadius, relaxWalkCooling, relaxMovedFraction,
+              relaxSeed, relaxObjective, relaxFixedFlux,
+              relaxAmplitudeReg, relaxPositionReg, relaxMinImprovement,
+              relaxMaxPeakRatio, relaxMaxRoughnessRatio,
+              relaxBacktrackSteps, relaxBacktrackFactor);
+    }
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()
@@ -174,6 +202,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Int retval = itsCleaner->aspclean( tempModel );
     iterdone = itsCleaner->numberIterations();
 
+    if (itsComponentRelaxation) {
+      const ComponentRelaxationMatrixCleaner* relaxationCleaner =
+          static_cast<const ComponentRelaxationMatrixCleaner*>(itsCleaner.get());
+      if (relaxationCleaner->lastRelaxationAccepted()
+          && relaxationCleaner->lastInitialResidualNorm() > 0.0
+          && relaxationCleaner->lastFinalResidualNorm() >= 0.0) {
+        const Double rmsRatio = std::sqrt(
+            relaxationCleaner->lastFinalResidualNorm()
+            / relaxationCleaner->lastInitialResidualNorm());
+        itsCumulativeRelaxationRmsRatio *= rmsRatio;
+        const Double unconstrainedFactor =
+            std::sqrt(itsCumulativeRelaxationRmsRatio);
+        itsSuperresolutionBeamFactor = std::max(
+            0.5, std::min(1.0, unconstrainedFactor));
+        os << LogIO::NORMAL << "Accepted relaxation RMS ratio " << rmsRatio
+           << "; cumulative RMS ratio "
+           << itsCumulativeRelaxationRmsRatio
+           << "; unconstrained restoring-beam factor "
+           << unconstrainedFactor << "; superresolved factor "
+           << itsSuperresolutionBeamFactor
+           << (itsSuperresolutionBeamFactor != unconstrainedFactor
+                   ? " (clamped)" : "")
+           << LogIO::POST;
+      }
+    }
+
     if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
     if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
     if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
@@ -190,6 +244,61 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     (itsImages->residual())->put( itsMatResidual );
     (itsImages->model())->put( itsMatModel );
+  }
+
+  void SDAlgorithmAAspClean::restore(std::shared_ptr<SIImageStore> imagestore)
+  {
+    SDAlgorithmBase::restore(imagestore);
+    if (!itsComponentRelaxation || !itsRelaxSuperresolve
+        || !imagestore->hasResidualImage())
+      return;
+
+    LogIO os(LogOrigin("SDAlgorithmAAspClean", "restore", WHERE));
+    const std::shared_ptr<ImageInterface<Float> > nominalImage =
+        imagestore->image();
+    const GaussianBeam nominalBeam =
+        nominalImage->imageInfo().restoringBeam();
+    if (nominalBeam.isNull()) {
+      os << LogIO::WARN << "Cannot write the superresolved image because the "
+         << "nominal restored image has no restoring beam" << LogIO::POST;
+      return;
+    }
+
+    GaussianBeam superresolvedBeam(
+        Quantity(itsSuperresolutionBeamFactor
+                     * nominalBeam.getMajor(Unit("arcsec")), "arcsec"),
+        Quantity(itsSuperresolutionBeamFactor
+                     * nominalBeam.getMinor(Unit("arcsec")), "arcsec"),
+        nominalBeam.getPA());
+    const String outputName =
+        imagestore->getName() + String(".superresolved.image");
+    if (TableUtil::canDeleteTable(outputName, true))
+      TableUtil::deleteTable(outputName);
+
+    PagedImage<Float> superresolvedImage(
+        imagestore->model()->shape(), imagestore->model()->coordinates(),
+        outputName);
+    superresolvedImage.setUnits(nominalImage->units());
+    superresolvedImage.setMiscInfo(nominalImage->miscInfo());
+    superresolvedImage.copyData(
+        LatticeExpr<Float>(*(imagestore->model())));
+    StokesImageUtil::Convolve(superresolvedImage, superresolvedBeam);
+    superresolvedImage.copyData(LatticeExpr<Float>(
+        superresolvedImage + *(imagestore->residual())));
+
+    ImageInfo imageInfo = nominalImage->imageInfo();
+    imageInfo.removeRestoringBeam();
+    imageInfo.setRestoringBeam(superresolvedBeam);
+    superresolvedImage.setImageInfo(imageInfo);
+    superresolvedImage.flush();
+
+    os << LogIO::NORMAL << "Wrote superresolved image " << outputName
+       << " with beam "
+       << superresolvedBeam.getMajor(Unit("arcsec")) << " x "
+       << superresolvedBeam.getMinor(Unit("arcsec")) << " arcsec at "
+       << superresolvedBeam.getPA(Unit("deg")) << " deg (factor "
+       << itsSuperresolutionBeamFactor << ") while retaining the nominal "
+       << imagestore->getName() << ".image" << LogIO::POST;
   }
 
 } //# NAMESPACE CASA - END

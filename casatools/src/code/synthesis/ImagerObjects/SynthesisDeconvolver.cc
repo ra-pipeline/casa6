@@ -166,7 +166,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             bool isSingle = false;
             itsDeconvolver.reset(new SDAlgorithmAAspClean(
                 decpars.fusedThreshold, isSingle, decpars.largestscale,
-                -1, true));
+                -1, true, decpars.relaxConstraintRadius,
+                decpars.relaxMaxComponents, decpars.relaxMaxIter,
+                decpars.relaxPositive, decpars.relaxBlockIter,
+                decpars.relaxWalkSteps, decpars.relaxWalkRadius,
+                decpars.relaxWalkCooling, decpars.relaxMovedFraction,
+                decpars.relaxSeed, decpars.relaxObjective,
+                decpars.relaxSuperresolve, decpars.relaxFixedFlux,
+                decpars.relaxAmplitudeReg, decpars.relaxPositionReg,
+                decpars.relaxMinImprovement, decpars.relaxMaxPeakRatio,
+                decpars.relaxMaxRoughnessRatio,
+                decpars.relaxBacktrackSteps,
+                decpars.relaxBacktrackFactor));
 	  }
 	else
 	  {

@@ -4439,6 +4439,46 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           else 
             err += "largestscale must be an integer";
         }
+        if (inrec.isDefined("relaxconstraintradius"))
+          err += readVal(inrec, String("relaxconstraintradius"), relaxConstraintRadius);
+        if (inrec.isDefined("relaxmaxcomponents"))
+          err += readVal(inrec, String("relaxmaxcomponents"), relaxMaxComponents);
+        if (inrec.isDefined("relaxmaxiter"))
+          err += readVal(inrec, String("relaxmaxiter"), relaxMaxIter);
+        if (inrec.isDefined("relaxpositive"))
+          err += readVal(inrec, String("relaxpositive"), relaxPositive);
+        if (inrec.isDefined("relaxblockiter"))
+          err += readVal(inrec, String("relaxblockiter"), relaxBlockIter);
+        if (inrec.isDefined("relaxwalksteps"))
+          err += readVal(inrec, String("relaxwalksteps"), relaxWalkSteps);
+        if (inrec.isDefined("relaxwalkradius"))
+          err += readVal(inrec, String("relaxwalkradius"), relaxWalkRadius);
+        if (inrec.isDefined("relaxwalkcooling"))
+          err += readVal(inrec, String("relaxwalkcooling"), relaxWalkCooling);
+        if (inrec.isDefined("relaxmovedfraction"))
+          err += readVal(inrec, String("relaxmovedfraction"), relaxMovedFraction);
+        if (inrec.isDefined("relaxseed"))
+          err += readVal(inrec, String("relaxseed"), relaxSeed);
+        if (inrec.isDefined("relaxobjective"))
+          err += readVal(inrec, String("relaxobjective"), relaxObjective);
+        if (inrec.isDefined("relaxsuperresolve"))
+          err += readVal(inrec, String("relaxsuperresolve"), relaxSuperresolve);
+        if (inrec.isDefined("relaxfixedflux"))
+          err += readVal(inrec, String("relaxfixedflux"), relaxFixedFlux);
+        if (inrec.isDefined("relaxamplitudereg"))
+          err += readVal(inrec, String("relaxamplitudereg"), relaxAmplitudeReg);
+        if (inrec.isDefined("relaxpositionreg"))
+          err += readVal(inrec, String("relaxpositionreg"), relaxPositionReg);
+        if (inrec.isDefined("relaxminimprovement"))
+          err += readVal(inrec, String("relaxminimprovement"), relaxMinImprovement);
+        if (inrec.isDefined("relaxmaxpeakratio"))
+          err += readVal(inrec, String("relaxmaxpeakratio"), relaxMaxPeakRatio);
+        if (inrec.isDefined("relaxmaxroughnessratio"))
+          err += readVal(inrec, String("relaxmaxroughnessratio"), relaxMaxRoughnessRatio);
+        if (inrec.isDefined("relaxbacktracksteps"))
+          err += readVal(inrec, String("relaxbacktracksteps"), relaxBacktrackSteps);
+        if (inrec.isDefined("relaxbacktrackfactor"))
+          err += readVal(inrec, String("relaxbacktrackfactor"), relaxBacktrackFactor);
         //params for the new automasking algorithm
         if( inrec.isDefined("sidelobethreshold"))
           {
@@ -4696,6 +4736,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if( pbMask < 0.0)
       {err += "pbmask must be a positive value \n"; }
 
+    if (algorithm == "component-relaxation")
+      {
+        if (relaxConstraintRadius < 0.0f)
+          err += "relaxconstraintradius must be nonnegative\n";
+        if (relaxObjective != "l2" && relaxObjective != "peak")
+          err += "relaxobjective must be 'l2' or 'peak'\n";
+        if (relaxAmplitudeReg < 0.0f)
+          err += "relaxamplitudereg must be nonnegative\n";
+        if (relaxPositionReg < 0.0f)
+          err += "relaxpositionreg must be nonnegative\n";
+        if (relaxMinImprovement < 0.0f || relaxMinImprovement >= 1.0f)
+          err += "relaxminimprovement must be in [0, 1)\n";
+        if (relaxMaxPeakRatio < 0.0f)
+          err += "relaxmaxpeakratio must be nonnegative\n";
+        if (relaxMaxRoughnessRatio < 0.0f)
+          err += "relaxmaxroughnessratio must be nonnegative\n";
+        if (relaxBacktrackSteps < 0)
+          err += "relaxbacktracksteps must be nonnegative\n";
+        if (relaxBacktrackFactor <= 0.0f || relaxBacktrackFactor >= 1.0f)
+          err += "relaxbacktrackfactor must be in (0, 1)\n";
+      }
+
     if(  maskType=="none" ) 
       {
         if( maskString!="" || (maskList.nelements()!=0 && maskList[0]!="") )
@@ -4735,6 +4797,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     fusedThreshold = 0.0;
     specmode="mfs";
     largestscale = -1;
+    relaxConstraintRadius = 0.5f;
+    relaxMaxComponents = 256;
+    relaxMaxIter = 25;
+    relaxPositive = true;
+    relaxBlockIter = 5;
+    relaxWalkSteps = 3;
+    relaxWalkRadius = -1.0f;
+    relaxWalkCooling = 0.7f;
+    relaxMovedFraction = 0.25f;
+    relaxSeed = 14844;
+    relaxObjective = "l2";
+    relaxSuperresolve = false;
+    relaxFixedFlux = false;
+    relaxAmplitudeReg = 0.0f;
+    relaxPositionReg = 0.0f;
+    relaxMinImprovement = 0.0f;
+    relaxMaxPeakRatio = 0.0f;
+    relaxMaxRoughnessRatio = 0.0f;
+    relaxBacktrackSteps = 0;
+    relaxBacktrackFactor = 0.5f;
   }
 
   Record SynthesisParamsDeconv::toRecord() const
@@ -4752,6 +4834,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("fusedthreshold", fusedThreshold);
     decpar.define("specmode", specmode);
     decpar.define("largestscale", largestscale);
+    decpar.define("relaxconstraintradius", relaxConstraintRadius);
+    decpar.define("relaxmaxcomponents", relaxMaxComponents);
+    decpar.define("relaxmaxiter", relaxMaxIter);
+    decpar.define("relaxpositive", relaxPositive);
+    decpar.define("relaxblockiter", relaxBlockIter);
+    decpar.define("relaxwalksteps", relaxWalkSteps);
+    decpar.define("relaxwalkradius", relaxWalkRadius);
+    decpar.define("relaxwalkcooling", relaxWalkCooling);
+    decpar.define("relaxmovedfraction", relaxMovedFraction);
+    decpar.define("relaxseed", relaxSeed);
+    decpar.define("relaxobjective", relaxObjective);
+    decpar.define("relaxsuperresolve", relaxSuperresolve);
+    decpar.define("relaxfixedflux", relaxFixedFlux);
+    decpar.define("relaxamplitudereg", relaxAmplitudeReg);
+    decpar.define("relaxpositionreg", relaxPositionReg);
+    decpar.define("relaxminimprovement", relaxMinImprovement);
+    decpar.define("relaxmaxpeakratio", relaxMaxPeakRatio);
+    decpar.define("relaxmaxroughnessratio", relaxMaxRoughnessRatio);
+    decpar.define("relaxbacktracksteps", relaxBacktrackSteps);
+    decpar.define("relaxbacktrackfactor", relaxBacktrackFactor);
     if( maskList.nelements()==1 && maskList[0]=="") 
       {
         decpar.define("mask",maskString);
@@ -4795,4 +4897,3 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 } //# NAMESPACE CASA - END
-

@@ -109,6 +109,26 @@ def tclean(
     smallscalebias,  # =0.0
     fusedthreshold,  # =0.0
     largestscale,  # =-1
+    relaxconstraintradius,  # =0.5
+    relaxmaxcomponents,  # =256
+    relaxmaxiter,  # =25
+    relaxpositive,  # =True
+    relaxblockiter,  # =5
+    relaxwalksteps,  # =3
+    relaxwalkradius,  # =-1.0
+    relaxwalkcooling,  # =0.7
+    relaxmovedfraction,  # =0.25
+    relaxseed,  # =14844
+    relaxobjective,  # ='l2'
+    relaxsuperresolve,  # =False
+    relaxfixedflux,  # =False
+    relaxamplitudereg,  # =0.0
+    relaxpositionreg,  # =0.0
+    relaxminimprovement,  # =0.0
+    relaxmaxpeakratio,  # =0.0
+    relaxmaxroughnessratio,  # =0.0
+    relaxbacktracksteps,  # =0
+    relaxbacktrackfactor,  # =0.5
     ### restoration options
     restoration,
     restoringbeam,  # =[],

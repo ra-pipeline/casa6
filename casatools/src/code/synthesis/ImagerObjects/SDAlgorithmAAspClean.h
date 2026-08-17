@@ -56,7 +56,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0,
         bool isSingle = true, casacore::Int largestScale = -1,
         casacore::Int stoppointmode = -1,
-        bool componentRelaxation = false);
+        bool componentRelaxation = false,
+        casacore::Float relaxConstraintRadius = 0.5f,
+        casacore::Int relaxMaxComponents = 256,
+        casacore::Int relaxMaxIter = 25,
+        casacore::Bool relaxPositive = true,
+        casacore::Int relaxBlockIter = 5,
+        casacore::Int relaxWalkSteps = 3,
+        casacore::Float relaxWalkRadius = -1.0f,
+        casacore::Float relaxWalkCooling = 0.7f,
+        casacore::Float relaxMovedFraction = 0.25f,
+        casacore::Int relaxSeed = 14844,
+        const casacore::String& relaxObjective = "l2",
+        casacore::Bool relaxSuperresolve = false,
+        casacore::Bool relaxFixedFlux = false,
+        casacore::Float relaxAmplitudeReg = 0.0f,
+        casacore::Float relaxPositionReg = 0.0f,
+        casacore::Float relaxMinImprovement = 0.0f,
+        casacore::Float relaxMaxPeakRatio = 0.0f,
+        casacore::Float relaxMaxRoughnessRatio = 0.0f,
+        casacore::Int relaxBacktrackSteps = 0,
+        casacore::Float relaxBacktrackFactor = 0.5f);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
@@ -65,6 +85,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
+    void restore(std::shared_ptr<SIImageStore> imagestore) override;
 
 
     /*
@@ -97,6 +118,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool itsMCsetup; // if we should do setup or not   
     casacore::Float itsPrevPsfWidth;
     bool itsIsSingle;
+    casacore::Bool itsComponentRelaxation;
+    casacore::Bool itsRelaxSuperresolve;
+    casacore::Double itsCumulativeRelaxationRmsRatio;
+    casacore::Double itsSuperresolutionBeamFactor;
 
   };
 
