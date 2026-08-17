@@ -4798,24 +4798,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     specmode="mfs";
     largestscale = -1;
     relaxConstraintRadius = 0.5f;
-    relaxMaxComponents = 256;
-    relaxMaxIter = 25;
+    relaxMaxComponents = 100;
+    relaxMaxIter = 12;
     relaxPositive = true;
     relaxBlockIter = 5;
-    relaxWalkSteps = 3;
+    relaxWalkSteps = 0;
     relaxWalkRadius = -1.0f;
     relaxWalkCooling = 0.7f;
     relaxMovedFraction = 0.25f;
     relaxSeed = 14844;
     relaxObjective = "l2";
-    relaxSuperresolve = false;
+    relaxSuperresolve = true;
     relaxFixedFlux = false;
-    relaxAmplitudeReg = 0.0f;
-    relaxPositionReg = 0.0f;
-    relaxMinImprovement = 0.0f;
-    relaxMaxPeakRatio = 0.0f;
-    relaxMaxRoughnessRatio = 0.0f;
-    relaxBacktrackSteps = 0;
+    relaxAmplitudeReg = 0.1f;
+    relaxPositionReg = 0.1f;
+    relaxMinImprovement = 0.001f;
+    relaxMaxPeakRatio = 1.0f;
+    relaxMaxRoughnessRatio = 1.5f;
+    relaxBacktrackSteps = 4;
     relaxBacktrackFactor = 0.5f;
   }
 

@@ -78,7 +78,9 @@ int main()
 
     TestableCleaner cleaner;
     cleaner.setPsf(psf);
-    cleaner.setRelaxationControl(1.0f, 16, 25, true);
+    cleaner.setRelaxationControl(
+        1.0f, 16, 25, true, 5, 0, -1.0f, 0.7f, 0.25f, 14844,
+        "l2", false, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0.5f);
 
     Matrix<Float> truth(shape, 0.0f);
     addBilinearPoint(truth, 1.0, 16.30, 15.65);
@@ -111,7 +113,9 @@ int main()
     // The bounded random walks must be reproducible for identical inputs.
     TestableCleaner repeatedCleaner;
     repeatedCleaner.setPsf(psf);
-    repeatedCleaner.setRelaxationControl(1.0f, 16, 25, true);
+    repeatedCleaner.setRelaxationControl(
+        1.0f, 16, 25, true, 5, 0, -1.0f, 0.7f, 0.25f, 14844,
+        "l2", false, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0.5f);
     repeatedCleaner.setDirty(initialResidual);
     Matrix<Float> repeatedModel(shape, 0.0f);
     repeatedModel(16, 16) = 1.0f;
@@ -125,7 +129,7 @@ int main()
     regularizedCleaner.setPsf(psf);
     regularizedCleaner.setRelaxationControl(
         1.0f, 16, 25, true, 5, 0, -1.0f, 0.7f, 0.25f, 14844,
-        "l2", false, 0.1f, 0.1f, 0.01f);
+        "l2", false, 0.1f, 0.1f, 0.01f, 0.0f, 0.0f, 0, 0.5f);
     regularizedCleaner.setDirty(initialResidual);
     Matrix<Float> regularizedModel(shape, 0.0f);
     regularizedModel(16, 16) = 1.0f;
@@ -143,7 +147,7 @@ int main()
     guardedCleaner.setPsf(psf);
     guardedCleaner.setRelaxationControl(
         1.0f, 16, 25, true, 5, 3, -1.0f, 0.7f, 0.25f, 14844,
-        "l2", false, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        "l2", false, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0, 0.5f);
     guardedCleaner.setDirty(initialResidual);
     Matrix<Float> guardedModel(shape, 0.0f);
     guardedModel(16, 16) = 1.0f;
@@ -180,7 +184,7 @@ int main()
     fixedFluxCleaner.setPsf(psf);
     fixedFluxCleaner.setRelaxationControl(
         1.0f, 16, 25, true, 5, 0, -1.0f, 0.7f, 0.25f, 14844,
-        "l2", true);
+        "l2", true, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0.5f);
     Matrix<Float> fixedFluxModel(shape, 0.0f);
     fixedFluxModel(16, 16) = 0.8f;
     fixedFluxCleaner.setDirty(
@@ -196,7 +200,7 @@ int main()
     peakCleaner.setPsf(psf);
     peakCleaner.setRelaxationControl(
         0.5f, 16, 25, true, 5, 0, -1.0f, 0.7f, 0.25f, 14844,
-        "peak");
+        "peak", false, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0.5f);
     peakCleaner.setDirty(initialResidual);
     Matrix<Float> peakModel(shape, 0.0f);
     peakModel(16, 16) = 1.0f;

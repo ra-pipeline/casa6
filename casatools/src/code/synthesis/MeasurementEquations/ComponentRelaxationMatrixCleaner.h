@@ -22,23 +22,23 @@ public:
       casacore::Bool doPlotProgress=false) override;
 
   void setRelaxationControl(casacore::Float constraintRadiusBeams,
-      casacore::Int maxActiveComponents = 256,
-      casacore::Int maxOptimizerIterations = 25,
+      casacore::Int maxActiveComponents = 100,
+      casacore::Int maxOptimizerIterations = 12,
       casacore::Bool positiveFlux = true,
       casacore::Int optimizerBlockIterations = 5,
-      casacore::Int randomWalkSteps = 3,
+      casacore::Int randomWalkSteps = 0,
       casacore::Float randomWalkRadiusPixels = -1.0f,
       casacore::Float randomWalkCooling = 0.7f,
       casacore::Float movedComponentFraction = 0.25f,
       casacore::Int randomSeed = 14844,
       const casacore::String& objective = "l2",
       casacore::Bool fixedFlux = false,
-      casacore::Float amplitudeRegularization = 0.0f,
-      casacore::Float positionRegularization = 0.0f,
-      casacore::Float minimumImprovement = 0.0f,
-      casacore::Float maximumPeakRatio = 0.0f,
-      casacore::Float maximumRoughnessRatio = 0.0f,
-      casacore::Int backtrackSteps = 0,
+      casacore::Float amplitudeRegularization = 0.1f,
+      casacore::Float positionRegularization = 0.1f,
+      casacore::Float minimumImprovement = 0.001f,
+      casacore::Float maximumPeakRatio = 1.0f,
+      casacore::Float maximumRoughnessRatio = 1.5f,
+      casacore::Int backtrackSteps = 4,
       casacore::Float backtrackFactor = 0.5f);
 
   casacore::Bool lastRelaxationAccepted() const { return itsLastAccepted; }

@@ -122,24 +122,24 @@ def deconvolve(
     fusedthreshold,#=0.0
     largestscale,#=-1
     relaxconstraintradius,#=0.5
-    relaxmaxcomponents,#=256
-    relaxmaxiter,#=25
+    relaxmaxcomponents,#=100
+    relaxmaxiter,#=12
     relaxpositive,#=True
     relaxblockiter,#=5
-    relaxwalksteps,#=3
+    relaxwalksteps,#=0
     relaxwalkradius,#=-1.0
     relaxwalkcooling,#=0.7
     relaxmovedfraction,#=0.25
     relaxseed,#=14844
     relaxobjective,#='l2'
-    relaxsuperresolve,#=False
+    relaxsuperresolve,#=True
     relaxfixedflux,#=False
-    relaxamplitudereg,#=0.0
-    relaxpositionreg,#=0.0
-    relaxminimprovement,#=0.0
-    relaxmaxpeakratio,#=0.0
-    relaxmaxroughnessratio,#=0.0
-    relaxbacktracksteps,#=0
+    relaxamplitudereg,#=0.1
+    relaxpositionreg,#=0.1
+    relaxminimprovement,#=0.001
+    relaxmaxpeakratio,#=1.0
+    relaxmaxroughnessratio,#=1.5
+    relaxbacktracksteps,#=4
     relaxbacktrackfactor,#=0.5
 
     ### restoration options
