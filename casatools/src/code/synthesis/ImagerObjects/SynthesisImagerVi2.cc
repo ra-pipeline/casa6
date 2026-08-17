@@ -2189,8 +2189,8 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
    //refim::MultiTermFTNew *theft=static_cast<refim::MultiTermFTNew *>( (itsMappers.getFTM2(whichModel))->cloneFTM());
    refim::MultiTermFTNew *theft=static_cast<refim::MultiTermFTNew *>( (itsMappers.getFTM2(whichModel)).get());
    Int ntaylor= seType==refim::FTMachine::PSF ? theft->psfNTerms() : theft->nTerms();
-   if(ntaylor<2)
-     throw(AipsError("some issue with muti term setting "));
+   if(ntaylor<1)
+     throw(AipsError("some issue with multi term setting "));
    Vector<CountedPtr<ImageInterface<Float> > >theImage(ntaylor);
    Vector<CountedPtr<ImageInterface<Complex> > >cImageImage(ntaylor);
    Vector<CountedPtr<Matrix<Float> > >weight(ntaylor);
