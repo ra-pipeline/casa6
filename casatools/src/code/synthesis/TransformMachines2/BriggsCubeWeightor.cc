@@ -192,7 +192,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   cerr << "multiField_p " << multiField_p << endl;
   if (!multiField_p) {
     allSwingPad =
-        estimateSwingChanPad(vi, -1, cs, templateimage.shape()[3], ephemtab);
+        estimateSwingChanPad(vi, -1, -1, cs, templateimage.shape()[3], ephemtab);
   }
   cerr << "allSwingPad = " << allSwingPad << endl;
   cerr << "msInUse.size() = " << msInUse.size() << endl;
@@ -252,18 +252,31 @@ String BriggsCubeWeightor::initImgWeightCol(
     cerr << "estimgateSwingChanPad begins..." << endl;
     uInt maxswingpad = 0;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
-      uInt swingpad = estimateSwingChanPad(vi, *msiter, cs,
+      auto obsiter = msObsMap_p.find(*msiter);
+      if (obsiter != msObsMap_p.end()) {
+        for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
+          uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-      cerr<< "msid " << *msiter << " swingpad " << swingpad << endl;
-      if (maxswingpad < swingpad) {
-        maxswingpad = swingpad;
+          cerr<< "msid " << *msiter << " swingpad " << swingpad << endl;
+          if (maxswingpad < swingpad) {
+            maxswingpad = swingpad;
+          }
+        }
+      }
+      else {
+        uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs, templateimage.shape()[3],ephemtab);
+
+        cerr << "msid " << *msiter << " swingpad " << swingpad << endl;
+        if (maxswingpad < swingpad) {
+          maxswingpad = swingpad;
+        }
       }
     }
     cerr << "maxswingpad = " << maxswingpad << endl;
-    if (multiObsInMS) {
-       maxswingpad=8;
-       cerr << "multiple obs ids, overwriting maxswingpad to " << maxswingpad << endl;
-    }
+    //if (multiObsInMS) {
+    //   maxswingpad=8;
+    //   cerr << "multiple obs ids, overwriting maxswingpad to " << maxswingpad << endl;
+    //}
     cerr << "fillImgWeightCol begins..." << endl;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
@@ -465,6 +478,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
 
 Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
                                              const Int msid,
+                                             const Int obsid,
                                              const CoordinateSystem &cs,
                                              const Int imNChan,
                                              const String &ephemtab) {
@@ -493,6 +507,7 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
   Int msID = -1;
   Int fieldID = -1;
   Int spwID = -1;
+  Int obsID = -1;
   ////TESTOO
   // int my_cpu_id;
   // MPI_Comm_rank(MPI_COMM_WORLD, &my_cpu_id);
@@ -500,15 +515,18 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
   ///////
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
-      // process for required msid
-      if ((msid < 0) || (msid == vb->msId())) {   //note there is msid and msID
-        if ((msID != vb->msId()) || (fieldID != vb->fieldId()(0)) ) 
+      Int vbObsId = -1;
+      if (vb->observationId().nelements()>0) vbObsId = vb->observationId()(0);
+      // process for required msid 
+      if ((msid < 0) || (msid == vb->msId()) && (obsid < 0 || vbObsId == obsid)) {   //note there is msid and msID
+        if ((msID != vb->msId()) || (fieldID != vb->fieldId()(0)) || (obsID==vbObsId ) ) 
         {
           if((spwID != vb->spectralWindows()(0)) || (!sameframe) )  // if already not sameframe no need to test further
             sameframe = sameframe && compareframe(freqframe, *vb);
           msID = vb->msId();
           fieldID = vb->fieldId()(0);
           spwID = vb->spectralWindows()(0);
+          obsID = vbObsId;
           Double localBeg, localEnd;
           Double localNchan = imNChan > 1 ? Double(imNChan - 1) : 1.0;
           Double localStep = abs(freqend - freqbeg) / localNchan;
