@@ -1351,8 +1351,15 @@ itsTooLongForFname = false;
 
     Array<Float> wholemaskdata;
     IPosition maskshp = prevmask.shape();
-    IPosition maskstart(4,0);
-    IPosition masklength(4,maskshp(0),maskshp(1), 1, 1);
+    Int maskndim = maskshp.nelements();
+    IPosition maskstart(maskndim, 0);
+    IPosition masklength(maskndim, 1);
+    if (maskndim > 0) {
+      masklength(0) = maskshp(0);
+    }
+    if (maskndim > 1) {
+      masklength(1) = maskshp(1);
+    }
     Slicer masksl(maskstart, masklength);
     prevmask.doGetSlice(wholemaskdata,masksl); // single plane
     Float npixwholemask = sum(wholemaskdata); 
@@ -1664,8 +1671,15 @@ itsTooLongForFname = false;
 
     Array<Float> wholemaskdata;
     IPosition maskshp = prevmask.shape();
-    IPosition maskstart(4,0);
-    IPosition masklength(4,maskshp(0),maskshp(1), 1, 1);
+    Int maskndim = maskshp.nelements();
+    IPosition maskstart(maskndim, 0);
+    IPosition masklength(maskndim, 1);
+    if (maskndim > 0) {
+      masklength(0) = maskshp(0);
+    }
+    if (maskndim > 1) {
+      masklength(1) = maskshp(1);
+    }
     Slicer masksl(maskstart, masklength);
     prevmask.doGetSlice(wholemaskdata,masksl); // single plane
     Float npixwholemask = sum(wholemaskdata); 
@@ -1777,7 +1791,7 @@ itsTooLongForFname = false;
     thestatsNoMask.get(RecordFieldId("min"), arrminsNoMask);
     thestatsNoMask.get(RecordFieldId("max"), arrmaxsNoMask);
     thestatsNoMask.get(RecordFieldId("rms"), arrrmssNoMask);
-    IPosition statsind((arrminsNoMask.ndim() > 1) ? 2 : 1, 0);
+    IPosition statsind(arrminsNoMask.ndim(), 0);
     //robust = True only 
     if (robust) { 
       thestatsNoMask.get(RecordFieldId("medabsdevmed"), arrmadsNoMask);
@@ -1799,8 +1813,10 @@ itsTooLongForFname = false;
         if (stokesaxis==3) {
           iaxis2 = ichan;
           iaxis3 = istokes;
-          statsind(0) = iaxis2;
-          if (nStokes>1) {
+          if (statsind.nelements() > 0) {
+            statsind(0) = iaxis2;
+          }
+          if (nStokes>1 && statsind.nelements() > 1) {
             statsind(1) = iaxis3;
           }
         }
@@ -1808,11 +1824,17 @@ itsTooLongForFname = false;
           iaxis2 = istokes;
           iaxis3 = ichan;
           if (nStokes>1) {
-            statsind(0) = iaxis2;
-            statsind(1) = iaxis3;
+            if (statsind.nelements() > 0) {
+              statsind(0) = iaxis2;
+            }
+            if (statsind.nelements() > 1) {
+              statsind(1) = iaxis3;
+            }
           }
           else { // Stokes axis is degenerate
-            statsind(0) = iaxis3;
+            if (statsind.nelements() > 0) {
+              statsind(0) = iaxis3;
+            }
           } 
         }
         
