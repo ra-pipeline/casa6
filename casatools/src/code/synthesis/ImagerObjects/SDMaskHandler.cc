@@ -25,6 +25,7 @@
 //#
 //# $Id$
 #include <stack>
+#include <algorithm>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <components/ComponentModels/SkyComponent.h>
@@ -3255,7 +3256,7 @@ itsTooLongForFname = false;
 
       Bool useNoiseThreshold = false;
       if (thresholdtype.nrow() > 0 && thresholdtype.ncolumn() > 0) {
-        Int thresholdIndex = std::min(ichan, thresholdtype.ncolumn() - 1);
+        Int thresholdIndex = std::min(ichan, (Int) thresholdtype.ncolumn() - 1);
         useNoiseThreshold = thresholdtype(0, thresholdIndex).contains("noise");
       }
       //if (thresholdtype(ichan).contains("noise") && isthresholdreached && !chanFlag(ichan)) {
