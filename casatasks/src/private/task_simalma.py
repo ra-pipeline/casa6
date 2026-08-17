@@ -1,28 +1,12 @@
-from __future__ import absolute_import
 import os
 import shutil
 import re
 #import pdb
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import ctsys
-    from casatasks import concat, imregrid, immath, sdimaging, impbcor, simobserve, simanalyze, feather, casalog
-    from .simutil import *
-    from . import sdbeamutil
-else:
-    from taskinit import *
-    from simutil import *
-    from simobserve import simobserve
-    from simanalyze import simanalyze
-    from feather import feather
-    from concat import concat
-    from imregrid import imregrid
-    from immath import immath
-    from impbcor import impbcor
-    from sdimaging import sdimaging
-    import sdbeamutil
-    from casa_stack_manip import stack_frame_find
+from casatools import ctsys
+from casatasks import concat, imregrid, immath, tsdimaging, impbcor, simobserve, simanalyze, feather, casalog
+from .simutil import *
+from . import sdbeamutil
 
 def simalma(
     project=None,
@@ -35,6 +19,7 @@ def simalma(
     ptgfile=None,
     integration=None, direction=None, mapsize=None, 
     antennalist=None,
+    correlator=None,
     hourangle=None, 
     totaltime=None,
     ###
@@ -142,24 +127,11 @@ def simalma(
 
         #----------------------------------------
         # Get globals to call saveinputs()
-        # CASA5 only
-        if not is_CASA6:
-            myf = stack_frame_find( )
-
-            # Save input parameters of simalma
-            saveinputs = myf['saveinputs']
-            saveinputs('simalma',fileroot+"/"+project+".simalma.last")
-            #                   myparams=in_params)
-        else:
-            casalog.post("saveinputs not available in casatasks, skipping saving simalma inputs", priority='WARN')
+        casalog.post("saveinputs not available in casatasks, skipping saving simalma inputs", priority='WARN')
 
         # filename parsing of cfg file here so that the project filenames 
         # can contain the cfg
-        if is_CASA6:
-            repodir = ctsys.resolve("alma/simmos")
-        else:
-            repodir = os.getenv("CASAPATH").split(' ')[0] + "/data/alma/simmos"
-
+        repodir = ctsys.resolve("alma/simmos")
 
         #--------------------------
         # format mapsize
@@ -410,7 +382,7 @@ def simalma(
                         psfsize = myutil.approxBeam(configfile,qa.convert(qa.quantity(model_center),'GHz')['value'])
                         resols.append(psfsize) # FWHM in arcsec
             
-            q = re.compile('CYCLE\d?\d')
+            q = re.compile(r'CYCLE\d?\d')
             isCycle = q.search(configfile_short.upper())
             if isCycle:
                 whatCycle = isCycle.group()[-1] # will break if cycle>9
@@ -717,6 +689,7 @@ def simalma(
                 s="7m ACA array"
             else:
                 s="12m total power map"
+
                 
             if configtypes[i]!='ALMASD':
                 step += 1
@@ -731,6 +704,12 @@ def simalma(
 
                 obsmode_int = 'int'
                 ptgfile_int = fileroot+"/"+pref+".ptg.txt"
+
+                if isinstance( correlator, list):
+                    if len(correlator) > i:
+                        this_correlator = correlator[i]
+                    else:
+                        this_correlator=''
 
                 task_param = {}
                 task_param['project'] = project
@@ -759,6 +738,7 @@ def simalma(
                 task_param['sdantlist'] = ""
                 task_param['sdant'] = 0
                 task_param['thermalnoise'] = thermalnoise
+                task_param['correlator'] = this_correlator
                 task_param['user_pwv'] = pwv
                 task_param['t_ground'] = t_ground
                 task_param['leakage'] = leakage
@@ -920,6 +900,12 @@ def simalma(
                 ##tottime_tp = qa.tos(qa.convert(qa.quantity(totsec, "s"), iunit))
                 #tottime_tp = qa.tos(qa.quantity(totsec, "s"))
         
+            if isinstance( correlator, list):
+                if len(correlator) > nconfigs:
+                    this_correlator = correlator[-1]
+                else:
+                    this_correlator = ''
+
             task_param = {}
             task_param['project'] = project
             task_param['skymodel'] = skymodel
@@ -946,6 +932,7 @@ def simalma(
             task_param['sdantlist'] = antlist_tp
             task_param['sdant'] = tpantid
             task_param['thermalnoise'] = thermalnoise
+            task_param['correlator'] = this_correlator
             task_param['user_pwv'] = pwv
             task_param['t_ground'] = t_ground
             task_param['leakage'] = leakage
@@ -1137,7 +1124,7 @@ def simalma(
                 if tp_kernel.upper() == 'SF':
                     msg("Generating TP image using 'SF' kernel.",\
                          priority=v_priority)
-                    # Parameters for sdimaging
+                    # Parameters for tsdimaging
                     task_param['gridfunction'] = 'sf'
                     task_param['convsupport'] = 6
                 else:
@@ -1154,28 +1141,25 @@ def simalma(
                     gwidth = qa.tos(qa.mul(qhwhm, convfac))
                     jwidth = qa.tos(qa.mul(jfac/gfac/pl.log(2.),gwidth))
                     #casalog.post("Kernel parameter: [qhwhm, gwidth, jwidth] = [%s, %s, %s]" % (qa.tos(qhwhm), gwidth, jwidth))
-                    # Parameters for sdimaging
+                    # Parameters for tsdimaging
                     task_param['gridfunction'] = 'gjinc'
                     task_param['gwidth'] = gwidth
                     task_param['jwidth'] = jwidth
 
-                if not is_CASA6:
-                    saveinputs('sdimaging',
-                               fileroot+"/"+project+".sd.sdimaging.last",
-                               myparams=task_param)
-                else:
-                    casalog.post("saveinputs not available in casatasks, skipping saving sdimaging inputs", priority='WARN')
+                casalog.post("saveinputs not available in casatasks, skipping saving tsdimaging inputs", priority='WARN')
 
-                msg("Having set up the gridding parameters, the sdimaging task is called to actually creage the image:",priority=v_priority)
-                msg(get_taskstr('sdimaging', task_param), priority="info")
+                msg("Having set up the gridding parameters, the tsdimaging task is called to actually creage the image:",priority=v_priority)
+                msg(get_taskstr('tsdimaging', task_param), priority="info")
 
                 if not dryrun:
-                    sdimaging(**task_param)
+                    tsdimaging(**task_param)
+                    tsdimaging_img_name = f"{task_param['outfile']}.image"
+                    os.rename(tsdimaging_img_name, task_param['outfile'])
                 #del task_param
                 # TODO: scale TP image
                 
                 # Scale TP image
-                if dryrun: #emulate beam calc in sdimaging
+                if dryrun: #emulate beam calc in tsdimaging
                     bu = sdbeamutil.TheoreticalBeam()
                     bu.set_antenna("12m", "0.75m")
                     bu.set_sampling([ptgspacing_tp, ptgspacing_tp], "0.0deg")
@@ -1192,19 +1176,14 @@ def simalma(
                     imbeam = ia.restoringbeam()
                     ia.close()
                 bmsize = imbeam['major']
-                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))**2 \
-                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))**2
+                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))[0]**2 \
+                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))[0]**2
                 msg(" ",priority=v_priority)
                 msg("Scaling TP image intensity by beam area before and after gridding: %f" % beam_area_ratio)
                 task_param = dict(imagename=temp_out, mode='evalexpr',
                                   expr=("IM0*%f" % (beam_area_ratio)),
                                   outfile = fileroot+"/"+imagename_tp)
-                if not is_CASA6:
-                    saveinputs('immath',
-                               fileroot+"/"+project+".sd.immath.last",
-                               myparams=task_param)
-                else:
-                    casalog.post("saveinputs not available in casatasks, skipping saving inmath inputs", priority='WARN')
+                casalog.post("saveinputs not available in casatasks, skipping saving inmath inputs", priority='WARN')
 
                 msg(get_taskstr('immath', task_param), priority="info")
                 if not dryrun:
@@ -1591,12 +1570,7 @@ def simalma(
                 msg(" ",priority="info")
                 msg(get_taskstr('feather', task_param), priority="info")
                 try:
-                    if not is_CASA6:
-                        saveinputs('feather',
-                                   fileroot+"/"+project+".feather.last",
-                                   myparams=task_param)
-                    else:
-                        casalog.post("saveinputs not available in casatasks, skipping saving feather inputs", priority='WARN')
+                    casalog.post("saveinputs not available in casatasks, skipping saving feather inputs", priority='WARN')
 
                     if not dryrun:
                         feather(**task_param)

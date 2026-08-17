@@ -1,50 +1,32 @@
 # geodesy and pointing and other helper functions that are useful
 # to be available outside of the simdata task
 # geodesy from NGS: http://www.ngs.noaa.gov/TOOLS/program_descriptions.html
-from __future__ import absolute_import
 import os
 import shutil
 import pylab as pl
 import glob
 import re
+import numpy as np
 from scipy.stats import scoreatpercentile
 import scipy.special as spspec
 import scipy.signal as spsig
 import scipy.interpolate as spintrp
 from collections import OrderedDict
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import table, image, imagepol, regionmanager, calibrater, measures, quanta, coordsys, componentlist, simulator, synthesisutils, ctsys
-    from casatasks import casalog, tclean
-    from casatasks.private.cleanhelper import cleanhelper
-    tb = table( )
-    ia = image( )
-    po = imagepol( )
-    rg = regionmanager( )
-    cb = calibrater( )
-    me = measures( )
-    qa = quanta( )
-    cs = coordsys( )
-    cl = componentlist( )
-    sm = simulator( )
-    _su = synthesisutils( )
-
-else:
-    #import casac
-    # all I really need is casalog, but how to get it:?
-    from taskinit import *
-    from tclean import tclean
-    from clean import clean
-
-    # qa doesn't hold state.
-    #qatool = casac.homefinder.find_home_by_name('quantaHome')
-    #qa = qatool.create()
-    im,cb,ms,tb,me,ia,po,sm,cl,cs,rg,sl,dc,vp,msmd,fi,fn,imd,sdms=gentools(['im','cb','ms','tb','me','ia','po','sm','cl','cs','rg','sl','dc','vp','msmd','fi','fn','imd','sdms'])
-    _su = casac.synthesisutils( )
-
-    # 4.2.2:
-    #im, cb, ms, tb, fl, me, ia, po, sm, cl, cs, rg, sl, dc, vp, msmd, fi, fn, imd = gentools()
+from casatools import table, image, imagepol, regionmanager, calibrater, measures, quanta, coordsys, componentlist, simulator, synthesisutils, ctsys
+from casatasks import casalog, tclean
+from casatasks.private.cleanhelper import cleanhelper
+tb = table( )
+ia = image( )
+po = imagepol( )
+rg = regionmanager( )
+cb = calibrater( )
+me = measures( )
+qa = quanta( )
+cs = coordsys( )
+cl = componentlist( )
+sm = simulator( )
+_su = synthesisutils( )
 
 # functions defined outside of the simutil class
 def is_array_type(value):
@@ -379,18 +361,20 @@ class simutil:
             toJyarcsec=1.
             toJypix=1.
         stats=ia.statistics(robust=True,verbose=False,list=False)
-        im_min=stats['min']*toJypix
         plarr=pl.zeros(1)
         badim=False
+        im_min=stats['min']*toJypix
         if type(im_min)==type([]) or type(im_min)==type(plarr):
             if len(im_min)<1: 
                 badim=True
                 im_min=0.
+        im_min = np.squeeze(im_min)
         im_max=stats['max']*toJypix
         if type(im_max)==type([]) or type(im_max)==type(plarr):
             if len(im_max)<1: 
                 badim=True
                 im_max=1.
+        im_max = np.squeeze(im_max)
         imsize=ia.shape()[0:2]
         reg1=rg.box([0,0],[imsize[0]*.25,imsize[1]*.25])
         stats=ia.statistics(region=reg1,verbose=False,list=False)
@@ -399,6 +383,7 @@ class simutil:
             if len(im_rms)==0: 
                 badim=True
                 im_rms=0.
+        im_rms = np.squeeze(im_rms)
         data_array=ia.getchunk([-1,-1,1,1],[-1,-1,1,1],[1],[],True,True,False)
         data_array=pl.array(data_array)
         tdata_array=pl.transpose(data_array)
@@ -898,7 +883,7 @@ class simutil:
         # qa is stupid when it comes to dms vs hms, and assumes hms with colons and dms for periods.  
         decstr=dirl[2]
         # parse with regex to get three numbers and reinstall them as dms
-        q=re.compile('([+-]?\d+).(\d+).(\d+\.?\d*)')
+        q=re.compile(r'([+-]?\d+).(\d+).(\d+\.?\d*)')
         qq=q.match(decstr)
         z=qq.groups()
         decstr=z[0]+'d'
@@ -973,7 +958,7 @@ class simutil:
     #========================== tsys ==========================
 
     def noisetemp(self, telescope=None, freq=None,
-                  diam=None, epsilon=None):
+                  diam=None, epsilon=None, correlator=None):
 
         """
         Noise temperature and efficiencies for several telescopes:
@@ -982,6 +967,8 @@ class simutil:
                dish diameter (optional - knows diameters for arrays above)
                epsilon = rms surface accuracy in microns (also optional - 
                    this method contains the spec values for each telescope)
+               correlator (optional - provides additional selection of ALMA
+                    and ACA correlator efficiencies)
         Output: eta_p phase efficieny (from Ruze formula), 
                 eta_s spill (main beam) efficiency,
                 eta_b geometrical blockage efficiency,
@@ -1051,6 +1038,20 @@ class simutil:
 
         # correlator quantization efficiency.    
         eta_q = cq[iobs]
+
+        # CAS-14652 - add option to lookup eta_q for different ALMA correlators
+        if (correlator != None) or (correlator != ''):
+            if telescope == 'ALMASD':
+                if correlator == 'ACASpec'   : eta_q = 0.96
+                elif correlator == 'ACA'     : eta_q = 0.95
+            elif telescope == 'ALMA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+            elif telescope == 'ACA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+                elif correlator == 'ACA'     : eta_q = 0.95
+
 
         # Receiver radiation temperature in K.         
         if telescope=='ALMA' or telescope=='ACA' or telescope=='ALMASD':

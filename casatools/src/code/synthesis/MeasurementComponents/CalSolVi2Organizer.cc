@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -267,12 +267,12 @@ void CalSolVi2Organizer::addCalFilter(Record const &config) {
 
 
 
-void CalSolVi2Organizer::addCorrCombine() {
+void CalSolVi2Organizer::addCorrCombine(String corrcombmode) {
   //  Must be at least one other layer already...
     AlwaysAssert(factories_.nelements()>0, AipsError);
 
   Record config;
-  config.define("mode", "default");
+  config.define("mode", corrcombmode);
   polave_= new PolAverageTVILayerFactory(config);
   this->appendFactory(polave_);
 }

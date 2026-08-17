@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -2944,7 +2944,8 @@ void Calibrater::specifycal(const String& type,
       cal_ = createSolvableVisCal("TSYS",*msmc_p);
     else if (utype.contains("EVLAGAIN") ||
 	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+	     utype.contains("RQ") ||
+         utype.contains("WTS"))
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
     else if (utype.contains("OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
@@ -2994,7 +2995,8 @@ Bool Calibrater::smooth(const String& infile,
 			String& outfile,  // const Bool& append,
 			const String& smoothtype,
 			const Double& smoothtime,
-			const String& fields)
+			const String& fields,
+      const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -3047,7 +3049,7 @@ Bool Calibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;
@@ -3538,9 +3540,15 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // cases of "all" and "none"; there will be a need to extend this, but the
   // PolAverageTVILayerFactory that underlies this feature will also need to be extended
   // to make that possible
-  if (svc_p->corrcomb().contains("all")) {
-    //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations!" << endl;
-      vi2org.addCorrCombine();
+  // gmoellen (2024-08-06): We now support 'stokes' (forms Stokes I) and 'parallel' (direct
+  //   statistical combo of parallel hands).  If one parallel-hand is flagged, 'stokes'
+  //   effectively flags both; 'parallel' will retain the unflagged parallel hand.
+  if (svc_p->corrcomb().contains("stokes") ||
+      svc_p->corrcomb().contains("parallel") ) {
+    //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations: "
+    //	 << svc_p->corrcomb()
+    //	 << endl;
+    vi2org.addCorrCombine(svc_p->corrcomb());
   }
   //else {
   //    cerr << "Calibrater::genericGatherAndSolve(): Not combining correlations!" << endl;
@@ -3682,8 +3690,16 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   Int nGood(0);
   vi.originChunks();
   Int nGlobalChunks=0;  // counts VI chunks globally
+
+  Int reportInterval(max(1,Int((nSol-1)/10.+0.5)));  // report solution count every ~10%
   for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
+    if (isol>0 && isol%reportInterval==0 && 100*isol<95*nSol) 
+      logSink() << "Beginning solution interval " << isol << "/" <<  nSol 
+		<< " (~" << floor(100.0*isol/nSol) << "% complete)"
+		<< LogIO::POST;
+
+    
 #ifdef _OPENMP
     time0=omp_get_wtime();
 #endif
@@ -3771,7 +3787,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
 
     if (sdbs.Ok()) {
-        
+
       // Some unflagged data, so Attempting a solution                                                                      
       natt(thisSpw)+=1;
 
@@ -3795,8 +3811,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       Int nChanSol=svc_p->sizeSolveParCurrSpw((svc_p->freqDepPar() ? sdbs.nChannels() : 1));
 
       if (svc_p->useGenericSolveOne()) {
-
-        // We'll use the generic solver                                                                                     
+        // We'll use the generic solver
         VisCalSolver2 vcs(svc_p->solmode(),svc_p->rmsthresh());
 
         // Guess from the data                                                                                              
@@ -3912,7 +3927,10 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   calCounts->updateRefants(msmc_p->nSpw(), msmc_p->nAnt(), refantMap);
   // Compile all accumulated counts into a record
   resRec_ = calCounts->makeRecord(msmc_p->nAnt(), vi.nPolarizationIds());
-      
+
+
+  if (svc_p->typeName() != "Fringe Jones") {  // don't log useless info for Fringe Jones (yet)
+
   // print a matrix to the logger
   logSink() << "----- PER ANTENNA INFO -----" << LogIO::POST;
   // print the antenna list
@@ -3955,6 +3973,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   logSink() << calCounts->totalMapVal("above_minsnr");
   logSink() << LogIO::POST;
 
+  } // !Fringe Jones
+  
   // Fill activity record
   
   actRec_ = Record();
@@ -5589,7 +5609,8 @@ Bool OldCalibrater::smooth(const String& infile,
 			   String& outfile,  // const Bool& append,
 			   const String& smoothtype,
 			   const Double& smoothtime,
-			   const String& fields)
+			   const String& fields,
+         const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -5642,7 +5663,7 @@ Bool OldCalibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;

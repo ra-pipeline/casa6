@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -179,7 +179,7 @@ public:
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)
-  virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag2; };
+  virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag; };
 
   // Overide solvability
   virtual casacore::Bool isSolvable() { return false; };
@@ -191,7 +191,8 @@ public:
 
 protected:
   // umm... 2 for each of parallel hands?
-  virtual casacore::Int nPar() { return 2; };
+  // or better 4 for each correllation?
+  virtual casacore::Int nPar() { return 4; };
 
   // Jones matrix elements are trivial
   virtual casacore::Bool trivialMuellerElem() { return (!simOnTheFly()); };

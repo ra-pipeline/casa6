@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -37,6 +37,7 @@
 #include <synthesis/MeasurementComponents/FJones.h>
 #include <synthesis/MeasurementComponents/FringeJones.h>
 #include <synthesis/MeasurementComponents/AccorJones.h>
+#include <synthesis/MeasurementComponents/ZenithDelayCal.h>
 #include <synthesis/MeasurementComponents/KJones.h>
 #include <synthesis/MeasurementComponents/LJJones.h>
 #include <synthesis/MeasurementComponents/AMueller.h>
@@ -236,6 +237,9 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype.contains("FRINGE"))   // Fringe-fitting
     return new FringeJones(vs);
 
+  else if (uptype.contains("ZENITHDELAY"))
+    return new ZenithDelayJones(vs);
+
   else if (uptype.contains("ACCOR"))
     return new AccorJones(vs);
 
@@ -395,6 +399,10 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype.contains("ACCOR"))
     return new AccorJones(msname,MSnAnt,MSnSpw);
 
+  else if (uptype.contains("ZENITHDELAY"))
+    return new ZenithDelayJones(msname,MSnAnt,MSnSpw);
+
+
   else if (uptype.contains("SDSKY_PS"))
     throw(AipsError(uptype+" not yet supported via SingleDishPositionSwitchCal(msname,MSnAnt,MSnSpw)"));
   //    return new SingleDishPositionSwitchCal(msname,MSnAnt,MSnSpw);
@@ -406,7 +414,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype.contains("SDSKY_OTF"))
     throw(AipsError(uptype+" not yet supported via SingleDishOtfCal(msname,MSnAnt,MSnSpw)"));
   //    return new SingleDishOtfCal(msname,MSnAnt,MSnSpw);
-  
+
   else {
     throw(AipsError("Unknown calibration type: '"+type+"'"));
   }
@@ -561,6 +569,9 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
 
   else if (uptype.contains("ACCOR"))
     return new AccorJones(msmc);
+
+  else if (uptype.contains("ZENITHDELAY"))
+    return new ZenithDelayJones(msmc);
 
   else if (uptype.contains("SDSKY_PS"))
     return new SingleDishPositionSwitchCal(msmc);

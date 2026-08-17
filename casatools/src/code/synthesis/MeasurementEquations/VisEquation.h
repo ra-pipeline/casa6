@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -245,7 +245,7 @@ private:
 
   // Keep count of total visibilities processed
   //  NB: this is Sum-over-spws(ncorr*nchan*nrow)
-  casacore::Int nVisTotal_;
+  casacore::Int64 nVisTotal_;
 
   // Diagnostic print level
   casacore::Int prtlev_;

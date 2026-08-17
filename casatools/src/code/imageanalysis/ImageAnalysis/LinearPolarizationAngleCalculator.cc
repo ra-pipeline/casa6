@@ -16,7 +16,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -47,7 +47,7 @@ SPIIF LinearPolarizationAngleCalculator::compute(Bool radians) {
     );
     _checkQUBeams(False);
     // Make expression. LEL function "pa" returns degrees
-    Float fac = radians ? C::pi / 180.0 : 1.0;
+    Float fac = radians ? M_PI / 180.0 : 1.0;
     LatticeExprNode node(fac*pa(*u, *q));
     LatticeExpr<Float> le(node);
     ImageExpr<Float> ie(le, String("LinearlyPolarizedPositionAngle"));

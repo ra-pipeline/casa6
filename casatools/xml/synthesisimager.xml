@@ -473,7 +473,11 @@ Define the image coordinate systems and shapes.
      <description>NPixels</description>
      <value>0</value>
      </param>
-
+     <param name="fracbw" type="double">
+     <description>fractional bw to use with briggsbwtaper</description>
+     <value>0.0</value>
+     </param>
+     
      <param name="multifield" type="bool">
      <description>Multifield</description>
      <value>false</value>
@@ -872,8 +876,27 @@ CORRECTED\_DATA and MODEL\_DATA columns
 </method>
 
 
+   <method type="function" name="inithpg">
+   <shortdescription>init gpu code</shortdescription>
 
+<description>
+</description>
+<input>
 
+</input>
+<returns type="bool"/>
+   </method>
+   
+<method type="function" name="hpg_enabled">
+   <shortdescription>init gpu code</shortdescription>
+
+<description>
+</description>
+<input>
+
+</input>
+<returns type="bool"/>
+</method>
 
    <method name="done" type="function">
    <shortdescription>Close the tool</shortdescription>

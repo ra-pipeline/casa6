@@ -156,25 +156,15 @@ import glob, pylab, os, datetime
 import numpy as np
 from matplotlib import rc
 import matplotlib.pyplot as plt
+import ftplib
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import table, quanta, coordsys, image, measures
+from casatools import table, quanta, coordsys, image, measures
 
-    tb = table()
-    qa = quanta()
-    cs = coordsys()
-    ia = image()
-    me = measures()
-
-else:
-    from casac import *
-    tb = casac.table()
-    qa = casac.quanta()
-    cs = casac.coordsys()
-    ia = casac.image()
-    me = casac.measures()
-
+tb = table()
+qa = quanta()
+cs = coordsys()
+ia = image()
+me = measures()
 
 workDir = os.getcwd()+'/'
 
@@ -308,6 +298,8 @@ def create0(ms_name,tec_server='IGS',plot_vla_tec=False,im_name='',username='',u
 
     print('IGS files required for: '+str(day_list))
 
+    # plot name declared here to avoid potential reference before assignment error
+    plot_name = ''
     ## Runs the IGS methods
     if tec_server == 'IGS':
         ymd_date_num = 0
@@ -410,7 +402,8 @@ def create0(ms_name,tec_server='IGS',plot_vla_tec=False,im_name='',username='',u
             CASA_RMS_image = ''
   
     ## Returns the name of the TEC image generated
-    print('The following TEC map was generated: '+CASA_image+' & '+CASA_RMS_image)
+    if len(CASA_image)>0:
+        print('The following TEC map was generated: '+CASA_image+' & '+CASA_RMS_image)
     if len(plot_name)>0:
         print('The following TEC zenith plot was generated: '+plot_name)
     else:
@@ -461,6 +454,9 @@ def get_IGS_TEC(ymd_date):
 ## =============================================================================
     """
 
+    # Ensure retrieved files are stored locally
+    localDir=os.getcwd()+'/'
+    
     # GPS weeks measured from 1980Jan06 (==MJD 44244.0)
     #  (used to set filenames on remote server)
     gpsweek=(me.epoch('UTC',ymd_date)['m0']['value']-44244.0)/7
@@ -493,51 +489,81 @@ def get_IGS_TEC(ymd_date):
     #CDDIS = 'ftp://cddis.gsfc.nasa.gov/gnss/products/ionex/'  # pre-2020Nov01 version
     CDDIS = 'ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/'  # new, more secure ftp-ssl server (2020Nov01)
     file_location = CDDIS+str(year)+'/'+str(dayofyear)+'/'
-    curlcmd='curl -u anonymous:casa-feedback@nrao.edu --ftp-ssl-reqd '
+    #curlcmd='curl -u anonymous:casa-feedback@nrao.edu --ftp-ssl-reqd '
+
 
     ## The name of the IONEX file you require.  
     igs_file='igsg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if ( gpsweek<2238) else 'IGS0OPSFIN_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
     get_file=igs_file + ('.Z' if gpsweek<2238 else '.gz')
 
+    
     print('\nFor '+ymd_date+', the required IGS file is called: '+igs_file)
     
     if len(glob.glob(igs_file))<1:     # file does not yet exist locally
-        print('Attempting retrieval of IGS Final product file: '+str(get_file))
-        get_path = file_location+get_file
-        if test_IONEX_connection(get_path):
-            os.system(curlcmd+get_path+' > '+workDir+get_file)
-            os.system('gunzip '+get_file)
-        else:
-            # IGS final product file does not exist; try rapid product file
-            igs_file='igrg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if ( gpsweek<2238) else 'IGS0OPSRAP_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
-            get_file=igs_file + ('.Z' if gpsweek<2238 else '.gz')
-            
-            if len(glob.glob(igs_file))<1:     # file does not yet exist
-                print('Attempting retrieval of IGS Rapid product file: '+str(get_file))
+        #ftps login and navigation
+        try:
+            ftps = ftplib.FTP_TLS(host = 'gdc.cddis.eosdis.nasa.gov') # ftp-ssl version
+            ftps.login(user='anonymous', passwd='casa-feedback@nrao.edu')
+            ftps.prot_p()
+            ftps.cwd('gps/products/ionex/'+str(year)+'/'+str(dayofyear)+'/')
+
+            if len(glob.glob(igs_file))<1:     # file does not yet exist locally
+                print('Attempting retrieval of IGS Final product file: '+str(get_file))
                 get_path = file_location+get_file
                 if test_IONEX_connection(get_path):
-                    os.system(curlcmd+get_path+' > '+workDir+get_file)
-                    os.system('gunzip '+get_file)
+                    local_get_file=localDir+get_file
+                    with open(local_get_file, 'wb') as fp:
+                        ftps.retrbinary("RETR " + get_file, fp.write)
+                    os.system('gunzip '+local_get_file)
                 else:
-                    #igs_file = igs_file.replace('igr','jpr')
-                    igs_file= 'jprg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if (gpsweek<2274.5) else 'JPL0OPSRAP_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
-                    get_file=igs_file + ('.Z' if gpsweek<2274.5 else '.gz')
-
+                    # IGS final product file does not exist; try rapid product file
+                    igs_file='igrg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if ( gpsweek<2238) else 'IGS0OPSRAP_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
+                    get_file=igs_file + ('.Z' if gpsweek<2238 else '.gz')
+                    
                     if len(glob.glob(igs_file))<1:     # file does not yet exist
-                        print('Attempting retrieval of JPL Rapid product file: '+str(igs_file))
+                        print('Attempting retrieval of IGS Rapid product file: '+str(get_file))
                         get_path = file_location+get_file
                         if test_IONEX_connection(get_path):
-                            os.system(curlcmd+get_path+' > '+workDir+get_file)
-                            os.system('gunzip '+get_file)
+                            local_get_file=localDir+get_file
+                            with open(local_get_file, 'wb') as fp:
+                                ftps.retrbinary("RETR " + get_file, fp.write)
+                            os.system('gunzip '+local_get_file)
+                            
                         else:
-                            print('\nNo data products available. You may try to manually'+\
-                                  ' download the products at:\n'+\
-                                  'ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex\n')
-                            return 0,0,0,0,0,0,0,0,[0],''
+                            #igs_file = igs_file.replace('igr','jpr')
+                            igs_file= 'jprg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if (gpsweek<2274.5) else 'JPL0OPSRAP_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
+                            get_file=igs_file + ('.Z' if gpsweek<2274.5 else '.gz')
+
+                            if len(glob.glob(igs_file))<1:     # file does not yet exist
+                                print('Attempting retrieval of JPL Rapid product file: '+str(igs_file))
+                                get_path = file_location+get_file
+                                if test_IONEX_connection(get_path):
+                                    local_get_file=localDir+get_file
+                                    with open(local_get_file, 'wb') as fp:
+                                        ftps.retrbinary("RETR " + get_file, fp.write)
+                                    os.system('gunzip '+local_get_file)
+                                else:
+                                    print('\nNo data products available. You may try to manually'+\
+                                            ' download the products at:\n'+\
+                                            'ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex\n')
+                                    return 0,0,0,0,0,0,0,0,[0],''
+                            else:
+                                print('JPL Rapid product file: '+igs_file+' already available in current working directory.')
                     else:
-                        print('JPL Rapid product file: '+igs_file+' already available in current working directory.')
+                        print('IGS Rapid product file: '+igs_file+' already available in current working directory.')
             else:
-                print('IGS Rapid product file: '+igs_file+' already available in current working directory.')
+                print('IGS Final product file: '+igs_file+' already available in current working directory.') 
+
+            ftps.quit()
+
+        except ftplib.all_errors as e:
+            if 'ftps' in locals():
+                # only quit ftps connection if it was assigned/constructed successfully above
+                ftps.quit()
+            print('Failed to successfully connect to and/or retrieve from ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
+            print('NB: A working internet connection is required!')
+            print('NB: Ionex files may not be available for dates prior to circa June 1998.')
+            return 0,0,0,0,0,0,0,0,[0],''
     else:
         print('IGS Final product file: '+igs_file+' already available in current working directory.')
 
@@ -546,7 +572,7 @@ def get_IGS_TEC(ymd_date):
     elif igs_file.startswith('igr') or igs_file.startswith('IGS0OPSRAP'):
         tec_type = 'IGS_Rapid_Product'
     elif igs_file.startswith('jpr') or igs_file.startswith('JPL0OPSRAP'):
-        tec_type = 'JPL_Rapid_Product'        
+        tec_type = 'JPL_Rapid_Product' 
 
     ## =========================================================================
     ##
@@ -559,7 +585,9 @@ def get_IGS_TEC(ymd_date):
     print('Transforming IONEX data format to a TEC/DTEC array for '+str(ymd_date))
 
     ## Opening and reading the IONEX file into memory as a list
-    linestring = open(igs_file, 'r').read()
+    igsf=open(igs_file, 'r')
+    linestring = igsf.read()
+    igsf.close()
     LongList = linestring.split('\n')
 
     ## Create two lists without the header and only with the TEC and DTEC maps (based on code from ionFR.py)
@@ -846,7 +874,7 @@ def ztec_value(my_long,my_lat,points_long,points_lat,ref_long,ref_lat,incr_long,
                                 WLON*(1.0-WLAT)*tec_array[Titer,higherIndexLon,lowerIndexLat,m] +\
                                 (1.0-WLON)*WLAT*tec_array[Titer,lowerIndexLon,higherIndexLat,m] +\
                                 WLON*WLAT*tec_array[Titer,higherIndexLon,higherIndexLat,m]
-
+    
     if PLOT == True:
         ## Set axis label size for the plots
         rc('xtick', labelsize=8)
@@ -856,11 +884,13 @@ def ztec_value(my_long,my_lat,points_long,points_lat,ref_long,ref_lat,incr_long,
         plt.clf()
         plt.errorbar(plottimes,site_tec[0],site_tec[1])
         plt.axvspan(ref_start/60.0, ref_end/60.0, facecolor='r', alpha=0.5)
-        plt.xlabel(r'$\mathrm{Time}$ $\mathrm{(minutes)}$', fontsize=10)
-        plt.ylabel(r'$\mathrm{TEC}$ $\mathrm{(TECU)}$', fontsize=10)
-        plt.title(r'$\mathrm{TEC}$ $\mathrm{values}$ $\mathrm{for}$ $\mathrm{Long.}$ $\mathrm{=}$ '+\
-                    '$\mathrm{'+str(my_long)+'}$ / $\mathrm{Lat.}$ $\mathrm{=}$ $\mathrm{'+str(my_lat)+'}$',\
-                    fontsize=10)
+        plt.xlabel('Time (minutes)', fontsize=10)
+#        plt.xlabel(r'$\mathrm{Time}$ $\mathrm{(minutes)}$', fontsize=10)
+        plt.ylabel('TEC (TECU)', fontsize=10)
+#        plt.ylabel(r'$\mathrm{TEC}$ $\mathrm{(TECU)}$', fontsize=10)
+        plt.title('TEC values for Long. = '+str(my_long)+' / Lat. = '+str(my_lat),fontsize=10)
+#        plt.title(r'$\mathrm{TEC}$ $\mathrm{values}$ $\mathrm{for}$ $\mathrm{Long.}$ $\mathrm{=}$ $\mathrm{'+str(my_long)+'}$ / $\mathrm{Lat.}$ $\mathrm{=}$ $\mathrm{'+str(my_lat)+'}$',
+#                  fontsize=10)
         plt.axis([min(plottimes),max(plottimes),0,1.1*max(site_tec[0])])
 
         if len(PLOTNAME)>0:
@@ -896,9 +926,11 @@ def test_IONEX_connection(location):
             return True
         else:
             print(location+' unavailable!  (or no internet?)')
+            print(' ')
             return False
     except: 
         print(location+' unavailable!  (or no internet?)')
+        print(' ')
         return False
 
 

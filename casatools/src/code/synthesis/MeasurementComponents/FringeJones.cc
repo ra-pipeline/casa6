@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -178,23 +178,26 @@ public:
     // Sometimes there is Int, sometimes size_t; the following ones are casacore::Int.
     Int
     get_num_data_points() {
+        Int nTotalChans = 0;
         Int nTotalRows = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
-            nTotalRows += sdbs(i).nRows();
+            SolveDataBuffer& s (sdbs(i));
+	    nTotalChans += s.nRows()*s.nChannels();
         }
-        return nTotalRows * sdbs.nChannels();
+        return nTotalChans;
     }
     Int
     get_actual_num_data_points() {
         Int nTotalRows = 0;
+	Int nTotalChans = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             SolveDataBuffer& s (sdbs(i));
             for (Int irow=0; irow!=s.nRows(); irow++) {
                 if (s.flagRow()(irow)) continue;
-                nTotalRows++;
+		nTotalChans += s.nChannels();
             }
         }
-        return nTotalRows * sdbs.nChannels();
+        return nTotalChans;
     }
     size_t 
     get_data_corr_index(size_t icorr) {
@@ -329,7 +332,7 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 if (fl(dcorr, ichan, irow)) continue;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
 
                 Complex vis = v(dcorr, ichan, irow);
                 Double w0 = weights(dcorr, ichan, irow);
@@ -346,8 +349,8 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 if (fabs(w) < FLT_EPSILON) continue;
                 // We have to turn the delay back into seconds from nanoseconds.
                 // Freq difference is in Hz, which comes out typically as 1e6 bands
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double t1 = s.time()(0);
                 // FIXME: Remind me why we *do* scale wDf with 1e-9
@@ -355,8 +358,8 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 // I have a theory which is mine:
                 // this is because tau is in nanoseconds.
                 //Double ref_freq = freqs(0);
-                //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
-                Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+                //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq; 
+                Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
                 Double vtheta = arg(vis);
@@ -452,8 +455,8 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
 
                 
             //Double ref_freq = freqs(0); 
-            //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
-            Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+            //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq; 
+            Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
             bool found_data = false;
 
             for (size_t ichan = 0; ichan != vis.ncolumn(); ichan++) {
@@ -464,11 +467,11 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 found_data = true;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
                     
                 // Add a 1e-9 factor because tau parameter is in nanoseconds.
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp);
                 Double ws = sin(mtheta);
@@ -720,17 +723,17 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 
                 // We have to turn the delay back into seconds from nanoseconds.
                 // Freq difference is in Hz, which comes out typically as 1e6 bands
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
-                Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
+                //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
+                Double wDf = (2.0*M_PI)*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double t1 = s.time()(0);
 
                 //Double ref_freq = freqs(0);
-                //Double wDt = C::_2pi*(t1 - refTime) * ref_freq;
-                Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
+                //Double wDt = (2.0*M_PI)*(t1 - refTime) * ref_freq;
+                Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
                 Double vtheta = arg(vis);
@@ -1203,7 +1206,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             }
         }
 
-        logSink <<  "Least squares complete for correlation " << icor
+        logSink <<  " Least squares complete for correlation " << icor
                 << " after " <<  gsl_multilarge_nlinear_niter(w) << " iterations." << LogIO::POST;
 
             // << "reason for stopping: " << ((info == 1) ? "small step size" : "small gradient") << endl
@@ -1231,9 +1234,6 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         gsl_multilarge_nlinear_free(w);
     }
 }
-
-    
-
 
 // **********************************************************
 //  CTRateAwareTimeInterp1 Implementations
@@ -1284,7 +1284,7 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
       Double dtime=(currTime_-timeRef_)-timelist_(currIdx_);
       Double phase=result_(IPosition(2,ipol*4,0));
       Double rate=result_(IPosition(2,ipol*4+2,0));
-      phase+=2.0*C::pi*rate*centroidFreq*dtime;
+      phase+=2.0*M_PI*rate*centroidFreq*dtime;
       result_(IPosition(2,ipol*4,0))=phase;
     }
   } else {
@@ -1304,8 +1304,8 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
       rate(0)=r.xyPlane(0)(IPosition(2,ipol*4+2,0));
       rate(1)=r.xyPlane(1)(IPosition(2,ipol*4+2,0));
 
-      phase(0)+=2.0*C::pi*rate(0)*centroidFreq*dtime(0);
-      phase(1)+=2.0*C::pi*rate(1)*centroidFreq*dtime(1);
+      phase(0)+=2.0*M_PI*rate(0)*centroidFreq*dtime(0);
+      phase(1)+=2.0*M_PI*rate(1)*centroidFreq*dtime(1);
 
       Vector<Complex> ph(2);
       ph(0)=Complex(cos(phase(0)),sin(phase(0)));
@@ -1341,9 +1341,14 @@ FringeJones::FringeJones(String msname,Int MSnAnt,Int MSnSpw) :
 FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
     VisCal(msmc),             // virtual base
     VisMueller(msmc),         // virtual base
-    GJones(msmc)    // immediate parent
+    GJones(msmc),    // immediate parent
+    fftAggTime_p(0.0),
+    srchAggTime_p(0.0),
+    glsAggTime_p(0.0),
+    totalAggTime_p(0.0)
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
+
+  if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
 }
 
 FringeJones::FringeJones(Int nAnt) :
@@ -1571,12 +1576,12 @@ void FringeJones::calcAllJones() {
       for (Int ipar=0;ipar<nPar();ipar+=4) {
 	if (onePOK(ipar)) {
           Float freq = currFreq()(ich);
-          Float k_disp = 1e-9*KDISPSCALE*C::_2pi*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+          Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
                           
 	  phase=onePar(ipar);
-	  phase+=2.0*C::pi*onePar(ipar+1)*
+	  phase+=2.0*M_PI*onePar(ipar+1)*
 	    (currFreq()(ich)-KrefFreqs_(currSpw()));
-	  phase+=2.0*C::pi*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
+	  phase+=2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
 	    (currTime() - refTime());
           Float dph_d = onePar(ipar+3) * k_disp;
           if (DEVDEBUG && 0) {
@@ -1641,6 +1646,7 @@ FringeJones::calculateSNR(Int nCorr, DelayRateFFT& drf) {
 
 void
 FringeJones::selfSolveOne(SDBList& sdbs) {
+
     solveRPar()=0.0;
     solveParOK()=false; 
     solveParErr()=1.0; // Does nothing?
@@ -1664,7 +1670,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     //Double df0 = 0; 
     Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
-    logSink() << "Solving for fringes for spw=" << currSpw() << " at t="
+    logSink() << LogOrigin("FringeJones","")
+	      << "Solving for fringes in spw=" << currSpw() << " at t="
               << MVTime(refTime()/C::day).string(MVTime::YMD,7)  << LogIO::POST;
 
     std::map<Int, Double> aggregateTime;
@@ -1678,7 +1685,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         throw(AipsError("No valid reference antenna supplied."));
     }
     else {
-        logSink() << "Using reference antenna " << refant() << LogIO::POST;
+      logSink() << LogOrigin() << " Using reference antenna " << refant() << LogIO::POST;
     }
     aggregateTimeCentroid(sdbs, refant(), aggregateTime);
 
@@ -1693,18 +1700,30 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     if (DEVDEBUG) {
         std::cerr << "Making a DelayRateFFT" << endl;
     }
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
+
+    Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
+
+    time0=timer_p.real();
+
+    logSink() << "Starting FFT stage." << LogIO::POST;
+    
+    const std::vector<Bool>& paramFlags = paramActive().tovector();
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow());
+
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
     }
+
     drfp->FFT();
+
+    fftsolvetime=timer_p.real();
+
     drfp->searchPeak();
+
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
-    logSink() << "sPok " << sPok.shape() << LogIO::POST;
+    //logSink() << "sPok " << sPok.shape() << LogIO::POST;
     
     // Map from MS antenna number to index
     // transcribe fft results to sRP
@@ -1738,7 +1757,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
                 Float s = sSNR(4*icor + 0, iant);
 		// Start the log message; finished below
-		logSink() << "Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
+		logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
                 if (s < threshold) {
                     belowThreshold.insert(iant);
                     logSink() << " below threshold (" << threshold << ")";
@@ -1760,7 +1779,12 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             drfp->printActive();
         }
     }
+
+    fftsearchtime=timer_p.real();
+
+    
     if (globalSolve()) {
+      
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of
         // FringeJones so we pass everything in, including the logSink
@@ -1772,7 +1796,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     else {
         logSink() << "Skipping least squares optimisation." << LogIO::POST;
     }
+    
 
+    
     if (DEVDEBUG) {
         cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
         cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
@@ -1797,7 +1823,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             // table) is the left-hand edge of the frequency grid.
             Double delta1 = df0*delay/1e9;
             Double delta2 = reffreq*dt0*rate;
-            Double delta3 = C::_2pi*(delta1+delta2);
+            Double delta3 = (2.0*M_PI)*(delta1+delta2);
             Double dt;
             auto p = aggregateTime.find(iant);
             if (zeroRates() && p != aggregateTime.end()) {
@@ -1826,7 +1852,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
     }
     // Copy the results to the second polarisation for combined pols
-    if (corrcomb()=="all") { 
+    if (corrcomb().contains("stokes") ||
+	corrcomb().contains("parallel")) {
         logSink() << "Correlations combined: Copying results to other correlation" << LogIO::POST;
         for (Int iant=0; iant != nAnt(); iant++) {
             for (Int i=0; i !=4; i++) {
@@ -1840,6 +1867,35 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         std::cerr << "sPok " << sPok << endl;
     }
     delete drfp;
+
+    globsolvetime=timer_p.real();
+    totalsolvetime=globsolvetime-time0;
+    
+    
+    // Sort out timing info
+    globsolvetime-=fftsearchtime;
+    fftsearchtime-=fftsolvetime;
+    fftsolvetime-=time0;
+
+    // Accumulate aggregate times
+    fftAggTime_p+=fftsolvetime;
+    srchAggTime_p+=fftsearchtime;
+    glsAggTime_p+=globsolvetime;
+    totalAggTime_p+=totalsolvetime;
+
+    logSink() << "Solve times (s):           "
+	      << " FFT: " << fftsolvetime
+	      << " Search: " << fftsearchtime
+	      << " Global: " << globsolvetime
+	      << " Total: " << totalsolvetime
+	      << LogIO::POST;
+    logSink() << "Aggregate Solve times (s): "
+	      << " FFT: " << fftAggTime_p
+	      << " Search: " << srchAggTime_p
+	      << " Global: " << glsAggTime_p
+	      << " Total: " << totalAggTime_p
+	      << LogIO::POST;
+
 }
 
 void
@@ -2169,6 +2225,253 @@ void FringeJones::applyRefAnt() {
   return;
 
 }
+
+// CT Smooth for fringefit table
+// Some duplication from CTglobals Smooth
+
+void FringeJones::smooth(Vector<Int>& fields,
+                         const String& smtype,
+                         const Double& smtime,
+                         const bool ratesmooth) {
+    NewCalTable ct = *ct_;
+
+    // half-width
+    Double thw(smtime/2.0);
+
+    // Workspace
+    Vector<Double> times;
+    Vector<Float> p,newp,pRate, newRate;
+    Vector<Float> d;
+    Vector<Bool> pOK, newpOK;
+    // Unwrapped
+    vector<vector<float>> temp;
+
+    Cube<Float> fpar;
+    Cube<Bool> fparok,newfparok;
+
+    Vector<Bool> mask;
+    
+    // Set up spw col for ref freq
+    MSSpectralWindow msSpw(ct.spectralWindow());
+    MSSpWindowColumns msCol(msSpw);
+
+    IPosition blc(3,0,0,0), fblc(3,0,0,0);
+    IPosition trc(3,0,0,0), ftrc(3,0,0,0);
+    IPosition vec(1,0);
+
+    Block<String> cols(4);
+    cols[0]="SPECTRAL_WINDOW_ID";
+    cols[1]="FIELD_ID";
+    cols[2]="ANTENNA1";
+    cols[3]="ANTENNA2";
+    CTIter ctiter(ct,cols);
+    int counter = 0;
+      
+    while (!ctiter.pastEnd()) {
+      
+      //MSSpectralWindow msSpw(ct.spectralWindow());
+      //MSSpWindowColumns msCol(msSpw);
+
+      Int nSlot=ctiter.nrow();
+      Int ifld=ctiter.thisField();
+      Int ispw=ctiter.thisSpw();
+
+      // Only if more than one slot in this spw _AND_
+      //  field is among those requested (if any)
+      if (nSlot>1 &&
+      (fields.nelements()<1 || anyEQ(fields,ifld))) {
+        vec(0)=nSlot;
+        trc(2)=ftrc(2)=nSlot-1;
+
+        times.assign(ctiter.time());
+
+        fpar.assign(ctiter.fparam());
+        fparok.assign(!ctiter.flag());
+        newfparok.assign(fparok);
+        IPosition fsh(fpar.shape());
+
+        blc(1)=trc(1)=fblc(1)=ftrc(1)=0;
+        
+        // get chan Freqs
+        Vector<Double> freqs;
+        msCol.chanFreq().get(ispw,freqs,True);
+        Double refFreq = freqs(0);
+        
+        // For each param (pol)
+        counter = 0;
+        temp.clear();
+        vector<vector<float>> unwrap(2);
+        //int polId = 0;
+        bool polReset = false;
+
+        // Smoothing beforehand for rates
+
+
+              
+        // Need a seperate iter to construct unwrapped phase estimates
+        // Iterate over polId rather than ipar
+        for (Int polId=0; polId<2;++polId) {
+          temp.clear();
+          counter = 0;
+
+          blc(0)=trc(0)=polId * 4;
+          fblc(0)=ftrc(0)=(polId * 4) + 2;
+
+          // Reference slices of par twice. Once for pol and again for delay rates
+          p.reference(fpar(blc,trc).reform(vec));
+          newp.assign(p);
+          pRate.reference(fpar(fblc,ftrc).reform(vec));
+          newRate.assign(pRate);
+          pOK.reference(fparok(fblc,ftrc).reform(vec));
+          newpOK.reference(newfparok(fblc,ftrc).reform(vec));
+          
+          Vector<Bool> mask;
+          int cycles = 0;
+            
+          for (Int i=0;i<nSlot;++i) {
+            // holder for phase, delay, and time
+            vector<float> holder {0.0, 0.0, 0.0};
+            // mask for rate smoothing
+            // Make mask
+            mask = pOK;
+            mask = (mask && ( (times >  (times(i)-thw)) &&
+                        (times <= (times(i)+thw)) ) );
+
+
+            // Save the phase rate and time to use for the estimates
+
+            holder[0] = newp(i);
+            holder[1] = pRate(i);
+            holder[2] = times(i);
+
+            // Smooth the rates
+            if (ntrue(mask)>0) {
+                if (smtype=="mean") {
+                    pRate(i) = mean(newRate(mask));
+                }
+                else if (smtype=="median") {
+                    pRate(i) = median(newRate(mask), false);
+                }
+            }
+
+            // array of phases delays and times to be used in the cycle estimations
+            temp.push_back(holder);
+
+            // Estimate the number of Phase cycles
+            if (counter == 0) {
+                // If we are at 0 we cant interpolate backwards. Just instert as starting value
+                unwrap[polId].push_back(temp[counter][0]);
+            }
+            else {
+                // Get the time difference between two points
+                float timeStep = temp[counter][2] - temp[counter-1][2];
+                // Get Forwards and backwards predictions (in cycles)
+                float predictFWDiff = ((temp[counter-1][0]/(2*M_PI)) + (temp[counter-1][1] * refFreq * timeStep * 2) * int(ratesmooth)) - (temp[counter][0]/(2*M_PI));
+                float predictBWDiff = ((temp[counter][0]/(2*M_PI)) - (temp[counter][1] * refFreq * timeStep * 2) * int(ratesmooth)) - (temp[counter-1][0]/(2*M_PI));
+                // Take the average prediction of cycles
+                float cycleDiff = ((predictFWDiff-predictBWDiff)/2);
+                // Adjust total cycle estimate
+                if (cycleDiff > 0.5) {
+                  cycles += (int)(floor(cycleDiff + 0.5));
+                }
+                if (cycleDiff < 0.5) {
+                  cycles -= (int)(floor(abs(cycleDiff) + 0.5));
+                }
+
+                // Add unwrapped phase values to array
+                unwrap[polId].push_back(temp[counter][0] + 2 * M_PI * cycles);
+            }
+            
+            // increment counter
+            counter++;
+          }
+        }
+          
+      // Convert unwrap to casa Vector so we can use the same mean and masking functions
+      Vector<Float> unwrapPhasesPol1(unwrap[0]);
+      Vector<Float> unwrapPhasesPol2(unwrap[1]);
+          
+      // Regular ipar interation
+      for (Int ipar=0;ipar<fsh(0);++ipar) {
+        blc(0)=trc(0)=ipar;
+        fblc(0)=ftrc(0)=ipar;
+        
+        // Reference slices of par/parOK
+        p.reference(fpar(blc,trc).reform(vec));
+        newp.assign(p);
+        pOK.reference(fparok(fblc,ftrc).reform(vec));
+        newpOK.reference(newfparok(fblc,ftrc).reform(vec));
+          
+        Vector<Bool> mask;
+        
+        //cout << "IPAR: " << ipar << "\n"
+        //<< "VAL: " << newp << "\n" << endl;
+
+        for (Int i=0;i<nSlot;++i) {
+          // Make mask
+          mask = pOK;
+          mask = (mask && ( (times >  (times(i)-thw)) &&
+                    (times <= (times(i)+thw)) ) );
+    
+          if (ntrue(mask)>0) {
+            if (smtype=="mean") {
+              
+              // If phases use our unwrapped vector
+              if (ipar==0) {newp(i)=mean(unwrapPhasesPol1(mask));};
+              if (ipar==4) {newp(i)=mean(unwrapPhasesPol2(mask));};
+
+              if (ipar == 0 || ipar == 4){
+                while (newp(i) < -M_PI) {
+                  newp(i) += 2*M_PI;
+                }
+                while (newp(i) > M_PI) {
+                  newp(i) -= 2*M_PI;
+                }
+              }
+              else{
+                newp(i)=mean(p(mask));
+              }
+
+            }
+            else if (smtype=="median") {
+              if (ipar==0) {newp(i)=median(unwrapPhasesPol1(mask),false);};
+              if (ipar==4) {newp(i)=median(unwrapPhasesPol2(mask),false);};
+              
+              if (ipar == 0 || 4) {
+                while (newp(i) < -M_PI) {
+                  newp(i) += 2*M_PI;
+                }
+                while (newp(i) > M_PI) {
+                  newp(i) -= 2*M_PI;
+                }
+              }
+              else {
+                newp(i)= median(p(mask),false);
+              }
+            }
+            newpOK(i)=true;
+          }
+          else
+            newpOK(i)=false;
+          
+        } // i
+          
+        // keep new ok info
+        p=newp;
+      } // ipar
+
+        // Put info back
+        ctiter.setfparam(fpar);
+
+        ctiter.setflag(!newfparok);
+
+      } // nSlot>1
+
+      ctiter.next();
+    } // ispw
+}
+
+
 
 } //# NAMESPACE CASA - END
 

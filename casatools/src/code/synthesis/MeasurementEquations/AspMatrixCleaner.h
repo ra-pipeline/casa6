@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -106,6 +106,9 @@ private:
 
   using MatrixCleaner::findMaxAbs;
   using MatrixCleaner::findMaxAbsMask;
+  using MatrixCleaner::findMaxAbsBox;
+  using MatrixCleaner::findMaxAbsMaskBox;
+  using MatrixCleaner::addScaledBox;
   using MatrixCleaner::itsGain;
   using MatrixCleaner::itsMaxNiter;
   using MatrixCleaner::itsThreshold;
@@ -169,6 +172,7 @@ private:
   casacore::Float itsOptimumScaleSize;
   double itsUsedMemoryMB;
   float itsPeakResidual;
+  double itsRescale;
   float itsPrevPeakResidual;
   casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsOrigDirty;
 

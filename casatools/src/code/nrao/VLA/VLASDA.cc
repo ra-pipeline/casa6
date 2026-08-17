@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -554,7 +554,7 @@ Double VLASDA::obsTime() const {
   itsRecord.seek(where);
   Double radians;
   itsRecord >> radians;
-  return radians/C::_2pi * 60.0 * 60.0 * 24.0 - intTime()/2.0;
+  return radians/(2.0*M_PI) * 60.0 * 60.0 * 24.0 - intTime()/2.0;
 }
 
 String VLASDA::obsId() const {

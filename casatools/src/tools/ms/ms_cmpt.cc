@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -4787,7 +4787,7 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
             msd.setEpoch(ep);
 
             if (do_ha) {
-                haArray(field) = msd.hourAngle() / C::_2pi * C::day;
+                haArray(field) = msd.hourAngle() / (2.0*M_PI) * C::day;
             }
 
             if (do_last) {

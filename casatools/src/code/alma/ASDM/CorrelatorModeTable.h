@@ -77,6 +77,8 @@
 #include <alma/Enumerations/CCorrelatorName.h>
 	
 
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -194,6 +196,16 @@ class CorrelatorModeRow;
  * </TR>
 	
 
+
+ * <TR> <TH BGCOLOR="#CCCCCC"  colspan="4" valign="center"> Value <br> (Optional) </TH></TR>
+	
+ * <TR>
+ * <TD> correlatorSoftwareVersion</TD> 
+ * <TD> std::string </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; correlator software version. </TD>
+ * </TR>
+	
 
  * </TABLE>
  */

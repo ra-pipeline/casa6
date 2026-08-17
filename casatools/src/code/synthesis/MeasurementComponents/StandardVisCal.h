@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -127,6 +127,9 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "T Jones"; };
   virtual casacore::String longTypeName() { return "T Jones (polarization-independent troposphere"; };
+  
+  // Local setSolve
+  virtual void setSolve(const casacore::Record& solve);
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -362,6 +365,7 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "J Jones"; };
   virtual casacore::String longTypeName() { return "J Jones (generic polarized gain)"; };
+  
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::General; };
@@ -553,6 +557,7 @@ public:
   // Return type name as string
   virtual casacore::String typeName()     { return "TOpac"; };
   virtual casacore::String longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
+  
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::Scalar; };
