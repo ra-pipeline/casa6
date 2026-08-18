@@ -1778,12 +1778,27 @@ itsTooLongForFname = false;
       outsideMaskReg = LatticeExpr<Bool> (iif(prevmask == 1.0 || !pbmask, False, True));
       // need this case? for no existance of pb mask? 
       //outsideMaskReg = LatticeExpr<Bool> (iif(prevmask == 1.0, False, True));
-      tempRes2->attachMask(outsideMaskReg);
-      std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
-      ImageStatsCalculator<Float> imcalc2( tempres_ptr2, regionPtr, LELmask, False);
-      imcalc2.setAxes(axes);
-      imcalc2.setRobust(robust);
-      thestatsWithMask = imcalc2.statistics(); 
+      // If the outside-mask region is empty or nearly empty (e.g. the mask
+      // covers the whole PB) computing statistics on it can crash.  Treat
+      // that as a fully masked image and fall back to the whole-cube
+      // Chauvenet stats below.
+      Double nOutsidePix = ntrue(LatticeExprNode(outsideMaskReg)).getDouble();
+      os<<LogIO::DEBUG1<<"Number of pixels in the outside-mask region: "<<nOutsidePix<<LogIO::POST;
+      if (nOutsidePix < 10.0) {
+        os<<LogIO::WARN<<"Outside-mask region is empty or too small ("<<nOutsidePix
+           <<" pixels); using whole-cube statistics instead"<<LogIO::POST;
+        fullmask = True;
+        delete tempRes2; tempRes2=0;
+      }
+      else {
+        tempRes2->attachMask(outsideMaskReg);
+        std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
+        ImageStatsCalculator<Float> imcalc2( tempres_ptr2, regionPtr, LELmask, False);
+        imcalc2.setAxes(axes);
+        imcalc2.setRobust(robust);
+        os<<LogIO::DEBUG2<<"now running imcalc2.statistics..."<<LogIO::POST;
+        thestatsWithMask = imcalc2.statistics(); 
+      }
     }
 
     Array<Double> arrminsNoMask, arrmaxsNoMask, arrrmssNoMask, arrmadsNoMask, arrmdnsNoMask;  
