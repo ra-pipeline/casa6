@@ -1888,12 +1888,31 @@ itsTooLongForFname = false;
         }
         else {
           //os<<"[C"<<ichan<<"] Using the image statitistics in a region outside the mask"<<LogIO::POST;
-          min = arrmins(statsind);
-          max = arrmaxs(statsind);
-          rms = arrrmss(statsind);
-          if (robust) { 
-             mad = arrmads(statsind);
-             mdn = arrmdns(statsind);
+          // If the outside-mask region is empty (e.g. mask covers the whole PB),
+          // fall back to the whole-cube Chauvenet stats.
+          if (arrmins.nelements()==0 || arrmaxs.nelements()==0 || arrrmss.nelements()==0) {
+            if (arrminsNoMask.nelements()==0 || arrmaxsNoMask.nelements()==0 || arrrmssNoMask.nelements()==0) {
+              throw(AipsError("No image statistics possible on zero element data"));
+            }
+            min = arrminsNoMask(statsind);
+            max = arrmaxsNoMask(statsind);
+            rms = arrrmssNoMask(statsind);
+            if (robust) {
+              if (arrmadsNoMask.nelements()==0 || arrmdnsNoMask.nelements()==0) {
+                throw(AipsError("No robust image statistics possible on zero element data"));
+              }
+              mad = arrmadsNoMask(statsind);
+              mdn = arrmdnsNoMask(statsind);
+            }
+          }
+          else {
+            min = arrmins(statsind);
+            max = arrmaxs(statsind);
+            rms = arrrmss(statsind);
+            if (robust) { 
+               mad = arrmads(statsind);
+               mdn = arrmdns(statsind);
+            }
           }
         }
 
