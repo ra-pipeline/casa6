@@ -25,7 +25,6 @@
 //#
 //# $Id$
 #include <stack>
-#include <algorithm>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <components/ComponentModels/SkyComponent.h>
@@ -1351,15 +1350,8 @@ itsTooLongForFname = false;
 
     Array<Float> wholemaskdata;
     IPosition maskshp = prevmask.shape();
-    Int maskndim = maskshp.nelements();
-    IPosition maskstart(maskndim, 0);
-    IPosition masklength(maskndim, 1);
-    if (maskndim > 0) {
-      masklength(0) = maskshp(0);
-    }
-    if (maskndim > 1) {
-      masklength(1) = maskshp(1);
-    }
+    IPosition maskstart(4,0);
+    IPosition masklength(4,maskshp(0),maskshp(1), 1, 1);
     Slicer masksl(maskstart, masklength);
     prevmask.doGetSlice(wholemaskdata,masksl); // single plane
     Float npixwholemask = sum(wholemaskdata); 
@@ -1384,26 +1376,13 @@ itsTooLongForFname = false;
     //check Stokes and spectral axes
     //IPosition shp = tempres->shape();
     IPosition shp = res.shape();
-    Int ndim = shp.nelements();
     //Int specaxis = CoordinateUtil::findSpectralAxis(tempres->coordinates());
     Int specaxis = CoordinateUtil::findSpectralAxis(res.coordinates());
-    uInt nchan = 1;
-    if (specaxis >= 0 && specaxis < ndim) {
-      nchan = shp(specaxis);
-    }
+    uInt nchan = shp(specaxis);
     Vector<Stokes::StokesTypes> whichPols;
     //Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, tempres->coordinates());
     Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, res.coordinates());
-    uInt nStokes = 1;
-    if (stokesaxis >= 0 && stokesaxis < ndim) {
-      nStokes = shp(stokesaxis);
-    }
-    if (nchan == 0) {
-      nchan = 1;
-    }
-    if (nStokes == 0) {
-      nStokes = 1;
-    }
+    uInt nStokes= shp(stokesaxis);
     uInt iaxis2;
     uInt iaxis3;
    
@@ -1420,9 +1399,7 @@ itsTooLongForFname = false;
     }
 
     //for stats storage
-    Int outStokesLen = (ndim > 2 ? shp(2) : 1);
-    Int outChanLen = (ndim > 3 ? shp(3) : nchan);
-    IPosition statshape(2, outStokesLen, outChanLen);
+    IPosition statshape(2, shp(2), shp(3));
     Array<Double> outMins(statshape);
     Array<Double> outMaxs(statshape);
     Array<Double> outRmss(statshape);
@@ -1448,22 +1425,8 @@ itsTooLongForFname = false;
         //IPosition blc(naxis,0);
         //IPosition trc=maskshape-1;
         //Slicer sl(blc,trc,Slicer::endIsLast);
-        IPosition start(ndim, 0);
-        IPosition length(ndim, 1);
-        if (ndim > 0) {
-          length(0) = shp(0);
-        }
-        if (ndim > 1) {
-          length(1) = shp(1);
-        }
-        if (ndim > 2 && stokesaxis >= 0 && stokesaxis < ndim) {
-          start(stokesaxis) = iaxis2;
-          length(stokesaxis) = 1;
-        }
-        if (ndim > 3 && specaxis >= 0 && specaxis < ndim) {
-          start(specaxis) = iaxis3;
-          length(specaxis) = 1;
-        }
+        IPosition start(4, 0, 0, iaxis2, iaxis3);
+        IPosition length(4, shp(0),shp(1), 1, 1);
         Slicer sl(start, length);
         //os<<"slicer for subimage start="<<start<<" length="<<length<<LogIO::POST;
         // create subimage (slice) of tempres
@@ -1628,9 +1591,7 @@ itsTooLongForFname = false;
     } // stokes-for-loop end
 
     Record theOutStatRec;
-    Int outStokesDim = (ndim > 2 ? shp(2) : 1);
-    Int outChanDim = (ndim > 3 ? shp(3) : 1);
-    if (outStokesDim == 1) { //Single Stokes plane
+    if (shp(2) == 1) { //Single Stokes plane
       // remove degenerate axis 
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,1)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,1)));
@@ -1640,7 +1601,7 @@ itsTooLongForFname = false;
         theOutStatRec.define("median", outMdns.nonDegenerate(IPosition(1,1)));
       }
     }
-    else if(outChanDim == 1) { //Single channel plane
+    else if(shp(3) == 1) { //Single channel plane
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("rms", outRmss.nonDegenerate(IPosition(1,0)));
@@ -1671,15 +1632,8 @@ itsTooLongForFname = false;
 
     Array<Float> wholemaskdata;
     IPosition maskshp = prevmask.shape();
-    Int maskndim = maskshp.nelements();
-    IPosition maskstart(maskndim, 0);
-    IPosition masklength(maskndim, 1);
-    if (maskndim > 0) {
-      masklength(0) = maskshp(0);
-    }
-    if (maskndim > 1) {
-      masklength(1) = maskshp(1);
-    }
+    IPosition maskstart(4,0);
+    IPosition masklength(4,maskshp(0),maskshp(1), 1, 1);
     Slicer masksl(maskstart, masklength);
     prevmask.doGetSlice(wholemaskdata,masksl); // single plane
     Float npixwholemask = sum(wholemaskdata); 
@@ -1704,24 +1658,11 @@ itsTooLongForFname = false;
     // do stats on a whole cube at once for each algrithms
     //check Stokes and spectral axes
     IPosition shp = res.shape();
-    Int ndim = shp.nelements();
     Int specaxis = CoordinateUtil::findSpectralAxis(res.coordinates());
-    uInt nchan = 1;
-    if (specaxis >= 0 && specaxis < ndim) {
-      nchan = shp(specaxis);
-    }
+    uInt nchan = shp(specaxis);
     Vector<Stokes::StokesTypes> whichPols;
     Int stokesaxis = CoordinateUtil::findStokesAxis(whichPols, res.coordinates());
-    uInt nStokes = 1;
-    if (stokesaxis >= 0 && stokesaxis < ndim) {
-      nStokes = shp(stokesaxis);
-    }
-    if (nchan == 0) {
-      nchan = 1;
-    }
-    if (nStokes == 0) {
-      nStokes = 1;
-    }
+    uInt nStokes= shp(stokesaxis);
     uInt iaxis2;
     uInt iaxis3;
    
@@ -1738,9 +1679,7 @@ itsTooLongForFname = false;
     }
 
     //for stats storage
-    Int outStokesLen = (ndim > 2 ? shp(2) : 1);
-    Int outChanLen = (ndim > 3 ? shp(3) : nchan);
-    IPosition statshape(2, outStokesLen, outChanLen);
+    IPosition statshape(2, shp(2), shp(3));
     Array<Double> outMins(statshape);
     Array<Double> outMaxs(statshape);
     Array<Double> outRmss(statshape);
@@ -1778,27 +1717,12 @@ itsTooLongForFname = false;
       outsideMaskReg = LatticeExpr<Bool> (iif(prevmask == 1.0 || !pbmask, False, True));
       // need this case? for no existance of pb mask? 
       //outsideMaskReg = LatticeExpr<Bool> (iif(prevmask == 1.0, False, True));
-      // If the outside-mask region is empty or nearly empty (e.g. the mask
-      // covers the whole PB) computing statistics on it can crash.  Treat
-      // that as a fully masked image and fall back to the whole-cube
-      // Chauvenet stats below.
-      Double nOutsidePix = ntrue(LatticeExprNode(outsideMaskReg)).getDouble();
-      os<<LogIO::DEBUG1<<"Number of pixels in the outside-mask region: "<<nOutsidePix<<LogIO::POST;
-      if (nOutsidePix < 10.0) {
-        os<<LogIO::WARN<<"Outside-mask region is empty or too small ("<<nOutsidePix
-           <<" pixels); using whole-cube statistics instead"<<LogIO::POST;
-        fullmask = True;
-        delete tempRes2; tempRes2=0;
-      }
-      else {
-        tempRes2->attachMask(outsideMaskReg);
-        std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
-        ImageStatsCalculator<Float> imcalc2( tempres_ptr2, regionPtr, LELmask, False);
-        imcalc2.setAxes(axes);
-        imcalc2.setRobust(robust);
-        os<<LogIO::DEBUG2<<"now running imcalc2.statistics..."<<LogIO::POST;
-        thestatsWithMask = imcalc2.statistics(); 
-      }
+      tempRes2->attachMask(outsideMaskReg);
+      std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
+      ImageStatsCalculator<Float> imcalc2( tempres_ptr2, regionPtr, LELmask, False);
+      imcalc2.setAxes(axes);
+      imcalc2.setRobust(robust);
+      thestatsWithMask = imcalc2.statistics(); 
     }
 
     Array<Double> arrminsNoMask, arrmaxsNoMask, arrrmssNoMask, arrmadsNoMask, arrmdnsNoMask;  
@@ -1806,7 +1730,7 @@ itsTooLongForFname = false;
     thestatsNoMask.get(RecordFieldId("min"), arrminsNoMask);
     thestatsNoMask.get(RecordFieldId("max"), arrmaxsNoMask);
     thestatsNoMask.get(RecordFieldId("rms"), arrrmssNoMask);
-    IPosition statsind(arrminsNoMask.ndim(), 0);
+    IPosition statsind(arrmins.ndim(), 0);
     //robust = True only 
     if (robust) { 
       thestatsNoMask.get(RecordFieldId("medabsdevmed"), arrmadsNoMask);
@@ -1828,10 +1752,8 @@ itsTooLongForFname = false;
         if (stokesaxis==3) {
           iaxis2 = ichan;
           iaxis3 = istokes;
-          if (statsind.nelements() > 0) {
-            statsind(0) = iaxis2;
-          }
-          if (nStokes>1 && statsind.nelements() > 1) {
+          statsind(0) = iaxis2;
+          if (nStokes>1) {
             statsind(1) = iaxis3;
           }
         }
@@ -1839,39 +1761,19 @@ itsTooLongForFname = false;
           iaxis2 = istokes;
           iaxis3 = ichan;
           if (nStokes>1) {
-            if (statsind.nelements() > 0) {
-              statsind(0) = iaxis2;
-            }
-            if (statsind.nelements() > 1) {
-              statsind(1) = iaxis3;
-            }
+            statsind(0) = iaxis2;
+            statsind(1) = iaxis3;
           }
           else { // Stokes axis is degenerate
-            if (statsind.nelements() > 0) {
-              statsind(0) = iaxis3;
-            }
+            statsind(0) = iaxis3;
           } 
         }
         
         if (chanflag.nelements()==0 || !chanflag(ichan)) { // get new stats
         // check if mask is empty (evaulated as the whole input mask )
         Array<Float> maskdata; 
-        IPosition start(ndim, 0);
-        IPosition length(ndim, 1);
-        if (ndim > 0) {
-          length(0) = shp(0);
-        }
-        if (ndim > 1) {
-          length(1) = shp(1);
-        }
-        if (ndim > 2 && stokesaxis >= 0 && stokesaxis < ndim) {
-          start(stokesaxis) = iaxis2;
-          length(stokesaxis) = 1;
-        }
-        if (ndim > 3 && specaxis >= 0 && specaxis < ndim) {
-          start(specaxis) = iaxis3;
-          length(specaxis) = 1;
-        }
+        IPosition start(4, 0, 0, iaxis2, iaxis3);
+        IPosition length(4, shp(0),shp(1), 1, 1);
         Slicer sl(start, length);
         //os<<"slicer for subimage start="<<start<<" length="<<length<<LogIO::POST;
         // create subimage (slice) of tempres
@@ -1903,31 +1805,12 @@ itsTooLongForFname = false;
         }
         else {
           //os<<"[C"<<ichan<<"] Using the image statitistics in a region outside the mask"<<LogIO::POST;
-          // If the outside-mask region is empty (e.g. mask covers the whole PB),
-          // fall back to the whole-cube Chauvenet stats.
-          if (arrmins.nelements()==0 || arrmaxs.nelements()==0 || arrrmss.nelements()==0) {
-            if (arrminsNoMask.nelements()==0 || arrmaxsNoMask.nelements()==0 || arrrmssNoMask.nelements()==0) {
-              throw(AipsError("No image statistics possible on zero element data"));
-            }
-            min = arrminsNoMask(statsind);
-            max = arrmaxsNoMask(statsind);
-            rms = arrrmssNoMask(statsind);
-            if (robust) {
-              if (arrmadsNoMask.nelements()==0 || arrmdnsNoMask.nelements()==0) {
-                throw(AipsError("No robust image statistics possible on zero element data"));
-              }
-              mad = arrmadsNoMask(statsind);
-              mdn = arrmdnsNoMask(statsind);
-            }
-          }
-          else {
-            min = arrmins(statsind);
-            max = arrmaxs(statsind);
-            rms = arrrmss(statsind);
-            if (robust) { 
-               mad = arrmads(statsind);
-               mdn = arrmdns(statsind);
-            }
+          min = arrmins(statsind);
+          max = arrmaxs(statsind);
+          rms = arrrmss(statsind);
+          if (robust) { 
+             mad = arrmads(statsind);
+             mdn = arrmdns(statsind);
           }
         }
 
@@ -2001,9 +1884,7 @@ itsTooLongForFname = false;
     } // stokes-for-loop end
 
     Record theOutStatRec;
-    Int outStokesDim = (ndim > 2 ? shp(2) : 1);
-    Int outChanDim = (ndim > 3 ? shp(3) : 1);
-    if (outStokesDim == 1) { //Single Stokes plane
+    if (shp(2) == 1) { //Single Stokes plane
       // remove degenerate axis 
       //os<<"Stokes axis has a single Stokes"<<LogIO::POST;
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,1)));
@@ -2014,7 +1895,7 @@ itsTooLongForFname = false;
         theOutStatRec.define("median", outMdns.nonDegenerate(IPosition(1,1)));
       }
     }
-    else if(outChanDim == 1) { //Single channel plane
+    else if(shp(3) == 1) { //Single channel plane
       theOutStatRec.define("min", outMins.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("max", outMaxs.nonDegenerate(IPosition(1,0)));
       theOutStatRec.define("rms", outRmss.nonDegenerate(IPosition(1,0)));
@@ -3271,36 +3152,19 @@ itsTooLongForFname = false;
     Int naxis = shp.size();
     CoordinateSystem csys = curmask.coordinates();
     Int specaxis = CoordinateUtil::findSpectralAxis(csys); 
-    Int nchan = 1;
-    if (specaxis >= 0 && specaxis < naxis) {
-      nchan = shp(specaxis);
-    }
-    if (nchan <= 0) {
-      nchan = 1;
-    }
+    Int nchan = shp(specaxis);
     // Assumption here is skipChannels applied to stokes I only to keep track which channels 
     // to skip for new automasking
     IPosition blc(naxis,0);
-    IPosition trc = shp - 1;
-    chanFlag.resize(nchan);
+    IPosition trc=shp-1;
     zeroChanMask.resize(nchan);
     os<<LogIO::DEBUG1<<"Inside skipChannels....after zeroChanMask init"<<LogIO::POST;
     for (Int ichan=0; ichan<nchan; ichan++) {
-      if (specaxis >= 0 && specaxis < naxis) {
-        blc(specaxis)=ichan;
-        trc(specaxis)=ichan;
-      }
+      blc(specaxis)=ichan;
+      trc(specaxis)=ichan;
       Slicer sl(blc,trc,Slicer::endIsLast);
       Array<Float> curmaskdata;
-      Array<Float> prevmaskdata;
-      if (specaxis >= 0 && specaxis < naxis) {
-        curmask.doGetSlice(curmaskdata,sl);
-        prevmask.doGetSlice(prevmaskdata,sl);
-      }
-      else {
-        curmask.get(curmaskdata);
-        prevmask.get(prevmaskdata);
-      }
+      curmask.doGetSlice(curmaskdata,sl);
       Float curmaskpix = sum(curmaskdata);
       // sepearately store zero channel mask info maybe combined in future to streamline
       if (curmaskpix==0) {
@@ -3310,13 +3174,10 @@ itsTooLongForFname = false;
          zeroChanMask(ichan) = False;
       }
 
-      Bool useNoiseThreshold = false;
-      if (thresholdtype.nrow() > 0 && thresholdtype.ncolumn() > 0) {
-        Int thresholdIndex = std::min(ichan, (Int) thresholdtype.ncolumn() - 1);
-        useNoiseThreshold = thresholdtype(0, thresholdIndex).contains("noise");
-      }
       //if (thresholdtype(ichan).contains("noise") && isthresholdreached && !chanFlag(ichan)) {
-      if (useNoiseThreshold && !chanFlag(ichan)) {
+      if (thresholdtype(0, ichan).contains("noise") && !chanFlag(ichan)) {
+        Array<Float> prevmaskdata;
+        prevmask.doGetSlice(prevmaskdata,sl);
         Float prevmaskpix = sum(prevmaskdata);
 	//cerr<<"prevmaskpix="<<prevmaskpix<<" curemaskpix="<<curmaskpix<<endl;
 	//cerr<<"fracChnage="<<fracChange<<endl;
