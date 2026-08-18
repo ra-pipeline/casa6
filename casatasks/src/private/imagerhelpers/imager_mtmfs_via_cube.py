@@ -311,33 +311,47 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         #print(f"MAKE RESidual time, core={time1-time0} s, cube2tt={time2-time1}")
 
     ##############################################
+
+    def makePB(self) -> None:
+        pbcube = self.get_image_name(0, "pb")
+        if os.path.exists(pbcube + ".tt0") and os.path.exists(pbcube):
+           #the beam images  are already done
+            return
+        super().makePB()
+        pblimit = self.allnormpars['0']["pblimit"]
+        if( pblimit < 0.0 and (self.allgridpars["0"]['gridder']  in ['standard', 'wproject', 'widefield']) ):
+           self.outer_pb_ones(pbcube)
+        suffixes = ["pb"]
+        for immod in range(0, self.NF):
+            self.cube2tt(immod, suffixes=suffixes)
+        return
+
+    ##############################################
     @time_func
     def makePSF(self) -> None:
-        # pdb.set_trace()
         time0 = time.time()
         super().makePSFCore()
         time1 = time.time()
-        #####have to ensure the pb is made
+         #####have to ensure the pb is made
         super().makePB()
         pblimit = self.allnormpars['0']["pblimit"]
-        cubewt = self.get_image_name(0, "sumwt")
+        ##can't call self.makePB at this srage as the SIImageStore for MT will barf without psf on disk
         pbcube = self.get_image_name(0, "pb")
-
+        if( pblimit < 0.0 and (self.allgridpars["0"]['gridder']  in ['standard', 'wproject', 'widefield']) ):
+            self.outer_pb_ones(pbcube)
         #print("USING PB2TTPB from makePSF")
         #self.cubePB2ttPB(pbcube, pbcube + ".tt0", cubewt, np.fabs(pblimit))
         #suffixes = ["psf", "sumwt", "weight"]
-
-        suffixes = ["pb","psf", "sumwt"]
+        ##cube2tt in c++ becasue of siimagestore is finicky it has to have psf before handling pb
+        ##but then it has to have pb to do the psf tts 
+        suffixes = ["pb", "psf", "sumwt"]
         for immod in range(0, self.NF):
             self.cube2tt(immod, suffixes=suffixes)
             #now that we donot call dividepsfbyweight which did the fitting
             #we have to do it now explicitly
             self.mfsImager.PStools[immod].makepsfbeamset()
        
-#        for immod in range(0, self.NF):
-#            self.mfsImager.PStools[immod].gatherpsfweight()
-#            self.mfsImager.PStools[immod].dividepsfbyweight()
-        time2 = time.time()
+
         #print(f"MAKE psf time, core={time1-time0} s, cube2tt={time2-time1}")
 
     ###############################################
@@ -390,6 +404,28 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         return ret
 
     #############################################################
+    @time_func
+    def predictModel(self) -> None:
+        for immod in range(0, self.NF):
+            self.tt2cube(immod)
+
+            # Assuming this came out of a minor cycle or has a common beam
+            # Divide out the common PB, Multiply by frequency-dependent PB.
+            inpcube = self.get_image_name(immod, "model")
+            pbcube = self.get_image_name(immod, "pb")
+            pblimit = self.allnormpars[str(immod)]["pblimit"]
+            if SW==False:
+                self.modify_cubemodel_with_pb(
+                    modcube=inpcube, pbcube=pbcube, pbtt0=pbcube + ".tt0", pblimit=np.fabs(pblimit)
+                )
+            else:
+                imname = self.get_dec_pars_for_immod(immod)['imagename']
+                _su.apply_freq_dep_pb(cubename=imname,mtname=imname,pblimit=np.fabs(pblimit))
+        # Now we call the cube prediction
+        super().predictModel()
+                
+        
+    ###########################################################
     @time_func
     def updateMask(self) -> None:
         return self.mfsImager.updateMask()
@@ -506,7 +542,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 if suffix == "sumwt":
                     imtype=3
                 t0=time.time()
-                _su.cube_to_taylor_sum(cubename=imname,mtname=imname,nterms=nterms,reffreq=reffreq,imtype=imtype,pblimit=np.fabs(pblimit))
+                _su.cube_to_taylor_sum(cubename=imname,mtname=imname,nterms=nterms ,reffreq=reffreq,imtype=imtype,pblimit=np.fabs(pblimit))
                 #print(f"Imname : {imname} , suffix : {suffix} and type : {imtype} with pblimit : {pblimit}")
                 t1 = time.time()
                 #print(f'#######---- Function cube_to_taylor_sum  took {(t1-t0)}s')
@@ -1134,6 +1170,15 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
             _ia.done()
             return
         _ia.calcmask(mask='"' + pbimage + '"' + ">" + str(pblimit))
+        _ia.close()
+        _ia.done()
+    def outer_pb_ones(self, pbimage=""):
+        """
+        This set beam outside the limit to be 1 
+        """
+        _ia.open(pbimage)
+        _ia.maskhandler('set', '')
+        _ia.calc(pixels=f"iif('{pbimage}'==0.0, 1.0, '{pbimage}')")
         _ia.close()
         _ia.done()
 

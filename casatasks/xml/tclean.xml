@@ -469,8 +469,10 @@ To find the nearest optimal imsize to that desired by the user, please use the f
                                                         Note : There is currently no option to turn off wideband pb correction
                                                         as part of the flat-sky normalization between the major and minor cycles.
                                                         Therefore, 'mvc' with the 'standard' and 'wproject' gridders will also apply
-                                                        pblimits per channel, masking all regions outside of pblimit.                 	
-                                                        An option to retain sources outside the pblimit will be added in a future release. 
+                                                        pblimits per channel, masking all regions outside of pblimit when pblimit is +ve.                 	
+                                                        If pblimit is set to a -ve number then for the region outside the pblimit value
+                                                        is imaged but will be incorrect for flux and spectral index in that region. This is just
+                                                        to allow removal of artifact inside the pblimit due to outside sources.
 
                                                         Note : Below is some guidance for choosing 'nchan' and 'reffreq' :
                                   
@@ -1810,7 +1812,28 @@ to use the correct direction in which the antenna is pointing with respect to th
       <value type="int">0</value>
     </param>
 
+<param type="double" name="fracbw" subparam="true">
+           <shortdescription>Fractional bandwidth value that is used in briggsbwtaper mode</shortdescription>
+           <description>
 
+             Fractional bandwidth to use in the Briggsbwtaper
+             scheme. A value of -1.0 (default) will calculate fracbw
+             as (max_freq - min_freq)/mid_freq.  For a serial cube
+             imaging run, the full cube bandwidth and mid frequency is
+             used. However, for parallel or cube chunk imaging, fracbw
+             is determined separately for the frequency range per
+             chunk, leading to imaging weights that can differ
+             depending on how the cube is partitioned for
+             parallelization. In cases where this matters numerically,
+             it is suggested the user determine the fractional
+             bandwith of the full cube image and use the fracbw
+             parameter to override the default calculation. Note that
+             this parameter is used only if weighting='briggsbwtaper'
+
+             
+</description>
+      <value type="double">-1.0</value>
+    </param>
 
     <param type="stringVec" name="uvtaper" subparam="true">
      <shortdescription>uv-taper on outer baselines in uv-plane</shortdescription>
@@ -2868,6 +2891,7 @@ to use the correct direction in which the antenna is pointing with respect to th
        </equals>
        <equals type="string" value="briggsbwtaper">
          <default param="robust"><value>0.5</value></default>
+         <default param="fracbw"><value>-1.0</value></default>
          <default param="uvtaper"><value>[]</value></default>
        </equals>
      </when>
