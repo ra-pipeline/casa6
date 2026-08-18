@@ -205,7 +205,7 @@ String BriggsCubeWeightor::initImgWeightCol(
     }
   }
 
-  if (msInUse.size() > 1) {
+  if ((msInUse.size() > 1) || multiObsInMS) {
     // also treat MSs that contain multiple observation IDs like multiple MSes
     // to avoid processing everything "in one go" when channel-swing padding
     // can become large for different epochs packed in a single MS.
@@ -214,15 +214,13 @@ String BriggsCubeWeightor::initImgWeightCol(
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
     if (((allSwingPad > 4) &&
          (allSwingPad > uInt(templateimage.shape()[3] / 10))) ||
-        ephemtab.size() > 0 || freqframe == MFrequency::REST ||
-        multiObsInMS) {
+        ephemtab.size() > 0 || freqframe == MFrequency::REST ) {
       inOneGo = False;
     }
   }
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
-   cerr << "inOneGo before = " << inOneGo << endl;
-  if (multiObsInMS) inOneGo=False;
+  //if (multiObsInMS) inOneGo=False;
 
   /////////////////////////////
   
@@ -257,7 +255,7 @@ String BriggsCubeWeightor::initImgWeightCol(
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-          cerr<< "msid " << *msiter << " swingpad " << swingpad << endl;
+          cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
