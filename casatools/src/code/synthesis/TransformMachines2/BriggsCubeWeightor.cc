@@ -300,7 +300,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
     vi::VisibilityIterator2 &vi, const Record &inRec, const Int msid,
     const Int obsid, std::vector<pair<Int, Int>> &fieldsToUse,
     const uInt swingpad, const IPosition &origShp, CoordinateSystem csOrig) {
-  cerr << "BriggsCubeWeightor::fillImgWeightCol msid " << msid << " swingpad " << swingpad << endl;
+  cerr << "BriggsCubeWeightor::fillImgWeightCol msid " << msid << " obsid " << obsid << " swingpad " << swingpad << endl;
   vi::VisBuffer2 *vb = vi.getVisBuffer();
   for (uInt k = 0; k < fieldsToUse.size(); ++k) {
     vi.originChunks();
@@ -417,8 +417,8 @@ void BriggsCubeWeightor::fillImgWeightCol(
         if (vb->observationId().nelements() > 0) {
           vbObsId = vb->observationId()(0);
         }
-        if ((msid < 0 || vb->msId() == msid) &&
-            (obsid < 0 || vbObsId == obsid)) {
+        if (((msid < 0) || (vb->msId() == msid)) &&
+            ((obsid < 0) || (vbObsId == obsid))) {
           if ((vb->fieldId()[0] == fieldsToUse[k].second &&
                vb->msId() == fieldsToUse[k].first) ||
               fieldsToUse[k].first == -1) {
@@ -516,9 +516,10 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
       Int vbObsId = -1;
       if (vb->observationId().nelements()>0) vbObsId = vb->observationId()(0);
       // process for required msid 
-      if ((msid < 0) || (msid == vb->msId()) && (obsid < 0 || vbObsId == obsid)) {   //note there is msid and msID
-        if ((msID != vb->msId()) || (fieldID != vb->fieldId()(0)) || (obsID==vbObsId ) ) 
-        {
+      if ((msid < 0) || (msid == vb->msId()) &&
+          ((obsid < 0) || (vbObsId == obsid))) {
+        if (msID != vb->msId() || (fieldID != vb->fieldId()(0)) ||
+            (obsID != vbObsId)) {
           if((spwID != vb->spectralWindows()(0)) || (!sameframe) )  // if already not sameframe no need to test further
             sameframe = sameframe && compareframe(freqframe, *vb);
           msID = vb->msId();
