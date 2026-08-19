@@ -203,9 +203,9 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
 
   if ((msInUse.size() > 1) || multiObsInMS) {
-    // also treat MSs that contain multiple observation IDs like multiple MSes
+    // also treat MS that contain multiple observation IDs like multiple MSes
     // to avoid processing everything "in one go" when channel-swing padding
-    // can become large for different epochs concatenatedin a single MS.
+    // can become large for different epochs concatenated in a single MS.
     SpectralCoordinate spCoord =
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
@@ -541,7 +541,7 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
           }
         }
 
-      } // input msidi, obsid
+      } // input msid, obsid
     }
   }
   vi.originChunks();
