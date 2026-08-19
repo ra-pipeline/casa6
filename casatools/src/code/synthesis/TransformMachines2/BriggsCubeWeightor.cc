@@ -169,7 +169,6 @@ String BriggsCubeWeightor::initImgWeightCol(
   oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend
       << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt;
 
-  cerr << "STRING " << oss.str() << endl;;
   imWgtColName_p = makeScratchImagingWeightTable(wgtTab_p, oss.str());
   if (wgtTab_p->nrow() == nrows) {
     // cerr << "REUSING "<< wgtTab_p << endl;
