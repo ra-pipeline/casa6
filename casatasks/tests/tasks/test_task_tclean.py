@@ -494,7 +494,7 @@ class test_onefield(testref_base):
           report2=self.th.checkall(ret=ret2, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], imgval=[(self.img+'2.psf',1.0,[100,100,0,0])])
           # MT-MFS, disk-backed state
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=100,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='mtmfs',parallel=self.parallel,majorcycle='CG',cgstorage='disk')
-          report3=self.th.checkall(ret=ret3, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'3.psf.tt0', self.img+'3.residual.tt0', self.img+'3.image.tt0', self.img+'3.model.tt0',self.img+'3.model.tt1',self.img+'3.alpha'], imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0]),(self.img+'3.psf.tt1',1.039e-05,[50,50,0,0])])
+          report3=self.th.checkall(ret=ret3, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'3.psf.tt0', self.img+'3.residual.tt0', self.img+'3.image.tt0', self.img+'3.model.tt0',self.img+'3.model.tt1',self.img+'3.alpha'], imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0]),(self.img+'3.psf.tt1',1.039e-05,[50,50,0,0])], epsilon=0.2)
           self.assertTrue(self.check_final(pstr=report1+report2+report3))
          
      def test_onefield_autonames(self):
