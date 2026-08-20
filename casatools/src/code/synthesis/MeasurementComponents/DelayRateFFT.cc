@@ -145,12 +145,13 @@ SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
 }
    
 DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags,
-                           Array<Double>& delayWindow, Array<Double>& rateWindow) :
+                           Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
     paramFlags_(paramFlags),
     delayWindow_(delayWindow),
     rateWindow_(rateWindow),
+    logSink_(logSink),
     Vall_(),
     xcount_(),
     sumw_(),
@@ -164,12 +165,13 @@ DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
                          Int refant,
 			 const std::vector<Bool>& paramFlags_,
                          Array<Double>& delayWindow_,
-                         Array<Double>& rateWindow_)
+                         Array<Double>& rateWindow_,
+                         LogIO& logSink)
 {
     if (concat) {
-        return new DelayRateFFTConcat(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
+        return new DelayRateFFTConcat(sdbs, refant, paramFlags_, delayWindow_, rateWindow_, logSink);
     } else {
-        return new DelayRateFFTCombo(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
+        return new DelayRateFFTCombo(sdbs, refant, paramFlags_, delayWindow_, rateWindow_, logSink);
     }
 }
 
@@ -216,8 +218,8 @@ DelayRateFFT::printActive() {
 
 // DelayRateFFTCombo is modeled on DelayFFT in KJones.{cc|h}
 DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				     Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
+				     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
     if (DEVDEBUG) {
@@ -380,8 +382,8 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
 // What even *is* this?
 DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s, 
 				     const std::vector<Bool>& paramFlags,
-                                     Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow),
+                                     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s)
 {
     dt_ = dt;
@@ -1184,8 +1186,8 @@ SDBListGridManagerConcat::swStartIndex(Int spw) {
 }
    
 DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				       Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
+				       Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
     // Evaluate validity of delay and rate window
@@ -1484,8 +1486,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 }
 
 DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, Int nPadFactor, Float f0, Float df, Float dt, SDBList& s,
-				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow),
+				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s),
     nPadFactor_(nPadFactor),
      Vpad_() {

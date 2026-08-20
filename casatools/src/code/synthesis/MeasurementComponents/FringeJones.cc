@@ -1708,7 +1708,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     logSink() << "Starting FFT stage." << LogIO::POST;
     
     const std::vector<Bool>& paramFlags = paramActive().tovector();
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow());
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
 
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
