@@ -141,6 +141,9 @@ def deconvolve(
     relaxmaxroughnessratio,#=1.5
     relaxbacktracksteps,#=4
     relaxbacktrackfactor,#=0.5
+    relaxrapidprogressratio,#=0.25
+    relaxstalledprogressratio,#=0.78
+    relaxrmsnormalizationiter,#=100
 
     ### restoration options
     restoration,#=True,

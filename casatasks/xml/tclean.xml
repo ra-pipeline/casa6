@@ -1594,7 +1594,7 @@ to use the correct direction in which the antenna is pointing with respect to th
     </param>
     <param type="bool" name="relaxsuperresolve" subparam="true">
       <shortdescription>Write nominal and heuristic superresolved images</shortdescription>
-      <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image. The smaller restoring beam is the nominal beam multiplied by sqrt of the cumulative accepted relaxation RMS ratio, clamped to a factor from 0.5 through 1.0.</description>
+      <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image in Jy per nominal clean beam. Its model term is convolved with a smaller beam, converted to the nominal-beam brightness normalization, and then combined with the unchanged residual. The image metadata retains the nominal clean beam, while the peak-normalized smaller convolution kernel and its beam metadata are written to imagename.superresolved.clean_beam. The smaller beam is the nominal beam multiplied by sqrt of the cumulative accepted relaxation RMS ratio, clamped to a factor from 0.5 through 1.0.</description>
       <value type="bool">True</value>
     </param>
     <param type="bool" name="relaxfixedflux" subparam="true">
@@ -1620,12 +1620,12 @@ to use the correct direction in which the antenna is pointing with respect to th
     <param type="double" name="relaxmaxpeakratio" subparam="true">
       <shortdescription>Maximum post/pre relaxation residual-peak ratio</shortdescription>
       <description>Reject a candidate when its actual maximum absolute residual divided by the pre-relaxation value exceeds this ratio. A value of 1.0 forbids peak growth; zero disables this guard.</description>
-      <value type="double">1.0</value>
+      <value type="double">0.0</value>
     </param>
     <param type="double" name="relaxmaxroughnessratio" subparam="true">
       <shortdescription>Maximum post/pre normalized residual-roughness ratio</shortdescription>
       <description>Reject a candidate when its normalized squared first-difference energy divided by the pre-relaxation value exceeds this ratio. A value of 1.0 forbids roughness growth; zero disables this guard.</description>
-      <value type="double">1.5</value>
+      <value type="double">0.0</value>
     </param>
     <param type="int" name="relaxbacktracksteps" subparam="true">
       <shortdescription>Maximum component-relaxation backtracking retries</shortdescription>
@@ -1636,6 +1636,21 @@ to use the correct direction in which the antenna is pointing with respect to th
       <shortdescription>Component-relaxation backtracking reduction factor</shortdescription>
       <description>Multiply the optimized move fraction by this value after each rejected candidate. It must be strictly between zero and one.</description>
       <value type="double">0.5</value>
+    </param>
+    <param type="double" name="relaxrapidprogressratio" subparam="true">
+      <shortdescription>RMS ratio for immediate component relaxation</shortdescription>
+      <description>Start component relaxation when the Högbom RMS-after/RMS-before ratio, normalized to relaxrmsnormalizationiter iterations, is less than or equal to this value. The default 0.25 identifies strongly compressible sparse component sets.</description>
+      <value type="double">0.25</value>
+    </param>
+    <param type="double" name="relaxstalledprogressratio" subparam="true">
+      <shortdescription>RMS ratio for relaxation after Högbom stalls</shortdescription>
+      <description>Start component relaxation when the Högbom RMS-after/RMS-before ratio, normalized to relaxrmsnormalizationiter iterations, is greater than or equal to this value. It must be larger than relaxrapidprogressratio and at most one.</description>
+      <value type="double">0.78</value>
+    </param>
+    <param type="int" name="relaxrmsnormalizationiter" subparam="true">
+      <shortdescription>Reference iteration count for relaxation-start RMS ratios</shortdescription>
+      <description>Positive reference iteration count used to normalize the observed Högbom RMS ratio: normalized_ratio = observed_ratio ** (relaxrmsnormalizationiter / iterations_done). This makes the start criterion independent of cycleniter.</description>
+      <value type="int">100</value>
     </param>
 
     <param type="bool" name="restoration">
@@ -2997,10 +3012,13 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="relaxamplitudereg"><value>0.1</value></default>
          <default param="relaxpositionreg"><value>0.1</value></default>
          <default param="relaxminimprovement"><value>0.001</value></default>
-         <default param="relaxmaxpeakratio"><value>1.0</value></default>
-         <default param="relaxmaxroughnessratio"><value>1.5</value></default>
+         <default param="relaxmaxpeakratio"><value>0.0</value></default>
+         <default param="relaxmaxroughnessratio"><value>0.0</value></default>
          <default param="relaxbacktracksteps"><value>4</value></default>
          <default param="relaxbacktrackfactor"><value>0.5</value></default>
+         <default param="relaxrapidprogressratio"><value>0.25</value></default>
+         <default param="relaxstalledprogressratio"><value>0.78</value></default>
+         <default param="relaxrmsnormalizationiter"><value>100</value></default>
        </equals>
      </when>
 

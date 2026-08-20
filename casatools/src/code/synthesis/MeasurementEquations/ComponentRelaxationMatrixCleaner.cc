@@ -33,10 +33,15 @@ ComponentRelaxationMatrixCleaner::ComponentRelaxationMatrixCleaner()
     itsAmplitudeRegularization(0.1f),
     itsPositionRegularization(0.1f),
     itsMinimumImprovement(0.001f),
-    itsMaximumPeakRatio(1.0f),
-    itsMaximumRoughnessRatio(1.5f),
+    itsMaximumPeakRatio(0.0f),
+    itsMaximumRoughnessRatio(0.0f),
     itsBacktrackSteps(4),
     itsBacktrackFactor(0.5f),
+    itsAdaptiveRelaxationStart(false),
+    itsRelaxationActivated(true),
+    itsRapidProgressRmsRatio(0.25f),
+    itsStalledProgressRmsRatio(0.78f),
+    itsRmsNormalizationIterations(100),
     itsLastAccepted(false),
     itsLastInitialObjective(0.0),
     itsLastFinalObjective(0.0),
@@ -56,8 +61,55 @@ std::vector<Float> ComponentRelaxationMatrixCleaner::getActiveSetAspen()
 Int ComponentRelaxationMatrixCleaner::aspclean(
     Matrix<Float>& model, Bool doPlotProgress)
 {
+  LogIO os(LogOrigin("ComponentRelaxationMatrixCleaner", "aspclean", WHERE));
   Matrix<Float> modelAtStart(model.copy());
+  Double preHogbomResidualNorm = 0.0;
+  for (auto value = residualMatrix().begin();
+       value != residualMatrix().end(); ++value)
+    preHogbomResidualNorm += Double(*value) * Double(*value);
   const Int result = runHogbomMinorCycle(model, doPlotProgress);
+
+  if (itsAdaptiveRelaxationStart && !itsRelaxationActivated) {
+    Double postHogbomResidualNorm = 0.0;
+    for (auto value = residualMatrix().begin();
+         value != residualMatrix().end(); ++value)
+      postHogbomResidualNorm += Double(*value) * Double(*value);
+    const Double epsilon = std::numeric_limits<Double>::epsilon();
+    const Double observedRmsRatio = std::sqrt(postHogbomResidualNorm
+        / std::max(preHogbomResidualNorm, epsilon));
+    const Int iterations = std::max(1, numberIterations());
+    const Double normalizedRmsRatio = std::pow(
+        observedRmsRatio,
+        Double(itsRmsNormalizationIterations) / Double(iterations));
+    // Start immediately for a strongly compressible component set, or wait
+    // until the configured reference number of Högbom iterations removes no
+    // more than the configured fraction of RMS. The first branch recovers
+    // early relaxation for sparse scenes; the second protects extended
+    // emission while ordinary CLEAN is still making useful progress.
+    // Normalizing to the configured reference iteration count makes both
+    // decisions independent of cycleniter.
+    itsRelaxationActivated =
+        normalizedRmsRatio <= itsRapidProgressRmsRatio
+        || normalizedRmsRatio >= itsStalledProgressRmsRatio;
+    os << LogIO::NORMAL << "RELAX_RMS_START observed_rms_ratio="
+       << observedRmsRatio << " iterations=" << iterations
+       << " normalization_iterations=" << itsRmsNormalizationIterations
+       << " normalized_rms_ratio=" << normalizedRmsRatio
+       << " rapid_progress_ratio=" << itsRapidProgressRmsRatio
+       << " stalled_progress_ratio=" << itsStalledProgressRmsRatio
+       << " activated=" << itsRelaxationActivated << LogIO::POST;
+    if (!itsRelaxationActivated) {
+      itsLastAccepted = false;
+      itsLastInitialObjective = postHogbomResidualNorm;
+      itsLastFinalObjective = postHogbomResidualNorm;
+      itsLastInitialResidualNorm = postHogbomResidualNorm;
+      itsLastFinalResidualNorm = postHogbomResidualNorm;
+      itsLastOptimizerIterations = 0;
+      itsLastOptimizerEvaluations = 0;
+      itsLastAcceptedStepFraction = 0.0;
+      return result;
+    }
+  }
   if (relaxMinorCycleComponents(model, modelAtStart))
     refreshPeakResidual();
   return result;
@@ -571,6 +623,22 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
     const Bool roughnessFailed = itsMaximumRoughnessRatio > 0.0f
         && trialRoughness
             > Double(itsMaximumRoughnessRatio) * initialRoughness;
+
+    os << LogIO::NORMAL << "RELAX_RMS_TRIAL step_fraction=" << stepFraction
+       << " initial_residual_norm=" << itsLastInitialResidualNorm
+       << " trial_residual_norm=" << trialResidualNorm
+       << " rms_ratio=" << std::sqrt(trialResidualNorm
+            / std::max(itsLastInitialResidualNorm, epsilon))
+       << " objective_ratio=" << trialObjective
+            / std::max(std::abs(itsLastInitialObjective), epsilon)
+       << " data_improvement=" << dataImprovement
+       << " objective_failed=" << objectiveFailed
+       << " improvement_failed=" << improvementFailed
+       << " peak_failed=" << peakFailed
+       << " roughness_failed=" << roughnessFailed
+       << " accepted=" << (!objectiveFailed && !improvementFailed
+            && !peakFailed && !roughnessFailed)
+       << LogIO::POST;
 
     if (!objectiveFailed && !improvementFailed
         && !peakFailed && !roughnessFailed) {

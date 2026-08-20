@@ -177,7 +177,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 decpars.relaxMinImprovement, decpars.relaxMaxPeakRatio,
                 decpars.relaxMaxRoughnessRatio,
                 decpars.relaxBacktrackSteps,
-                decpars.relaxBacktrackFactor));
+                decpars.relaxBacktrackFactor,
+                decpars.relaxRapidProgressRatio,
+                decpars.relaxStalledProgressRatio,
+                decpars.relaxRmsNormalizationIter));
 	  }
 	else
 	  {

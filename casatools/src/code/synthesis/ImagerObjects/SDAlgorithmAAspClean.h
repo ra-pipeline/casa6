@@ -73,10 +73,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         casacore::Float relaxAmplitudeReg = 0.1f,
         casacore::Float relaxPositionReg = 0.1f,
         casacore::Float relaxMinImprovement = 0.001f,
-        casacore::Float relaxMaxPeakRatio = 1.0f,
-        casacore::Float relaxMaxRoughnessRatio = 1.5f,
+        casacore::Float relaxMaxPeakRatio = 0.0f,
+        casacore::Float relaxMaxRoughnessRatio = 0.0f,
         casacore::Int relaxBacktrackSteps = 4,
-        casacore::Float relaxBacktrackFactor = 0.5f);
+        casacore::Float relaxBacktrackFactor = 0.5f,
+        casacore::Float relaxRapidProgressRatio = 0.25f,
+        casacore::Float relaxStalledProgressRatio = 0.78f,
+        casacore::Int relaxRmsNormalizationIter = 100);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
@@ -122,6 +125,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool itsRelaxSuperresolve;
     casacore::Double itsCumulativeRelaxationRmsRatio;
     casacore::Double itsSuperresolutionBeamFactor;
+    casacore::Int itsRelaxationTraceCycle;
+    casacore::Bool itsHasPendingRelaxationTrace;
+    casacore::Double itsPendingPostMinorResidualNorm;
 
   };
 

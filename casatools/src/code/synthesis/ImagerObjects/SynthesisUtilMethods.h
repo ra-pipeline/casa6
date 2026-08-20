@@ -491,6 +491,9 @@ public:
   casacore::Float relaxMaxRoughnessRatio;
   casacore::Int relaxBacktrackSteps;
   casacore::Float relaxBacktrackFactor;
+  casacore::Float relaxRapidProgressRatio;
+  casacore::Float relaxStalledProgressRatio;
+  casacore::Int relaxRmsNormalizationIter;
   // task deconvolve needs to tell siimagestore that we don't need to check for the sumwt image
   casacore::Bool noRequireSumwt = casacore::False;
 

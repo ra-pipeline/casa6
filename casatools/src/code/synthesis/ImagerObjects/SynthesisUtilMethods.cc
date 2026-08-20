@@ -4479,6 +4479,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += readVal(inrec, String("relaxbacktracksteps"), relaxBacktrackSteps);
         if (inrec.isDefined("relaxbacktrackfactor"))
           err += readVal(inrec, String("relaxbacktrackfactor"), relaxBacktrackFactor);
+        if (inrec.isDefined("relaxrapidprogressratio"))
+          err += readVal(inrec, String("relaxrapidprogressratio"), relaxRapidProgressRatio);
+        if (inrec.isDefined("relaxstalledprogressratio"))
+          err += readVal(inrec, String("relaxstalledprogressratio"), relaxStalledProgressRatio);
+        if (inrec.isDefined("relaxrmsnormalizationiter"))
+          err += readVal(inrec, String("relaxrmsnormalizationiter"), relaxRmsNormalizationIter);
         //params for the new automasking algorithm
         if( inrec.isDefined("sidelobethreshold"))
           {
@@ -4756,6 +4762,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += "relaxbacktracksteps must be nonnegative\n";
         if (relaxBacktrackFactor <= 0.0f || relaxBacktrackFactor >= 1.0f)
           err += "relaxbacktrackfactor must be in (0, 1)\n";
+        if (relaxRapidProgressRatio < 0.0f
+            || relaxRapidProgressRatio >= relaxStalledProgressRatio)
+          err += "relaxrapidprogressratio must be nonnegative and smaller than relaxstalledprogressratio\n";
+        if (relaxStalledProgressRatio > 1.0f)
+          err += "relaxstalledprogressratio must not exceed 1\n";
+        if (relaxRmsNormalizationIter <= 0)
+          err += "relaxrmsnormalizationiter must be positive\n";
       }
 
     if(  maskType=="none" ) 
@@ -4813,10 +4826,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     relaxAmplitudeReg = 0.1f;
     relaxPositionReg = 0.1f;
     relaxMinImprovement = 0.001f;
-    relaxMaxPeakRatio = 1.0f;
-    relaxMaxRoughnessRatio = 1.5f;
+    relaxMaxPeakRatio = 0.0f;
+    relaxMaxRoughnessRatio = 0.0f;
     relaxBacktrackSteps = 4;
     relaxBacktrackFactor = 0.5f;
+    relaxRapidProgressRatio = 0.25f;
+    relaxStalledProgressRatio = 0.78f;
+    relaxRmsNormalizationIter = 100;
   }
 
   Record SynthesisParamsDeconv::toRecord() const
@@ -4854,6 +4870,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("relaxmaxroughnessratio", relaxMaxRoughnessRatio);
     decpar.define("relaxbacktracksteps", relaxBacktrackSteps);
     decpar.define("relaxbacktrackfactor", relaxBacktrackFactor);
+    decpar.define("relaxrapidprogressratio", relaxRapidProgressRatio);
+    decpar.define("relaxstalledprogressratio", relaxStalledProgressRatio);
+    decpar.define("relaxrmsnormalizationiter", relaxRmsNormalizationIter);
     if( maskList.nelements()==1 && maskList[0]=="") 
       {
         decpar.define("mask",maskString);

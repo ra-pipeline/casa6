@@ -21,6 +21,21 @@ public:
       casacore::Matrix<casacore::Float>& model,
       casacore::Bool doPlotProgress=false) override;
 
+  // Start relaxation for strongly compressible component sets, or delay it
+  // until ordinary Högbom stalls. This is enabled by the component-relaxation
+  // imaging algorithm; direct cleaner users and focused unit tests retain the
+  // single-cycle behavior.
+  void setAdaptiveRelaxationStart(casacore::Bool enabled,
+      casacore::Float rapidProgressRmsRatio = 0.25f,
+      casacore::Float stalledProgressRmsRatio = 0.78f,
+      casacore::Int rmsNormalizationIterations = 100) {
+    itsAdaptiveRelaxationStart = enabled;
+    itsRelaxationActivated = !enabled;
+    itsRapidProgressRmsRatio = rapidProgressRmsRatio;
+    itsStalledProgressRmsRatio = stalledProgressRmsRatio;
+    itsRmsNormalizationIterations = rmsNormalizationIterations;
+  }
+
   void setRelaxationControl(casacore::Float constraintRadiusBeams,
       casacore::Int maxActiveComponents = 100,
       casacore::Int maxOptimizerIterations = 12,
@@ -36,8 +51,8 @@ public:
       casacore::Float amplitudeRegularization = 0.1f,
       casacore::Float positionRegularization = 0.1f,
       casacore::Float minimumImprovement = 0.001f,
-      casacore::Float maximumPeakRatio = 1.0f,
-      casacore::Float maximumRoughnessRatio = 1.5f,
+      casacore::Float maximumPeakRatio = 0.0f,
+      casacore::Float maximumRoughnessRatio = 0.0f,
       casacore::Int backtrackSteps = 4,
       casacore::Float backtrackFactor = 0.5f);
 
@@ -118,6 +133,11 @@ private:
   casacore::Float itsMaximumRoughnessRatio;
   casacore::Int itsBacktrackSteps;
   casacore::Float itsBacktrackFactor;
+  casacore::Bool itsAdaptiveRelaxationStart;
+  casacore::Bool itsRelaxationActivated;
+  casacore::Float itsRapidProgressRmsRatio;
+  casacore::Float itsStalledProgressRmsRatio;
+  casacore::Int itsRmsNormalizationIterations;
   casacore::Bool itsLastAccepted;
   casacore::Double itsLastInitialObjective;
   casacore::Double itsLastFinalObjective;

@@ -45,6 +45,7 @@
 #include <casacore/coordinates/Coordinates/StokesCoordinate.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/OS/Directory.h>
 #include <casacore/tables/Tables/TableLock.h>
@@ -54,6 +55,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <sstream>
 
 #include <casacore/casa/Logging/LogMessage.h>
@@ -66,6 +68,16 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
+  namespace {
+    Double residualSquaredNorm(const Array<Float>& residual)
+    {
+      Double norm = 0.0;
+      for (auto value = residual.begin(); value != residual.end(); ++value)
+        norm += Double(*value) * Double(*value);
+      return norm;
+    }
+  }
+
   SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle,
       Int largestScale, Int stoppointmode, bool componentRelaxation,
       Float relaxConstraintRadius, Int relaxMaxComponents, Int relaxMaxIter,
@@ -76,7 +88,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Float relaxAmplitudeReg, Float relaxPositionReg,
       Float relaxMinImprovement, Float relaxMaxPeakRatio,
       Float relaxMaxRoughnessRatio, Int relaxBacktrackSteps,
-      Float relaxBacktrackFactor):
+      Float relaxBacktrackFactor, Float relaxRapidProgressRatio,
+      Float relaxStalledProgressRatio, Int relaxRmsNormalizationIter):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
     itsCleaner(componentRelaxation
@@ -91,13 +104,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsComponentRelaxation(componentRelaxation),
     itsRelaxSuperresolve(relaxSuperresolve),
     itsCumulativeRelaxationRmsRatio(1.0),
-    itsSuperresolutionBeamFactor(1.0)
+    itsSuperresolutionBeamFactor(1.0),
+    itsRelaxationTraceCycle(0),
+    itsHasPendingRelaxationTrace(false),
+    itsPendingPostMinorResidualNorm(0.0)
   {
     itsAlgorithmName = componentRelaxation
         ? String("component-relaxation") : String("asp");
     if (componentRelaxation) {
-      static_cast<ComponentRelaxationMatrixCleaner*>(itsCleaner.get())
-          ->setRelaxationControl(
+      ComponentRelaxationMatrixCleaner* relaxationCleaner =
+          static_cast<ComponentRelaxationMatrixCleaner*>(itsCleaner.get());
+      relaxationCleaner->setAdaptiveRelaxationStart(
+          true, relaxRapidProgressRatio, relaxStalledProgressRatio,
+          relaxRmsNormalizationIter);
+      relaxationCleaner->setRelaxationControl(
               relaxConstraintRadius, relaxMaxComponents, relaxMaxIter,
               relaxPositive, relaxBlockIter, relaxWalkSteps,
               relaxWalkRadius, relaxWalkCooling, relaxMovedFraction,
@@ -119,6 +139,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert((bool)itsImages, AipsError);
 
     itsImages->residual()->get( itsMatResidual, true );
+    if (itsComponentRelaxation && itsHasPendingRelaxationTrace) {
+      const Double recomputedNorm = residualSquaredNorm(itsMatResidual);
+      const Double epsilon = std::numeric_limits<Double>::epsilon();
+      os << LogIO::NORMAL << "RELAX_RMS_MAJOR cycle="
+         << itsRelaxationTraceCycle
+         << " post_minor_residual_norm="
+         << itsPendingPostMinorResidualNorm
+         << " recomputed_residual_norm=" << recomputedNorm
+         << " recomputed_rms_ratio=" << std::sqrt(recomputedNorm
+              / std::max(itsPendingPostMinorResidualNorm, epsilon))
+         << LogIO::POST;
+      itsHasPendingRelaxationTrace = false;
+    }
     itsImages->model()->get( itsMatModel, true );
     itsImages->psf()->get( itsMatPsf, true );
     itsImages->mask()->get( itsMatMask, true );
@@ -182,6 +215,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SDAlgorithmAAspClean","takeOneStep", WHERE) );
 
+    const Double minorStartResidualNorm = itsComponentRelaxation
+        ? residualSquaredNorm(itsMatResidual) : 0.0;
+
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner->setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
     Matrix<Float> tempModel;
@@ -235,6 +271,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // update residual - this is critical
     itsMatResidual = itsCleaner->getterResidual();
 
+    if (itsComponentRelaxation) {
+      ++itsRelaxationTraceCycle;
+      const ComponentRelaxationMatrixCleaner* relaxationCleaner =
+          static_cast<const ComponentRelaxationMatrixCleaner*>(itsCleaner.get());
+      const Double postMinorResidualNorm = residualSquaredNorm(itsMatResidual);
+      const Double epsilon = std::numeric_limits<Double>::epsilon();
+      os << LogIO::NORMAL << "RELAX_RMS_MINOR cycle="
+         << itsRelaxationTraceCycle
+         << " start_residual_norm=" << minorStartResidualNorm
+         << " post_hogbom_residual_norm="
+         << relaxationCleaner->lastInitialResidualNorm()
+         << " post_minor_residual_norm=" << postMinorResidualNorm
+         << " hogbom_rms_ratio=" << std::sqrt(
+              relaxationCleaner->lastInitialResidualNorm()
+              / std::max(minorStartResidualNorm, epsilon))
+         << " relaxation_rms_ratio=" << std::sqrt(
+              postMinorResidualNorm
+              / std::max(relaxationCleaner->lastInitialResidualNorm(), epsilon))
+         << " relaxation_accepted="
+         << relaxationCleaner->lastRelaxationAccepted()
+         << LogIO::POST;
+      itsPendingPostMinorResidualNorm = postMinorResidualNorm;
+      itsHasPendingRelaxationTrace = true;
+    }
+
     peakresidual = itsCleaner->getterPeakResidual();
     //cout << "SDAlg: peakres " << peakresidual << endl;
     modelflux = sum( itsMatModel );
@@ -270,10 +331,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         Quantity(itsSuperresolutionBeamFactor
                      * nominalBeam.getMinor(Unit("arcsec")), "arcsec"),
         nominalBeam.getPA());
+    const Float modelBrightnessScale = Float(
+        nominalBeam.getArea("arcsec2")
+        / superresolvedBeam.getArea("arcsec2"));
     const String outputName =
         imagestore->getName() + String(".superresolved.image");
+    const String cleanBeamName =
+        imagestore->getName() + String(".superresolved.clean_beam");
     if (TableUtil::canDeleteTable(outputName, true))
       TableUtil::deleteTable(outputName);
+    if (TableUtil::canDeleteTable(cleanBeamName, true))
+      TableUtil::deleteTable(cleanBeamName);
 
     PagedImage<Float> superresolvedImage(
         imagestore->model()->shape(), imagestore->model()->coordinates(),
@@ -284,20 +352,47 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         LatticeExpr<Float>(*(imagestore->model())));
     StokesImageUtil::Convolve(superresolvedImage, superresolvedBeam);
     superresolvedImage.copyData(LatticeExpr<Float>(
-        superresolvedImage + *(imagestore->residual())));
+        modelBrightnessScale * superresolvedImage
+        + *(imagestore->residual())));
 
-    ImageInfo imageInfo = nominalImage->imageInfo();
-    imageInfo.removeRestoringBeam();
-    imageInfo.setRestoringBeam(superresolvedBeam);
-    superresolvedImage.setImageInfo(imageInfo);
+    // Pixel values in both terms now use Jy per nominal clean beam.  Retain
+    // that beam in the image metadata even though the model term was
+    // convolved with the smaller superresolution beam.
+    superresolvedImage.setImageInfo(nominalImage->imageInfo());
     superresolvedImage.flush();
 
+    // Preserve the actual peak-normalized convolution kernel as a separate
+    // CASA image so that the superresolution scale is explicit and available
+    // to downstream tools without overloading the restored-image beam unit.
+    PagedImage<Float> cleanBeamImage(
+        imagestore->model()->shape(), imagestore->model()->coordinates(),
+        cleanBeamName);
+    cleanBeamImage.setUnits(Unit(""));
+    cleanBeamImage.setMiscInfo(nominalImage->miscInfo());
+    Vector<Float> cleanBeamParameters(3);
+    cleanBeamParameters(0) =
+        superresolvedBeam.getMajor().getValue("arcsec") * C::arcsec;
+    cleanBeamParameters(1) =
+        superresolvedBeam.getMinor().getValue("arcsec") * C::arcsec;
+    cleanBeamParameters(2) =
+        (superresolvedBeam.getPA().getValue("deg") + 90.0) * C::degree;
+    StokesImageUtil::MakeGaussianPSF(
+        cleanBeamImage, cleanBeamParameters, false);
+    ImageInfo cleanBeamInfo = nominalImage->imageInfo();
+    cleanBeamInfo.removeRestoringBeam();
+    cleanBeamInfo.setRestoringBeam(superresolvedBeam);
+    cleanBeamImage.setImageInfo(cleanBeamInfo);
+    cleanBeamImage.flush();
+
     os << LogIO::NORMAL << "Wrote superresolved image " << outputName
-       << " with beam "
+       << " in Jy per nominal clean beam after convolving its model term "
+       << "with the superresolution beam "
        << superresolvedBeam.getMajor(Unit("arcsec")) << " x "
        << superresolvedBeam.getMinor(Unit("arcsec")) << " arcsec at "
        << superresolvedBeam.getPA(Unit("deg")) << " deg (factor "
-       << itsSuperresolutionBeamFactor << ") while retaining the nominal "
+       << itsSuperresolutionBeamFactor << ", model brightness scale "
+       << modelBrightnessScale << "); wrote the peak-normalized kernel to "
+       << cleanBeamName << " and retained the nominal "
        << imagestore->getName() << ".image" << LogIO::POST;
   }
 
