@@ -146,9 +146,8 @@ String BriggsCubeWeightor::initImgWeightCol(
       msInUse.insert(vb->msId());
       Int vbObsId = -1;
       if (vb->observationId().nelements() > 0) {
-        vbObsId = vb->observationId()(0);
+        msObsMap_p[vb->msId()].insert(vb->observationId()(0));
       }
-      msObsMap_p[vb->msId()].insert(vbObsId);
       if (multiField_p) {
 
         pair<Int, Int> ms_field = make_pair(vb->msId(), vb->fieldId()[0]);
@@ -214,9 +213,10 @@ String BriggsCubeWeightor::initImgWeightCol(
       inOneGo = False;
     }
   }
+
+  cerr<< "multiObsInMS=" << multiObsInMS << " inOneGo=" << inOneGo << " allSwingPad=" << allSwingPad << endl;
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
-  //if (multiObsInMS) inOneGo=False;
 
   /////////////////////////////
   
@@ -235,7 +235,7 @@ String BriggsCubeWeightor::initImgWeightCol(
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-          // cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
+          cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
@@ -243,6 +243,7 @@ String BriggsCubeWeightor::initImgWeightCol(
       }
       else {
         uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs, templateimage.shape()[3],ephemtab);
+        cerr<< "msid " << *msiter << "obsid -1 swingpad " << swingpad << endl;
         if (maxswingpad < swingpad) {
           maxswingpad = swingpad;
         }
@@ -253,10 +254,12 @@ String BriggsCubeWeightor::initImgWeightCol(
       if (obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin();
              obsIdIter != obsiter->second.end(); ++obsIdIter) {
+          cerr << "fillImgWeightCol for msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
           fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
                            maxswingpad, templateimage.shape(), cs);
         }
       } else {
+        cerr << "single obsid -1 for msid " << *msiter << endl;
         fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
                          templateimage.shape(), cs);
       }
@@ -483,8 +486,11 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
       // process for required msid and obsid
       if (((msid < 0) || (msid == vb->msId())) &&
           ((obsid < 0) || (vbObsId == obsid))) {
+        cerr << "msid=" << msid << " obsid=" << obsid << "vbObsId=" << vbObsId << endl;
         if (msID != vb->msId() || (fieldID != vb->fieldId()(0)) ||
             (obsID != vbObsId)) {
+          cerr << "Do swingpad calculation for msid=" << vb->msId() 
+               << " fieldid=" << vb->fieldId()(0) << " obsid=" << vbObsId << endl;
           if((spwID != vb->spectralWindows()(0)) || (!sameframe) )  // if already not sameframe no need to test further
             sameframe = sameframe && compareframe(freqframe, *vb);
           msID = vb->msId();
