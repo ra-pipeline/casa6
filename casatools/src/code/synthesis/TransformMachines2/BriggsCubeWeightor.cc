@@ -185,7 +185,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   Bool inOneGo = True;
   uInt allSwingPad = 4;
   // if multifield each field weight density are independent so no other field
-  // or ms  fields would contribute
+  // or ms fields would contribute
   if (!multiField_p) {
     allSwingPad =
         estimateSwingChanPad(vi, -1, -1, cs, templateimage.shape()[3], ephemtab);
@@ -200,21 +200,56 @@ String BriggsCubeWeightor::initImgWeightCol(
     }
   }
 
+  // When there are multiple MSes/observations, decide whether to split
+  // processing per-MS based on per-MS swing padding (not the global pad
+  // computed across all MSes). This avoids forcing a split because the
+  // combined dataset has a large pad even if individual MSes do not.
   if ((msInUse.size() > 1) || multiObsInMS) {
-    // also treat MS that contain multiple observation IDs like multiple MSes
-    // to avoid processing everything "in one go" when channel-swing padding
-    // can become large for different epochs concatenated in a single MS.
     SpectralCoordinate spCoord =
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
-    if (((allSwingPad > 4) &&
-         (allSwingPad > uInt(templateimage.shape()[3] / 10))) ||
-        ephemtab.size() > 0 || freqframe == MFrequency::REST ) {
+
+    // If ephemeris table present or REST frame, prefer splitting.
+    if (ephemtab.size() > 0 || freqframe == MFrequency::REST) {
       inOneGo = False;
+    } else {
+      // compute per-MS swingpad and decide to split only if any MS needs
+      // a large pad compared to image channels.
+      uInt perMsMax = 0;
+      bool anyLarge = false;
+      for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
+        uInt maxswingpad = 0;
+        auto obsiter = msObsMap_p.find(*msiter);
+        if (obsiter != msObsMap_p.end()) {
+          for (auto obsIdIter = obsiter->second.begin();
+               obsIdIter != obsiter->second.end(); ++obsIdIter) {
+            uInt swingpad = estimateSwingChanPad(
+                vi, *msiter, *obsIdIter, cs, templateimage.shape()[3],
+                ephemtab);
+            if (maxswingpad < swingpad) maxswingpad = swingpad;
+          }
+        } else {
+          maxswingpad = estimateSwingChanPad(
+              vi, *msiter, -1, cs, templateimage.shape()[3], ephemtab);
+        }
+        perMsMax = max(perMsMax, maxswingpad);
+        if ((maxswingpad > 4) && (maxswingpad > uInt(templateimage.shape()[3] / 10))) {
+          anyLarge = true;
+          break;
+        }
+      }
+      if (anyLarge) {
+        inOneGo = False;
+      } else {
+        // keep global pad when not splitting
+        inOneGo = True;
+        allSwingPad = allSwingPad; // keep previously computed global pad
+      }
     }
   }
 
-  cerr<< "multiObsInMS=" << multiObsInMS << " inOneGo=" << inOneGo << " allSwingPad=" << allSwingPad << endl;
+  cerr << "multiObsInMS=" << multiObsInMS << " inOneGo=" << inOneGo
+       << " allSwingPad=" << allSwingPad << endl;
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
 
