@@ -7749,5 +7749,5 @@ class test_gclean(testref_base):
           # as long as we've gotten this far, then the test has passed
           pass
 
-#if __name__ == '__main__':
-#     unittest.main()
+if __name__ == '__main__':
+     unittest.main()
