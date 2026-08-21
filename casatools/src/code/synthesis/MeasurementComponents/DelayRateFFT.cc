@@ -1254,10 +1254,11 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     Int nElem0 = 1 + *(allActiveAntennas_.rbegin()) ;
     for (auto pair : activeAnts) {
       if ((pair.second/float(nElem0)) < 2.5) {
-	// cerr << "Antenna " << pair.first << " don't got the juice: " << pair.second/float(nElem0) << endl;
+         logSink_ << "Antenna " << pair.first << " has  "
+                  << pair.second/float(nElem0)
+                  << " visibilities per baseline and will be omitted from this solution interval."
+                  << LogIO::POST;
 	allActiveAntennas_.erase(pair.first);
-      } else { 
-	// cerr << "Antenna " << pair.first << " do got the juice: " << pair.second/float(nElem0) << endl;
       }
     }
 

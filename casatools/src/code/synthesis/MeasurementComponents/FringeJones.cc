@@ -1694,7 +1694,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         for (auto it=aggregateTime.begin(); it!=aggregateTime.end(); ++it)
             std::cerr << it->first << " => " << it->second - t0 << std::endl;
     }
-
+ 
     // We arrange that we can use either the DelayRateFFT based on concatenation
     // or the new one that combines spectral windows after the FFT
     if (DEVDEBUG) {
