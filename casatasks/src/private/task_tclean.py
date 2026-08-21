@@ -111,7 +111,7 @@ def tclean(
     largestscale,  # =-1
     relaxconstraintradius,  # =0.5
     relaxmaxcomponents,  # =100
-    relaxmaxiter,  # =12
+    relaxmaxiter,  # =10000
     relaxpositive,  # =True
     relaxblockiter,  # =5
     relaxwalksteps,  # =0
@@ -121,6 +121,7 @@ def tclean(
     relaxseed,  # =14844
     relaxobjective,  # ='l2'
     relaxsuperresolve,  # =True
+    relaxsuperresolvefactor,  # =0.5
     relaxfixedflux,  # =False
     relaxamplitudereg,  # =0.1
     relaxpositionreg,  # =0.1

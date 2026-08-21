@@ -4463,6 +4463,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += readVal(inrec, String("relaxobjective"), relaxObjective);
         if (inrec.isDefined("relaxsuperresolve"))
           err += readVal(inrec, String("relaxsuperresolve"), relaxSuperresolve);
+        if (inrec.isDefined("relaxsuperresolvefactor"))
+          err += readVal(inrec, String("relaxsuperresolvefactor"), relaxSuperresolveFactor);
         if (inrec.isDefined("relaxfixedflux"))
           err += readVal(inrec, String("relaxfixedflux"), relaxFixedFlux);
         if (inrec.isDefined("relaxamplitudereg"))
@@ -4748,6 +4750,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += "relaxconstraintradius must be nonnegative\n";
         if (relaxObjective != "l2" && relaxObjective != "peak")
           err += "relaxobjective must be 'l2' or 'peak'\n";
+        if (relaxSuperresolveFactor <= 0.0f
+            || relaxSuperresolveFactor > 1.0f)
+          err += "relaxsuperresolvefactor must be in (0, 1]\n";
         if (relaxAmplitudeReg < 0.0f)
           err += "relaxamplitudereg must be nonnegative\n";
         if (relaxPositionReg < 0.0f)
@@ -4812,7 +4817,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     largestscale = -1;
     relaxConstraintRadius = 0.5f;
     relaxMaxComponents = 100;
-    relaxMaxIter = 12;
+    relaxMaxIter = 10000;
     relaxPositive = true;
     relaxBlockIter = 5;
     relaxWalkSteps = 0;
@@ -4822,6 +4827,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     relaxSeed = 14844;
     relaxObjective = "l2";
     relaxSuperresolve = true;
+    relaxSuperresolveFactor = 0.5f;
     relaxFixedFlux = false;
     relaxAmplitudeReg = 0.1f;
     relaxPositionReg = 0.1f;
@@ -4862,6 +4868,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("relaxseed", relaxSeed);
     decpar.define("relaxobjective", relaxObjective);
     decpar.define("relaxsuperresolve", relaxSuperresolve);
+    decpar.define("relaxsuperresolvefactor", relaxSuperresolveFactor);
     decpar.define("relaxfixedflux", relaxFixedFlux);
     decpar.define("relaxamplitudereg", relaxAmplitudeReg);
     decpar.define("relaxpositionreg", relaxPositionReg);

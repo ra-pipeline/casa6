@@ -20,7 +20,7 @@ namespace casa {
 ComponentRelaxationMatrixCleaner::ComponentRelaxationMatrixCleaner()
   : itsConstraintRadiusBeams(0.5f),
     itsMaxActiveComponents(100),
-    itsMaxOptimizerIterations(12),
+    itsMaxOptimizerIterations(10000),
     itsPositiveFlux(true),
     itsOptimizerBlockIterations(5),
     itsRandomWalkSteps(0),
@@ -567,6 +567,7 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
     }
     walkRadius *= itsRandomWalkCooling;
   }
+
   itsLastFinalObjective = evaluate(result, context);
   if (!std::isfinite(itsLastFinalObjective) ||
       !(itsLastFinalObjective < itsLastInitialObjective)) {
@@ -678,6 +679,19 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
   model += relaxed;
   residualMatrix() = candidateResidual;
   itsLastAccepted = true;
+  Double movementSquared = 0.0;
+  Double maximumMovement = 0.0;
+  Int movedComponents = 0;
+  for (size_t component = 0; component < components.size(); ++component) {
+    const alglib::ae_int_t j = alglib::ae_int_t(3 * component);
+    const Double dx = result[j + 1] - initial[j + 1];
+    const Double dy = result[j + 2] - initial[j + 2];
+    const Double movement = std::sqrt(dx * dx + dy * dy);
+    movementSquared += movement * movement;
+    maximumMovement = std::max(maximumMovement, movement);
+    if (movement > 1.0e-6)
+      ++movedComponents;
+  }
   os << LogIO::NORMAL << "Accepted terminal relaxation of "
      << components.size() << " Högbom components: "
      << itsLastInitialObjective << " -> " << itsLastFinalObjective
@@ -686,6 +700,10 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
      << ", data improvement " << acceptedDataImprovement
      << ", peak ratio " << acceptedPeakRatio
      << ", roughness ratio " << acceptedRoughnessRatio
+     << ", moved components " << movedComponents
+     << ", RMS movement " << std::sqrt(movementSquared
+          / std::max<size_t>(size_t(1), components.size())) << " pixels"
+     << ", maximum movement " << maximumMovement << " pixels"
      << " in " << itsLastOptimizerIterations << " optimizer iterations and "
      << itsLastOptimizerEvaluations << " objective/gradient evaluations"
      << LogIO::POST;

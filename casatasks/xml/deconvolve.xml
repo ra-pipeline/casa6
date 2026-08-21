@@ -328,9 +328,9 @@
       <value type="int">100</value>
     </param>
     <param type="int" name="relaxmaxiter" subparam="true">
-      <shortdescription>Total component-relaxation optimizer iterations</shortdescription>
-      <description>Total MINBLEIC iteration budget across all local optimization blocks.</description>
-      <value type="int">12</value>
+      <shortdescription>Safety limit for component-relaxation optimizer iterations</shortdescription>
+      <description>Maximum MINBLEIC iterations. The optimizer normally stops earlier using its gradient, objective-change, or parameter-step convergence tests.</description>
+      <value type="int">10000</value>
     </param>
     <param type="bool" name="relaxpositive" subparam="true">
       <shortdescription>Constrain relaxed component fluxes to be nonnegative</shortdescription>
@@ -377,9 +377,14 @@
       <value type="string">l2</value>
     </param>
     <param type="bool" name="relaxsuperresolve" subparam="true">
-      <shortdescription>Write nominal and heuristic superresolved images</shortdescription>
-      <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image in Jy per nominal clean beam. Its model term is convolved with a smaller beam, converted to the nominal-beam brightness normalization, and then combined with the unchanged residual. The image metadata retains the nominal clean beam, while the peak-normalized smaller convolution kernel and its beam metadata are written to imagename.superresolved.clean_beam. The smaller beam is the nominal beam multiplied by sqrt of the cumulative accepted relaxation RMS ratio, clamped to a factor from 0.5 through 1.0.</description>
+      <shortdescription>Write nominal and explicitly superresolved images</shortdescription>
+      <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image in Jy per nominal clean beam. Its model term is convolved with the smaller beam selected by relaxsuperresolvefactor, converted to the nominal-beam brightness normalization, and then combined with the unchanged residual. The image metadata retains the nominal clean beam, while the peak-normalized smaller convolution kernel and its beam metadata are written to imagename.superresolved.clean_beam.</description>
       <value type="bool">True</value>
+    </param>
+    <param type="double" name="relaxsuperresolvefactor" subparam="true">
+      <shortdescription>Superresolved restoring-beam factor</shortdescription>
+      <description>Factor multiplying both axes of the nominal clean beam for the component-relaxation superresolved product. It must be greater than zero and no larger than 1.0. For example, 0.5 uses a restoring beam with half the nominal major and minor axes. No automatic beam-size heuristic is applied.</description>
+      <value type="double">0.5</value>
     </param>
     <param type="bool" name="relaxfixedflux" subparam="true">
       <shortdescription>Keep component amplitudes fixed during relaxation</shortdescription>
@@ -890,7 +895,7 @@
           <default param="largestscale"><value>-1</value></default>
           <default param="relaxconstraintradius"><value>0.5</value></default>
           <default param="relaxmaxcomponents"><value>100</value></default>
-          <default param="relaxmaxiter"><value>12</value></default>
+          <default param="relaxmaxiter"><value>10000</value></default>
           <default param="relaxpositive"><value>True</value></default>
           <default param="relaxblockiter"><value>5</value></default>
           <default param="relaxwalksteps"><value>0</value></default>
@@ -900,6 +905,7 @@
           <default param="relaxseed"><value>14844</value></default>
           <default param="relaxobjective"><value>l2</value></default>
           <default param="relaxsuperresolve"><value>True</value></default>
+          <default param="relaxsuperresolvefactor"><value>0.5</value></default>
           <default param="relaxfixedflux"><value>False</value></default>
           <default param="relaxamplitudereg"><value>0.1</value></default>
           <default param="relaxpositionreg"><value>0.1</value></default>

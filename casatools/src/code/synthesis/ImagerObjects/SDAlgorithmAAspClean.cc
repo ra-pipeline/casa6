@@ -84,7 +84,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Bool relaxPositive, Int relaxBlockIter, Int relaxWalkSteps,
       Float relaxWalkRadius, Float relaxWalkCooling,
       Float relaxMovedFraction, Int relaxSeed, const String& relaxObjective,
-      Bool relaxSuperresolve, Bool relaxFixedFlux,
+      Bool relaxSuperresolve, Float relaxSuperresolveFactor,
+      Bool relaxFixedFlux,
       Float relaxAmplitudeReg, Float relaxPositionReg,
       Float relaxMinImprovement, Float relaxMaxPeakRatio,
       Float relaxMaxRoughnessRatio, Int relaxBacktrackSteps,
@@ -104,7 +105,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsComponentRelaxation(componentRelaxation),
     itsRelaxSuperresolve(relaxSuperresolve),
     itsCumulativeRelaxationRmsRatio(1.0),
-    itsSuperresolutionBeamFactor(1.0),
+    itsSuperresolutionBeamFactor(relaxSuperresolveFactor),
     itsRelaxationTraceCycle(0),
     itsHasPendingRelaxationTrace(false),
     itsPendingPostMinorResidualNorm(0.0)
@@ -248,18 +249,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             relaxationCleaner->lastFinalResidualNorm()
             / relaxationCleaner->lastInitialResidualNorm());
         itsCumulativeRelaxationRmsRatio *= rmsRatio;
-        const Double unconstrainedFactor =
-            std::sqrt(itsCumulativeRelaxationRmsRatio);
-        itsSuperresolutionBeamFactor = std::max(
-            0.5, std::min(1.0, unconstrainedFactor));
         os << LogIO::NORMAL << "Accepted relaxation RMS ratio " << rmsRatio
            << "; cumulative RMS ratio "
            << itsCumulativeRelaxationRmsRatio
-           << "; unconstrained restoring-beam factor "
-           << unconstrainedFactor << "; superresolved factor "
+           << "; explicit superresolved restoring-beam factor "
            << itsSuperresolutionBeamFactor
-           << (itsSuperresolutionBeamFactor != unconstrainedFactor
-                   ? " (clamped)" : "")
            << LogIO::POST;
       }
     }
@@ -390,7 +384,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        << superresolvedBeam.getMajor(Unit("arcsec")) << " x "
        << superresolvedBeam.getMinor(Unit("arcsec")) << " arcsec at "
        << superresolvedBeam.getPA(Unit("deg")) << " deg (factor "
-       << itsSuperresolutionBeamFactor << ", model brightness scale "
+       << itsSuperresolutionBeamFactor << ", explicit"
+       << ", model brightness scale "
        << modelBrightnessScale << "); wrote the peak-normalized kernel to "
        << cleanBeamName << " and retained the nominal "
        << imagestore->getName() << ".image" << LogIO::POST;

@@ -483,6 +483,7 @@ public:
   casacore::Int relaxSeed;
   casacore::String relaxObjective;
   casacore::Bool relaxSuperresolve;
+  casacore::Float relaxSuperresolveFactor;
   casacore::Bool relaxFixedFlux;
   casacore::Float relaxAmplitudeReg;
   casacore::Float relaxPositionReg;
