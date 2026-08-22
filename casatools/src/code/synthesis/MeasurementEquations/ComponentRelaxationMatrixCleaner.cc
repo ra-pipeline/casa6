@@ -7,11 +7,8 @@
 #include <casacore/scimath/Mathematics/FFTServer.h>
 
 #include <algorithm>
-#include <cstdint>
 #include <cmath>
 #include <limits>
-#include <numeric>
-#include <random>
 
 using namespace casacore;
 
@@ -20,36 +17,12 @@ namespace casa {
 ComponentRelaxationMatrixCleaner::ComponentRelaxationMatrixCleaner()
   : itsConstraintRadiusBeams(0.5f),
     itsMaxActiveComponents(100),
-    itsMaxOptimizerIterations(10000),
-    itsPositiveFlux(true),
-    itsOptimizerBlockIterations(5),
-    itsRandomWalkSteps(0),
-    itsRandomWalkRadiusPixels(-1.0f),
-    itsRandomWalkCooling(0.7f),
-    itsMovedComponentFraction(0.25f),
-    itsRandomSeed(14844),
-    itsPeakObjective(false),
-    itsFixedFlux(false),
-    itsAmplitudeRegularization(0.1f),
-    itsPositionRegularization(0.1f),
     itsMinimumImprovement(0.001f),
-    itsMaximumPeakRatio(0.0f),
-    itsMaximumRoughnessRatio(0.0f),
-    itsBacktrackSteps(4),
-    itsBacktrackFactor(0.5f),
     itsAdaptiveRelaxationStart(false),
     itsRelaxationActivated(true),
     itsRapidProgressRmsRatio(0.25f),
     itsStalledProgressRmsRatio(0.78f),
-    itsRmsNormalizationIterations(100),
-    itsLastAccepted(false),
-    itsLastInitialObjective(0.0),
-    itsLastFinalObjective(0.0),
-    itsLastInitialResidualNorm(0.0),
-    itsLastFinalResidualNorm(0.0),
-    itsLastOptimizerIterations(0),
-    itsLastOptimizerEvaluations(0),
-    itsLastAcceptedStepFraction(0.0)
+    itsRmsNormalizationIterations(100)
 {}
 
 std::vector<Float> ComponentRelaxationMatrixCleaner::getActiveSetAspen()
@@ -99,14 +72,6 @@ Int ComponentRelaxationMatrixCleaner::aspclean(
        << " stalled_progress_ratio=" << itsStalledProgressRmsRatio
        << " activated=" << itsRelaxationActivated << LogIO::POST;
     if (!itsRelaxationActivated) {
-      itsLastAccepted = false;
-      itsLastInitialObjective = postHogbomResidualNorm;
-      itsLastFinalObjective = postHogbomResidualNorm;
-      itsLastInitialResidualNorm = postHogbomResidualNorm;
-      itsLastFinalResidualNorm = postHogbomResidualNorm;
-      itsLastOptimizerIterations = 0;
-      itsLastOptimizerEvaluations = 0;
-      itsLastAcceptedStepFraction = 0.0;
       return result;
     }
   }
@@ -117,36 +82,11 @@ Int ComponentRelaxationMatrixCleaner::aspclean(
 
 void ComponentRelaxationMatrixCleaner::setRelaxationControl(
     Float constraintRadiusBeams, Int maxActiveComponents,
-    Int maxOptimizerIterations, Bool positiveFlux,
-    Int optimizerBlockIterations, Int randomWalkSteps,
-    Float randomWalkRadiusPixels, Float randomWalkCooling,
-    Float movedComponentFraction, Int randomSeed, const String& objective,
-    Bool fixedFlux, Float amplitudeRegularization,
-    Float positionRegularization, Float minimumImprovement,
-    Float maximumPeakRatio, Float maximumRoughnessRatio,
-    Int backtrackSteps, Float backtrackFactor)
+    Float minimumImprovement)
 {
   itsConstraintRadiusBeams = std::max(0.0f, constraintRadiusBeams);
   itsMaxActiveComponents = std::max(1, maxActiveComponents);
-  itsMaxOptimizerIterations = std::max(1, maxOptimizerIterations);
-  itsPositiveFlux = positiveFlux;
-  itsOptimizerBlockIterations = std::max(1, optimizerBlockIterations);
-  itsRandomWalkSteps = std::max(0, randomWalkSteps);
-  itsRandomWalkRadiusPixels = randomWalkRadiusPixels;
-  itsRandomWalkCooling = std::min(1.0f, std::max(0.0f, randomWalkCooling));
-  itsMovedComponentFraction = std::min(
-      1.0f, std::max(0.0f, movedComponentFraction));
-  itsRandomSeed = randomSeed;
-  itsPeakObjective = objective == "peak";
-  itsFixedFlux = fixedFlux;
-  itsAmplitudeRegularization = std::max(0.0f, amplitudeRegularization);
-  itsPositionRegularization = std::max(0.0f, positionRegularization);
   itsMinimumImprovement = std::max(0.0f, minimumImprovement);
-  itsMaximumPeakRatio = std::max(0.0f, maximumPeakRatio);
-  itsMaximumRoughnessRatio = std::max(0.0f, maximumRoughnessRatio);
-  itsBacktrackSteps = std::max(0, backtrackSteps);
-  itsBacktrackFactor = backtrackFactor > 0.0f && backtrackFactor < 1.0f
-      ? backtrackFactor : 0.5f;
 }
 
 void ComponentRelaxationMatrixCleaner::objectiveGradient(
@@ -195,45 +135,12 @@ void ComponentRelaxationMatrixCleaner::renderComponents(
   }
 }
 
-Double ComponentRelaxationMatrixCleaner::peakAbsolute(
-    const Matrix<Float>& residual)
-{
-  Double peak = 0.0;
-  for (auto it = residual.begin(); it != residual.end(); ++it)
-    peak = std::max(peak, std::abs(Double(*it)));
-  return peak;
-}
-
-Double ComponentRelaxationMatrixCleaner::normalizedRoughness(
-    const Matrix<Float>& residual)
-{
-  Double norm = 0.0;
-  Double gradientEnergy = 0.0;
-  const Int nx = residual.shape()(0);
-  const Int ny = residual.shape()(1);
-  for (Int y = 0; y < ny; ++y) {
-    for (Int x = 0; x < nx; ++x) {
-      const Double value = residual(x, y);
-      norm += value * value;
-      if (x + 1 < nx) {
-        const Double difference = residual(x + 1, y) - value;
-        gradientEnergy += difference * difference;
-      }
-      if (y + 1 < ny) {
-        const Double difference = residual(x, y + 1) - value;
-        gradientEnergy += difference * difference;
-      }
-    }
-  }
-  return norm > 0.0 ? gradientEnergy / norm : 0.0;
-}
-
 double ComponentRelaxationMatrixCleaner::evaluate(
     const alglib::real_1d_array& x, const ObjectiveContext& context,
     alglib::real_1d_array* gradient)
 {
   // A sub-pixel point is represented by four bilinear image-grid taps.  Both
-  // objectives use only shifted samples of a precomputed point response; no
+  // objective uses only shifted samples of precomputed correlations; no
   // image convolution or FFT is performed in an optimizer callback.
   struct Tap {
     Int component;
@@ -277,86 +184,12 @@ double ComponentRelaxationMatrixCleaner::evaluate(
     }
   }
 
-  auto addRegularization = [&](Double value) {
-    if (context.regularizationScale <= 0.0)
-      return value;
-    for (Int component = 0; component < componentCount; ++component) {
-      const Int j = 3 * component;
-      const Double amplitudeDelta =
-          x[j] - context.initialParameters[size_t(j)];
-      const Double xDelta =
-          x[j + 1] - context.initialParameters[size_t(j + 1)];
-      const Double yDelta =
-          x[j + 2] - context.initialParameters[size_t(j + 2)];
-      const Double amplitudeScale = context.regularizationScale
-          * context.amplitudeRegularization / context.amplitudeDenominator;
-      const Double positionScale = context.regularizationScale
-          * context.positionRegularization / context.positionDenominator;
-      value += amplitudeScale * amplitudeDelta * amplitudeDelta
-          + positionScale * (xDelta * xDelta + yDelta * yDelta);
-      if (gradient != nullptr) {
-        (*gradient)[j] += 2.0 * amplitudeScale * amplitudeDelta;
-        (*gradient)[j + 1] += 2.0 * positionScale * xDelta;
-        (*gradient)[j + 2] += 2.0 * positionScale * yDelta;
-      }
-    }
-    return value;
-  };
-
   const Int centerX = context.nx / 2;
   const Int centerY = context.ny / 2;
   auto wrap = [](Int value, Int size) {
     value %= size;
     return value < 0 ? value + size : value;
   };
-
-  if (context.peakObjective) {
-    Double peakResidual = 0.0;
-    Double peakMagnitude = -1.0;
-    Int peakX = 0;
-    Int peakY = 0;
-    for (Int y = 0; y < context.ny; ++y) {
-      for (Int xPixel = 0; xPixel < context.nx; ++xPixel) {
-        Double trialResidual = context.baseResidual(xPixel, y);
-        for (const Tap& tap : taps) {
-          const Int responseX = wrap(
-              xPixel - (tap.x - centerX), context.nx);
-          const Int responseY = wrap(
-              y - (tap.y - centerY), context.ny);
-          trialResidual -= tap.amplitude
-              * context.pointResponse(responseX, responseY);
-        }
-        const Double magnitude = std::abs(trialResidual);
-        if (magnitude > peakMagnitude) {
-          peakMagnitude = magnitude;
-          peakResidual = trialResidual;
-          peakX = xPixel;
-          peakY = y;
-        }
-      }
-    }
-
-    if (gradient != nullptr) {
-      AlwaysAssert(gradient->length() == x.length(), AipsError);
-      for (alglib::ae_int_t j = 0; j < x.length(); ++j)
-        (*gradient)[j] = 0.0;
-      const Double residualSign = peakResidual < 0.0 ? -1.0 : 1.0;
-      for (const Tap& tap : taps) {
-        const Int responseX = wrap(
-            peakX - (tap.x - centerX), context.nx);
-        const Int responseY = wrap(
-            peakY - (tap.y - centerY), context.ny);
-        const Double amplitudeGradient = -residualSign
-            * context.pointResponse(responseX, responseY);
-        const Int j = 3 * tap.component;
-        const Double flux = x[j];
-        (*gradient)[j] += tap.weight * amplitudeGradient;
-        (*gradient)[j + 1] += flux * tap.dWeightDx * amplitudeGradient;
-        (*gradient)[j + 2] += flux * tap.dWeightDy * amplitudeGradient;
-      }
-    }
-    return addRegularization(peakMagnitude);
-  }
 
   Double value = context.baseResidualNorm;
   std::vector<Double> amplitudeGradient(taps.size(), 0.0);
@@ -392,7 +225,7 @@ double ComponentRelaxationMatrixCleaner::evaluate(
           * amplitudeGradient[tap];
     }
   }
-  return addRegularization(value);
+  return value;
 }
 
 bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
@@ -400,21 +233,16 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
 {
   LogIO os(LogOrigin("ComponentRelaxationMatrixCleaner",
                      "relaxMinorCycleComponents", WHERE));
-  itsLastAccepted = false;
-  itsLastAcceptedStepFraction = 0.0;
-  itsLastOptimizerIterations = 0;
-  itsLastOptimizerEvaluations = 0;
-  itsLastInitialResidualNorm = 0.0;
+  Double initialResidualNorm = 0.0;
   for (auto it = residualMatrix().begin(); it != residualMatrix().end(); ++it)
-    itsLastInitialResidualNorm += Double(*it) * Double(*it);
-  itsLastFinalResidualNorm = itsLastInitialResidualNorm;
+    initialResidualNorm += Double(*it) * Double(*it);
 
   Matrix<Float> added = model - modelAtStart;
   std::vector<Component> components;
   for (Int y = 0; y < added.shape()(1); ++y) {
     for (Int x = 0; x < added.shape()(0); ++x) {
       const Float flux = added(x, y);
-      if (flux != 0.0f && (!itsPositiveFlux || flux > 0.0f))
+      if (flux > 0.0f)
         components.push_back({flux, Double(x), Double(y)});
     }
   }
@@ -444,11 +272,8 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
     initial[j] = components[i].flux;
     initial[j + 1] = components[i].x;
     initial[j + 2] = components[i].y;
-    lower[j] = itsFixedFlux
-        ? initial[j]
-        : (itsPositiveFlux ? 0.0 : -std::numeric_limits<double>::max());
-    upper[j] = itsFixedFlux
-        ? initial[j] : std::numeric_limits<double>::max();
+    lower[j] = 0.0;
+    upper[j] = std::numeric_limits<double>::max();
     lower[j + 1] = std::max(0.0, components[i].x - trust);
     upper[j + 1] = std::min(Double(nx - 1), components[i].x + trust);
     lower[j + 2] = std::max(0.0, components[i].y - trust);
@@ -467,218 +292,63 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
   for (auto it = baseResidual.begin(); it != baseResidual.end(); ++it)
     baseResidualNorm += Double(*it) * Double(*it);
   ObjectiveContext context{correlate(baseResidual, pointResponse),
-      correlate(pointResponse, pointResponse), baseResidual, pointResponse,
-      baseResidualNorm, nx, ny, itsPeakObjective, {}, 1.0, 1.0, 0.0,
-      itsAmplitudeRegularization, itsPositionRegularization};
-  context.initialParameters.resize(size_t(n));
-  Double initialAmplitudeEnergy = 0.0;
-  for (alglib::ae_int_t j = 0; j < n; ++j)
-    context.initialParameters[size_t(j)] = initial[j];
-  for (size_t component = 0; component < components.size(); ++component) {
-    const Double flux = initial[alglib::ae_int_t(3 * component)];
-    initialAmplitudeEnergy += flux * flux;
-  }
-  context.amplitudeDenominator = std::max(
-      initialAmplitudeEnergy, std::numeric_limits<Double>::epsilon());
-  context.positionDenominator = std::max(
-      Double(components.size()) * trust * trust,
-      std::numeric_limits<Double>::epsilon());
-  itsLastInitialObjective = evaluate(initial, context);
-  context.regularizationScale = std::max(
-      std::abs(itsLastInitialObjective),
-      std::numeric_limits<Double>::epsilon());
-  itsLastInitialObjective = evaluate(initial, context);
+      correlate(pointResponse, pointResponse), baseResidualNorm, nx, ny};
+  const Double initialObjective = evaluate(initial, context);
 
-  // Alternate short runs of ALGLIB's constrained gradient optimizer with
-  // reproducible, bounded position walks.  A walk is allowed to increase the
-  // objective temporarily so it can leave the current basin, while `result`
-  // always retains the best state seen anywhere in the search.
-  const Double initialWalkRadius = itsRandomWalkRadiusPixels >= 0.0f
-      ? itsRandomWalkRadiusPixels
-      : std::min<Double>(1.0, std::max<Double>(0.05, 0.1 * getterPsfWidth()));
-
-  std::uint32_t randomSeed = std::uint32_t(itsRandomSeed);
-  for (const Component& component : components) {
-    randomSeed = randomSeed * 1664525u
-        + std::uint32_t(Int(component.x)) * 1013904223u
-        + std::uint32_t(Int(component.y));
-  }
-  std::mt19937 randomGenerator(randomSeed);
-  std::uniform_real_distribution<Double> unitInterval(0.0, 1.0);
-  std::vector<size_t> componentOrder(components.size());
-  std::iota(componentOrder.begin(), componentOrder.end(), size_t(0));
-  const size_t movedComponentCount = size_t(std::ceil(
-      itsMovedComponentFraction * components.size()));
-
-  alglib::real_1d_array current = initial;
-  alglib::real_1d_array result = initial;
-  Double bestObjective = itsLastInitialObjective;
-  Double walkRadius = initialWalkRadius;
-  Int remainingIterations = itsMaxOptimizerIterations;
-  while (remainingIterations > 0) {
-    // With walks disabled, use one uninterrupted MINBLEIC solve.  Besides
-    // avoiding all walk work, this preserves the optimizer's history instead
-    // of recreating its state after every nominal block.
-    const Int blockIterations = itsRandomWalkSteps == 0
-        ? remainingIterations
-        : std::min(itsOptimizerBlockIterations, remainingIterations);
-    alglib::minbleicstate state;
-    alglib::minbleicreport report;
-    alglib::minbleiccreate(current, state);
-    alglib::minbleicsetbc(state, lower, upper);
-    alglib::minbleicsetcond(
-        state, 1.0e-6, 1.0e-8, 1.0e-5, blockIterations);
-    alglib::minbleicoptimize(state, objectiveGradient, nullptr, &context);
-    alglib::real_1d_array locallyRelaxed;
-    alglib::minbleicresults(state, locallyRelaxed, report);
-    itsLastOptimizerIterations += Int(report.iterationscount);
-    itsLastOptimizerEvaluations += Int(report.nfev);
-    current = locallyRelaxed;
-
-    const Double localObjective = evaluate(current, context);
-    if (localObjective < bestObjective) {
-      result = current;
-      bestObjective = localObjective;
-    }
-
-    remainingIterations -= blockIterations;
-    if (remainingIterations <= 0)
-      break;
-
-    if (itsRandomWalkSteps == 0 || movedComponentCount == 0
-        || walkRadius == 0.0)
-      continue;
-    const Double stepRadius = walkRadius
-        / std::sqrt(Double(itsRandomWalkSteps));
-    for (Int walk = 0; walk < itsRandomWalkSteps; ++walk) {
-      std::shuffle(componentOrder.begin(), componentOrder.end(), randomGenerator);
-      for (size_t order = 0; order < movedComponentCount; ++order) {
-        const size_t component = componentOrder[order];
-        const alglib::ae_int_t j = alglib::ae_int_t(3 * component);
-        const Double angle = 2.0 * std::acos(-1.0)
-            * unitInterval(randomGenerator);
-        const Double radius = stepRadius
-            * std::sqrt(unitInterval(randomGenerator));
-        current[j + 1] = std::min(upper[j + 1], std::max(lower[j + 1],
-            current[j + 1] + radius * std::cos(angle)));
-        current[j + 2] = std::min(upper[j + 2], std::max(lower[j + 2],
-            current[j + 2] + radius * std::sin(angle)));
-      }
-    }
-    walkRadius *= itsRandomWalkCooling;
-  }
-
-  itsLastFinalObjective = evaluate(result, context);
-  if (!std::isfinite(itsLastFinalObjective) ||
-      !(itsLastFinalObjective < itsLastInitialObjective)) {
+  // Use a single uninterrupted MINBLEIC solve.  Recreating optimizer state
+  // between short blocks was an experimental escape strategy that degraded
+  // convergence in the final benchmark set.
+  alglib::minbleicstate state;
+  alglib::minbleicreport report;
+  alglib::minbleiccreate(initial, state);
+  alglib::minbleicsetbc(state, lower, upper);
+  alglib::minbleicsetcond(
+      state, 1.0e-6, 1.0e-8, 1.0e-5, 10000);
+  alglib::minbleicoptimize(state, objectiveGradient, nullptr, &context);
+  alglib::real_1d_array result;
+  alglib::minbleicresults(state, result, report);
+  const Int optimizerIterations = Int(report.iterationscount);
+  const Int optimizerEvaluations = Int(report.nfev);
+  const Double finalObjective = evaluate(result, context);
+  if (!std::isfinite(finalObjective) ||
+      !(finalObjective < initialObjective)) {
     os << LogIO::NORMAL3 << "Rejected terminal component relaxation: "
-       << itsLastInitialObjective << " -> " << itsLastFinalObjective
+       << initialObjective << " -> " << finalObjective
        << LogIO::POST;
     return false;
   }
 
-  const Double initialPeak = peakAbsolute(residualMatrix());
-  const Double initialRoughness = normalizedRoughness(residualMatrix());
-  const Double initialDataObjective = itsPeakObjective
-      ? initialPeak : itsLastInitialResidualNorm;
   const Double epsilon = std::numeric_limits<Double>::epsilon();
   Matrix<Float> relaxed(model.shape(), 0.0f);
-  Matrix<Float> candidateResidual(model.shape(), 0.0f);
-  Double acceptedDataImprovement = 0.0;
-  Double acceptedPeakRatio = 0.0;
-  Double acceptedRoughnessRatio = 0.0;
-  Bool accepted = false;
-  Double stepFraction = 1.0;
-  for (Int attempt = 0; attempt <= itsBacktrackSteps; ++attempt) {
-    alglib::real_1d_array trial = initial;
-    for (alglib::ae_int_t j = 0; j < n; ++j)
-      trial[j] = initial[j] + stepFraction * (result[j] - initial[j]);
+  renderComponents(result, relaxed);
+  Matrix<Float> candidateResidual =
+      baseResidual - convolveWithPsf(relaxed);
+  Double finalResidualNorm = 0.0;
+  for (auto it = candidateResidual.begin(); it != candidateResidual.end(); ++it)
+    finalResidualNorm += Double(*it) * Double(*it);
+  const Double dataImprovement =
+      (initialResidualNorm - finalResidualNorm)
+      / std::max(initialResidualNorm, epsilon);
 
-    const Double trialObjective = evaluate(trial, context);
-    Matrix<Float> trialRelaxed(model.shape(), 0.0f);
-    renderComponents(trial, trialRelaxed);
-    Matrix<Float> trialResidual =
-        baseResidual - convolveWithPsf(trialRelaxed);
-    Double trialResidualNorm = 0.0;
-    for (auto it = trialResidual.begin(); it != trialResidual.end(); ++it)
-      trialResidualNorm += Double(*it) * Double(*it);
-    const Double trialPeak = peakAbsolute(trialResidual);
-    const Double trialRoughness = normalizedRoughness(trialResidual);
-    const Double trialDataObjective = itsPeakObjective
-        ? trialPeak : trialResidualNorm;
-    const Double objectiveImprovement =
-        (itsLastInitialObjective - trialObjective)
-        / std::max(std::abs(itsLastInitialObjective), epsilon);
-    const Double dataImprovement =
-        (initialDataObjective - trialDataObjective)
-        / std::max(std::abs(initialDataObjective), epsilon);
-    const Double peakRatio = trialPeak / std::max(initialPeak, epsilon);
-    const Double roughnessRatio =
-        trialRoughness / std::max(initialRoughness, epsilon);
-    const Bool objectiveFailed = !std::isfinite(trialObjective)
-        || !(trialObjective < itsLastInitialObjective);
-    const Bool improvementFailed =
-        !(dataImprovement >= itsMinimumImprovement);
-    const Bool peakFailed = itsMaximumPeakRatio > 0.0f
-        && trialPeak > Double(itsMaximumPeakRatio) * initialPeak;
-    const Bool roughnessFailed = itsMaximumRoughnessRatio > 0.0f
-        && trialRoughness
-            > Double(itsMaximumRoughnessRatio) * initialRoughness;
+  os << LogIO::NORMAL << "RELAX_RMS_TRIAL initial_residual_norm="
+     << initialResidualNorm
+     << " trial_residual_norm=" << finalResidualNorm
+     << " rms_ratio=" << std::sqrt(finalResidualNorm
+          / std::max(initialResidualNorm, epsilon))
+     << " data_improvement=" << dataImprovement
+     << " accepted=" << (dataImprovement >= itsMinimumImprovement)
+     << LogIO::POST;
 
-    os << LogIO::NORMAL << "RELAX_RMS_TRIAL step_fraction=" << stepFraction
-       << " initial_residual_norm=" << itsLastInitialResidualNorm
-       << " trial_residual_norm=" << trialResidualNorm
-       << " rms_ratio=" << std::sqrt(trialResidualNorm
-            / std::max(itsLastInitialResidualNorm, epsilon))
-       << " objective_ratio=" << trialObjective
-            / std::max(std::abs(itsLastInitialObjective), epsilon)
-       << " data_improvement=" << dataImprovement
-       << " objective_failed=" << objectiveFailed
-       << " improvement_failed=" << improvementFailed
-       << " peak_failed=" << peakFailed
-       << " roughness_failed=" << roughnessFailed
-       << " accepted=" << (!objectiveFailed && !improvementFailed
-            && !peakFailed && !roughnessFailed)
-       << LogIO::POST;
-
-    if (!objectiveFailed && !improvementFailed
-        && !peakFailed && !roughnessFailed) {
-      result = trial;
-      relaxed = trialRelaxed;
-      candidateResidual = trialResidual;
-      itsLastFinalObjective = trialObjective;
-      itsLastFinalResidualNorm = trialResidualNorm;
-      itsLastAcceptedStepFraction = stepFraction;
-      acceptedDataImprovement = dataImprovement;
-      acceptedPeakRatio = peakRatio;
-      acceptedRoughnessRatio = roughnessRatio;
-      accepted = true;
-      break;
-    }
-
-    os << LogIO::NORMAL << "Rejected component-relaxation step fraction "
-       << stepFraction << " (backtracking attempt " << attempt + 1
-       << " of " << itsBacktrackSteps + 1 << "): objective improvement "
-       << objectiveImprovement << ", data improvement " << dataImprovement
-       << " (minimum " << itsMinimumImprovement << "), peak ratio "
-       << peakRatio << " (maximum " << itsMaximumPeakRatio
-       << "), roughness ratio " << roughnessRatio << " (maximum "
-       << itsMaximumRoughnessRatio << ")" << LogIO::POST;
-    stepFraction *= Double(itsBacktrackFactor);
-  }
-
-  if (!accepted) {
-    os << LogIO::NORMAL << "Rejected terminal component relaxation after "
-       << itsBacktrackSteps + 1 << " candidate step fractions"
-       << LogIO::POST;
-    itsLastFinalResidualNorm = itsLastInitialResidualNorm;
+  if (!(dataImprovement >= itsMinimumImprovement)) {
+    os << LogIO::NORMAL << "Rejected terminal component relaxation: data "
+       << "improvement " << dataImprovement << " is below minimum "
+       << itsMinimumImprovement << LogIO::POST;
     return false;
   }
 
   model -= selected;
   model += relaxed;
   residualMatrix() = candidateResidual;
-  itsLastAccepted = true;
   Double movementSquared = 0.0;
   Double maximumMovement = 0.0;
   Int movedComponents = 0;
@@ -694,18 +364,14 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
   }
   os << LogIO::NORMAL << "Accepted terminal relaxation of "
      << components.size() << " Högbom components: "
-     << itsLastInitialObjective << " -> " << itsLastFinalObjective
-     << " (" << (itsPeakObjective ? "peak" : "l2") << " objective)"
-     << "; accepted step fraction " << itsLastAcceptedStepFraction
-     << ", data improvement " << acceptedDataImprovement
-     << ", peak ratio " << acceptedPeakRatio
-     << ", roughness ratio " << acceptedRoughnessRatio
+     << initialObjective << " -> " << finalObjective
+     << " (l2 objective); data improvement " << dataImprovement
      << ", moved components " << movedComponents
      << ", RMS movement " << std::sqrt(movementSquared
           / std::max<size_t>(size_t(1), components.size())) << " pixels"
      << ", maximum movement " << maximumMovement << " pixels"
-     << " in " << itsLastOptimizerIterations << " optimizer iterations and "
-     << itsLastOptimizerEvaluations << " objective/gradient evaluations"
+     << " in " << optimizerIterations << " optimizer iterations and "
+     << optimizerEvaluations << " objective/gradient evaluations"
      << LogIO::POST;
   return true;
 }

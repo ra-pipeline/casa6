@@ -1543,55 +1543,6 @@ to use the correct direction in which the antenna is pointing with respect to th
       <description>Maximum number of strongest components added by the latest minor cycle that participate in the joint relaxation.</description>
       <value type="int">100</value>
     </param>
-    <param type="int" name="relaxmaxiter" subparam="true">
-      <shortdescription>Safety limit for component-relaxation optimizer iterations</shortdescription>
-      <description>Maximum MINBLEIC iterations. The optimizer normally stops earlier using its gradient, objective-change, or parameter-step convergence tests.</description>
-      <value type="int">10000</value>
-    </param>
-    <param type="bool" name="relaxpositive" subparam="true">
-      <shortdescription>Constrain relaxed component fluxes to be nonnegative</shortdescription>
-      <description>When true, component-relaxation flux parameters have a zero lower bound.</description>
-      <value type="bool">True</value>
-    </param>
-    <param type="int" name="relaxblockiter" subparam="true">
-      <shortdescription>MINBLEIC iterations between random walks</shortdescription>
-      <description>Maximum analytic-gradient MINBLEIC iterations in each local block.</description>
-      <value type="int">5</value>
-    </param>
-    <param type="int" name="relaxwalksteps" subparam="true">
-      <shortdescription>Random-walk steps between optimizer blocks</shortdescription>
-      <description>Number of bounded component-position walk steps between local MINBLEIC blocks. Zero disables the walks.</description>
-      <value type="int">0</value>
-    </param>
-    <param type="double" name="relaxwalkradius" subparam="true">
-      <shortdescription>Initial random-walk radius in pixels</shortdescription>
-      <description>Initial radius of the bounded position walk. A negative value uses the smaller of one pixel and 0.1 times the fitted PSF width.</description>
-      <value type="double">-1.0</value>
-    </param>
-    <param type="double" name="relaxwalkcooling" subparam="true">
-      <shortdescription>Random-walk radius cooling factor</shortdescription>
-      <description>Factor from zero through one applied to the walk radius after each local optimization block.</description>
-      <value type="double">0.7</value>
-    </param>
-    <param type="double" name="relaxmovedfraction" subparam="true">
-      <shortdescription>Fraction of components moved per walk step</shortdescription>
-      <description>Fraction from zero through one of active components selected for a random position displacement in each walk step.</description>
-      <value type="double">0.25</value>
-    </param>
-    <param type="int" name="relaxseed" subparam="true">
-      <shortdescription>Random seed for reproducible component walks</shortdescription>
-      <description>Base seed used for deterministic component-relaxation random walks.</description>
-      <value type="int">14844</value>
-    </param>
-    <param type="string" name="relaxobjective" subparam="true">
-      <shortdescription>Component-relaxation objective functional</shortdescription>
-      <description>Optimize either the residual squared L2 norm ('l2') or the maximum absolute residual ('peak').</description>
-      <allowed kind="enum">
-        <value>l2</value>
-        <value>peak</value>
-      </allowed>
-      <value type="string">l2</value>
-    </param>
     <param type="bool" name="relaxsuperresolve" subparam="true">
       <shortdescription>Write nominal and explicitly superresolved images</shortdescription>
       <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image in Jy per nominal clean beam. Its model term is convolved with the smaller beam selected by relaxsuperresolvefactor, converted to the nominal-beam brightness normalization, and then combined with the unchanged residual. The image metadata retains the nominal clean beam, while the peak-normalized smaller convolution kernel and its beam metadata are written to imagename.superresolved.clean_beam.</description>
@@ -1602,45 +1553,10 @@ to use the correct direction in which the antenna is pointing with respect to th
       <description>Factor multiplying both axes of the nominal clean beam for the component-relaxation superresolved product. It must be greater than zero and no larger than 1.0. For example, 0.5 uses a restoring beam with half the nominal major and minor axes. No automatic beam-size heuristic is applied.</description>
       <value type="double">0.5</value>
     </param>
-    <param type="bool" name="relaxfixedflux" subparam="true">
-      <shortdescription>Keep component amplitudes fixed during relaxation</shortdescription>
-      <description>When true, preserve every selected component's minor-cycle amplitude exactly and optimize only its sub-pixel position. When false, jointly optimize amplitudes and positions.</description>
-      <value type="bool">False</value>
-    </param>
-    <param type="double" name="relaxamplitudereg" subparam="true">
-      <shortdescription>Normalized component-amplitude regularization weight</shortdescription>
-      <description>Nonnegative dimensionless weight penalizing squared amplitude changes relative to the minor-cycle amplitudes, normalized by their initial squared-flux sum. Zero disables amplitude regularization.</description>
-      <value type="double">0.1</value>
-    </param>
-    <param type="double" name="relaxpositionreg" subparam="true">
-      <shortdescription>Normalized component-displacement regularization weight</shortdescription>
-      <description>Nonnegative dimensionless weight penalizing squared position changes from the minor-cycle pixels, normalized by the active-component count and squared constraint radius. Zero disables position regularization.</description>
-      <value type="double">0.1</value>
-    </param>
     <param type="double" name="relaxminimprovement" subparam="true">
       <shortdescription>Minimum true-residual fractional improvement</shortdescription>
       <description>Minimum fractional improvement required in the selected objective after forming the actual post-convolution residual. Zero accepts any strict improvement.</description>
       <value type="double">0.001</value>
-    </param>
-    <param type="double" name="relaxmaxpeakratio" subparam="true">
-      <shortdescription>Maximum post/pre relaxation residual-peak ratio</shortdescription>
-      <description>Reject a candidate when its actual maximum absolute residual divided by the pre-relaxation value exceeds this ratio. A value of 1.0 forbids peak growth; zero disables this guard.</description>
-      <value type="double">0.0</value>
-    </param>
-    <param type="double" name="relaxmaxroughnessratio" subparam="true">
-      <shortdescription>Maximum post/pre normalized residual-roughness ratio</shortdescription>
-      <description>Reject a candidate when its normalized squared first-difference energy divided by the pre-relaxation value exceeds this ratio. A value of 1.0 forbids roughness growth; zero disables this guard.</description>
-      <value type="double">0.0</value>
-    </param>
-    <param type="int" name="relaxbacktracksteps" subparam="true">
-      <shortdescription>Maximum component-relaxation backtracking retries</shortdescription>
-      <description>After a terminal candidate fails an acceptance guard, try this many geometrically smaller interpolated moves without rerunning the optimizer. Zero preserves all-or-nothing acceptance.</description>
-      <value type="int">4</value>
-    </param>
-    <param type="double" name="relaxbacktrackfactor" subparam="true">
-      <shortdescription>Component-relaxation backtracking reduction factor</shortdescription>
-      <description>Multiply the optimized move fraction by this value after each rejected candidate. It must be strictly between zero and one.</description>
-      <value type="double">0.5</value>
     </param>
     <param type="double" name="relaxrapidprogressratio" subparam="true">
       <shortdescription>RMS ratio for immediate component relaxation</shortdescription>
@@ -3003,25 +2919,9 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="largestscale"><value>-1</value></default>
          <default param="relaxconstraintradius"><value>0.5</value></default>
          <default param="relaxmaxcomponents"><value>100</value></default>
-         <default param="relaxmaxiter"><value>10000</value></default>
-         <default param="relaxpositive"><value>True</value></default>
-         <default param="relaxblockiter"><value>5</value></default>
-         <default param="relaxwalksteps"><value>0</value></default>
-         <default param="relaxwalkradius"><value>-1.0</value></default>
-         <default param="relaxwalkcooling"><value>0.7</value></default>
-         <default param="relaxmovedfraction"><value>0.25</value></default>
-         <default param="relaxseed"><value>14844</value></default>
-         <default param="relaxobjective"><value>l2</value></default>
          <default param="relaxsuperresolve"><value>True</value></default>
          <default param="relaxsuperresolvefactor"><value>0.5</value></default>
-         <default param="relaxfixedflux"><value>False</value></default>
-         <default param="relaxamplitudereg"><value>0.1</value></default>
-         <default param="relaxpositionreg"><value>0.1</value></default>
          <default param="relaxminimprovement"><value>0.001</value></default>
-         <default param="relaxmaxpeakratio"><value>0.0</value></default>
-         <default param="relaxmaxroughnessratio"><value>0.0</value></default>
-         <default param="relaxbacktracksteps"><value>4</value></default>
-         <default param="relaxbacktrackfactor"><value>0.5</value></default>
          <default param="relaxrapidprogressratio"><value>0.25</value></default>
          <default param="relaxstalledprogressratio"><value>0.78</value></default>
          <default param="relaxrmsnormalizationiter"><value>100</value></default>

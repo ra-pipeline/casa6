@@ -38,38 +38,7 @@ public:
 
   void setRelaxationControl(casacore::Float constraintRadiusBeams,
       casacore::Int maxActiveComponents = 100,
-      casacore::Int maxOptimizerIterations = 12,
-      casacore::Bool positiveFlux = true,
-      casacore::Int optimizerBlockIterations = 5,
-      casacore::Int randomWalkSteps = 0,
-      casacore::Float randomWalkRadiusPixels = -1.0f,
-      casacore::Float randomWalkCooling = 0.7f,
-      casacore::Float movedComponentFraction = 0.25f,
-      casacore::Int randomSeed = 14844,
-      const casacore::String& objective = "l2",
-      casacore::Bool fixedFlux = false,
-      casacore::Float amplitudeRegularization = 0.1f,
-      casacore::Float positionRegularization = 0.1f,
-      casacore::Float minimumImprovement = 0.001f,
-      casacore::Float maximumPeakRatio = 0.0f,
-      casacore::Float maximumRoughnessRatio = 0.0f,
-      casacore::Int backtrackSteps = 4,
-      casacore::Float backtrackFactor = 0.5f);
-
-  casacore::Bool lastRelaxationAccepted() const { return itsLastAccepted; }
-  casacore::Double lastInitialObjective() const { return itsLastInitialObjective; }
-  casacore::Double lastFinalObjective() const { return itsLastFinalObjective; }
-  casacore::Double lastInitialResidualNorm() const {
-    return itsLastInitialResidualNorm;
-  }
-  casacore::Double lastFinalResidualNorm() const {
-    return itsLastFinalResidualNorm;
-  }
-  casacore::Int lastOptimizerIterations() const { return itsLastOptimizerIterations; }
-  casacore::Int lastOptimizerEvaluations() const { return itsLastOptimizerEvaluations; }
-  casacore::Double lastAcceptedStepFraction() const {
-    return itsLastAcceptedStepFraction;
-  }
+      casacore::Float minimumImprovement = 0.001f);
 
 protected:
   bool relaxMinorCycleComponents(
@@ -86,18 +55,9 @@ private:
   struct ObjectiveContext {
     casacore::Matrix<casacore::Float> residualPsfCorrelation;
     casacore::Matrix<casacore::Float> psfAutocorrelation;
-    casacore::Matrix<casacore::Float> baseResidual;
-    casacore::Matrix<casacore::Float> pointResponse;
     casacore::Double baseResidualNorm;
     casacore::Int nx;
     casacore::Int ny;
-    casacore::Bool peakObjective;
-    std::vector<casacore::Double> initialParameters;
-    casacore::Double amplitudeDenominator;
-    casacore::Double positionDenominator;
-    casacore::Double regularizationScale;
-    casacore::Double amplitudeRegularization;
-    casacore::Double positionRegularization;
   };
 
   static void objectiveGradient(const alglib::real_1d_array& x,
@@ -109,43 +69,14 @@ private:
       const casacore::Matrix<casacore::Float>& right);
   void renderComponents(const alglib::real_1d_array& x,
       casacore::Matrix<casacore::Float>& image) const;
-  static casacore::Double peakAbsolute(
-      const casacore::Matrix<casacore::Float>& residual);
-  static casacore::Double normalizedRoughness(
-      const casacore::Matrix<casacore::Float>& residual);
-
   casacore::Float itsConstraintRadiusBeams;
   casacore::Int itsMaxActiveComponents;
-  casacore::Int itsMaxOptimizerIterations;
-  casacore::Bool itsPositiveFlux;
-  casacore::Int itsOptimizerBlockIterations;
-  casacore::Int itsRandomWalkSteps;
-  casacore::Float itsRandomWalkRadiusPixels;
-  casacore::Float itsRandomWalkCooling;
-  casacore::Float itsMovedComponentFraction;
-  casacore::Int itsRandomSeed;
-  casacore::Bool itsPeakObjective;
-  casacore::Bool itsFixedFlux;
-  casacore::Float itsAmplitudeRegularization;
-  casacore::Float itsPositionRegularization;
   casacore::Float itsMinimumImprovement;
-  casacore::Float itsMaximumPeakRatio;
-  casacore::Float itsMaximumRoughnessRatio;
-  casacore::Int itsBacktrackSteps;
-  casacore::Float itsBacktrackFactor;
   casacore::Bool itsAdaptiveRelaxationStart;
   casacore::Bool itsRelaxationActivated;
   casacore::Float itsRapidProgressRmsRatio;
   casacore::Float itsStalledProgressRmsRatio;
   casacore::Int itsRmsNormalizationIterations;
-  casacore::Bool itsLastAccepted;
-  casacore::Double itsLastInitialObjective;
-  casacore::Double itsLastFinalObjective;
-  casacore::Double itsLastInitialResidualNorm;
-  casacore::Double itsLastFinalResidualNorm;
-  casacore::Int itsLastOptimizerIterations;
-  casacore::Int itsLastOptimizerEvaluations;
-  casacore::Double itsLastAcceptedStepFraction;
 };
 
 } // namespace casa

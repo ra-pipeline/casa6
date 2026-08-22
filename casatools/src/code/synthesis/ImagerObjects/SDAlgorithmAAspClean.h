@@ -59,25 +59,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         bool componentRelaxation = false,
         casacore::Float relaxConstraintRadius = 0.5f,
         casacore::Int relaxMaxComponents = 100,
-        casacore::Int relaxMaxIter = 10000,
-        casacore::Bool relaxPositive = true,
-        casacore::Int relaxBlockIter = 5,
-        casacore::Int relaxWalkSteps = 0,
-        casacore::Float relaxWalkRadius = -1.0f,
-        casacore::Float relaxWalkCooling = 0.7f,
-        casacore::Float relaxMovedFraction = 0.25f,
-        casacore::Int relaxSeed = 14844,
-        const casacore::String& relaxObjective = "l2",
         casacore::Bool relaxSuperresolve = true,
         casacore::Float relaxSuperresolveFactor = 0.5f,
-        casacore::Bool relaxFixedFlux = false,
-        casacore::Float relaxAmplitudeReg = 0.1f,
-        casacore::Float relaxPositionReg = 0.1f,
         casacore::Float relaxMinImprovement = 0.001f,
-        casacore::Float relaxMaxPeakRatio = 0.0f,
-        casacore::Float relaxMaxRoughnessRatio = 0.0f,
-        casacore::Int relaxBacktrackSteps = 4,
-        casacore::Float relaxBacktrackFactor = 0.5f,
         casacore::Float relaxRapidProgressRatio = 0.25f,
         casacore::Float relaxStalledProgressRatio = 0.78f,
         casacore::Int relaxRmsNormalizationIter = 100);
@@ -124,11 +108,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     bool itsIsSingle;
     casacore::Bool itsComponentRelaxation;
     casacore::Bool itsRelaxSuperresolve;
-    casacore::Double itsCumulativeRelaxationRmsRatio;
     casacore::Double itsSuperresolutionBeamFactor;
-    casacore::Int itsRelaxationTraceCycle;
-    casacore::Bool itsHasPendingRelaxationTrace;
-    casacore::Double itsPendingPostMinorResidualNorm;
 
   };
 

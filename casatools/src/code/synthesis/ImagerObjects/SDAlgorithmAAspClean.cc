@@ -53,9 +53,6 @@
 
 #include<synthesis/ImagerObjects/SIMinorCycleController.h>
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
 #include <sstream>
 
 #include <casacore/casa/Logging/LogMessage.h>
@@ -68,28 +65,11 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  namespace {
-    Double residualSquaredNorm(const Array<Float>& residual)
-    {
-      Double norm = 0.0;
-      for (auto value = residual.begin(); value != residual.end(); ++value)
-        norm += Double(*value) * Double(*value);
-      return norm;
-    }
-  }
-
   SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle,
       Int largestScale, Int stoppointmode, bool componentRelaxation,
-      Float relaxConstraintRadius, Int relaxMaxComponents, Int relaxMaxIter,
-      Bool relaxPositive, Int relaxBlockIter, Int relaxWalkSteps,
-      Float relaxWalkRadius, Float relaxWalkCooling,
-      Float relaxMovedFraction, Int relaxSeed, const String& relaxObjective,
+      Float relaxConstraintRadius, Int relaxMaxComponents,
       Bool relaxSuperresolve, Float relaxSuperresolveFactor,
-      Bool relaxFixedFlux,
-      Float relaxAmplitudeReg, Float relaxPositionReg,
-      Float relaxMinImprovement, Float relaxMaxPeakRatio,
-      Float relaxMaxRoughnessRatio, Int relaxBacktrackSteps,
-      Float relaxBacktrackFactor, Float relaxRapidProgressRatio,
+      Float relaxMinImprovement, Float relaxRapidProgressRatio,
       Float relaxStalledProgressRatio, Int relaxRmsNormalizationIter):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
@@ -104,11 +84,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIsSingle(isSingle),
     itsComponentRelaxation(componentRelaxation),
     itsRelaxSuperresolve(relaxSuperresolve),
-    itsCumulativeRelaxationRmsRatio(1.0),
-    itsSuperresolutionBeamFactor(relaxSuperresolveFactor),
-    itsRelaxationTraceCycle(0),
-    itsHasPendingRelaxationTrace(false),
-    itsPendingPostMinorResidualNorm(0.0)
+    itsSuperresolutionBeamFactor(relaxSuperresolveFactor)
   {
     itsAlgorithmName = componentRelaxation
         ? String("component-relaxation") : String("asp");
@@ -119,13 +95,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           true, relaxRapidProgressRatio, relaxStalledProgressRatio,
           relaxRmsNormalizationIter);
       relaxationCleaner->setRelaxationControl(
-              relaxConstraintRadius, relaxMaxComponents, relaxMaxIter,
-              relaxPositive, relaxBlockIter, relaxWalkSteps,
-              relaxWalkRadius, relaxWalkCooling, relaxMovedFraction,
-              relaxSeed, relaxObjective, relaxFixedFlux,
-              relaxAmplitudeReg, relaxPositionReg, relaxMinImprovement,
-              relaxMaxPeakRatio, relaxMaxRoughnessRatio,
-              relaxBacktrackSteps, relaxBacktrackFactor);
+          relaxConstraintRadius, relaxMaxComponents, relaxMinImprovement);
     }
   }
 
@@ -140,19 +110,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert((bool)itsImages, AipsError);
 
     itsImages->residual()->get( itsMatResidual, true );
-    if (itsComponentRelaxation && itsHasPendingRelaxationTrace) {
-      const Double recomputedNorm = residualSquaredNorm(itsMatResidual);
-      const Double epsilon = std::numeric_limits<Double>::epsilon();
-      os << LogIO::NORMAL << "RELAX_RMS_MAJOR cycle="
-         << itsRelaxationTraceCycle
-         << " post_minor_residual_norm="
-         << itsPendingPostMinorResidualNorm
-         << " recomputed_residual_norm=" << recomputedNorm
-         << " recomputed_rms_ratio=" << std::sqrt(recomputedNorm
-              / std::max(itsPendingPostMinorResidualNorm, epsilon))
-         << LogIO::POST;
-      itsHasPendingRelaxationTrace = false;
-    }
     itsImages->model()->get( itsMatModel, true );
     itsImages->psf()->get( itsMatPsf, true );
     itsImages->mask()->get( itsMatMask, true );
@@ -216,9 +173,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SDAlgorithmAAspClean","takeOneStep", WHERE) );
 
-    const Double minorStartResidualNorm = itsComponentRelaxation
-        ? residualSquaredNorm(itsMatResidual) : 0.0;
-
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner->setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
     Matrix<Float> tempModel;
@@ -239,56 +193,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Int retval = itsCleaner->aspclean( tempModel );
     iterdone = itsCleaner->numberIterations();
 
-    if (itsComponentRelaxation) {
-      const ComponentRelaxationMatrixCleaner* relaxationCleaner =
-          static_cast<const ComponentRelaxationMatrixCleaner*>(itsCleaner.get());
-      if (relaxationCleaner->lastRelaxationAccepted()
-          && relaxationCleaner->lastInitialResidualNorm() > 0.0
-          && relaxationCleaner->lastFinalResidualNorm() >= 0.0) {
-        const Double rmsRatio = std::sqrt(
-            relaxationCleaner->lastFinalResidualNorm()
-            / relaxationCleaner->lastInitialResidualNorm());
-        itsCumulativeRelaxationRmsRatio *= rmsRatio;
-        os << LogIO::NORMAL << "Accepted relaxation RMS ratio " << rmsRatio
-           << "; cumulative RMS ratio "
-           << itsCumulativeRelaxationRmsRatio
-           << "; explicit superresolved restoring-beam factor "
-           << itsSuperresolutionBeamFactor
-           << LogIO::POST;
-      }
-    }
-
     if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
     if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
     if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
 
     // update residual - this is critical
     itsMatResidual = itsCleaner->getterResidual();
-
-    if (itsComponentRelaxation) {
-      ++itsRelaxationTraceCycle;
-      const ComponentRelaxationMatrixCleaner* relaxationCleaner =
-          static_cast<const ComponentRelaxationMatrixCleaner*>(itsCleaner.get());
-      const Double postMinorResidualNorm = residualSquaredNorm(itsMatResidual);
-      const Double epsilon = std::numeric_limits<Double>::epsilon();
-      os << LogIO::NORMAL << "RELAX_RMS_MINOR cycle="
-         << itsRelaxationTraceCycle
-         << " start_residual_norm=" << minorStartResidualNorm
-         << " post_hogbom_residual_norm="
-         << relaxationCleaner->lastInitialResidualNorm()
-         << " post_minor_residual_norm=" << postMinorResidualNorm
-         << " hogbom_rms_ratio=" << std::sqrt(
-              relaxationCleaner->lastInitialResidualNorm()
-              / std::max(minorStartResidualNorm, epsilon))
-         << " relaxation_rms_ratio=" << std::sqrt(
-              postMinorResidualNorm
-              / std::max(relaxationCleaner->lastInitialResidualNorm(), epsilon))
-         << " relaxation_accepted="
-         << relaxationCleaner->lastRelaxationAccepted()
-         << LogIO::POST;
-      itsPendingPostMinorResidualNorm = postMinorResidualNorm;
-      itsHasPendingRelaxationTrace = true;
-    }
 
     peakresidual = itsCleaner->getterPeakResidual();
     //cout << "SDAlg: peakres " << peakresidual << endl;

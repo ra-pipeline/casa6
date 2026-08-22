@@ -4443,44 +4443,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += readVal(inrec, String("relaxconstraintradius"), relaxConstraintRadius);
         if (inrec.isDefined("relaxmaxcomponents"))
           err += readVal(inrec, String("relaxmaxcomponents"), relaxMaxComponents);
-        if (inrec.isDefined("relaxmaxiter"))
-          err += readVal(inrec, String("relaxmaxiter"), relaxMaxIter);
-        if (inrec.isDefined("relaxpositive"))
-          err += readVal(inrec, String("relaxpositive"), relaxPositive);
-        if (inrec.isDefined("relaxblockiter"))
-          err += readVal(inrec, String("relaxblockiter"), relaxBlockIter);
-        if (inrec.isDefined("relaxwalksteps"))
-          err += readVal(inrec, String("relaxwalksteps"), relaxWalkSteps);
-        if (inrec.isDefined("relaxwalkradius"))
-          err += readVal(inrec, String("relaxwalkradius"), relaxWalkRadius);
-        if (inrec.isDefined("relaxwalkcooling"))
-          err += readVal(inrec, String("relaxwalkcooling"), relaxWalkCooling);
-        if (inrec.isDefined("relaxmovedfraction"))
-          err += readVal(inrec, String("relaxmovedfraction"), relaxMovedFraction);
-        if (inrec.isDefined("relaxseed"))
-          err += readVal(inrec, String("relaxseed"), relaxSeed);
-        if (inrec.isDefined("relaxobjective"))
-          err += readVal(inrec, String("relaxobjective"), relaxObjective);
         if (inrec.isDefined("relaxsuperresolve"))
           err += readVal(inrec, String("relaxsuperresolve"), relaxSuperresolve);
         if (inrec.isDefined("relaxsuperresolvefactor"))
           err += readVal(inrec, String("relaxsuperresolvefactor"), relaxSuperresolveFactor);
-        if (inrec.isDefined("relaxfixedflux"))
-          err += readVal(inrec, String("relaxfixedflux"), relaxFixedFlux);
-        if (inrec.isDefined("relaxamplitudereg"))
-          err += readVal(inrec, String("relaxamplitudereg"), relaxAmplitudeReg);
-        if (inrec.isDefined("relaxpositionreg"))
-          err += readVal(inrec, String("relaxpositionreg"), relaxPositionReg);
         if (inrec.isDefined("relaxminimprovement"))
           err += readVal(inrec, String("relaxminimprovement"), relaxMinImprovement);
-        if (inrec.isDefined("relaxmaxpeakratio"))
-          err += readVal(inrec, String("relaxmaxpeakratio"), relaxMaxPeakRatio);
-        if (inrec.isDefined("relaxmaxroughnessratio"))
-          err += readVal(inrec, String("relaxmaxroughnessratio"), relaxMaxRoughnessRatio);
-        if (inrec.isDefined("relaxbacktracksteps"))
-          err += readVal(inrec, String("relaxbacktracksteps"), relaxBacktrackSteps);
-        if (inrec.isDefined("relaxbacktrackfactor"))
-          err += readVal(inrec, String("relaxbacktrackfactor"), relaxBacktrackFactor);
         if (inrec.isDefined("relaxrapidprogressratio"))
           err += readVal(inrec, String("relaxrapidprogressratio"), relaxRapidProgressRatio);
         if (inrec.isDefined("relaxstalledprogressratio"))
@@ -4748,25 +4716,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         if (relaxConstraintRadius < 0.0f)
           err += "relaxconstraintradius must be nonnegative\n";
-        if (relaxObjective != "l2" && relaxObjective != "peak")
-          err += "relaxobjective must be 'l2' or 'peak'\n";
         if (relaxSuperresolveFactor <= 0.0f
             || relaxSuperresolveFactor > 1.0f)
           err += "relaxsuperresolvefactor must be in (0, 1]\n";
-        if (relaxAmplitudeReg < 0.0f)
-          err += "relaxamplitudereg must be nonnegative\n";
-        if (relaxPositionReg < 0.0f)
-          err += "relaxpositionreg must be nonnegative\n";
         if (relaxMinImprovement < 0.0f || relaxMinImprovement >= 1.0f)
           err += "relaxminimprovement must be in [0, 1)\n";
-        if (relaxMaxPeakRatio < 0.0f)
-          err += "relaxmaxpeakratio must be nonnegative\n";
-        if (relaxMaxRoughnessRatio < 0.0f)
-          err += "relaxmaxroughnessratio must be nonnegative\n";
-        if (relaxBacktrackSteps < 0)
-          err += "relaxbacktracksteps must be nonnegative\n";
-        if (relaxBacktrackFactor <= 0.0f || relaxBacktrackFactor >= 1.0f)
-          err += "relaxbacktrackfactor must be in (0, 1)\n";
         if (relaxRapidProgressRatio < 0.0f
             || relaxRapidProgressRatio >= relaxStalledProgressRatio)
           err += "relaxrapidprogressratio must be nonnegative and smaller than relaxstalledprogressratio\n";
@@ -4817,25 +4771,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     largestscale = -1;
     relaxConstraintRadius = 0.5f;
     relaxMaxComponents = 100;
-    relaxMaxIter = 10000;
-    relaxPositive = true;
-    relaxBlockIter = 5;
-    relaxWalkSteps = 0;
-    relaxWalkRadius = -1.0f;
-    relaxWalkCooling = 0.7f;
-    relaxMovedFraction = 0.25f;
-    relaxSeed = 14844;
-    relaxObjective = "l2";
     relaxSuperresolve = true;
     relaxSuperresolveFactor = 0.5f;
-    relaxFixedFlux = false;
-    relaxAmplitudeReg = 0.1f;
-    relaxPositionReg = 0.1f;
     relaxMinImprovement = 0.001f;
-    relaxMaxPeakRatio = 0.0f;
-    relaxMaxRoughnessRatio = 0.0f;
-    relaxBacktrackSteps = 4;
-    relaxBacktrackFactor = 0.5f;
     relaxRapidProgressRatio = 0.25f;
     relaxStalledProgressRatio = 0.78f;
     relaxRmsNormalizationIter = 100;
@@ -4858,25 +4796,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("largestscale", largestscale);
     decpar.define("relaxconstraintradius", relaxConstraintRadius);
     decpar.define("relaxmaxcomponents", relaxMaxComponents);
-    decpar.define("relaxmaxiter", relaxMaxIter);
-    decpar.define("relaxpositive", relaxPositive);
-    decpar.define("relaxblockiter", relaxBlockIter);
-    decpar.define("relaxwalksteps", relaxWalkSteps);
-    decpar.define("relaxwalkradius", relaxWalkRadius);
-    decpar.define("relaxwalkcooling", relaxWalkCooling);
-    decpar.define("relaxmovedfraction", relaxMovedFraction);
-    decpar.define("relaxseed", relaxSeed);
-    decpar.define("relaxobjective", relaxObjective);
     decpar.define("relaxsuperresolve", relaxSuperresolve);
     decpar.define("relaxsuperresolvefactor", relaxSuperresolveFactor);
-    decpar.define("relaxfixedflux", relaxFixedFlux);
-    decpar.define("relaxamplitudereg", relaxAmplitudeReg);
-    decpar.define("relaxpositionreg", relaxPositionReg);
     decpar.define("relaxminimprovement", relaxMinImprovement);
-    decpar.define("relaxmaxpeakratio", relaxMaxPeakRatio);
-    decpar.define("relaxmaxroughnessratio", relaxMaxRoughnessRatio);
-    decpar.define("relaxbacktracksteps", relaxBacktrackSteps);
-    decpar.define("relaxbacktrackfactor", relaxBacktrackFactor);
     decpar.define("relaxrapidprogressratio", relaxRapidProgressRatio);
     decpar.define("relaxstalledprogressratio", relaxStalledProgressRatio);
     decpar.define("relaxrmsnormalizationiter", relaxRmsNormalizationIter);
