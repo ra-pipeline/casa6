@@ -1025,9 +1025,12 @@ void BriggsCubeWeightor::initializeFTMachine(
     grids_p.resize(index + 1);
     f2_p.resize(index + 1);
     d2_p.resize(index + 1);
-    f2_p[index] = Vector<Float>(nchan, 0.0);
-    d2_p[index] = Vector<Float>(nchan, 0.0);
   }
+  // Ensure f2/d2 match the current template channel count even when the
+  // FT machine entry already exists. This handles calls with different
+  // swingpad (different nchan) so per-MS processing keeps correct sizing.
+  f2_p[index] = Vector<Float>(nchan, 0.0);
+  d2_p[index] = Vector<Float>(nchan, 0.0);
   ft_p[index] =
       new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false);
   Int tmpInt;
