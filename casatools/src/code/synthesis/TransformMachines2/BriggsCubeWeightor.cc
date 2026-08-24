@@ -209,41 +209,43 @@ String BriggsCubeWeightor::initImgWeightCol(
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
 
-    // If ephemeris table present or REST frame, prefer splitting.
-    if (ephemtab.size() > 0 || freqframe == MFrequency::REST) {
-      inOneGo = False;
-    } else {
-      // compute per-MS swingpad and decide to split only if any MS needs
-      // a large pad compared to image channels.
-      uInt perMsMax = 0;
-      bool anyLarge = false;
-      for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
-        uInt maxswingpad = 0;
-        auto obsiter = msObsMap_p.find(*msiter);
-        if (obsiter != msObsMap_p.end()) {
-          for (auto obsIdIter = obsiter->second.begin();
-               obsIdIter != obsiter->second.end(); ++obsIdIter) {
-            uInt swingpad = estimateSwingChanPad(
-                vi, *msiter, *obsIdIter, cs, templateimage.shape()[3],
-                ephemtab);
-            if (maxswingpad < swingpad) maxswingpad = swingpad;
-          }
-        } else {
-          maxswingpad = estimateSwingChanPad(
-              vi, *msiter, -1, cs, templateimage.shape()[3], ephemtab);
-        }
-        perMsMax = max(perMsMax, maxswingpad);
-        if ((maxswingpad > 4) && (maxswingpad > uInt(templateimage.shape()[3] / 10))) {
-          anyLarge = true;
-          break;
-        }
+    // If there are multiple MSes but no MS contains multiple observations,
+    // use the global pad decision (original behavior) to avoid changing PSF
+    // for the multi-MS single-observation case.
+    if (!multiObsInMS) {
+      if (((allSwingPad > 4) &&
+           (allSwingPad > uInt(templateimage.shape()[3] / 10))) ||
+          ephemtab.size() > 0 || freqframe == MFrequency::REST) {
+        inOneGo = False;
       }
-      if (anyLarge) {
+    } else {
+      // If some MS contains multiple observations, compute per-MS pad and
+      // split when any MS needs a large pad (to reduce memory use).
+      if (ephemtab.size() > 0 || freqframe == MFrequency::REST) {
         inOneGo = False;
       } else {
-        // keep global pad when not splitting
-        inOneGo = True;
-        allSwingPad = allSwingPad; // keep previously computed global pad
+        bool anyLarge = false;
+        for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
+          uInt maxswingpad = 0;
+          auto obsiter = msObsMap_p.find(*msiter);
+          if (obsiter != msObsMap_p.end()) {
+            for (auto obsIdIter = obsiter->second.begin();
+                 obsIdIter != obsiter->second.end(); ++obsIdIter) {
+              uInt swingpad = estimateSwingChanPad(
+                  vi, *msiter, *obsIdIter, cs, templateimage.shape()[3],
+                  ephemtab);
+              if (maxswingpad < swingpad) maxswingpad = swingpad;
+            }
+          } else {
+            maxswingpad = estimateSwingChanPad(
+                vi, *msiter, -1, cs, templateimage.shape()[3], ephemtab);
+          }
+          if ((maxswingpad > 4) && (maxswingpad > uInt(templateimage.shape()[3] / 10))) {
+            anyLarge = true;
+            break;
+          }
+        }
+        if (anyLarge) inOneGo = False;
       }
     }
   }
@@ -270,7 +272,7 @@ String BriggsCubeWeightor::initImgWeightCol(
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-          cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
+          cerr<< "Multiobs case: msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
@@ -278,7 +280,7 @@ String BriggsCubeWeightor::initImgWeightCol(
       }
       else {
         uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs, templateimage.shape()[3],ephemtab);
-        cerr<< "msid " << *msiter << "obsid -1 swingpad " << swingpad << endl;
+        cerr<< "single case: msid " << *msiter << "obsid -1 swingpad " << swingpad << endl;
         if (maxswingpad < swingpad) {
           maxswingpad = swingpad;
         }
@@ -289,12 +291,12 @@ String BriggsCubeWeightor::initImgWeightCol(
       if (obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin();
              obsIdIter != obsiter->second.end(); ++obsIdIter) {
-          cerr << "fillImgWeightCol for msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
+          cerr << "fillImgWeightCol for multiobs msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
           fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
                            maxswingpad, templateimage.shape(), cs);
         }
       } else {
-        cerr << "single obsid -1 for msid " << *msiter << endl;
+        cerr << "fillImgWeightCol for single obsid -1 for msid " << *msiter << endl;
         fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
                          templateimage.shape(), cs);
       }
