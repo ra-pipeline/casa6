@@ -2432,5 +2432,92 @@ class asdm_import8(test_base):
 
         self.assertTrue(retValue['success'],retValue['error_msgs'])
 
+class asdm_import9(test_base):
+    # test the of use_durations which fills using actualDurations when available
+    
+    def setUp(self):
+        pass  # each test gets things ready to fill
+
+    def tearDown(self):
+        for this_asdm_name in ['useDir.on.ms','useDir.off.ms']:
+            os.system('rm -rf '+this_asdm_name+"*")
+
+    def checkTables(self, onMSPath, offMSPath, expectDiffs=True):
+        # check that the two MS MAIN tables have the expected difference (or are identical if expectDiffs=True
+        # returns a non-empty string with the reason for the failure if the tables are not as expected
+        # if expectDiffs is True then verify that the WEIGHT
+        # in the on version time (INTERVAL/EXPOSURE) is near to value
+        # of the WEIGHT in the off version
+
+        # NOTE : EXPOSURE may be zero, when that happens WEIGHT should be one
+        # this works ONLY when the WEIGHT column has 2 dimensions, which it does for this test data
+        # (not checked here).
+
+        diffCols = []
+        if expectDiffs:
+            diffCols = ["EXPOSURE","WEIGHT","SIGMA"]
+
+        # skip because they are not filled or are possibly quite large (DATA)
+        skipCols = ["FLAG", "FLAG_CATEGORY","WEIGHT_SPECTRUM","DATA"]
+
+        onTbl = table()
+        offTbl = table()
+
+        res = onTbl.open(onMSPath)
+        if not res:
+            return ("unable to open table : " + onMSPath)
+        
+        res = offTbl.open(offMSPath)
+        if not res:
+            return ("unable to open table : " + offMSPath)
+
+        result = ""
+        for thisCol in onTbl.colnames():
+            if (thisCol not in skipCols):
+                onCol = onTbl.getcol(thisCol)
+                offCol = offTbl.getcol(thisCol)
+                if (thisCol in diffCols):
+                    if numpy.array_equal(onCol, offCol):
+                        result += " " + thisCol + " is identical "
+                else:
+                    # expect identical columns
+                    if not numpy.array_equal(onCol, offCol):
+                        result += " " + thisCol + " not identical "
+
+        if expectDiffs:
+            onWeight = onTbl.getcol("WEIGHT")
+            offWeight = offTbl.getcol("WEIGHT")
+            onInterval = onTbl.getcol("INTERVAL")
+            onExposure = onTbl.getcol("EXPOSURE")
+            expOK = numpy.where(onExposure>0.0)
+            expZero = numpy.where(onExposure==0.0)
+            if not numpy.allclose(onWeight[:,expOK]*(onInterval[expOK]/onExposure[expOK]), offWeight[:,expOK]):
+                result += " WEIGHT column in ON is not scaled by EXPOSURE as expected "
+            else:
+                if not numpy.all(onWeight[:,expZero] == 1.0):
+                    result += " WEIGHT column is not 1.0 when EXPOSURE is 0.0 as expected"
+
+        return result
+
+    def test_actual_durations(self):
+        # file one small SDM with actualDurations to test that use_durations has the expected result
+        # more SDMs are tested in importasdm
+
+        sdmPath = datapath + "/uid___A002_X6218fb_X264"
+        msNameOn = 'useDir.on.ms'
+        msNameOff = 'useDir.off.ms'
+
+        mysdm = sdm(sdmPath)
+        self.res = mysdm.toms(vis="useDir.on.ms", overwrite=True, use_durations=True)
+        self.assertTrue(self.res)
+            
+        self.res = mysdm.toms(vis="useDir.off.ms", overwrite=True)   # default should be use_durations=False
+        self.assertTrue(self.res)
+
+        checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = True)
+        if len(checkValue)>0:
+            checkValue = "failure checking " + sdmItem + ": " + checkValue
+            self.fail(checkValue)
+
 if __name__ == '__main__':
     unittest.main()

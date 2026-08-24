@@ -96,8 +96,8 @@ class AntposGencal():
             _cb.open(filename=vis, compress=False, addcorr=False, addmodel=False)
 
             # use the corrected anteanna positions from a JSON file
-            if infile is not 'None' and infile is not '':
-                if antenna is not '' or pol is not '' or len(parameter) != 0:
+            if infile != 'None' and infile != '':
+                if antenna != '' or pol != '' or len(parameter) != 0:
                     raise ValueError('When using infile for ALMA the caltype is '
                                      'antpos, antenna, pol and parameter must be empty')
                 antenna, parameter = getantposns.correct_ant_posns_alma_json(vis, infile)

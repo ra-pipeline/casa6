@@ -253,7 +253,7 @@ public:
                                  casacore::Vector<casacore::Float>& masksizes); 
 
   // A core method for binary dilation of the input lattice   
-  void binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
+  casacore::Bool binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
                       casacore::Array<casacore::Float>& structure,
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
@@ -266,6 +266,9 @@ public:
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
                       casacore::ImageInterface<casacore::Float>& outImage);
+   
+  //labeling, blob-size counting, and pruning in memory                    
+  void pruneSmallRegionsInArray(casacore::Array<casacore::Float>& maskarr,const casacore::Double prunesize,casacore::uInt& nreg,casacore::uInt& npruned);
 
   // return beam area in pixel unit
   casacore::Float pixelBeamArea(const casacore::GaussianBeam& beam, const casacore::CoordinateSystem& csys); 
@@ -302,34 +305,6 @@ public:
                         const casacore::Bool fastnoise=false,
                         const casacore::Bool isthresholdreached=false,
                         casacore::Float pblimit=0.1);
-
-  
-  // depth-first-search algorithm for 2D 
-  void depthFirstSearch(casacore::Int x,
-                        casacore::Int y,
-                        casacore::Int cur_label,
-                        casacore::Array<casacore::Float>& inlatarr,
-                        casacore::Array<casacore::Float>& lablatarr);
-
-  // non-recursive depth-first-search algorithm for 2D
-  void depthFirstSearch2(casacore::Int x,
-                        casacore::Int y,
-                        casacore::Int cur_label,
-                        casacore::Array<casacore::Float>& inlatarr,
-                        casacore::Array<casacore::Float>& lablatarr);
-
-  // returns a Vector of neighboring pixels in IPosition (4-direction connectivity) 
-  casacore::Vector<casacore::IPosition> defineNeighbors(casacore::IPosition& pos, 
-                                             casacore::Int nrow, 
-                                             casacore::Int ncol);
-
-  // label connected regions using depth-first-search algorithm
-  void labelRegions(casacore::Lattice<casacore::Float>& inlat, casacore::Lattice<casacore::Float>& lablat); 
-   
- 
- 
-  // find sizes of bolbs (regions) found by labelRegions 
-  casacore::Vector<casacore::Float>  findBlobSize(casacore::Lattice<casacore::Float>& lablat);
 
   // check if mask image is empty (all zeros ) =True or not
   casacore::Bool isEmptyMask(casacore::ImageInterface<casacore::Float>& maskiamge);
