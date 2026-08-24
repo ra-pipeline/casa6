@@ -81,12 +81,14 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
   //But not more than 10000 pixels
  convSampling=(max(nx, ny) < 100) ? 100: Int(ceil(10000.0/max(nx, ny)));
 
-  if(convSampling <4) 
-    convSampling=4;
+  if(convSampling <10) 
+    convSampling=10;
   //For multiple pa angle reduce mem consumed
   //if(doSquint_p)
   //  convSampling = 2;
-  
+  // TESTOO
+  // convSampling = 1;
+  // TESTOO
 
   CoordinateSystem cs=image->coordinates();
    
