@@ -272,7 +272,7 @@ String BriggsCubeWeightor::initImgWeightCol(
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-          cerr<< "Multiobs case: msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
+          cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
@@ -280,7 +280,7 @@ String BriggsCubeWeightor::initImgWeightCol(
       }
       else {
         uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs, templateimage.shape()[3],ephemtab);
-        cerr<< "single case: msid " << *msiter << "obsid -1 swingpad " << swingpad << endl;
+        cerr<< "msid " << *msiter << "obsid -1 swingpad " << swingpad << endl;
         if (maxswingpad < swingpad) {
           maxswingpad = swingpad;
         }
@@ -291,12 +291,12 @@ String BriggsCubeWeightor::initImgWeightCol(
       if (obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin();
              obsIdIter != obsiter->second.end(); ++obsIdIter) {
-          cerr << "fillImgWeightCol for multiobs msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
+          cerr << "fillImgWeightCol for msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
           fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
                            maxswingpad, templateimage.shape(), cs);
         }
       } else {
-        cerr << "fillImgWeightCol for single obsid -1 for msid " << *msiter << endl;
+        cerr << "single obsid -1 for msid " << *msiter << endl;
         fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
                          templateimage.shape(), cs);
       }
@@ -370,7 +370,12 @@ void BriggsCubeWeightor::fillImgWeightCol(
     }
     Array<Float> griddedWeight;
     ft_p[0]->getGrid(griddedWeight);
-    // cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;
+      // cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;
+      // Diagnostic: report grid and f2/d2 sizing
+      cerr << "DEBUG: fillImgWeightCol msid=" << msid << " obsid=" << obsid
+           << " griddedWeight.shape=" << griddedWeight.shape()
+           << " f2_p[0].nelements=" << f2_p[0].nelements()
+           << " d2_p[0].nelements=" << d2_p[0].nelements() << endl;
     // grids_p[index]->put(griddedWeight.reform(newTemplate.shape()));
     sumWgts = ft_p[0]->getSumWeights();
      //cerr << "sumweight " << sumWgts[index] << endl;
@@ -816,8 +821,12 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
   String key =
       String::toString(vb.msId()) + "_" + String::toString(vb.fieldId()(0));
   Int index = multiFieldMap_p[key];
-  Vector<Int> chanMap = ft_p[0]->channelMap(vb);
-  // cerr << "weightuniform chanmap " << chanMap << endl;
+    Vector<Int> chanMap = ft_p[0]->channelMap(vb);
+    // Diagnostic: show channelMap and f2/d2 sizes
+    cerr << "DEBUG: weightUniform msid=" << vb.msId() << " nvischan="
+      << vb.nChannels() << " chanMap=" << chanMap
+      << " f2_p[0].nelements=" << f2_p[0].nelements()
+      << " d2_p[0].nelements=" << d2_p[0].nelements() << endl;
   /// No matching channels
   if (max(chanMap) == -1)
     return;
@@ -866,20 +875,30 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
           if (gwt > 0) {
             imweight(chn, row) = weight(chn % nChanWt, row);
 
-            if (rmode_p ==
-                "bwtaper") { // See CAS-13021 for bwtaper algorithm details
-              nCellsBW = fracBW *
-                         sqrt(pow(uscale_p * u, 2.0) + pow(vscale_p * v, 2.0));
-              uvDistanceFactor = nCellsBW + 0.5;
-              if (uvDistanceFactor < 1.5)
-                uvDistanceFactor = (4.0 - nCellsBW) / (4.0 - 2.0 * nCellsBW);
-              imweight(chn, row) /=
-                  gwt * f2_p[index][pos[3]] / uvDistanceFactor +
-                  d2_p[index][pos[3]];
-            } else {
-              imweight(chn, row) /=
-                  gwt * f2_p[index][pos[3]] + d2_p[index][pos[3]];
-            }
+              // Check indexing for pos[3] against f2/d2 and wgtDensity
+              if (pos[3] < 0 || pos[3] >= Int(f2_p[index].nelements())) {
+                cerr << "DEBUG: weightUniform WARNING pos[3]=" << pos[3]
+                     << " out of range for f2_p[" << index << "] size="
+                     << f2_p[index].nelements() << endl;
+              }
+              if (pos[3] < 0 || pos[3] >= Int(wgtDensity.shape()[3])) {
+                cerr << "DEBUG: weightUniform WARNING pos[3]=" << pos[3]
+                     << " out of range for wgtDensity.shape[3]="
+                     << wgtDensity.shape()[3] << endl;
+              }
+
+              if (rmode_p == "bwtaper") { // See CAS-13021 for bwtaper details
+                nCellsBW = fracBW *
+                           sqrt(pow(uscale_p * u, 2.0) + pow(vscale_p * v, 2.0));
+                uvDistanceFactor = nCellsBW + 0.5;
+                if (uvDistanceFactor < 1.5)
+                  uvDistanceFactor = (4.0 - nCellsBW) / (4.0 - 2.0 * nCellsBW);
+                imweight(chn, row) /=
+                    gwt * f2_p[index][pos[3]] / uvDistanceFactor +
+                    d2_p[index][pos[3]];
+              } else {
+                imweight(chn, row) /= gwt * f2_p[index][pos[3]] + d2_p[index][pos[3]];
+              }
 
             sumwt += imweight(chn, row);
           }
@@ -924,6 +943,12 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float> &wgtDensity,
   // cout << "BriggsCubeWeightor::getWeightUniform" << endl;
   Vector<Int> chanMap = ft_p[0]->channelMap(vb);
   // cerr << "weightuniform chanmap " << chanMap << endl;
+  // Diagnostic: show channelMap and arrays sizes
+  cerr << "DEBUG: getWeightUniform msid=" << vb.msId() << " nvischan="
+       << vb.nChannels() << " chanMap=" << chanMap
+       << " wgtDensity.shape=" << wgtDensity.shape()
+       << " f2_p[0].nelements=" << f2_p[0].nelements()
+       << " d2_p[0].nelements=" << d2_p[0].nelements() << endl;
   ////
   // std::vector<Int> cmap=chanMap.tovector();
   // int n=0;
@@ -987,8 +1012,15 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float> &wgtDensity,
           if (gwt > 0) {
             imweight(chn, row) = weight(chn % nChanWt, row);
 
-            if (rmode_p ==
-                "bwtaper") { // See CAS-13021 for bwtaper algorithm details
+            if (pos[3] < 0 || pos[3] >= Int(f2_p[0].nelements())) {
+              cerr << "DEBUG: getWeightUniform WARNING pos[3]=" << pos[3]
+                   << " out of range for f2_p[0] size=" << f2_p[0].nelements() << endl;
+            }
+            if (pos[3] < 0 || pos[3] >= Int(wgtDensity.shape()[3])) {
+              cerr << "DEBUG: getWeightUniform WARNING pos[3]=" << pos[3]
+                   << " out of range for wgtDensity.shape[3]=" << wgtDensity.shape()[3] << endl;
+            }
+            if (rmode_p == "bwtaper") { // See CAS-13021 for bwtaper
               nCellsBW = fracBW *
                          sqrt(pow(uscale_p * u, 2.0) + pow(vscale_p * v, 2.0));
               uvDistanceFactor = nCellsBW + 0.5;
