@@ -3846,5 +3846,118 @@ class asdm_import_asis(test_base):
         self.assertTrue(os.path.exists(themsname+'/ASDM_CALPOINTING'))
         self.assertTrue(os.path.exists(themsname+'/ASDM_CALSEEING'))
 
+class asdm_import_use_durations(test_base):
+
+    def setUp(self):
+        # nothing to do, uses the data where it exists so nothing to copy over
+        pass
+
+    def tearDown(self):
+        # the tests all write to either useDir.on.ms or useDir.off.ms
+        for this_asdm_name in ['useDirOn.ms','useDir.off.ms']:
+            os.system('rm -rf ' + this_asdm_name+"*")
+
+    def checkTables(self, onMSPath, offMSPath, expectDiffs=True):
+        # check that the two MS MAIN tables have the expected difference (or are identical if expectDiffs=True
+        # returns a non-empty string with the reason for the failure if the tables are not as expected
+        # if expectDiffs is True then verify that the WEIGHT
+        # in the on version time (INTERVAL/EXPOSURE) is near to value
+        # of the WEIGHT in the off version
+
+        # NOTE : EXPOSURE may be zero, when that happens WEIGHT should be one
+        # this works ONLY when the WEIGHT column has 2 dimensions, which it does for this test data
+        # (not checked here).
+
+        diffCols = []
+        if expectDiffs:
+            diffCols = ["EXPOSURE","WEIGHT","SIGMA"]
+
+        # skip because they are not filled or are possibly quite large (DATA)
+        skipCols = ["FLAG", "FLAG_CATEGORY","WEIGHT_SPECTRUM","DATA"]
+
+        onTbl = table()
+        offTbl = table()
+
+        res = onTbl.open(onMSPath)
+        if not res:
+            return ("unable to open table : " + onMSPath)
+        
+        res = offTbl.open(offMSPath)
+        if not res:
+            return ("unable to open table : " + offMSPath)
+
+        result = ""
+        for thisCol in onTbl.colnames():
+            if (thisCol not in skipCols):
+                onCol = onTbl.getcol(thisCol)
+                offCol = offTbl.getcol(thisCol)
+                if (thisCol in diffCols):
+                    # the columns being equal is an error
+                    if numpy.array_equal(onCol, offCol):
+                        result += " " + thisCol + " is identical "
+                    # EXPOSURE and WEIGHT in the onCol should be <= the offCol
+                    if thisCol != "SIGMA":
+                        if not numpy.all(onCol <= offCol):
+                            result += " " + thisCol + " in the on table is not everywhere <= the valuein the off table"
+                else:
+                    # the columns not being eequal is an error
+                    if not numpy.array_equal(onCol, offCol):
+                        result += " " + thisCol + " not identical "
+
+        if expectDiffs:
+            onWeight = onTbl.getcol("WEIGHT")
+            offWeight = offTbl.getcol("WEIGHT")
+            onInterval = onTbl.getcol("INTERVAL")
+            onExposure = onTbl.getcol("EXPOSURE")
+            expOK = numpy.where(onExposure>0.0)
+            expZero = numpy.where(onExposure==0.0)
+            if not numpy.allclose(onWeight[:,expOK]*(onInterval[expOK]/onExposure[expOK]), offWeight[:,expOK]):
+                result += " WEIGHT column in ON is not scaled by EXPOSURE as expected "
+            else:
+                if not numpy.all(onWeight[:,expZero] == 1.0):
+                    result += " WEIGHT column is not 1.0 when EXPOSURE is 0.0 as expected"
+
+        return result
+
+    def test_no_actual_durations(self):
+        # this ASDM does not have any actualDurations and so the resulting MS is identical
+
+        sdmPath = rootpath + "uid___X5f_X18951_X1"
+        msNameOn = 'useDir.on.ms'
+        msNameOff = 'useDir.off.ms'
+
+        self.res = importasdm(asdm=sdmPath, vis="useDir.on.ms", overwrite=True, use_durations=True)
+        self.assertEqual(self.res, None)
+        
+        self.res = importasdm(asdm=sdmPath, vis="useDir.off.ms", overwrite=True)   # default should be use_durations=False
+        self.assertEqual(self.res, None)
+
+        checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = False)
+        self.assertTrue((len(checkValue)==0), checkValue)
+
+    def test_actual_durations(self):
+        # fill three available SDMs with actualDurations to test use_durations=True
+        # note that the last one is the VLA example data that was given when actualDurations
+        # were requested to be used by the tool
+
+        sdmList = ["uid___A002_X72bc38_X000","uid___A002_X6218fb_X264","TRFI0001_sb42534863_1_1.59814.8897497338"]
+
+        for sdmItem in sdmList:
+            # print(sdmItem)
+            sdmPath = rootpath + "/" + sdmItem
+            msNameOn = 'useDir.on.ms'
+            msNameOff = 'useDir.off.ms'
+
+            self.res = importasdm(asdm=sdmPath, vis="useDir.on.ms", overwrite=True, use_durations=True)
+            self.assertEqual(self.res, None)
+            
+            self.res = importasdm(asdm=sdmPath, vis="useDir.off.ms", overwrite=True)   # default should be use_durations=False
+            self.assertEqual(self.res, None)
+
+            checkValue = self.checkTables(msNameOn, msNameOff, expectDiffs = True)
+            if len(checkValue)>0:
+                checkValue = "failure checking " + sdmItem + ": " + checkValue
+                self.fail(checkValue)
+
 if __name__ == '__main__':
     unittest.main()

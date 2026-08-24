@@ -15,7 +15,7 @@ using namespace AtmPhaseCorrectionMod;
 using namespace BasebandNameMod;
 using namespace CorrelationModeMod;
 
-namespace sdmbin {
+namespace sdmbin {    
 
   DataDescriptionsSet::DataDescriptionsSet(){}
 
@@ -46,6 +46,8 @@ namespace sdmbin {
     numDataDescription_ = v_dataDescriptionIdArray.size();   
     sumAutoSize_        = 0;
     sumCrossSize_       = 0;
+    sumActAutoSize_     = 0;
+    sumActCrossSize_    = 0;
     vector<SpectralWindowRow*> v_spwr;
     DataDescriptionTable&      rddSet =  datasetPtr_->getDataDescription();
     SwitchCycleTable&          rscSet =  datasetPtr_->getSwitchCycle();
@@ -175,15 +177,16 @@ namespace sdmbin {
     }
     // set the number of data and the sizes in number of primitive data type (PDT) values.
     size();
-    if(coutest)cout << "Total size in correlated PDT data values (a complex being 2 PDT values):\n" 
-		    << "   number of cross-correlations  " << sumCrossSize_
-		    << "   number of auto-correlations   " << sumAutoSize_
+    if(coutest)cout << "Total size in correlated PDT data values (a complex being 2 PDT values):" 
+		    << "\n   number of cross-correlations  " << sumCrossSize_
+		    << "\n   number of auto-correlations   " << sumAutoSize_
+                    << "\n   number of cross-correlations in any actual* fields is " << sumActCrossSize_
+                    << "\n   number of auto-corelations in any actual* fields is " << sumActAutoSize_
 		    << endl;
 
     // set the indices for the binary meta-data (timeCentroid and exposure)
     if(coutest)cout << "Build metadata index" << endl;
     metaDataIndex();
-
   }
 
   DataDescriptionsSet::DataDescriptionsSet(const DataDescriptionsSet & a) : SwitchCyclesList(a){
@@ -219,14 +222,22 @@ namespace sdmbin {
     sumMetaDataIndex_         = a.sumMetaDataIndex_;
     sumAutoSize_              = a.sumAutoSize_;
     sumCrossSize_             = a.sumCrossSize_;
+    sumActAutoSize_           = a.sumActAutoSize_;
+    sumActCrossSize_          = a.sumActCrossSize_;
     //cout << "3" << endl;
     v_metaDataIndex_          = a.v_metaDataIndex_;
     v_cumulAutoSize_          = a.v_cumulAutoSize_; 
     v_cumulCrossSize_         = a.v_cumulCrossSize_;
+    v_cumulActAutoSize_       = a.v_cumulActAutoSize_;
+    v_cumulActCrossSize_      = a.v_cumulActCrossSize_;
     v_numAutoData_            = a.v_numAutoData_;
     v_numCrossData_           = a.v_numCrossData_;
+    v_numActAutoData_         = a.v_numActAutoData_;
+    v_numActCrossData_        = a.v_numActCrossData_;
     v_autoSize_               = a.v_autoSize_;
     v_crossSize_              = a.v_crossSize_;
+    v_actAutoSize_            = a.v_actAutoSize_;
+    v_actCrossSize_           = a.v_actCrossSize_;
     //cout << "4" << endl;
     v_dataDescriptionIdArray_ = a.v_dataDescriptionIdArray_;
     v_crossDataDescriptionId_ = a.v_crossDataDescriptionId_;
@@ -273,6 +284,8 @@ namespace sdmbin {
      *
      * v_numAutoData_, v_autoSize_,  v_cumulAutoSize, sumAutoSize_
      * v_numCrossData_,v_crossSize_, v_cumulCrossSize_, sumCrossSize_
+     * v_numActAutoData, c_actAutoSize_, v_cumulActAutoSize, sumActAutoSize_
+     * v_numActCrossData_, v_actCrossSize_, v_cumulActCrossSize_, sumActCrossSize_
      *
      * The two first vectors describe the leaf for the auto and cross use-cases in term of 
      * number of pixels (num) and number of values (a complex number counting for 2 values).
@@ -284,15 +297,18 @@ namespace sdmbin {
      * Note that the number of values and size of a leaf is null for auto when a cross 
      * dataDescrition has no associated auto  dataDescrition (use-case CROSS_AND_AUTO with 
      * DSB 90d phase switching, the auto having no sideband separation).
+     * The values for any actualDuration and actualTimes are the same as the corresponding
+     * ones for the data except they exclude the number of elements along the SPP axis.
      */  
     bool coutest=false;
     sumAutoSize_  = 0;
     sumCrossSize_ = 0;
-    unsigned long dataSize, numVis, numAuto, nv;
+    unsigned long dataSize, numVis, numAuto, nv, numActAuto, actDataSize, nvAct, numActVis;
     unsigned long numAutoPol;
     // int k;   // set in old code, but never actually used, kept in the event I work out what it was originally for and need it
     for(unsigned int ndd=0; ndd<numDataDescription_; ndd++){
-      nv = v_numChan_[ndd] * v_numBin_[ndd]; 
+      nv = v_numChan_[ndd] * v_numBin_[ndd];
+      nvAct = v_numBin_[ndd];            // exclude the numChan from the act* properties
       if(correlationMode_!=CROSS_ONLY){   // case there are auto data
 	// if(v_numPol_[n]==1)numAutoPol = 1;                    modif Feb 06
 	if(e_cm_[AUTO_ONLY]){             // single dish case: the list of dd is the list of single-dish dd
@@ -301,27 +317,42 @@ namespace sdmbin {
 	  numAutoPol = numSdPol(ndd);     // both single dish and interfero: the dd list is the list of interfero dd
 	}
 	v_cumulAutoSize_.push_back(sumAutoSize_);
+        v_cumulActAutoSize_.push_back(sumActAutoSize_);
 	if(coutest)cout << "numChan=    " << v_numChan_[ndd] << endl;
 	if(coutest)cout << "numAutoPol= " << numAutoPol << endl;
 	if(coutest)cout << "numBin=     " << v_numBin_[ndd] << endl;
 	numAuto = nv*numAutoPol;                                      // number of autocorr
-	if(e_cm_[CROSS_AND_AUTO])
-	  if(!v_pairDataDescriptionId_[ndd])numAuto=0;                // case of the image of a DSB sideband already registred
+        numActAuto = nvAct*numAutoPol;                       // number of autocorr excluding numChan
+	if(e_cm_[CROSS_AND_AUTO]) {
+            if(!v_pairDataDescriptionId_[ndd]) {
+                numAuto=0;                // case of the image of a DSB sideband already registred
+                numActAuto=0;             // same reason
+            }
+        }
 
-	v_numAutoData_.push_back(numAuto);                            // a re datum as well as a complex data counts for 1 num 
-	if(coutest)cout << "numAuto/dd= " << v_numAutoData_[ndd] << endl;   
+	v_numAutoData_.push_back(numAuto);                            // a re datum as well as a complex data counts for 1 num
+        v_numActAutoData_.push_back(numActAuto);
+	if(coutest) {
+            cout << "numAuto/dd= " << v_numAutoData_[ndd] << endl;
+            cout << "numActAuto/dd= " << v_numActAutoData_[ndd] << endl;
+        }
 
-	if(numAutoPol==3)
+	if(numAutoPol==3) {
 	  dataSize = nv*(numAutoPol+1);                               // because XY data have 1re + 1 im)
-	else
+	} else {
 	  dataSize = numAuto;
+        }
+
+        actDataSize = numActAuto;
 
 	if(e_cm_[CROSS_AND_AUTO])
 	  if(!v_pairDataDescriptionId_[ndd])dataSize=0;               // case of the image of a DSB sideband already registred
 
 
-	v_autoSize_.push_back(dataSize);                              // size in nb of PDT values 
+	v_autoSize_.push_back(dataSize);                              // size in nb of PDT values
+        v_actAutoSize_.push_back(actDataSize);
 	sumAutoSize_  = sumAutoSize_  + dataSize;                     // grand total size for auto
+        sumActAutoSize_ = sumActAutoSize_ + actDataSize;
       }
       if(!e_cm_[AUTO_ONLY]){              // there are cross data
 	if(coutest)cout << "numApc=     " << numApc_ << endl;
@@ -331,16 +362,27 @@ namespace sdmbin {
 	// k = 1;   // see note above where it was originally declared, set but not used
 	// if(e_cm_[CROSS_ONLY])k=0;                                     // case with only cross-correlations, set but not used
 	v_cumulCrossSize_.push_back(sumCrossSize_);
-	numVis = nv*v_numPol_[ndd]*numApc_;                 
-	if(coutest) cout << "numVis=     " << numVis << endl;
+        v_cumulActCrossSize_.push_back(sumActCrossSize_);
+	numVis = nv*v_numPol_[ndd]*numApc_;
+        numActVis = nvAct*v_numPol_[ndd];                             // APC is never an axis for the act* fields
+	if(coutest) {
+            cout << "numVis=     " << numVis << endl;
+            cout << "numActVis=     " << numActVis << endl;
+        }
 	v_numCrossData_.push_back(numVis);                            // number of complex visibilities
+        v_numActCrossData_.push_back(numActVis);
 	dataSize = numVis*2;                                          // a complex is composed of 2 primitive data type values
+        actDataSize = numActVis;                                         // the actual fields are not complex
 	v_crossSize_.push_back(dataSize);
-	sumCrossSize_ = sumCrossSize_ + dataSize;                     // grand total size for cross 
+        v_actCrossSize_.push_back(actDataSize);
+	sumCrossSize_ = sumCrossSize_ + dataSize;                     // grand total size for cross
+        sumActCrossSize_ = sumActCrossSize_ + actDataSize;
       }
     }
     if(coutest)cout << "Total size in auto-correlation data per zero baseline: " << sumAutoSize_  << " PDT values" << endl;
     if(coutest)cout << "Total size in cross-correlation data per baseline:     " << sumCrossSize_ << " PDT values" << endl;
+    if(coutest)cout << "Total size of actual* fields in in auto-correlation data per zero baseline:     " << sumActAutoSize_ << " PDT values" << endl;
+    if(coutest)cout << "Total size of actual* fields in in cross-correlation data per baseline:     " << sumActCrossSize_ << " PDT values" << endl;
 
     // instantiate the vector of meta data (timeCentroid and exposure) indices
 
@@ -667,5 +709,98 @@ namespace sdmbin {
     }
     return v_numCrossData_[ndd];
   }
+
+    void DataDescriptionsSet::show(std::string prefix) {
+        cout << prefix << "DataDescription internal contents" << endl;
+        cout << prefix << "   sumAutoSize_    : " << sumAutoSize_ << endl;
+        cout << prefix << "   sumCrossSize_   : " << sumCrossSize_ << endl;
+        cout << prefix << "   sumActAutoSize_ : " << sumActAutoSize_ << endl;
+        cout << prefix << "   sumActCrossSize_ : " << sumActCrossSize_ << endl;
+        cout << prefix << "   vectors ... " << endl;
+        cout << prefix << "   v_numChan_ = {";
+        for (auto vit = v_numChan_.begin(); vit!=v_numChan_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numChan_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_numBin_ = {";
+        for (auto vit = v_numBin_.begin(); vit!=v_numBin_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numBin_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_numAutoData_ = {";
+        for (auto vit = v_numAutoData_.begin(); vit!=v_numAutoData_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numAutoData_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_autoSize_ = {";
+        for (auto vit = v_autoSize_.begin(); vit!=v_autoSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_autoSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_cumulAutoSize_ = {";
+        for (auto vit = v_cumulAutoSize_.begin(); vit!=v_cumulAutoSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_cumulAutoSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_numActAutoData_ = {";
+        for (auto vit = v_numActAutoData_.begin(); vit!=v_numActAutoData_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numActAutoData_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_actAutoSize_ = {";
+        for (auto vit = v_actAutoSize_.begin(); vit!=v_actAutoSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_actAutoSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_cumulActAutoSize_ = {";
+        for (auto vit = v_cumulActAutoSize_.begin(); vit!=v_cumulActAutoSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_cumulActAutoSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_numCrossData_ = {";
+        for (auto vit = v_numCrossData_.begin(); vit!=v_numCrossData_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numCrossData_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_crossSize_ = {";
+        for (auto vit = v_crossSize_.begin(); vit!=v_crossSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_crossSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_cumulCrossSize_ = {";
+        for (auto vit = v_cumulCrossSize_.begin(); vit!=v_cumulCrossSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_cumulCrossSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_numActCrossData_ = {";
+        for (auto vit = v_numActCrossData_.begin(); vit!=v_numActCrossData_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_numActCrossData_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_actCrossSize_ = {";
+        for (auto vit = v_actCrossSize_.begin(); vit!=v_actCrossSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_actCrossSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+        cout << prefix << "   v_cumulActCrossSize_ = {";
+        for (auto vit = v_cumulActCrossSize_.begin(); vit!=v_cumulActCrossSize_.end(); ++vit) {
+            cout << *vit;
+            if (std::next(vit) != v_cumulActCrossSize_.end()) cout << ", ";
+        }
+        cout << "}" << endl;
+    }
 
 }
