@@ -346,7 +346,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
 
     initializeFTMachine(0, newTemplate, inRec);
     Matrix<Float> dummy;
-    // cerr << "new template shape " << newTemplate.shape() << endl;
+    cerr << "new template shape " << newTemplate.shape() << endl;
     ft_p[0]->initializeToSky(newTemplate, dummy, *vb);
     Vector<Double> convFunc(2 + superUniformBox_p, 1.0);
     // cerr << "superuniform box " << superUniformBox_p << endl;
@@ -881,10 +881,10 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
                      << " out of range for f2_p[" << index << "] size="
                      << f2_p[index].nelements() << endl;
               }
-              if (pos[3] < 0 || pos[3] >= Int(wgtDensity.shape()[3])) {
-                cerr << "DEBUG: weightUniform WARNING pos[3]=" << pos[3]
-                     << " out of range for wgtDensity.shape[3]="
-                     << wgtDensity.shape()[3] << endl;
+              if (pos[3] < 0 || pos[3] >= Int(grids_p[index]->shape()[3])) {
+                cerr << "DEBUG: weightUniform WARNING pos[3=" << pos[3]
+                     << "] out of range for grids_p[" << index << "] shape[3]="
+                     << grids_p[index]->shape()[3] << endl;
               }
 
               if (rmode_p == "bwtaper") { // See CAS-13021 for bwtaper details
