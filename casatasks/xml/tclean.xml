@@ -1107,8 +1107,8 @@ To find the nearest optimal imsize to that desired by the user, please use the f
                        deconvolver='mtmfs' with wideband data, where PB-weighted
                        Taylor-term PSFs corrupt spectral deconvolution.
 
-                       Supported for gridder='mosaic' and 'awproject'. Not yet
-                       supported for 'awp2'/'awphpg'.
+                       Supported for gridder='mosaic', 'awproject' and 'awp2'.
+                       Not yet supported for 'awphpg'.
 
 </description>
       <value type="string">pbweighted</value>
@@ -2814,6 +2814,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>
 	 <default param="computepastep"><value>360.0</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals> 

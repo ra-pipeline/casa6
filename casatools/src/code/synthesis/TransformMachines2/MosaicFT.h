@@ -260,6 +260,22 @@ protected:
   // convFunc shape/sampling.
   void makeFlatConvFunc();
 
+  // CAS-12220: on a PSF pass under psfmode='flat', replace convFunc with the
+  // flat (PB-free) kernel, rebuilding it if the shape or sampling changed.
+  // weightConvFunc_p and the shared supports/sizes/maps are left alone, so the
+  // weight/sensitivity gridding in the same put() stays PB-correct.
+  //
+  // deepCopy selects HOW convFunc is pointed at the cached kernel, and the
+  // choice is NOT cosmetic. casacore's Array::resize(shape) short-circuits when
+  // the shape is unchanged, so it does not detach a reference. A caller whose
+  // conv-function builder refills convFunc in place (AWConvFuncHolder does)
+  // would therefore write PB values straight into flatConvFunc_p, and the next
+  // PSF pass would silently grid a PB-weighted PSF. Such callers must pass
+  // deepCopy=true. Callers whose builder calls the no-arg convFunc.resize()
+  // first (SimplePBConvFunc, HetArrayConvFunc) always detach, so the cheap
+  // rebind is safe and self-healing for them.
+  void substituteFlatConvFunc(const bool ispsf, const bool deepCopy=false);
+
 
 
   void addBeamCoverage(casacore::ImageInterface<casacore::Complex>& image);

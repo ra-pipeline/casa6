@@ -300,6 +300,15 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       convSupport = 0;
       convSize = 0;
     }
+
+    // CAS-12220: flat (PB-free) PSF. Same substitution MosaicFT makes, repeated
+    // here because this override never calls MosaicFT::findConvFunction. It runs
+    // after rephaseConvFunc, so the flat kernel carries no per-pointing phase
+    // gradient — which is what a PB-free PSF wants. deepCopy=true is REQUIRED:
+    // AWConvFuncHolder::getConvFuncs refills convFunc via resize(shp) with an
+    // unchanged shape, which does not detach a reference, so a rebind would let
+    // the next pass overwrite the cached flat kernel with AW/PB values.
+    substituteFlatConvFunc(ispsf, true);
     //cerr << "csup " << convSupport << " csize "<< convSize << " csamp " << convSampling << endl;
  
 

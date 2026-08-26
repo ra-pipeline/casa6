@@ -2903,12 +2903,6 @@ void SynthesisImagerVi2::unlockMSs()
    //cerr << "rec " << rec << " kpb " << kpb << endl;
    //cerr <<  "createMOs ftname " <<  gridpars_p.ftmachine <<  endl;
    if (!gridpars_p.ftmachine.contains("mos")) {
-     // CAS-12220: AWPLPG (gridder='awp2') overrides findConvFunction with its
-     // own phase-gradient CF machinery, bypassing the MosaicFT flat-PSF
-     // substitution. Fail clearly rather than silently making a PB-weighted PSF.
-     if (gridpars_p.psfMode == "flat")
-       throw(AipsError("psfmode='flat' is not yet supported with gridder='awp2'."
-                       " Use gridder='awproject' or 'mosaic', or psfmode='pbweighted'."));
      //cerr <<  "PASTERP " <<  rotatePAStep <<  "   " <<  gridpars_p.computePAStep <<  endl;
      bool dosquint = (gridpars_p.computePAStep < 180);       //anything beneath 180 deg ...you are not serious about squint correction  
     //  TESTOO
@@ -2923,6 +2917,14 @@ void SynthesisImagerVi2::unlockMSs()
      CountedPtr<refim::SimplePBConvFunc> mospb=new refim::HetArrayConvFunc();
       static_cast<refim::AWPLPG &>(*theFT).setConvFunc(mospb);
       static_cast<refim::AWPLPG &>(*theIFT).setConvFunc(mospb);
+      // CAS-12220: flat (PB-free) PSF. AWPLPG overrides findConvFunction, so it
+      // repeats the MosaicFT substitution itself; the weight/PB path is
+      // unaffected. Unlike the mosaic branch below, theIFT is constructed
+      // separately rather than copied, so both need the flag.
+      if (gridpars_p.psfMode == "flat"){
+	static_cast<refim::AWPLPG &>(*theFT).setFlatPSF(true);
+	static_cast<refim::AWPLPG &>(*theIFT).setFlatPSF(true);
+      }
       
    }
    else{

@@ -315,17 +315,22 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
 
   // CAS-12220: flat (PB-free) PSF — grid the PSF with the standard gridder's
   // prolate-spheroidal kernel instead of the PB kernel, so the mtmfs spectral
-  // PSFs don't inherit the PB frequency dependence. Only convFunc is swapped;
-  // weightConvFunc_p and the shared supports/sizes/maps are untouched, so the
-  // weight/sensitivity gridding (gmoswgt*) in the same put() stays PB-correct.
-  // pbConvFunc_p re-fills convFunc on every call, so the rebind heals itself
-  // on the next non-PSF pass.
-  if(flatPSF_p && ispsf && convSupport > 0){
-    if(!flatConvFunc_p.shape().isEqual(convFunc.shape()) || flatConvSampling_p != convSampling)
-      makeFlatConvFunc();
-    convFunc.reference(flatConvFunc_p);
-  }
+  // PSFs don't inherit the PB frequency dependence. pbConvFunc_p re-fills
+  // convFunc via the no-arg resize() on every call, so the cheap rebind is
+  // safe here and heals itself on the next non-PSF pass.
+  substituteFlatConvFunc(ispsf);
 
+}
+
+void MosaicFT::substituteFlatConvFunc(const bool ispsf, const bool deepCopy){
+  if(!flatPSF_p || !ispsf || convSupport <= 0)
+    return;
+  if(!flatConvFunc_p.shape().isEqual(convFunc.shape()) || flatConvSampling_p != convSampling)
+    makeFlatConvFunc();
+  if(deepCopy)
+    convFunc.assign(flatConvFunc_p);
+  else
+    convFunc.reference(flatConvFunc_p);
 }
 
 void MosaicFT::makeFlatConvFunc(){
@@ -349,6 +354,16 @@ void MosaicFT::makeFlatConvFunc(){
     throw(AipsError("MosaicFT::makeFlatConvFunc: psfmode='flat' needs a square "
 		    "convolution function; got "+String::toString(shp(0))+"x"+
 		    String::toString(shp(1))));
+  // PSTerm is non-zero only inside nu=r*psScale < 1, i.e. a radius of
+  // 3*convSampling kernel samples about the centre at nx/2. A narrower
+  // convolution function would truncate the kernel and corrupt the PSF wings,
+  // silently. Refuse rather than grid a wrong PSF.
+  if(shp(0) < 6*convSampling)
+    throw(AipsError("MosaicFT::makeFlatConvFunc: psfmode='flat' needs a convolution "
+		    "function of at least "+String::toString(6*convSampling)+
+		    " samples for convSampling="+String::toString(convSampling)+
+		    "; got "+String::toString(shp(0))+
+		    ". Use psfmode='pbweighted', or a larger image."));
   Matrix<Complex> plane(shp(0), shp(1));
   plane=Complex(0.0);
   PSTerm ps;
