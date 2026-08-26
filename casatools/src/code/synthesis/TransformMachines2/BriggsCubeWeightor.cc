@@ -235,7 +235,7 @@ String BriggsCubeWeightor::initImgWeightCol(
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
-          // cerr<< "msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
+          cerr<< "Multiobs case: msid " << *msiter << "obsid " << *obsIdIter << " swingpad " << swingpad << endl;
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
@@ -246,17 +246,22 @@ String BriggsCubeWeightor::initImgWeightCol(
         if (maxswingpad < swingpad) {
           maxswingpad = swingpad;
         }
+        cerr<< "single obs case: msid " << *msiter << "obsid = -1 "  << " swingpad " << swingpad << endl;
       }
     }
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
+      if (multiObsInMS) {
       if (obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin();
              obsIdIter != obsiter->second.end(); ++obsIdIter) {
+          cerr << "Multi-obs : fillImgWeightCol for msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
           fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
                            maxswingpad, templateimage.shape(), cs);
         }
+      }
       } else {
+        cerr << "Single obs fillImgWeightCol for msid (obsid=-1) :" << *msiter <<endl;
         fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
                          templateimage.shape(), cs);
       }
