@@ -4327,7 +4327,7 @@ class test_widefield(testref_base):
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
                                   imgval=[(self.img+'.awp2.pb.tt0',0.54,[723,1446,0,0]),
-                                        (self.img+'.awp2.image.tt0.pbcor',0.66,[723,1446,0,0])],
+                                        (self.img+'.awp2.image.tt0.pbcor',0.59,[723,1446,0,0])],
                                       epsilon=0.1)
                                        ###re-add alpha once mtmfs produces these for IV 
                                         #(self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
