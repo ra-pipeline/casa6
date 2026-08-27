@@ -922,8 +922,10 @@ void BriggsCubeWeightor::initializeFTMachine(
     grids_p.resize(index + 1);
     f2_p.resize(index + 1);
     d2_p.resize(index + 1);
-    f2_p[index] = Vector<Float>(nchan, 0.0);
-    d2_p[index] = Vector<Float>(nchan, 0.0);
+  }
+  if (f2_p[index].nelements() < uInt(nchan)) {
+    f2_p[index].resize(nchan, true);
+    d2_p[index].resize(nchan, true);
   }
   ft_p[index] =
       new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false);
