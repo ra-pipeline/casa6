@@ -29,8 +29,6 @@
 //#
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Matrix.h>
-#include <map>
-#include <set>
 #include <casacore/casa/Arrays/Slice.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Record.h>
@@ -112,7 +110,7 @@ String BriggsCubeWeightor::initImgWeightCol(
     vi::VisibilityIterator2 &vi, const ImageInterface<Complex> &templateimage,
     const RecordInterface &inRec) {
 
-  //cout << "BriggsCubeWeightor::initImgWeightCol " << endl;
+  // cout << "BriggsCubeWeightor::initImgWeightCol " << endl;
 
   CoordinateSystem cs = templateimage.coordinates();
 
@@ -169,6 +167,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend
       << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt;
 
+  // cerr << "STRING " << oss.str() << endl;;
   imWgtColName_p = makeScratchImagingWeightTable(wgtTab_p, oss.str());
   if (wgtTab_p->nrow() == nrows) {
     // cerr << "REUSING "<< wgtTab_p << endl;
@@ -200,38 +199,34 @@ String BriggsCubeWeightor::initImgWeightCol(
       break;
     }
   }
-
   if ((msInUse.size() > 1) || multiObsInMS) {
-    // also treat MS that contain multiple observation IDs like multiple MSes
-    // to avoid processing everything "in one go" when channel-swing padding
-    // can become large for different epochs concatenated in a single MS.
     SpectralCoordinate spCoord =
         cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
     MFrequency::Types freqframe = spCoord.frequencySystem(True);
     if (((allSwingPad > 4) &&
-         (allSwingPad > uInt(templateimage.shape()[3] / 10))) ||
-        ephemtab.size() > 0 || freqframe == MFrequency::REST ) {
+        (allSwingPad > uInt(templateimage.shape()[3] / 10))) 
+         || ephemtab.size() > 0 || freqframe==MFrequency::REST){
+  
       inOneGo = False;
-    }
+         }
   }
+  cerr << "###allSwingPad " << allSwingPad << " inOneGo " << inOneGo
+       << " msInUse.size() " << msInUse.size() << endl;
   ///////////////
   // cerr << "###fieldsInUSE " << Vector<pair<Int, Int> >(fieldsToUse) << endl;;
-  //if (multiObsInMS) inOneGo=False;
+  // inOneGo=True;
 
   /////////////////////////////
-  
   if (inOneGo) {
-      fillImgWeightCol(vi, inRec, -1, -1, fieldsToUse, allSwingPad,
-                         templateimage.shape(), cs);
+    fillImgWeightCol(vi, inRec, -1, -1, fieldsToUse, allSwingPad,
+                     templateimage.shape(), cs);
   } else {
     /// Lets process the ms independently as swingpad can become very large for
-    /// MSs seperated by large epochs or multiple observations in a single MS. 
-    /// If there are multiple observations in a MS, swing channel padding is calculated 
-    /// for each observation and the maximum is used for that MS.
-    uInt maxswingpad = 0;
+    /// MSs seperated by large epochs
+    uInt maxswingpad=0;
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
       auto obsiter = msObsMap_p.find(*msiter);
-      if (obsiter != msObsMap_p.end()) {
+      if (multiObsInMS && obsiter != msObsMap_p.end()) {
         for (auto obsIdIter = obsiter->second.begin(); obsIdIter != obsiter->second.end(); ++obsIdIter) {
           uInt swingpad = estimateSwingChanPad(vi, *msiter, *obsIdIter, cs,
                                            templateimage.shape()[3], ephemtab);
@@ -239,32 +234,18 @@ String BriggsCubeWeightor::initImgWeightCol(
           if (maxswingpad < swingpad) {
             maxswingpad = swingpad;
           }
-        }
-      }
-      else {
-        uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs, templateimage.shape()[3],ephemtab);
-        if (maxswingpad < swingpad) {
-          maxswingpad = swingpad;
-        }
-        cerr<< "single obs case: msid " << *msiter << "obsid = -1 "  << " swingpad " << swingpad << endl;
+        } 
+      } else {
+        uInt swingpad = estimateSwingChanPad(vi, *msiter, -1, cs,
+                                           templateimage.shape()[3], ephemtab);
+        if(maxswingpad < swingpad)
+          maxswingpad=swingpad;
+        cerr<< "msid " << *msiter << "obsid = -1 "  << " swingpad " << swingpad << "maxswingpad=" << maxswingpad << endl;
       }
     }
     for (auto msiter = msInUse.begin(); msiter != msInUse.end(); ++msiter) {
-      auto obsiter = msObsMap_p.find(*msiter);
-      if (multiObsInMS) {
-      if (obsiter != msObsMap_p.end()) {
-        for (auto obsIdIter = obsiter->second.begin();
-             obsIdIter != obsiter->second.end(); ++obsIdIter) {
-          cerr << "Multi-obs : fillImgWeightCol for msid " << *msiter << " obsid " << *obsIdIter << " maxswingpad " << maxswingpad << endl;
-          fillImgWeightCol(vi, inRec, *msiter, *obsIdIter, fieldsToUse,
-                           maxswingpad, templateimage.shape(), cs);
-        }
-      }
-      } else {
-        cerr << "Single obs fillImgWeightCol for msid (obsid=-1) :" << *msiter <<endl;
-        fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
-                         templateimage.shape(), cs);
-      }
+      fillImgWeightCol(vi, inRec, *msiter, -1, fieldsToUse, maxswingpad,
+                       templateimage.shape(), cs);
     }
   }
   initialized_p = True;
@@ -274,9 +255,8 @@ String BriggsCubeWeightor::initImgWeightCol(
 
 void BriggsCubeWeightor::fillImgWeightCol(
     vi::VisibilityIterator2 &vi, const Record &inRec, const Int msid,
-    const Int obsid, std::vector<pair<Int, Int>> &fieldsToUse,
-    const uInt swingpad, const IPosition &origShp, CoordinateSystem csOrig) {
-  // cerr << "BriggsCubeWeightor::fillImgWeightCol msid " << msid << " obsid " << obsid << " swingpad " << swingpad << endl;
+    const Int obsid, std::vector<pair<Int, Int>> &fieldsToUse, const uInt swingpad,
+    const IPosition &origShp, CoordinateSystem csOrig) {
   vi::VisBuffer2 *vb = vi.getVisBuffer();
   for (uInt k = 0; k < fieldsToUse.size(); ++k) {
     vi.originChunks();
@@ -318,17 +298,11 @@ void BriggsCubeWeightor::fillImgWeightCol(
     ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
-        Int vbObsId = -1;
-        if (vb->observationId().nelements() > 0) {
-          vbObsId = vb->observationId()(0);
-        }
         // cerr << "key and index "<< key << "   " << index << "   " <<
         // multiFieldMap_p[key] << endl;
-        if ((msid < 0 || vb->msId() == msid) &&
-            (obsid < 0 || vbObsId == obsid) &&
-            ((vb->fieldId()[0] == fieldsToUse[k].second &&
-              vb->msId() == fieldsToUse[k].first) ||
-             fieldsToUse[k].first == -1)) {
+        if ((vb->fieldId()[0] == fieldsToUse[k].second &&
+             vb->msId() == fieldsToUse[k].first) ||
+            fieldsToUse[k].first == -1) {
           ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
         }
       }
@@ -338,8 +312,8 @@ void BriggsCubeWeightor::fillImgWeightCol(
     // cerr  << " griddedWeight Shape " << griddedWeight.shape() << endl;
     // grids_p[index]->put(griddedWeight.reform(newTemplate.shape()));
     sumWgts = ft_p[0]->getSumWeights();
-     //cerr << "sumweight " << sumWgts[index] << endl;
-     //clear the ftmachine
+    // cerr << "sumweight " << sumWgts[index] << endl;
+    // clear the ftmachine
     ft_p[0]->finalizeToSky();
 
     Int nchan = newTemplate.shape()(3);
@@ -390,6 +364,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
         }
         if (((msid < 0) || (vb->msId() == msid)) &&
             ((obsid < 0) || (vbObsId == obsid))) {
+        //if ((msid < 0) || ((vb->msId()) == (msid))) {
           if ((vb->fieldId()[0] == fieldsToUse[k].second &&
                vb->msId() == fieldsToUse[k].first) ||
               fieldsToUse[k].first == -1) {
@@ -429,9 +404,6 @@ void BriggsCubeWeightor::fillImgWeightCol(
             ScalarColumn<uInt> col3(*wgtTab_p, "ROWID");
 
             col3.putColumnRange(sl2, rowids);
-            // release large griddedWeight memory now that imweights have been
-            // computed and written into the table
-           // griddedWeight = Array<Float>();
           }
         }
       }
@@ -490,12 +462,15 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
           ((obsid < 0) || (vbObsId == obsid))) {
         if (msID != vb->msId() || (fieldID != vb->fieldId()(0)) ||
             (obsID != vbObsId)) {
+      // process for required msid
+      //if ((msid < 0) || (msid == vb->msId())) {   //note there is msid and msID
+       // if ((msID != vb->msId()) || (fieldID != vb->fieldId()(0)) ) 
+       // {
           if((spwID != vb->spectralWindows()(0)) || (!sameframe) )  // if already not sameframe no need to test further
             sameframe = sameframe && compareframe(freqframe, *vb);
           msID = vb->msId();
           fieldID = vb->fieldId()(0);
           spwID = vb->spectralWindows()(0);
-          obsID = vbObsId;
           Double localBeg, localEnd;
           Double localNchan = imNChan > 1 ? Double(imNChan - 1) : 1.0;
           Double localStep = abs(freqend - freqbeg) / localNchan;
@@ -545,7 +520,7 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
           }
         }
 
-      } // input msid, obsid
+      } // input msid
     }
   }
   vi.originChunks();
