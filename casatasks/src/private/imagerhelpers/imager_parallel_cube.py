@@ -8,10 +8,17 @@ import copy
 
 from casatools import synthesisutils, synthesisimager
 from casatools import image as imageanalysis
+from casatools import msmetadata
 from casatasks import casalog
 
 from .imager_base import PySynthesisImager
 from .parallel_imager_helper import PyParallelImagerHelper
+
+# Floor (in channels, per edge) for widening each subcube data selection when
+# perchanweightdensity=True. The actual pad is max(this, estimated Doppler swing)
+# so large-epoch multi-EB datasets, whose swing can exceed this floor, are still
+# covered. See _estimate_swing_pad_chans and BriggsCubeWeightor::estimateSwingChanPad.
+_WEIGHT_DENSITY_PAD_FLOOR_CHANS = 16
 
 '''
 An implementation of parallel cube imaging, using synthesisxxxx tools.
@@ -94,6 +101,16 @@ class PyParallelCubeSynthesisImager():
         synu = synthesisutils()
         self.allselpars={}
         self.allimpars={}
+        # Cache of (msname, spwid) -> nchan to avoid reopening metadata per node
+        nchan_cache = {}
+        # Effective per-edge channel padding for weight-density widening. Use the
+        # larger of the floor and the estimated Doppler swing across all EBs.
+        weight_density_pad = _WEIGHT_DENSITY_PAD_FLOOR_CHANS
+        if self.weightpars.get('perchanweightdensity', False):
+            weight_density_pad = max(_WEIGHT_DENSITY_PAD_FLOOR_CHANS,
+                                     self._estimate_swing_pad_chans(allselpars, origspw))
+            casalog.post("Weight-density subcube padding: " + str(weight_density_pad) +
+                         " channels per edge", "INFO")
         ### casalog.post("self.listOfNodes=",self.listOfNodes)
         # Repack the data/image parameters per node
         #  - internally it stores zero-based node ids
@@ -109,7 +126,50 @@ class PyParallelCubeSynthesisImager():
                 ###restoring original spw selection just to allow weight density to be the same
                 ###ultimately should be passed by MPI if done this way
                 for mss in origspw.keys():
-                    alldataimpars[fid][nodeidx][mss]['spw']=origspw[mss]['spw']
+                    if self.weightpars.get('perchanweightdensity', False) == False:
+                        alldataimpars[fid][nodeidx][mss]['spw'] = origspw[mss]['spw']
+                    else:
+                        # Widen the subcube channel selection so the per-node
+                        # Briggs weight density matches a full-band run, without
+                        # loading the entire SPW.
+                        subcube_spw = alldataimpars[fid][nodeidx][mss]['spw']
+                        if subcube_spw != '' and subcube_spw != '*':
+                            try:
+                                msname = alldataimpars[fid][nodeidx][mss]['msname']
+                                pad = weight_density_pad
+                                new_chunks = []
+                                for chunk in subcube_spw.split(','):
+                                    if ':' not in chunk:
+                                        new_chunks.append(chunk)
+                                        continue
+                                    spwid, chans = chunk.split(':')
+                                    key = (msname, int(spwid))
+                                    if key not in nchan_cache:
+                                        msmd = msmetadata()
+                                        try:
+                                            msmd.open(msname)
+                                            nchan_cache[key] = msmd.nchan(int(spwid))
+                                        finally:
+                                            msmd.close()
+                                    nchan_total = nchan_cache[key]
+                                    new_chans = []
+                                    for rng in chans.split(';'):
+                                        if '~' in rng:
+                                            s, e = map(int, rng.split('~'))
+                                            new_chans.append(f"{max(0, s - pad)}~{min(nchan_total - 1, e + pad)}")
+                                        else:
+                                            c = int(rng)
+                                            new_chans.append(f"{max(0, c - pad)}~{min(nchan_total - 1, c + pad)}")
+                                    new_chunks.append(f"{spwid}:{';'.join(new_chans)}")
+                                alldataimpars[fid][nodeidx][mss]['spw'] = ','.join(new_chunks)
+                            except Exception as e:
+                                casalog.post("Failed to pad SPW selection for weight "
+                                             "density (mss=" + str(mss) + ", spw=" +
+                                             str(subcube_spw) + "): " + str(e) +
+                                             ". Falling back to full-SPW selection; "
+                                             "beam may be discontinuous across nodes.",
+                                             "SEVERE")
+                                alldataimpars[fid][nodeidx][mss]['spw'] = origspw[mss]['spw']
                 for ky in alldataimpars[fid][nodeidx]:
 ###                commenting this as it is resetting the selpars when key is not "msxxx" 
 ##                    selparsPerNode[tnode]={}
@@ -181,6 +241,79 @@ class PyParallelCubeSynthesisImager():
             self.exitflag[str(node)] = False
 
         self.PH.checkJobs( joblist )
+
+    @staticmethod
+    def _parse_spw_ids(spwsel):
+        # Extract integer spw ids from a selection string like '13' or
+        # '13:5~50,15'. Returns [] for whole-ms selections ('' or '*').
+        if spwsel in ('', '*'):
+            return []
+        ids = set()
+        for chunk in str(spwsel).split(','):
+            head = chunk.split(':')[0].strip()
+            if head in ('', '*'):
+                continue
+            if '~' in head:
+                try:
+                    a, b = map(int, head.split('~'))
+                    ids.update(range(a, b + 1))
+                except ValueError:
+                    continue
+            else:
+                try:
+                    ids.add(int(head))
+                except ValueError:
+                    continue
+        return sorted(ids)
+
+    def _estimate_swing_pad_chans(self, allselpars, origspw):
+        # Estimate the per-edge channel padding needed to cover the Doppler swing
+        # across all selected EBs, mirroring
+        # BriggsCubeWeightor::estimateSwingChanPad but in MS-channel units (the
+        # data selection is padded, not the image template). Returns 0 when it
+        # cannot be determined, so the caller falls back to the floor.
+        # Note: frequencies are pooled across all selected (ms, spw); if one
+        # selection spans multiple disjoint bands the swing is overestimated, but
+        # the widening step clamps to [0, nchan-1] so the result stays valid.
+        import math
+        try:
+            localmin, localmax, firsts, chanwidths = [], [], [], []
+            for mss in origspw.keys():
+                msname = allselpars[mss].get('msname', '')
+                spwids = self._parse_spw_ids(origspw[mss]['spw'])
+                if not msname or not spwids:
+                    continue
+                msmd = msmetadata()
+                try:
+                    msmd.open(msname)
+                    for spwid in spwids:
+                        cf = msmd.chanfreqs(spwid)
+                        if len(cf) == 0:
+                            continue
+                        localmin.append(float(min(cf)))
+                        localmax.append(float(max(cf)))
+                        firsts.append(float(min(cf)))
+                        if len(cf) > 1:
+                            chanwidths.append(abs(float(cf[1] - cf[0])))
+                finally:
+                    msmd.close()
+            if not localmin or not chanwidths:
+                return 0
+            min_freq = min(localmin)
+            max_freq = max(localmax)
+            min_first = min(firsts)
+            swing_freq = 0.0
+            first_chan_shift = 0.0
+            for lmin, lmax, f in zip(localmin, localmax, firsts):
+                swing_freq = max(swing_freq, abs(lmin - min_freq), abs(lmax - max_freq))
+                first_chan_shift = max(first_chan_shift, abs(f - min_first))
+            chanwidth = min(chanwidths)  # smallest width -> most channels (conservative)
+            extrapad = 4  # matches the extrapad margin in estimateSwingChanPad
+            return int(math.ceil((swing_freq + first_chan_shift) / chanwidth)) + extrapad
+        except Exception as e:
+            casalog.post("Could not estimate Doppler swing padding; using floor. " +
+                         str(e), "WARN")
+            return 0
 
     def initializeImagers(self):
         joblist=[]

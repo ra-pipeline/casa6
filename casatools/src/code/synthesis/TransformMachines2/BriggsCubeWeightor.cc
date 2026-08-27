@@ -41,6 +41,7 @@
 #include <casacore/tables/Tables/ScaColDesc.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
 #include <casacore/tables/Tables/TableUtil.h>
+#include <casacore/casa/OS/Path.h>
 #include <msvis/MSVis/MSUtil.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisImagingWeight.h>
@@ -159,7 +160,8 @@ String BriggsCubeWeightor::initImgWeightCol(
           tmpInt);
   ostringstream oss;
   oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend
-      << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt;
+      << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt
+      << "_" << Path(templateimage.name()).baseName();
 
   // cerr << "STRING " << oss.str() << endl;;
   imWgtColName_p = makeScratchImagingWeightTable(wgtTab_p, oss.str());
@@ -253,7 +255,6 @@ void BriggsCubeWeightor::fillImgWeightCol(
     Vector<Double> refpix = cs.referencePixel();
     refpix[3] += safeSwingPad / 2;
     cs.setReferencePixel(refpix);
-    
     // cerr << "REFPIX " << refpix << " new SHAPE " << shp  << " swigpad " <<
     // swingpad  << " msid "<< msid << " fieldToUse.msid "
     // <<fieldsToUse[k].first << " fieldid " <<  fieldsToUse[k].second << endl;
@@ -288,6 +289,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
     ft_p[0]->finalizeToSky();
 
     Int nchan = newTemplate.shape()(3);
+    // f2_p/d2_p may exceed nchan from a prior larger field; only [0,nchan) is valid here.
     // cerr << "rmode " << rmode_p << endl;
 
     for (uInt chan = 0; chan < uInt(nchan); ++chan) {
@@ -609,13 +611,11 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   uorigin_p = nx_p / 2;
   vorigin_p = ny_p / 2;
   ////TESTOO
-    
-    shp[3] = shp[3] + 8; // add 4 channels at beginning and end (safe boundary padding);
-    Vector<Double> refpix = cs.referencePixel();
-    refpix[3] += 4;
-    cs.setReferencePixel(refpix);
-
-    TempImage<Complex> newTemplate(shp, cs);
+  shp[3] = shp[3] + 8; // add 4 channels at beginning and end (safe boundary padding);
+  Vector<Double> refpix = cs.referencePixel();
+  refpix[3] += 4;
+  cs.setReferencePixel(refpix);
+  TempImage<Complex> newTemplate(shp, cs);
   ///////////////////////
   // ImageInterface<Complex>& newTemplate=const_cast<ImageInterface<Complex>&
   // >(templateimage);
@@ -694,7 +694,6 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
 
     } // chan
   }
-
   initialized_p = True;
 }
 
@@ -923,9 +922,13 @@ void BriggsCubeWeightor::initializeFTMachine(
     f2_p.resize(index + 1);
     d2_p.resize(index + 1);
   }
+  // Grow (and zero-init) the per-channel Briggs factors if the padded channel
+  // count exceeds the current allocation; callers rely on a zeroed baseline.
   if (f2_p[index].nelements() < uInt(nchan)) {
-    f2_p[index].resize(nchan, true);
-    d2_p[index].resize(nchan, true);
+    f2_p[index].resize(nchan, false);
+    d2_p[index].resize(nchan, false);
+    f2_p[index] = 0.0f;
+    d2_p[index] = 0.0f;
   }
   ft_p[index] =
       new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false);
