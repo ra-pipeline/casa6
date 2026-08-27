@@ -248,11 +248,12 @@ void BriggsCubeWeightor::fillImgWeightCol(
     vscale_p = (ny_p * incr[1]);
     uorigin_p = nx_p / 2;
     vorigin_p = ny_p / 2;
-    // IPosition shp=templateimage.shape();
-    shp[3] = shp[3] + swingpad; // add extra channels at begining and end;
+    uInt safeSwingPad = max(swingpad, (uInt)8); // ensure at least 4 channels of padding on each side
+    shp[3] = origShp[3] + safeSwingPad;
     Vector<Double> refpix = cs.referencePixel();
-    refpix[3] += swingpad / 2;
+    refpix[3] += safeSwingPad / 2;
     cs.setReferencePixel(refpix);
+    
     // cerr << "REFPIX " << refpix << " new SHAPE " << shp  << " swigpad " <<
     // swingpad  << " msid "<< msid << " fieldToUse.msid "
     // <<fieldsToUse[k].first << " fieldid " <<  fieldsToUse[k].second << endl;
@@ -608,12 +609,13 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   uorigin_p = nx_p / 2;
   vorigin_p = ny_p / 2;
   ////TESTOO
-  // IPosition shp=templateimage.shape();
-  shp[3] = shp[3] + 4; // add two channel at begining and end;
-  Vector<Double> refpix = cs.referencePixel();
-  refpix[3] += 2;
-  cs.setReferencePixel(refpix);
-  TempImage<Complex> newTemplate(shp, cs);
+    
+    shp[3] = shp[3] + 8; // add 4 channels at beginning and end (safe boundary padding);
+    Vector<Double> refpix = cs.referencePixel();
+    refpix[3] += 4;
+    cs.setReferencePixel(refpix);
+
+    TempImage<Complex> newTemplate(shp, cs);
   ///////////////////////
   // ImageInterface<Complex>& newTemplate=const_cast<ImageInterface<Complex>&
   // >(templateimage);
@@ -692,6 +694,7 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
 
     } // chan
   }
+
   initialized_p = True;
 }
 
