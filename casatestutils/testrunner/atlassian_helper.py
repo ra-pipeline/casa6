@@ -242,13 +242,16 @@ def run_bamboo(pkg, work_dir, fetch_tests, branch = None, test_group = None, tes
             assert (test != None)
             cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
             cwd = work_dir + "/" + test.name
-            if pmode == 'both':
-                cwd = work_dir + "/" + test.name + '_mpi'
-            output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-            xunit.append_result(test.name, str(runtime), len(output), output)
-            print("")
 
-            if pmode == 'both':
+            if pmode != 'both':
+                output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
+                xunit.append_result(test.name, str(runtime), len(output), output)
+
+            elif pmode == 'both':
+                cwd = work_dir + "/" + test.name + '_mpi'
+                output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
+                xunit.append_result(test.name+"_mpi", str(runtime), len(output), output)
+
                 if "casampi" in test.name:
                     continue
                 print("Running test: {} in Serial mode".format(test.name))
@@ -256,11 +259,11 @@ def run_bamboo(pkg, work_dir, fetch_tests, branch = None, test_group = None, tes
                 casa_exe = exec_path + "/casa"
                 assert (test != None)
                 cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
-                cwd = work_dir + "/" + test.name
+                cwd = work_dir + "/" + test.name + '_serial'
                 output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-                xunit.append_result(test.name, str(runtime), len(output), output)
+                xunit.append_result(test.name+"_serial", str(runtime), len(output), output)
                 print("")
-
+            print("")
         elif "mpi" not in test.options and sys.platform != "darwin" and ( pmode == 'parallel' or pmode == 'both'):
             # Special Case when you have tests in the HPC / parallel list but no mpi test option
             print("Running test: {} in Serial mode".format(test.name))
