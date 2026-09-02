@@ -84,7 +84,7 @@ class ShellRunner:
             raise TypeError("Input type must a list.")
         if cwd == None:
             cwd = self.mypath + "/../work"
-        print("Executing: " + str(cmd))
+        print("Executing: " + str(cmd) + " in " + cwd)
         # result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=self.mypath + "../work")
         try:
             result = execute(

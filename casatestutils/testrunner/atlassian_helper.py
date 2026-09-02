@@ -235,15 +235,20 @@ def run_bamboo(pkg, work_dir, fetch_tests, branch = None, test_group = None, tes
         r = ShellRunner()
         xunit = Xunit()
         # Skip MPI on Darwin for now
+        print("Running test: {} with options: {}".format(test.name, test.options))
         if "mpi" in test.options and sys.platform != "darwin" and ( pmode == 'parallel' or pmode == 'both'):
-            print("Running test: {} in MPI mode".format(test.name))
+            print(f"Running test: {test.name} in MPI mode")
             casa_exe = exec_path + "/mpicasa"
             casaopts = "-n " + str(ncores) + " " + exec_path + "/casa" + " --nogui --nologger --log2term --agg " + cachedir + " "
             assert (test != None)
             cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
             cwd = work_dir + "/" + test.name
 
+            print("Command: " + str(cmd))
+
             if pmode != 'both':
+                print("Working directory: " + cwd)
+                print("pmode: " + str(pmode))
                 output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
                 xunit.append_result(test.name, str(runtime), len(output), output)
 
@@ -254,10 +259,11 @@ def run_bamboo(pkg, work_dir, fetch_tests, branch = None, test_group = None, tes
 
                 if "casampi" in test.name:
                     continue
-                print("Running test: {} in Serial mode".format(test.name))
+                print("Running test: {} in Serial mode".format(test.name + "_serial"))
+                print("pmode: " + str(pmode))
                 casaopts = " --nogui --nologger --log2term"
                 casa_exe = exec_path + "/casa"
-                assert (test != None)
+                assert test is not None
                 cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
                 cwd = work_dir + "/" + test.name + '_serial'
                 output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
