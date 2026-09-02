@@ -1708,8 +1708,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     logSink() << "Starting FFT stage." << LogIO::POST;
     
     const std::vector<Bool>& paramFlags = paramActive().tovector();
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
 
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
     }
@@ -1756,8 +1756,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         for (Int iant=0; iant != nAnt(); iant++) {
             if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
                 Float s = sSNR(4*icor + 0, iant);
-		// Start the log message; finished below
-		logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
+                // Start the log message; finished below
+                logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
                 if (s < threshold) {
                     belowThreshold.insert(iant);
                     logSink() << " below threshold (" << threshold << ")";
@@ -1768,8 +1768,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                     sPok(4*icor + 2, iant) = false;
                     sPok(4*icor + 3, iant) = false;
                 }
-		// Finish the log message
-		logSink() << "." << LogIO::POST;
+                // Finish the log message
+                logSink() << "." << LogIO::POST;
             }
         }
         // We currently remove the antennas below SNR threshold from
@@ -1838,7 +1838,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                      << " and time (" << 360*delta2 << ") degrees." << endl;
             }
             sRP(4*icor + 0, iant) += delta3;
-         }
+        }
     }
     
     // We can zero the rates here (if needed) whether we did least squares or not.
@@ -1853,7 +1853,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
     // Copy the results to the second polarisation for combined pols
     if (corrcomb().contains("stokes") ||
-	corrcomb().contains("parallel")) {
+        corrcomb().contains("parallel")) {
         logSink() << "Correlations combined: Copying results to other correlation" << LogIO::POST;
         for (Int iant=0; iant != nAnt(); iant++) {
             for (Int i=0; i !=4; i++) {
@@ -1884,17 +1884,17 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     totalAggTime_p+=totalsolvetime;
 
     logSink() << "Solve times (s):           "
-	      << " FFT: " << fftsolvetime
-	      << " Search: " << fftsearchtime
-	      << " Global: " << globsolvetime
-	      << " Total: " << totalsolvetime
-	      << LogIO::POST;
+              << " FFT: " << fftsolvetime
+              << " Search: " << fftsearchtime
+              << " Global: " << globsolvetime
+              << " Total: " << totalsolvetime
+              << LogIO::POST;
     logSink() << "Aggregate Solve times (s): "
-	      << " FFT: " << fftAggTime_p
-	      << " Search: " << srchAggTime_p
-	      << " Global: " << glsAggTime_p
-	      << " Total: " << totalAggTime_p
-	      << LogIO::POST;
+              << " FFT: " << fftAggTime_p
+              << " Search: " << srchAggTime_p
+              << " Global: " << glsAggTime_p
+              << " Total: " << totalAggTime_p
+              << LogIO::POST;
 
 }
 

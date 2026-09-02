@@ -240,7 +240,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     // The grid manager should know which parameters are active in the solve!
     //
     if (nt_ < 2)  {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+        throw AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps.");
     }
     IPosition ds = delayWindow_.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
@@ -1223,7 +1223,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     // gm_.checkAllGridpoints();
 
     if (nt_ <= 1)  {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+        throw AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps.");
     }
 
     Int nCorrOrig(sdbs(0).nCorrelations());
@@ -1251,9 +1251,10 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 	    activeAnts[a2]++;
         }
     }
-    Int nElem0 = 1 + *(allActiveAntennas_.rbegin()) ;
+
+    Int nElem0 = 1 + *(allActiveAntennas_.rbegin());
     for (auto pair : activeAnts) {
-      if ((pair.second/float(nElem0)) < 2.5) {
+      if ((pair.second/float(nElem0)) < 2.5 and nt_>=2) {
          logSink_ << "Antenna " << pair.first << " has  "
                   << pair.second/float(nElem0)
                   << " visibilities per baseline and will be omitted from this solution interval."
@@ -1262,7 +1263,12 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
       }
     }
 
+    if (allActiveAntennas_.empty()) {
+        throw AipsError("No antenna has enough data to fringefit");
+    }
+
     nElem_ =  1 + *(allActiveAntennas_.rbegin()) ;
+
     IPosition aggregateDim(2, nCorr_, nElem_);
     xcount_.resize(aggregateDim);
     xcount_ = 0;
