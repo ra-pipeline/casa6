@@ -7661,6 +7661,239 @@ class test_errors_failures(testref_base):
 ###########################################################
 ###########################################################
 ###########################################################
+class test_psfmode(testref_base):
+     """ 
+
+     Under psfmode='pbweighted' (the default) the PSF is gridded with the
+     PB-weighted convolution functions.psfmode='flat' grids the PSF with the
+     PS term only. All other image products should be untouched.
+
+     All values below are at pixel [512,596] of refim_oneshiftpoint.mosaic.ms
+     with niter=0, deconvolver='mtmfs', nterms=2, reffreq='1.5GHz'.  The
+     gridder='standard' reference psf.tt1 there is -0.001832.  The PB-weighted
+     defaults are low: -0.000833 (mosaic), -0.000397
+     (awproject), -0.000794 (awp2).  
+     """
+
+     PIX = [512, 596]
+
+     def _run(self, imagename, gridder, psfmode=None, niter=0, cfcache=None):
+          """ One niter=0 mtmfs image, the same for every gridder here. """
+          kw = dict(vis=self.msfile, imagename=imagename, niter=niter,
+                    specmode='mfs', spw='*', imsize=1024, phasecenter='',
+                    cell='10.0arcsec', gridder=gridder, field='0',
+                    conjbeams=False, wbawp=True, psterm=False, pblimit=0.1,
+                    deconvolver='mtmfs', nterms=2, reffreq='1.5GHz',
+                    pbcor=False, parallel=self.parallel)
+          if cfcache is not None:
+               kw['cfcache'] = cfcache
+          if psfmode is not None:
+               kw['psfmode'] = psfmode
+          tclean(**kw)
+
+     def _check_psf_tt1(self, imagename, expected, pix=None, delta=5e-5):
+          """ Assert psf.tt1 at the reference pixel, with a real tolerance.
+
+          not via th.checkall/check_pix_val: epilon is only respected when
+          abs(expected) > epsilon. It falls back to ~ 5e-2 otherwise, too
+          large for this compare.
+          """
+          pos = (pix if pix is not None else self.PIX)+[0,0]
+          val = self.th.get_pix(imagename+'.psf.tt1', pos)
+          self.assertIsNotNone(val, imagename+'.psf.tt1 is missing')
+          self.assertAlmostEqual(val, expected, delta=delta,
+                                 msg="psf.tt1 %g, expected %g +/- %g"
+                                 % (val, expected, delta))
+
+     ###########################
+     # Value tests: the flat spectral PSF, one per PB-aware gridder.
+
+     def test_psfmode_flat_mosaic(self):
+          """ [psfmode] flat PSF with gridder='mosaic' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._run(self.img, 'mosaic', psfmode='flat')
+          self._check_psf_tt1(self.img, -0.001671)
+          report1 = self.th.checkall(imgval=[(self.img+'.pb.tt0',0.514420,self.PIX+[0,0]),
+                                             (self.img+'.alpha',-3.2983,self.PIX+[0,0])])
+          self.assertTrue(self.check_final(report1))
+
+     def test_psfmode_flat_awproject(self):
+          """ [psfmode] flat PSF with gridder='awproject' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self.prepCfcache("cfcache_oneshiftpoint_mosaic_cbFalse")
+          self._run(self.img, 'awproject', psfmode='flat', cfcache=self.cfcache)
+          self._check_psf_tt1(self.img, -0.001622)
+          report1 = self.th.checkall(imgval=[(self.img+'.pb.tt0',0.507535,self.PIX+[0,0]),
+                                             (self.img+'.alpha',-3.2456,self.PIX+[0,0])])
+          self.assertTrue(self.check_final(report1))
+
+     def test_psfmode_flat_awp2(self):
+          """ [psfmode] flat PSF with gridder='awp2' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._run(self.img, 'awp2', psfmode='flat')
+          self._check_psf_tt1(self.img, -0.001671)
+          report1 = self.th.checkall(imgval=[(self.img+'.pb.tt0',0.492948,self.PIX+[0,0]),
+                                             (self.img+'.alpha',-3.2885,self.PIX+[0,0])])
+          self.assertTrue(self.check_final(report1))
+
+     def _check_psf_only(self, gridder):
+          defimg, flatimg = self.img+'.def', self.img+'.flat'
+          self._run(defimg, gridder)
+          self._run(flatimg, gridder, psfmode='flat')
+          pos = self.PIX+[0,0]
+
+          psf_def = self.th.get_pix(defimg+'.psf.tt1', pos)
+          psf_flat = self.th.get_pix(flatimg+'.psf.tt1', pos)
+          self.assertGreater(abs(psf_flat-psf_def), 3e-4,
+                             gridder+": psfmode='flat' did not change psf.tt1 "
+                             "(%g vs %g)" % (psf_flat, psf_def))
+
+          # The weight/sensitivity gridding uses its own kernel and must be
+          # untouched.  Measured bit-identical
+          for suf, apos in ((".pb.tt0", pos), (".weight.tt0", pos),
+                            (".sumwt.tt0", [0,0,0,0])):
+               v_def = self.th.get_pix(defimg+suf, apos)
+               v_flat = self.th.get_pix(flatimg+suf, apos)
+               self.assertNotEqual(v_def, 0.0, gridder+": "+suf+" is zero in the "
+                                   "default run; the test cannot discriminate")
+               self.assertLess(abs(v_flat-v_def)/abs(v_def), 1e-6,
+                               gridder+": psfmode='flat' changed "+suf+
+                               " (%g vs %g)" % (v_flat, v_def))
+
+     def test_psfmode_flat_changes_psf_only_mosaic(self):
+          """ [psfmode] flat leaves pb/weight/sumwt alone, gridder='mosaic' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._check_psf_only('mosaic')
+
+     def test_psfmode_flat_changes_psf_only_awp2(self):
+          """ [psfmode] flat leaves pb/weight/sumwt alone, gridder='awp2' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._check_psf_only('awp2')
+
+
+     ###########################
+     # Restart: a second tclean into the same imagename. Verify that the flat
+     # psfmode is respected during restart, and we don't revert to PB PSFmode.
+
+     def _check_restart(self, gridder, psf_tt1, image_tt0, pb_tt0, alpha,
+                        cfcache=None):
+          pos = self.PIX+[0,0]
+          self._run(self.img, gridder, psfmode='flat', niter=0,
+                    cfcache=cfcache)
+          first = self.th.get_pix(self.img+'.psf.tt1', pos)
+          self._run(self.img, gridder, psfmode='flat', niter=10,
+                    cfcache=cfcache)
+
+          self._check_psf_tt1(self.img, psf_tt1)
+          second = self.th.get_pix(self.img+'.psf.tt1', pos)
+          self.assertEqual(first, second,
+                           gridder+": psf.tt1 changed across the restart "
+                           "(%g then %g)" % (first, second))
+
+          wt = self.th.get_pix(self.img+'.weight.tt0', pos)
+          self.assertGreater(wt, 0.0,
+                             gridder+": weight.tt0 is %g after the restart; "
+                             "the forced weight pass gridded nothing" % wt)
+          report1 = self.th.checkall(imgval=[(self.img+'.image.tt0',image_tt0,pos),
+                                             (self.img+'.pb.tt0',pb_tt0,pos),
+                                             (self.img+'.alpha',alpha,pos)])
+          self.assertTrue(self.check_final(report1))
+
+     def test_psfmode_flat_restart_mosaic(self):
+          """ [psfmode] flat survives a restart, gridder='mosaic' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._check_restart('mosaic', -0.001671, 0.450654, 0.514420, -1.670461)
+
+     def test_psfmode_flat_restart_awproject(self):
+          """ [psfmode] flat survives a restart, gridder='awproject' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self.prepCfcache("cfcache_oneshiftpoint_mosaic_cbFalse")
+          self._check_restart('awproject', -0.001622, 0.450991, 0.507542,
+                              -1.647069, cfcache=self.cfcache)
+
+     def test_psfmode_flat_restart_awp2(self):
+          """ [psfmode] flat survives a restart, gridder='awp2' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._check_restart('awp2', -0.001671, 0.451640, 0.492948, -1.645217)
+
+     ###########################
+     # specmode='mvc' (mtmfs via cube).
+     # MVC_PIX should not be 256,256, because the central pixel is normalized
+     # identically between the two modes. The test will pass, but actually test
+     # nothing.
+
+     MVC_PIX = [256, 262]
+
+     def _run_mvc(self, imagename, gridder, psfmode=None, niter=10):
+          """ The test_mtmfsviacube_* configuration, one knob added. """
+          kw = dict(vis=self.msfile, imagename=imagename, field='0',
+                    phasecenter='J2000 19h59m28.523 +40d54m01.152',
+                    imsize=512, cell='10.0arcsec', specmode='mvc',
+                    gridder=gridder, deconvolver='mtmfs', nterms=2,
+                    reffreq='1.5GHz', nchan=3, pblimit=0.1, niter=niter,
+                    pbcor=True, parallel=self.parallel)
+          if psfmode is not None:
+               kw['psfmode'] = psfmode
+          tclean(**kw)
+
+     def test_psfmode_flat_mvc_mosaic(self):
+          """ [psfmode] flat PSF at specmode='mvc', gridder='mosaic' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          self._run_mvc(self.img, 'mosaic', psfmode='flat')
+          self._check_psf_tt1(self.img, -0.004505, pix=self.MVC_PIX,
+                              delta=3e-5)
+          # The dataset is a point source with alpha=-0.5 seen through the
+          # mosaic PB, so these are truth values, not just recorded output.
+          ctr = [256,256,0,0]
+          report1 = self.th.checkall(imgval=[(self.img+'.image.tt0',0.498995,ctr),
+                                             (self.img+'.image.tt0.pbcor',0.998793,ctr),
+                                             (self.img+'.alpha',-0.522141,ctr)])
+          self.assertTrue(self.check_final(report1))
+
+     def test_psfmode_flat_mvc_changes_psf_only_mosaic(self):
+          """ [psfmode] flat leaves pb/sumwt alone at specmode='mvc'
+          """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          defimg, flatimg = self.img+'.def', self.img+'.flat'
+          self._run_mvc(defimg, 'mosaic')
+          self._run_mvc(flatimg, 'mosaic', psfmode='flat')
+          pos = self.MVC_PIX+[0,0]
+
+          psf_def = self.th.get_pix(defimg+'.psf.tt1', pos)
+          psf_flat = self.th.get_pix(flatimg+'.psf.tt1', pos)
+          self.assertGreater(abs(psf_flat-psf_def), 5e-5,
+                             "psfmode='flat' did not change the mvc psf.tt1 "
+                             "(%g vs %g)" % (psf_flat, psf_def))
+
+          ctr = [256,256,0,0]
+          for suf, apos in ((".pb.tt0", ctr), (".sumwt.tt0", [0,0,0,0])):
+               v_def = self.th.get_pix(defimg+suf, apos)
+               v_flat = self.th.get_pix(flatimg+suf, apos)
+               self.assertNotEqual(v_def, 0.0, suf+" is zero in the default "
+                                   "run; the test cannot discriminate")
+               self.assertLess(abs(v_flat-v_def)/abs(v_def), 1e-6,
+                               "psfmode='flat' changed "+suf+
+                               " (%g vs %g)" % (v_flat, v_def))
+
+     def test_psfmode_invalid_value(self):
+          """ [psfmode] an unknown psfmode must be rejected """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          with self.assertRaisesRegex(Exception, "Invalid psfmode"):
+               self._run(self.img, 'mosaic', psfmode='notamode')
+
+     def test_psfmode_flat_awphpg_unsupported(self):
+          """ [psfmode] flat is not supported with gridder='awphpg' """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          # Matched on the message: awphpg also throws when the build has no
+          # GPU libraries, and that would satisfy a bare assertRaises without
+          # exercising the guard at all.
+          with self.assertRaisesRegex(Exception,
+                                      "psfmode='flat' is not yet supported"):
+               self._run(self.img, 'awphpg', psfmode='flat')
+
+###########################################################
+###########################################################
+###########################################################
 class test_gclean(testref_base):
      """ gclean(...) is a class used by the vis team.
      These tests are here to ensure that any changes to tclean don't break gclean.

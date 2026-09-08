@@ -2675,7 +2675,8 @@ void SynthesisImagerVi2::unlockMSs()
     // PB-weighted PSF.
     if (gridpars_p.psfMode == "flat" && ftmName == "awphpg")
       throw(AipsError("psfmode='flat' is not yet supported with gridder='awphpg'."
-                      " Use gridder='awproject' or 'mosaic', or psfmode='pbweighted'."));
+                      " Use gridder='awproject', 'mosaic' or 'awp2', or"
+                      " psfmode='pbweighted'."));
 
     if (wprojPlane<=1)
       {
