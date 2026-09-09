@@ -201,7 +201,10 @@ class NewCalTable : public casacore::Table
    // Report the CASA version at which the NCT was created (from header)
    casacore::String CASAvers();
 
-   // Get a row from cal_main
+   // Report the version of the NCT itself (from header)
+   casacore::String CalTableVers();
+
+  // Get a row from cal_main
    casacore::Record getRowMain (const casacore::Int& jrow);
     
    // Put a row to cal_main

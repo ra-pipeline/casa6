@@ -130,6 +130,8 @@ public:
 
   // Delay to phase calculator
   virtual void calcAllJones();
+  virtual void calcAllJonesOld();
+  virtual void calcAllJonesNew();
 
   // Hazard a guess at parameters (unneeded here)
   //  TBD?  Needed?
@@ -168,6 +170,8 @@ public:
   virtual void applyRefAnt();
 
   virtual casacore::Int& refant() { return refant_; }
+  void writeCalTableVersion();
+
   
 protected:
 
@@ -207,6 +211,8 @@ private:
   casacore::Int maxits_;
   casacore::Bool concatspws_;
   casacore::Double fftAggTime_p, srchAggTime_p, glsAggTime_p, totalAggTime_p;
+  // We need a version number for tables
+  const char* calTableVersion = "1.0";
 };
 
 void smoothCTFringe(NewCalTable ct,
