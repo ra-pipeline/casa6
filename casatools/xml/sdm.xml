@@ -295,6 +295,11 @@
           <value>0.</value>
         </param>
 
+        <param name="use_durations" type="bool">
+          <description>if true, use any actualDurations values to fill the EXPOSURE column, if false or none available use the same value as the INTERVAL column. This parameter is experimental and has not been fully tested with downstream uses of the filled EXPOSURE column.</description>
+          <value>false</value>
+        </param>
+
       </input>
 
       <returns type="bool"/>

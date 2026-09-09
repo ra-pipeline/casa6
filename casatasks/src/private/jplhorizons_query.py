@@ -241,7 +241,7 @@ def tocasatb(indata, outtable):
     # output CASA table columns
     # These are required columns for SetJy
     cols = {
-        "MJD": {"header": "Date__\(UT\)", "comment": "date in MJD", "unit": "d"},
+        "MJD": {"header": r"Date__\(UT\)", "comment": "date in MJD", "unit": "d"},
         "RA": {
             "header": "R.A.",
             "comment": "astrometric Right Ascension (ICRF)",
@@ -519,8 +519,8 @@ def tocasatb(indata, outtable):
                 elif re.search(r"Target radii", line):
                     m = re.match(
                         r"^[>\s]*Target radii\s*:\s*([0-9.]+\s*x\s*[0-9.]+\s*x\s*[0-9.]+)\s*km.*|"
-                        "^[>\s]*Target radii\s*:\s*([0-9.]+\s*\,\s*[0-9.]+\s*\,\s*[0-9.]+)\s*km.*|"
-                        "^[>/s]*Target radii\s*:\s*([0-9.]+)\s*km",
+                        r"^[>\s]*Target radii\s*:\s*([0-9.]+\s*\,\s*[0-9.]+\s*\,\s*[0-9.]+)\s*km.*|"
+                        r"^[>/s]*Target radii\s*:\s*([0-9.]+)\s*km",
                         line,
                     )
                     if m:
@@ -566,8 +566,8 @@ def tocasatb(indata, outtable):
                 elif re.search(r"rot. period|Rotational period", line):
                     m = re.search(
                         r"rot. period\s+\S*=\s*([0-9.]+h\s*[0-9.]+m\s*[0-9.]+\s*s)|"
-                        "rot. period\s+\S*=\s*([0-9.]+)(?:\s*\+-[0-9.]+)?\s*([dh])|"
-                        "Rotational period\s*=\s+Synchronous",
+                        r"rot. period\s+\S*=\s*([0-9.]+)(?:\s*\+-[0-9.]+)?\s*([dh])|"
+                        r"Rotational period\s*=\s+Synchronous",
                         line,
                     )
                     if m:
@@ -610,9 +610,9 @@ def tocasatb(indata, outtable):
                 ):
                     m = re.search(
                         r"Orbital period\s*[=~]\s*([-0-9.]+)\s*(\w+)\s*|"
-                        "orb. per., (\w)\s+=\s+([0-9.]+)\s+|"
-                        "orb per\s+=\s+([0-9.]+)\s+(\w+)\s+|"
-                        "orbit period\s+=\s+([0-9.]+)\s+(\w+)\s+",
+                        r"orb. per., (\w)\s+=\s+([0-9.]+)\s+|"
+                        r"orb per\s+=\s+([0-9.]+)\s+(\w+)\s+|"
+                        r"orbit period\s+=\s+([0-9.]+)\s+(\w+)\s+",
                         line,
                     )
                     if m:
