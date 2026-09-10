@@ -4319,11 +4319,11 @@ class test_widefield(testref_base):
           tclean(vis=msname, imagename=self.img+'.awp2.nosquint',  imsize=2000, cell='1.6arcsec',field='', 
                  specmode='mvc', deconvolver='mtmfs', nchan=-1,
                  niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
-                 computepastep=360, pblimit=-0.1, pbcor=True, parallel=self.parallel)
+                 computepastep=360, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
           tclean(vis=msname, imagename=self.img+'.awp2',  imsize=2000, cell='1.6arcsec',field='', 
                  specmode='mvc', deconvolver='mtmfs', nchan=-1,
                  niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
-                 computepastep=15, pblimit=-0.1, pbcor=True, parallel=self.parallel)
+                 computepastep=15, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
                                   imgval=[(self.img+'.awp2.pb.tt0',0.54,[723,1446,0,0]),
