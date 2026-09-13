@@ -61,7 +61,7 @@ Example: outfile='my_alma_antenna_positions.json'
       <shortdescription>Priority-ranked list of hosts to query.</shortdescription>
       <description>Priority-ranked list of hosts to query to obtain positions. Hosts are queried in the order given. The first host that responds with a valid result is used. No additional hosts are queried after a valid result is returned. Note that this is the full URL to the web service to use, not simply a hostname.
         </description>
-        <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
+        <value type="stringVec"><value>https://sps.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
     </param>
     <param name="firstintegration" type="bool">
       <shortdescription>If True, exclude the positions with the first integration flag to find the positions in the database</shortdescription>
