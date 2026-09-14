@@ -27,7 +27,7 @@ import unittest
 import numpy as np
 
 from casatools import ms, ctsys, table, msmetadata
-from casatasks import zenithdelaycal, applycal, rmtables
+from casatasks import zenithdelaycal, applycal, rmtables, split
 
 tblocal = table()
 mslocal = ms()
@@ -468,7 +468,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         """
         # Use single polarization data.
         msfile = self.prefix + ".split.test.RR.ms"
-        shutil.copytree(os.path.join(datapath, msfile), msfile)
+        split(vis=self.msfile, outputvis=msfile, correlation="RR", datacolumn="DATA")
 
         # Disable tropospheric fitting to avoid differences due to this term
         # when comparing solutions.
@@ -595,6 +595,9 @@ class ZenithDelayCal_tests(unittest.TestCase):
                 polarization="L",
             )
 
+        # Test applycal here as well.
+        applycal(msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
+
         # Clean up.
         rmtables([msfile, caltable_perpol])
 
@@ -686,18 +689,6 @@ class ZenithDelayCal_applycal_tests(unittest.TestCase):
             np.all(np.isclose(data_diff, corr_diff, atol=1e-3)),
             "Orthogonal polarizations had different phase solutions applied.",
         )
-
-    def test_applycal_singlepol(self):
-        """
-        Test that applycal works with a single polarization.
-        """
-        # Use single polarization data.
-        msfile = self.prefix + ".split.test.RR.ms"
-        shutil.copytree(os.path.join(datapath, msfile), msfile)
-
-        applycal(msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
-
-        rmtables([msfile])
 
     def test_applycal_zenithdelaycal_per_pol(self):
         """
