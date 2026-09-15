@@ -52,7 +52,7 @@ Parameters
    - tw_ (string='') - Optional time window in which to consider baseline measurements in the database, when calculating the antenna positions.
    - snr_ (float=0) - Optional signal-to-noise.
    - search_ (string='auto') - Search algorithm to use, auto uses the algorithm set by the web service.
-   - hosts_ (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/']) - Priority-ranked list of hosts to query.
+   - hosts_ (stringVec=['https://sps.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/']) - Priority-ranked list of hosts to query.
    - firstintegration (bool=True) - Exclude first integration measurements in the result.
 
 .. _Description:
@@ -209,7 +209,7 @@ Parameter Details
 
 .. _hosts:
 
-| ``hosts (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/'])`` - Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
+| ``hosts (stringVec=['https://sps.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/'])`` - Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
 |            Example: hosts=["server1.alma.cl", "server2.alma.cl"]
 
 .. _firstintegration
