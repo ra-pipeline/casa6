@@ -196,8 +196,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
     std::shared_ptr<SIImageStore> imstore;
-    if( nterms>1 )
-      { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, nterms, true, true ));   }
+    // mtmfs writes multi-term (.tt0) products even at nterms=1, so we cannot rely
+    // on nterms>1 to detect a multi-term store. Probe for the .psf.tt0 on disk
+    // instead (the psf must exist to fit its beam). CAS-14825; temporary until an
+    // nterms=1 run defaults to hogbom.
+    Bool isMultiTerm = nterms>1 || File(imagename + ".psf.tt0").exists();
+    if( isMultiTerm )
+      { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, (nterms>1 ? nterms : 1), true, true ));   }
     else
       { imstore = std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true, true ));   }
   
@@ -441,8 +446,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cube_imstore->sumwt()->get(lsumwt, False);
 
     // Sum the weights ( or just use accumulate...) 
-    LatticeExprNode msum( sum( *cube_imstore->sumwt() ) );
-    Float wtsum = msum.getFloat();
+    Matrix<Float> sumwtVal=lsumwt.reform(IPosition(2,cube_shp[2],cube_shp[3]));
+    //LatticeExprNode msum( sum( *cube_imstore->sumwt() ) );
+    //Float wtsum = msum.getFloat();
 
     //cerr << "perchansumwt : shape "<< lsumwt.shape() << "  "  << lsumwt << " sumwt "<< wtsum << endl;
 
@@ -451,6 +457,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //For each pol, do the Cube-To-Taylor calculation.    
     for(Int pol=0; pol<cube_shp[2]; pol++)
       {
+      // per pol sumwt across channels
+      Float wtsum=sum(sumwtVal.row(pol));
+      if(wtsum > 0.0){
 	Vector< CountedPtr <ImageInterface<Float> > > mt_subims(out_nterms);
 	for(Int i=0;i<out_nterms;i++)
 	  {
@@ -508,7 +517,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    LatticeExpr<Float> eachterm;
 	    if (imtype < 2) {
-	      eachterm = LatticeExpr<Float>( iif( (*(mt_imstore->pb(0))) > pblimit , (*mt_subims[tt]) / wtsum/(*(mt_imstore->pb(0))),  0.0));
+              CountedPtr<ImageInterface<Float> > pb_mt_subims =
+                  mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
+                                           cube_shp[2], *(mt_imstore->pb(0)));
+              eachterm = LatticeExpr<Float>( iif( (*(pb_mt_subims)) > pblimit , (*mt_subims[tt]) / wtsum/(*(pb_mt_subims)),  0.0));
 	    }
 	    else{
 	      eachterm  = LatticeExpr<Float>( (*mt_subims[tt]) / wtsum ) ;
@@ -518,7 +530,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             mt_subims[tt]->flush();
             // cerr << "aft div : " <<  max(mt_subims[tt]->get()) <<  endl;
           }
-	
+	}//if wtsum
       }// for pol
 
 

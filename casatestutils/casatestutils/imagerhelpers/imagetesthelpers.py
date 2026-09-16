@@ -859,27 +859,44 @@ class TestHelpers:
     def check_list_vals(self, list1, list2, test, epsilon=None):
         """compares 2 lists and returns if they are equivalent (within error)"""
         report = ""
-        if len(list1) == len(list2):
-            exact = epsilon is None
-            i = 0
-            while i < len(list1):
-                result, pstr = self.check_val(
+        if len(list1) != len(list2):
+            return False, report
+        allresults = [] 
+        exact = epsilon is None
+        i = 0
+        for i in range(len(list1)):
+            result, pstr = self.check_val(
                     list1[i],
                     list2[i],
                     valname=test + " index " + str(i),
                     exact=exact,
                     epsilon=epsilon,
                 )
-                if result == False:
-                    report += pstr
-                    # report = pstr
-                    # break
-                i += 1
-        else:
-            result = False
+            if not result:
+                report += pstr
+                # report = pstr
+                # break
+            allresults.append(result) 
+        return all(allresults), report
 
+    def check_list_vals_multi(self, list1, list2, test, epsilon=None):
+        """ compare 2 lists. list 1 is a list of lists  and list2 is a list.
+            If one of the lists in list1 matches list2, then return True. 
+            Otherwise return False.
+        """
+        report = ""
+        result = False
+        for i in range(len(list1)):
+            result, pstr = self.check_list_vals(
+                list1[i], list2, test + " list " + str(i), epsilon=epsilon
+            )
+            if result == True:
+                report = ""
+                break
+            else:
+                report += pstr
         return result, report
-
+    
     def check_dict_vals(self, exp_dict, act_dict, suffix, epsilon=0.01):
         """Compares expected dictionary with actual dictionary.
 
@@ -917,6 +934,7 @@ class TestHelpers:
         report = ""
         passed = True
         chans = 0
+
         for key in exp_dict:
 
             # convert the expected value in exp_dict[key] to its own dictionary
@@ -937,12 +955,27 @@ class TestHelpers:
 
             # evaluate the expected value against the actual value
             if type(v["val"]) == list:
-                result, pstr = self.check_list_vals(
-                    act_dict[key],
-                    v["val"],
-                    test=suffix + " " + key,
-                    epsilon=v["epsilon"],
-                )
+                # Check if the act_dict[key] has  lists of locations with
+                # stored in act_dict[f"all_{key}"].  
+                # In such a case, expected value is checked against lists of locations in
+                # act_dict[f"all_{key}"] instead of act_dict[key]. 
+                aval = act_dict[key]   
+                all_aval_key = f"all_{key}"
+                if aval and all_aval_key in act_dict:
+                    # call check_list_vals_multi
+                    result, pstr = self.check_list_vals_multi(
+                        act_dict[all_aval_key],
+                        v["val"],
+                        test=suffix + " " + key,
+                        epsilon=v["epsilon"],
+                    )
+                else:
+                    result, pstr = self.check_list_vals(
+                        aval,
+                        v["val"],
+                        test=suffix + " " + key,
+                        epsilon=v["epsilon"],
+                    )
                 report += self.check_val(
                     result, True, valname=suffix + " " + key, exact=True
                 )[1]

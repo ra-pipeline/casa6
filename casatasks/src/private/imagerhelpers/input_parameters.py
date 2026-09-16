@@ -104,6 +104,7 @@ class ImagerParameters:
         robust=0.5,
         noise="0.0Jy",
         npixels=0,
+        fracbw=-1,
         uvtaper=[],
         niter=0,
         cycleniter=0,
@@ -283,6 +284,7 @@ class ImagerParameters:
             self.weightpars = {
                 "type": weighting,
                 "rmode": rmode,
+                "fracbw": 0.0 if (fracbw < 0) else fracbw,
                 "robust": robust,
                 "noise": noise,
                 "npixels": npixels,
