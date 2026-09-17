@@ -3813,6 +3813,18 @@ class test_mask(testref_base):
           #report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[35,75,0,0]),(self.img+'.mask',0.0,[36,74,1,1]), (self.img+'.mask',1.0,[41,67,1,1]), (self.img+'.mask',1.0,[60,30,3,0])])
 
           self.assertTrue(self.check_final(report))
+     
+     def test_mask_autobox_multithresh_mfs_fullmaskstats(self):
+          """ [mask] test_mask__autobox_multithresh_mfs_fullmaskstats :  test CAS-14816, where multi-threshold automask fills all valid pb region  (fastnoise=F)"""
+          self.prepData('alma_352GHz_sim_pt_and_extended_structure_cont.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=300,cell='0.11arcsec',niter=399999, stokes='I',specmode='mfs',interpolation='nearest',
+            phasecenter='ICRS 18:17:08.6760 -016.26.05.710', threshold='0.00001Jy', weighting='briggs', fastnoise=False,
+            usemask="auto-multithresh", sidelobethreshold=2.0, noisethreshold=1.25, lownoisethreshold=1.1, minpercentchange=1.0, 
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
+          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]), 
+          (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
+          self.assertTrue(self.check_final(report))
 
 #     def test_mask_outregion(self):
 #          """ [mask] test_mask_outregion : Input mask has region that goes outside the image """
