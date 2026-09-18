@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 __name__ = 'casatools'
-__all__ = [ "ctsys", "version", "version_string"
+__all__ = [ "ctsys", "version", "version_string",
             'image',
             'logsink',
             'coordsys',
