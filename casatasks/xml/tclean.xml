@@ -1094,7 +1094,7 @@ To find the nearest optimal imsize to that desired by the user, please use the f
     </param>
 
     <param type="string" name="psfmode" subparam="true">
-           <shortdescription>PSF for PB-aware gridders: 'pbweighted' or 'flat'</shortdescription>
+           <shortdescription>PSF for PB-aware gridders: \'pbweighted\' or \'flat\'</shortdescription>
 <description>PSF construction mode for primary-beam-aware gridders.
 
                        psfmode='pbweighted' (default) : the PSF is gridded with the
