@@ -1,0 +1,100 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+  <task type="function" name="exportantab" category="calibration">
+
+    <shortdescription>Export GAIN_CURVE and SYSCAL tables to ANTAB format</shortdescription>
+    <description>
+      Export GAIN_CURVE (sensitivity) and SYSCAL (system temperature) tables to ANTAB format.
+    </description>
+
+    <input>
+
+      <param type="path" name="vis" mustexist="true">
+        <shortdescription>Name of visibility file (MS)</shortdescription>
+        <description>
+          Name of visibility file (MS)
+        </description>
+        <value/>
+      </param>
+
+      <param type="string" name="antab" mustexist="true">
+        <shortdescription>Name of output ANTAB file</shortdescription>
+        <description>
+          Name of output ANTAB file.
+          If overwrite=True and antab exists, it will be overwriten.
+        </description>
+        <value/>
+      </param>
+
+      <param type="bool" name="overwrite" mustexist="false">
+        <shortdescription>Overwrite existing ANTAB file</shortdescription>
+        <description>
+          Overwrite existing ANTAB file.
+          If overwrite=True and antab exists, it will be overwriten.
+          If overwrite=False and antab exists, no output will be produced.
+          If antab does not exist, this parameter should have no effect.
+        </description>
+        <value>False</value>
+      </param>
+
+      <param type="bool" name="write_tsys" mustexist="false">
+        <shortdescription>Write system temperature to ANTAB</shortdescription>
+        <description>
+          Write contents of SYSCAL table to ANTAB.
+          If no SYSCAL table exists in vis, no output will be writen.
+        </description>
+        <value>True</value>
+      </param>
+
+      <param type="bool" name="write_gc" mustexist="false">
+        <shortdescription>Write gain curve to ANTAB</shortdescription>
+        <description>
+          Write contents of GAIN_CURVE table to ANTAB.
+          If no GAIN_CURVE table exists in vis, no output will be writen.
+        </description>
+        <value>True</value>
+      </param>
+
+      <param type="string" name="antenna" mustexist="false">
+        <shortdescription>Select data based on antenna</shortdescription>
+        <description>
+          Select data based on antenna.
+          Default: '' (all)
+
+          If antenna string is a non-negative integer, it
+          is assumed an antenna index, otherwise, it is
+          assumed as an antenna name.
+        </description>
+        <value/>
+      </param>
+
+      <param type="string" name="mode" mustexist="false">
+        <shortdescription>Output write mode</shortdescription>
+        <description>
+          Mode for writting output.
+          Default: "interleave"
+
+          "interleave" will write a single ANTAB file with the
+          GAIN and TSYS groups interleaved.
+          "split" will write one file ANTAB file for the GAIN
+          group and one file for the TSYS group. Each file will 
+          contain all selected antennas. In this case, the names
+          of the output files will have .tsys and .gain appended
+          to antab.
+          "antenna" will write one ANTAB file per antenna with
+          the GAIN and TSYS groups. In this case, the file names
+          of the output files will have .antenna_name appended to 
+          them (e.g., my_antab_file.GB).
+          "split-antenna" will write an ANTAB file for the TSYS 
+          and GAIN groups per antenna. In this case, the file
+          names will have .tsys.antenna and .gain.antenna 
+          appended to them (e.g., my_antab_file.tsys.GB).
+        </description>
+        <value>interleave</value>
+      </param>
+
+    </input>
+
+  </task>
+
+</casaxml>
