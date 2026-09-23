@@ -145,12 +145,13 @@ SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
 }
    
 DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags,
-                           Array<Double>& delayWindow, Array<Double>& rateWindow) :
+                           Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
     paramFlags_(paramFlags),
     delayWindow_(delayWindow),
     rateWindow_(rateWindow),
+    logSink_(logSink),
     Vall_(),
     xcount_(),
     sumw_(),
@@ -164,12 +165,13 @@ DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
                          Int refant,
 			 const std::vector<Bool>& paramFlags_,
                          Array<Double>& delayWindow_,
-                         Array<Double>& rateWindow_)
+                         Array<Double>& rateWindow_,
+                         LogIO& logSink)
 {
     if (concat) {
-        return new DelayRateFFTConcat(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
+        return new DelayRateFFTConcat(sdbs, refant, paramFlags_, delayWindow_, rateWindow_, logSink);
     } else {
-        return new DelayRateFFTCombo(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
+        return new DelayRateFFTCombo(sdbs, refant, paramFlags_, delayWindow_, rateWindow_, logSink);
     }
 }
 
@@ -216,8 +218,8 @@ DelayRateFFT::printActive() {
 
 // DelayRateFFTCombo is modeled on DelayFFT in KJones.{cc|h}
 DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				     Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
+				     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
     if (DEVDEBUG) {
@@ -238,7 +240,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     // The grid manager should know which parameters are active in the solve!
     //
     if (nt_ < 2)  {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+        throw AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps.");
     }
     IPosition ds = delayWindow_.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
@@ -380,8 +382,8 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
 // What even *is* this?
 DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s, 
 				     const std::vector<Bool>& paramFlags,
-                                     Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow),
+                                     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s)
 {
     dt_ = dt;
@@ -1184,8 +1186,8 @@ SDBListGridManagerConcat::swStartIndex(Int spw) {
 }
    
 DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				       Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
+				       Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
     // Evaluate validity of delay and rate window
@@ -1221,7 +1223,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     // gm_.checkAllGridpoints();
 
     if (nt_ <= 1)  {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+        throw AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps.");
     }
 
     Int nCorrOrig(sdbs(0).nCorrelations());
@@ -1229,20 +1231,44 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     for (Int i=0; i<nCorr_; i++) {
         activeAntennas_[i].insert(refant_);
     }
-    
+
+    std::map<int, int> activeAnts;
     // when we get the visCubecorrected it is already
     // reduced to parallel hands, but there isn't a
     // corresponding method for flags.
     Int corrStep = (nCorrOrig > 2 ? 3 : 1); // step for p-hands
     for (Int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
         SolveDataBuffer& s(sdbs(ibuf));
+        if (!s.Ok()) continue;
         for (Int irow=0; irow!=s.nRows(); irow++) {
+            if (s.flagRow()(irow))
+                continue;
             Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+	    if (a1==a2) continue; // Don't care about autos
             allActiveAntennas_.insert(a1);
             allActiveAntennas_.insert(a2);
+	    activeAnts[a1]++;
+	    activeAnts[a2]++;
         }
     }
+
+    Int nElem0 = 1 + *(allActiveAntennas_.rbegin());
+    for (auto pair : activeAnts) {
+      if ((pair.second/float(nElem0)) < 2.5 and nt_>=2) {
+         logSink_ << "Antenna " << pair.first << " has  "
+                  << pair.second/float(nElem0)
+                  << " visibilities per baseline and will be omitted from this solution interval."
+                  << LogIO::POST;
+	allActiveAntennas_.erase(pair.first);
+      }
+    }
+
+    if (allActiveAntennas_.empty()) {
+        throw AipsError("No antenna has enough data to fringefit");
+    }
+
     nElem_ =  1 + *(allActiveAntennas_.rbegin()) ;
+
     IPosition aggregateDim(2, nCorr_, nElem_);
     xcount_.resize(aggregateDim);
     xcount_ = 0;
@@ -1309,6 +1335,12 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 	    // Is this baseline to the refant_ and not an AC?
             Int iant;
             Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+	    if (allActiveAntennas_.find(a1) == allActiveAntennas_.end()) {
+	      continue;
+	    }
+	    if (allActiveAntennas_.find(a2) == allActiveAntennas_.end()) {
+	      continue;
+	    }
             if (a1 == a2) {
                 continue;
             }
@@ -1461,8 +1493,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 }
 
 DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, Int nPadFactor, Float f0, Float df, Float dt, SDBList& s,
-				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow),
+				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+    DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s),
     nPadFactor_(nPadFactor),
      Vpad_() {
