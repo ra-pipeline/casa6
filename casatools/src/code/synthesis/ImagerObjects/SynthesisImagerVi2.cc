@@ -881,8 +881,48 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
           {
               Double minFreq = 0.0;
               Double maxFreq = 0.0;
-              
-              if(itsMaxShape(3) < 1) {
+              Bool haveSelBand = False;
+
+              // The briggsbwtaper uv-taper is derived from the fractional
+              // bandwidth of the entire cube (CAS-13021), so every process
+              // that grids a part of the cube has to use the same value.
+              // The spectral extent of the image defined in this process is
+              // only a sub-range of the cube when cube imaging is
+              // parallelized across frequency (MPI sub-cubes, or chanchunks),
+              // which made the taper - and with it the gridded weights, PSF
+              // and flux scale - depend on how the cube was partitioned, i.e.
+              // on the number of processes (CAS-14622). The frequency range
+              // of the data selection does not depend on the partitioning
+              // (sub-cube selections are restored to the full selection so
+              // that all sub-cubes share one weight density), so it is used
+              // here as the reference band for the taper.
+              for (uInt k = 0; k < freqBegs_p.size(); ++k)
+              {
+                  Double fbeg = abs(freqBegs_p[k].second);
+                  Double fend = abs(freqEnds_p[k].second);
+                  if(fend < fbeg){
+                    Double tmp=fbeg;
+                    fbeg=fend;
+                    fend=tmp;
+                  }
+                  if(!haveSelBand){
+                    minFreq=fbeg;
+                    maxFreq=fend;
+                    haveSelBand=True;
+                  }
+                  else{
+                    if(fbeg < minFreq) minFreq=fbeg;
+                    if(fend > maxFreq) maxFreq=fend;
+                  }
+              }
+
+              if(haveSelBand && ((maxFreq != 0.0) || (minFreq != 0.0)))
+              {
+                  fracBW = 2*(maxFreq - minFreq)/(maxFreq + minFreq);
+
+                  os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (determined from selected data) " << fracBW <<  LogIO::POST;
+              }
+              else if(itsMaxShape(3) < 1) {
                 cout << "SynthesisImagerVi2::weight Only one channel in image " << endl;
               }
               else{
