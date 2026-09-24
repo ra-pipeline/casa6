@@ -41,6 +41,8 @@
 #include <casacore/tables/Tables/ScaColDesc.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
 #include <casacore/tables/Tables/TableUtil.h>
+#include <iomanip>
+#include <sstream>
 #include <msvis/MSVis/MSUtil.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisImagingWeight.h>
@@ -57,6 +59,28 @@ using namespace casacore;
 using namespace casa::refim;
 using namespace casacore;
 using namespace casa::vi;
+
+// Minimum number of guard channels added on *each* edge of a weight-density
+// template.  The imaging-weight density is accumulated per channel plane, but
+// the FT machine interpolates a visibility's frequency across neighbouring
+// channel planes, so every template must carry at least this much margin on
+// both edges.  This margin must NOT be scaled by the number of channels this
+// process happens to own: doing so made the imaging weights (and hence the
+// PSF and flux scale) depend on how the cube was partitioned for
+// parallelization, i.e. on the number of processes. See CAS-14622/CAS-14874.
+static const Int minWgtDensityEdgePad = 4;
+
+// Token describing the spectral geometry of a weight-density template.  It is
+// folded into the scratch weight-table name so that a density computed for one
+// geometry (one sub-cube, one guard margin) can never be picked up by another
+// process or by another sub-cube of the same cube.
+static String wgtGeometryToken(const IPosition &shp,
+                               const CoordinateSystem &cs) {
+  std::ostringstream oss;
+  oss << std::setprecision(12) << shp(3) << "_" << cs.referencePixel()(3) << "_"
+      << cs.toWorld(IPosition(4, 0, 0, 0, 0))(3);
+  return String(oss.str());
+}
 
 BriggsCubeWeightor::BriggsCubeWeightor()
     : grids_p(0), ft_p(0), f2_p(0), d2_p(0), uscale_p(0), vscale_p(0),
@@ -112,12 +136,17 @@ String BriggsCubeWeightor::initImgWeightCol(
   // cout << "BriggsCubeWeightor::initImgWeightCol " << endl;
 
   CoordinateSystem cs = templateimage.coordinates();
+  const String geomTok = wgtGeometryToken(templateimage.shape(), cs);
 
+  // The early return below used to key only on (nx, ny, first-channel
+  // frequency), so a table built for another sub-cube could be reused as-is.
+  // imWgtColName_p carries the geometry token appended by the tag construction
+  // below, so require it to match too.  See CAS-14622/CAS-14874.
   if (initialized_p && nx_p == templateimage.shape()(0) &&
       ny_p == templateimage.shape()(1)) {
 
     Double freq = cs.toWorld(IPosition(4, 0, 0, 0, 0))[3];
-    if (freq == refFreq_p)
+    if (freq == refFreq_p && imWgtColName_p.contains(geomTok))
       return imWgtColName_p;
   }
 
@@ -157,9 +186,17 @@ String BriggsCubeWeightor::initImgWeightCol(
   freqInterpMethod_p =
       static_cast<InterpolateArray1D<Double, Complex>::InterpolationMethod>(
           tmpInt);
+  // The scratch weight table is shared per working directory (all MPI engines
+  // chdir to the task directory), and it is consumed verbatim at gridding time
+  // through readWeightColumn.  Two ranks that happened to produce the same
+  // (nrows, freqbeg, freqend, rmode, robust, interp) tag would therefore share
+  // one table and race on it (create/reuse/delete), making the imaging weights
+  // depend on timing and on the number of processes.  Fold the full spectral
+  // geometry of the template into the key.  See CAS-14622/CAS-14874.
   ostringstream oss;
   oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend
-      << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt;
+      << "_" << rmode_p << "_" << robust_p << "_interp_" << tmpInt
+      << "_" << geomTok;
 
   // cerr << "STRING " << oss.str() << endl;;
   imWgtColName_p = makeScratchImagingWeightTable(wgtTab_p, oss.str());
@@ -177,7 +214,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   // cerr << "FIELDs to use " << Vector<pair<Int,Int> >(fieldsToUse) << endl;
 
   Bool inOneGo = True;
-  uInt allSwingPad = 4;
+  uInt allSwingPad = 2 * minWgtDensityEdgePad;
   // if multifield each field weight density are independent so no other field
   // or ms  fields would contribute
   if (!multiField_p) {
@@ -480,8 +517,11 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
   }
   vi.originChunks();
   vi.origin();
+  // No Doppler/frame swing across the input MSs - but the FT machine still
+  // interpolates visibility frequencies across neighbouring channel planes, so
+  // the template must still carry the partition-independent guard margin.
   if(sameframe)    //no channel swing will happen
-    return 0;
+    return 2 * minWgtDensityEdgePad;
   // no matching spw for field and  in this data selection
   if(firstchanfreq.size()==0)
     return 0;
@@ -500,7 +540,12 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
     itf++;
     itmax++;
   }
-  Int extrapad = max(min(4, Int(imNChan / 10)), 1);
+  // The extra margin must NOT be scaled by the number of channels this process
+  // happens to own (imNChan): that made the imaging weights, and hence the PSF
+  // and flux scale, depend on how the cube was partitioned for
+  // parallelization.  Use a fixed floor instead.  (imNChan is still used above
+  // to bound the frequency range over which the swing is estimated.)
+  Int extrapad = minWgtDensityEdgePad;
   swingpad =
       2 * (Int(std::ceil((swingFreq + firstchanshift) / freqincr)) + extrapad);
   // cerr <<" swingfreq " << (swingFreq/freqincr) << " firstchanshift " <<
@@ -561,7 +606,13 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
       ny_p == templateimage.shape()(1)) {
     CoordinateSystem cs = templateimage.coordinates();
     Double freq = cs.toWorld(IPosition(4, 0, 0, 0, 0))[3];
-    if (freq == refFreq_p)
+    // f2_p/d2_p are sized for the guard-padded template, so with a fixed guard
+    // margin their length pins down the spectral geometry: a density built for
+    // a different sub-cube (i.e. another rank's channel range) is never
+    // reused.  See CAS-14622/CAS-14874.
+    Int cachedNChan = (f2_p.nelements() > 0) ? Int(f2_p[0].nelements()) : -1;
+    if (freq == refFreq_p &&
+        cachedNChan == templateimage.shape()(3) + 2 * minWgtDensityEdgePad)
       return;
   }
   // cerr << "in bgwt init " << endl;
@@ -609,9 +660,12 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   vorigin_p = ny_p / 2;
   ////TESTOO
   // IPosition shp=templateimage.shape();
-  shp[3] = shp[3] + 4; // add two channel at begining and end;
+  // Guard margin on each edge, identical to the one used by the density pass
+  // (minWgtDensityEdgePad), so that the in-memory density and the persisted
+  // weight table are always built on the same geometry.
+  shp[3] = shp[3] + 2 * minWgtDensityEdgePad; // add guard channels each edge
   Vector<Double> refpix = cs.referencePixel();
-  refpix[3] += 2;
+  refpix[3] += minWgtDensityEdgePad;
   cs.setReferencePixel(refpix);
   TempImage<Complex> newTemplate(shp, cs);
   ///////////////////////
@@ -755,7 +809,11 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
         imweight(chn, row) = 0.0;
         if ((ucell > 0) && (ucell < nx_p) && (vcell > 0) && (vcell < ny_p)) {
           Float gwt = grids_p[index]->getAt(pos);
-          if (gwt > 0) {
+          // f2_p/d2_p are indexed by the same grid channel; make sure they are
+          // actually that long (see initializeFTMachine) rather than reading
+          // past a stale allocation.  See CAS-14622/CAS-14874.
+          if ((gwt > 0) && (Int(f2_p.nelements()) > index) &&
+              (pos(3) < Int(f2_p[index].nelements()))) {
             imweight(chn, row) = weight(chn % nChanWt, row);
 
             if (rmode_p ==
@@ -876,7 +934,10 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float> &wgtDensity,
         imweight(chn, row) = 0.0;
         if ((ucell > 0) && (ucell < nx_p) && (vcell > 0) && (vcell < ny_p)) {
           Float gwt = wgtDensity(pos);
-          if (gwt > 0) {
+          // Same channel-index guard as weightUniform(): f2_p[0]/d2_p[0] must
+          // cover this grid channel.  See CAS-14622/CAS-14874.
+          if ((gwt > 0) && (Int(f2_p.nelements()) > 0) &&
+              (pos(3) < Int(f2_p[0].nelements()))) {
             imweight(chn, row) = weight(chn % nChanWt, row);
 
             if (rmode_p ==
@@ -921,6 +982,17 @@ void BriggsCubeWeightor::initializeFTMachine(
     d2_p.resize(index + 1);
     f2_p[index] = Vector<Float>(nchan, 0.0);
     d2_p[index] = Vector<Float>(nchan, 0.0);
+  } else if ((Int(f2_p[index].nelements()) < nchan) ||
+             (Int(d2_p[index].nelements()) < nchan)) {
+    // grids_p[index] below is rebuilt from templateimage on every call, but the
+    // per-channel vectors were only sized on the first call.  When the guard
+    // margin (and hence the template channel count) grows, f2_p/d2_p must grow
+    // with it, otherwise f2_p[index][pos(3)] reads past the end and returns
+    // garbage imaging weights.  See CAS-14622/CAS-14874.
+    f2_p[index].resize(nchan);
+    d2_p[index].resize(nchan);
+    f2_p[index] = 0.0;
+    d2_p[index] = 0.0;
   }
   ft_p[index] =
       new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false);
