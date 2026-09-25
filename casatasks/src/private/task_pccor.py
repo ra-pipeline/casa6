@@ -104,6 +104,26 @@ def _pccor_get_ant_id(user_ant, ant_names, ant_ids=None):
     return this_ant_id
 
 
+def _pccor_unwrap_tone_phase(tone):
+    """
+    Unwrap the phases of a tone if it happens to go through a wrapping
+    :param tone: Single pol, tone array over time
+    :return: phase unwrapped tone
+    """
+    phase_jumps = np.diff(tone)
+    wrap_points = np.abs(phase_jumps) >= np.pi    
+    indices = np.arange(phase_jumps.shape[0]) + 1
+    wrap_indices = indices[wrap_points]
+    unwrapped = np.copy(tone)
+    for idx in wrap_indices:
+        shift = phase_jumps[idx-1]
+        if shift < 0:
+            unwrapped[idx:] += twopi
+        else:
+            unwrapped[idx:] -= twopi
+    return unwrapped
+
+
 #########################################################
 # Rough fringe fit routines, not currently used, but might be useful in the future
 #########################################################
@@ -709,8 +729,17 @@ def _pccor_get_pulse_cal_data(metadata):
                 sol_delay = np.zeros(n_pol)
                 sol_phases = np.zeros(n_pol)
             else:
-                phases = np.angle(complex_data)
-                # assumes largest and smallest frequency are last and first tone respectively
+                orig_phases = np.angle(complex_data)
+                # phase unwrapping happens here, has to be done
+                # independently for each antenna, polarization and
+                # tone
+                phases = np.full_like(orig_phases, 0)
+                for i_pol in range(n_pol):
+                    for i_tone in range(n_tones):
+                        phases[i_pol, i_tone, :] = _pccor_unwrap_tone_phase(orig_phases[i_pol, i_tone, :])
+                        
+                # assumes largest and smallest frequency are last and
+                # first tone respectively
                 delta_phase = phases[:, -1, :] - phases[:, 0, :]
                 delta_freq = these_tones[:, -1, :] - these_tones[:, 0, :]
                 delays = delta_phase / delta_freq / twopi
@@ -740,6 +769,7 @@ def _pccor_get_pulse_cal_data(metadata):
             ant_dict[spw_key] = {
                 'skip': skip,
                 'time': times,  # [n_times]
+                
                 'phase': phases,  # [n_pol, n_tone, n_times]
                 'amplitude': np.absolute(complex_data),  # [n_pol, n_tone, n_times]
                 'tone': these_tones,  # [n_pol, n_tone, n_times]
@@ -748,7 +778,7 @@ def _pccor_get_pulse_cal_data(metadata):
                 'solution_phase': sol_phases,  # [n_pol, n_tone]
                 'solution_delay': sol_delay  # [n_pol]
             }
-        pc_dict[ant_key] = ant_dict
+            pc_dict[ant_key] = ant_dict
 
     if error:
         msg = (f'Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '

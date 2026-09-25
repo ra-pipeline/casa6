@@ -277,7 +277,8 @@ xml_files = [ 'xml/imhead.xml',
               'xml/msuvbinflag.xml',
               'xml/wvrgcal.xml',
               'xml/getjyperkalma.xml',
-              'xml/pccor.xml'
+              'xml/pccor.xml',
+              'xml/zenithdelaycal.xml'
 ]
 
 def str_encode(s):
