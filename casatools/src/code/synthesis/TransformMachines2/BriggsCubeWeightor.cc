@@ -742,7 +742,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
 
   for (rownr_t row = 0; row < nRow; row++) {
     for (Int chn = 0; chn < nvischan; chn++) {
-      if ((!flag(chn, row)) && (chanMap(chn) > -1) && (chanMap(chn) < Int(grids_p[index]->shape()[3]))) {
+      if ((!flag(chn, row)) && (chn < Int(chanMap.nelements())) && (chanMap(chn) > -1) && (chanMap(chn) < Int(grids_p[index]->shape()[3]))) {
         pos(3) = chanMap(chn);
         Float f = vb.getFrequency(0, chn) / C::c;
         u = -uvw(0, row) * f;
@@ -854,7 +854,7 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float> &wgtDensity,
 
   for (rownr_t row = 0; row < nRow; row++) {
     for (Int chn = 0; chn < nvischan; chn++) {
-      if ((!flag(chn, row)) && (chanMap(chn) > -1) && (chanMap(chn) < Int(wgtDensity.shape()[3]))) {
+      if ((!flag(chn, row)) && (chn < Int(chanMap.nelements())) && (chanMap(chn) > -1) && (chanMap(chn) < Int(wgtDensity.shape()[3]))) {
         pos(3) = chanMap(chn);
         Float f = vb.getFrequency(0, chn) / C::c;
         u = -uvw(0, row) * f;
