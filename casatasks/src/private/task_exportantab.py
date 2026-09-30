@@ -3,27 +3,11 @@ import numpy as np
 from pathlib import Path
 
 from casatools import msmetadata, quanta, table
+from casatasks.private.task_appendantab import INT_TO_STOKES
 
 GAIN_CURVE_TYPES = {
     "POWER(ZA)": "ALTAZ",
     "POWER(EL)": "ELEV",
-}
-
-
-INT_TO_STOKES = {
-    0: "Undefined",
-    1: "I",
-    2: "Q",
-    3: "U",
-    4: "V",
-    5: "RR",
-    6: "RL",
-    7: "LR",
-    8: "LL",
-    9: "XX",
-    10: "XY",
-    11: "YX",
-    12: "YY",
 }
 
 WRITE_MODES = ["interleave", "split", "antenna", "split-antenna"]
