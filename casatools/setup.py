@@ -317,7 +317,7 @@ def setup_package():
         # set the branch name as appropriate for this development
         # comment this line out when development has finished and the
         # new casaconfig version in build.conf is available on pypi.org
-        # META_DATA["install_requires"] = "casaconfig@git+https://github.com/casangi/casaconfig@CAS-14849"
+        META_DATA["install_requires"] = "casaconfig@git+https://github.com/casangi/casaconfig@1.5.2.dev"
 
     setup(**META_DATA)
     if os.path.exists("version.txt") and "sdist" in sys.argv:
