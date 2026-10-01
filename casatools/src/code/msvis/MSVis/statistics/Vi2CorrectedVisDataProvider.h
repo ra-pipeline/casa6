@@ -29,6 +29,7 @@
 #ifndef MSVIS_STATISTICS_VI2_CORRECTED_VIS_DATA_PROVIDER_H
 #define MSVIS_STATISTICS_VI2_CORRECTED_VIS_DATA_PROVIDER_H
 
+#include <complex>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <msvis/MSVis/VisibilityIterator2.h>

@@ -29,9 +29,9 @@
 #ifndef MSVIS_STATISTICS_VI2_STATS_AMPLITUDE_ITERATOR_H_
 #define MSVIS_STATISTICS_VI2_STATS_AMPLITUDE_ITERATOR_H_
 
+#include <complex>
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/statistics/Vi2StatsDataIterator.h>
-#include <casacore/casa/BasicSL/Complex.h>
 
 namespace casa {
 

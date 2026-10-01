@@ -91,6 +91,4 @@ Vi2StatsUVRangeIterator::getCount()
 }
 
 const Array<double> Vi2StatsUVRangeIterator::empty_array;
-
-using namespace casacore;
 } // namespace casa

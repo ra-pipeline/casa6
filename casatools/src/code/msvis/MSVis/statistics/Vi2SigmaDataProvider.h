@@ -26,7 +26,7 @@
 #define MSVIS_STATISTICS_VI2_SIGMA_DATA_PROVIDER_H_
 
 #include <casacore/casa/aips.h>
-#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/Matrix.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/statistics/Vi2DataProvider.h>
 #include <msvis/MSVis/statistics/Vi2StatsDataIterator.h>
