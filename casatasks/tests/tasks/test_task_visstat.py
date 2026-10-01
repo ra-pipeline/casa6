@@ -186,7 +186,7 @@ class visstat_test(unittest.TestCase):
 
         self.assertTrue( type(axisstat) == type(dict()), msg='output is not a dict for axis sigma')
         self.assertTrue(sorted(list(axisstat[list(axisstat.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis sigma')
-            
+
     def test_sigma_spectrum(self):
         '''
             test_sigma_spectrum
