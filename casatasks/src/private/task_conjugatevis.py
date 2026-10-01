@@ -60,7 +60,7 @@ def conjugatevis(vis,spwlist=[],outputvis="",overwrite=False):
         if not overwrite and os.path.exists(outname):
             raise RuntimeError(f"outputvis {outname} exists and you did not permit overwrite")
         os.system(f"rm -rf {outname}")
-        os.system(f"cp -R {vis} outname")
+        os.system(f"cp -R {vis} {outname}")
         _tb.open(outname, nomodify=False)
         if _tb.iswritable():
             if(spwlist==[]):
