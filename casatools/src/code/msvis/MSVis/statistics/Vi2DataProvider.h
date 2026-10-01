@@ -102,8 +102,8 @@ public:
 		const std::set<casacore::MSMainEnums::PredefinedColumns>
 		    &mergedColumns_,
 		vi::VisBufferComponent2 component,
-		casacore::Bool omit_flagged_data,
-		casacore::Bool use_data_weights)
+		bool omit_flagged_data,
+		bool use_data_weights)
 		: vi2(vi2)
 		, component(component)
 		, use_data_weights(use_data_weights)
@@ -144,8 +144,8 @@ public:
 		followingChunkDatasetIndex = other.followingChunkDatasetIndex;
 		currentChunk = other.currentChunk;
 		component = other.component;
-		const_cast<casacore::Bool&> (use_data_weights) = other.use_data_weights;
-		const_cast<casacore::Bool&> (omit_flagged_data) = other.omit_flagged_data;
+		const_cast<bool&> (use_data_weights) = other.use_data_weights;
+		const_cast<bool&> (omit_flagged_data) = other.omit_flagged_data;
 		data_iterator = other.data_iterator;
 		weights_iterator = other.weights_iterator;
 		mask_iterator = other.mask_iterator;
@@ -165,7 +165,7 @@ public:
 	}
 
 	// Is this the last sub-chunk within the dataset?
-	casacore::Bool atEnd() const {
+	bool atEnd() const {
 		return followingChunkDatasetIndex != datasetIndex && !vi2->more();
 	}
 
@@ -189,7 +189,7 @@ public:
 		return 1;
 	};
 
-	casacore::Bool hasMask() const {
+	bool hasMask() const {
 		return omit_flagged_data;
 	};
 
@@ -208,7 +208,7 @@ public:
 		return 1;
 	};
 
-	casacore::Bool hasWeights() const {
+	bool hasWeights() const {
 		return use_data_weights;
 	};
 
@@ -221,7 +221,7 @@ public:
 		return *weights_iterator;
 	};
 
-	casacore::Bool hasRanges() const {
+	bool hasRanges() const {
 		return false; // TODO: is this correct in all cases?
 	};
 
@@ -236,7 +236,7 @@ public:
 
 	// If the associated data set has ranges, are these include (return true) or
 	// exclude (return false) ranges?
-	casacore::Bool isInclude() const {
+	bool isInclude() const {
 		return false;
 	};
 
@@ -277,11 +277,11 @@ protected:
 
 	std::unique_ptr<const DataIterator> data_iterator;
 
-	const casacore::Bool use_data_weights;
+	const bool use_data_weights;
 
 	std::unique_ptr<const WeightsIterator> weights_iterator;
 
-	const casacore::Bool omit_flagged_data;
+	const bool omit_flagged_data;
 
 	std::unique_ptr<const MaskIterator> mask_iterator;
 

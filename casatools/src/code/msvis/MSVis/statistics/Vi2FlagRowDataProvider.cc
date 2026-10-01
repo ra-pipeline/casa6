@@ -34,7 +34,7 @@ namespace casa {
 Vi2FlagRowDataProvider::Vi2FlagRowDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2FlagRowDataProvider::Vi2FlagRowDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Bool>& Vi2FlagRowDataProvider::dataArray() {
+const Vector<bool>& Vi2FlagRowDataProvider::dataArray() {
 	return vi2->getVisBuffer()->flagRow();
 }
 

@@ -51,8 +51,8 @@ public:
 	Vi2CorrectedVisDataProvider(
 		vi::VisibilityIterator2 *vi2,
 		const std::set<casacore::MSMainEnums::PredefinedColumns> &mergedColumns,
-		casacore::Bool omit_flagged_data,
-		casacore::Bool use_data_weights)
+		bool omit_flagged_data,
+		bool use_data_weights)
 		: Vi2WeightsCubeDataProvider<DataIterator>(
 			vi2,
 			mergedColumns,
@@ -60,7 +60,7 @@ public:
 			omit_flagged_data,
 			use_data_weights) {}
 
-	const casacore::Cube<casacore::Complex>& dataArray() {
+	const casacore::Cube<std::complex<float>>& dataArray() {
 		return Vi2WeightsCubeDataProvider<DataIterator>::
 			vi2->getVisBuffer()->visCubeCorrected();
 	}

@@ -79,10 +79,10 @@ Vi2StatsSigmasCubeIterator::operator!=(const Vi2StatsSigmasCubeIterator& rhs)
 	        || row != rhs.row);
 }
 
-Float
+float
 Vi2StatsSigmasCubeIterator::operator*()
 {
-	Float sigma = vb2->getSigmaScaled(correlation, channel, row);
+	float sigma = vb2->getSigmaScaled(correlation, channel, row);
 	return ((sigma > 0.0f) ? (1.0f / (sigma * sigma)) : 0.0f);
 }
 
@@ -128,10 +128,10 @@ Vi2StatsSigmasRowIterator::operator!=(const Vi2StatsSigmasRowIterator& rhs)
 	return row != rhs.row;
 }
 
-Float
+float
 Vi2StatsSigmasRowIterator::operator*()
 {
-	Float sigma = vb2->getSigmaScaled(row);
+	float sigma = vb2->getSigmaScaled(row);
 	return ((sigma > 0.0f) ? (1.0f / (sigma * sigma)) : 0.0f);
 }
 

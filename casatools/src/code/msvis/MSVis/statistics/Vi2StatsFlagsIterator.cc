@@ -82,7 +82,7 @@ Vi2StatsFlagsCubeIterator::operator!=(const Vi2StatsFlagsCubeIterator& rhs)
 	        || replicate_count != rhs.replicate_count);
 }
 
-Bool
+bool
 Vi2StatsFlagsCubeIterator::operator*() {
 	// Since this class is intended to be used in a StatsDataProvider instance,
 	// and StatisticsAlgorithm classes expect a "True" mask value to indicate a
@@ -143,7 +143,7 @@ Vi2StatsFlagsRowIterator::operator!=(const Vi2StatsFlagsRowIterator& rhs)
 	return flags_iter != rhs.flags_iter;
 }
 
-Bool
+bool
 Vi2StatsFlagsRowIterator::operator*() {
 	// Since this class is intended to be used in a StatsDataProvider instance,
 	// and StatisticsAlgorithm classes expect a "True" mask value to indicate a
@@ -161,7 +161,7 @@ Vi2StatsFlagsRowIterator::atEnd()
 void
 Vi2StatsFlagsRowIterator::prepareNextRow() {
 	rowFlag = *flags_iter;
-	for (uInt n = reduction_factor - 1; n > 0; --n) {
+	for (unsigned int n = reduction_factor - 1; n > 0; --n) {
 		++flags_iter;
 		rowFlag = rowFlag && *flags_iter;
 	}

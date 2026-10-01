@@ -24,7 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //
-// casacore::Float visibilities column data provider
+// float visibilities column data provider
 //
 #ifndef MSVIS_STATISTICS_VI2_FLOAT_VIS_DATA_PROVIDER_H
 #define MSVIS_STATISTICS_VI2_FLOAT_VIS_DATA_PROVIDER_H
@@ -47,10 +47,10 @@ public:
 	Vi2FloatVisDataProvider(
 		vi::VisibilityIterator2 *vi2,
 		const std::set<casacore::MSMainEnums::PredefinedColumns> &mergedColumns,
-		casacore::Bool omit_flagged_data,
-		casacore::Bool use_data_weights);
+		bool omit_flagged_data,
+		bool use_data_weights);
 
-	const casacore::Cube<casacore::Float>& dataArray();
+	const casacore::Cube<float>& dataArray();
 };
 
 } // namespace casa

@@ -60,7 +60,7 @@ public:
 
 	bool operator!=(const Vi2StatsUVRangeIterator& rhs);
 
-	casacore::Double operator*();
+	double operator*();
 
 	bool atEnd();
 
@@ -68,13 +68,13 @@ public:
 
 protected:
 
-	const casacore::Array<casacore::Double>* array;
+	const casacore::Array<double>* array;
 
-	casacore::Array<casacore::Double>::const_iterator array_iter;
+	casacore::Array<double>::const_iterator array_iter;
 
-	casacore::Array<casacore::Double>::const_iterator end_iter;
+	casacore::Array<double>::const_iterator end_iter;
 
-	static const casacore::Array<casacore::Double> empty_array;
+	static const casacore::Array<double> empty_array;
 };
 
 } // namespace casa

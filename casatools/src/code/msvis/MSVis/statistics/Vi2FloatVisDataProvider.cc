@@ -34,8 +34,8 @@ namespace casa {
 Vi2FloatVisDataProvider::Vi2FloatVisDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data,
-	Bool use_data_weights)
+	bool omit_flagged_data,
+	bool use_data_weights)
 	: Vi2SigmasCubeDataProvider<Vi2StatsFloatIterator>(
 		vi2,
 		mergedColumns,
@@ -43,7 +43,7 @@ Vi2FloatVisDataProvider::Vi2FloatVisDataProvider(
 		omit_flagged_data,
 		use_data_weights) {}
 
-const Cube<Float>&
+const Cube<float>&
 Vi2FloatVisDataProvider::dataArray() {
 	return vi2->getVisBuffer()->visCubeFloat();
 }

@@ -120,13 +120,13 @@ public:
 	}
 };
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Float> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,float> >
 Vi2StatsFloatIterator;
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Double> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,double> >
 Vi2StatsDoubleIterator;
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Int> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,int> >
 Vi2StatsIntIterator;
 
 }

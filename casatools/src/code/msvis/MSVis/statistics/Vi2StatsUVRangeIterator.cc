@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Vi2StatsUVRangeIterator::Vi2StatsUVRangeIterator(const Array<Double>& a)
+Vi2StatsUVRangeIterator::Vi2StatsUVRangeIterator(const Array<double>& a)
 	: array(&a)
 	, array_iter(array->begin())
 	, end_iter(array->end()) {}
@@ -69,12 +69,12 @@ Vi2StatsUVRangeIterator::operator!=(const Vi2StatsUVRangeIterator& rhs)
 	return array_iter != rhs.array_iter;
 }
 
-Double
+double
 Vi2StatsUVRangeIterator::operator*()
 {
-	Matrix<Double>::const_iterator iter = array_iter;
-	Double u = *iter;
-	Double v = *(++iter);
+	Matrix<double>::const_iterator iter = array_iter;
+	double u = *iter;
+	double v = *(++iter);
 	return std::hypot(u, v);
 }
 
@@ -90,7 +90,7 @@ Vi2StatsUVRangeIterator::getCount()
 	return array->size() / 3;
 }
 
-const Array<Double> Vi2StatsUVRangeIterator::empty_array;
+const Array<double> Vi2StatsUVRangeIterator::empty_array;
 
 using namespace casacore;
 } // namespace casa

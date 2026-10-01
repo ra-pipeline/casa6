@@ -58,7 +58,7 @@ public:
 
 	bool operator!=(const Vi2StatsWeightsIterator& rhs);
 
-	casacore::Float operator*();
+	float operator*();
 
 	bool atEnd();
 
@@ -88,15 +88,15 @@ public:
 
 	bool operator!=(const Vi2StatsWeightsCubeIterator& rhs);
 
-	casacore::Float operator*();
+	float operator*();
 
 	bool atEnd();
 
 protected:
-	casacore::uInt correlation;
-	casacore::uInt nCorrelations;
-	casacore::uInt channel;
-	casacore::uInt nChannels;
+	unsigned int correlation;
+	unsigned int nCorrelations;
+	unsigned int channel;
+	unsigned int nChannels;
 	casacore::rownr_t row;
 	casacore::rownr_t nRows;
 };
@@ -118,7 +118,7 @@ public:
 
 	bool operator!=(const Vi2StatsWeightsRowIterator& rhs);
 
-	casacore::Float operator*();
+	float operator*();
 
 	bool atEnd();
 

@@ -34,7 +34,7 @@ namespace casa {
 Vi2WeightSpectrumDataProvider::Vi2WeightSpectrumDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2WeightSpectrumDataProvider::Vi2WeightSpectrumDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Cube<Float>&
+const Cube<float>&
 Vi2WeightSpectrumDataProvider::dataArray() {
 	return vi2->getVisBuffer()->weightSpectrum();
 }

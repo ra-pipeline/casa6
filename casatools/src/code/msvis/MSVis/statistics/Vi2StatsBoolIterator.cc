@@ -32,10 +32,9 @@
 using namespace casacore;
 namespace casa {
 
-Int
+int
 Vi2StatsBoolIterator::operator*() {
 	return (*array_iter ? 1 : 0);
 }
 
-using namespace casacore;
 } // namespace casa
