@@ -87,6 +87,9 @@
 #include <msvis/MSVis/statistics/Vi2ScanDataProvider.h>
 #include <msvis/MSVis/statistics/Vi2TimeDataProvider.h>
 #include <msvis/MSVis/statistics/Vi2WeightSpectrumDataProvider.h>
+#include <msvis/MSVis/statistics/Vi2SigmaSpectrumDataProvider.h>
+#include <msvis/MSVis/statistics/Vi2WeightDataProvider.h>
+#include <msvis/MSVis/statistics/Vi2SigmaDataProvider.h>
 
 #include <mstransform/MSTransform/StatWt.h>
 #include <mstransform/MSTransform/StatWtColConfig.h>
@@ -2351,6 +2354,30 @@ ms::statistics(
                     mergedColumnIds,
                     hideTimeAxis, doquantiles,
                     new Vi2WeightSpectrumDataProvider(
+                        vi2, mergedColumnIds, useflags));
+            }
+            else if (mycolumn == "SIGMA_SPECTRUM") {
+                retval = doClassicalStatistics(
+                    sortColumnIds,
+                    mergedColumnIds,
+                    hideTimeAxis, doquantiles,
+                    new Vi2SigmaSpectrumDataProvider(
+                        vi2, mergedColumnIds, useflags));
+            }
+            else if (mycolumn == "WEIGHT") {
+                retval = doClassicalStatistics(
+                    sortColumnIds,
+                    mergedColumnIds,
+                    hideTimeAxis, doquantiles,
+                    new Vi2WeightDataProvider(
+                        vi2, mergedColumnIds, useflags));
+            }
+            else if (mycolumn == "SIGMA") {
+                retval = doClassicalStatistics(
+                    sortColumnIds,
+                    mergedColumnIds,
+                    hideTimeAxis, doquantiles,
+                    new Vi2SigmaDataProvider(
                         vi2, mergedColumnIds, useflags));
             }
             else {

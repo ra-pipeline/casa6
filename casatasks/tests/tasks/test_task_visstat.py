@@ -43,13 +43,16 @@ epsilon = 0.0001
 datapath = casatools.ctsys.resolve('unittest/visstat/outlier_ut.ms/')
 mms_data = casatools.ctsys.resolve('unittest/visstat/outlier_mms.mms/')
 selectiondata = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01_small.ms/')
+#datapath = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01_small.ms/')
 mms_select = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01_small.mms')
 singledish = casatools.ctsys.resolve('unittest/visstat/analytic_spectra_tsys.ms')
+weight_sigma_path = casatools.ctsys.resolve('unittest/accor/ba123a.ms')
+sigma_spec_path = casatools.ctsys.resolve('unittest/accor/n08c1.ms')
 # Data for merged test
 merged_data_path = casatools.ctsys.resolve('unittest/visstat/')
     
-axislist = ['flag', 'antenna1', 'antenna2', 'feed1', 'feed2', 'field_id', 'array_id', 'data_desc_id', 'flag_row', 'interval', 'scan', 'scan_number', 'time', 'weight_spectrum', 'amp', 'amplitude', 'phase', 'real', 'imag', 'imaginary', 'uvrange']
- 
+axislist = ['flag', 'antenna1', 'antenna2', 'feed1', 'feed2', 'field_id', 'array_id', 'data_desc_id', 'flag_row', 'interval', 'scan', 'time', 'data' , 'weight_spectrum', 'uvrange']
+
 keylist = ['firstquartile', 'isMasked', 'isWeighted', 'max', 'maxDatasetIndex', 'maxIndex', 'mean', 'medabsdevmed', 'median', 'min', 'minDatasetIndex', 'minIndex', 'npts', 'rms', 'stddev', 'sum', 'sumOfWeights', 'sumsq', 'thirdquartile', 'variance']
 
 # NOTE: I also need to get and/or make a multimesset to test this data from. I could usr the data from listobs to do this.
@@ -159,8 +162,43 @@ class visstat_test(unittest.TestCase):
         
             self.assertTrue(sorted(list(axisstat[list(axisstat.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis {}'.format(axis))
             self.assertTrue(sorted(list(axismms[list(axismms.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis {} for mms'.format(axis))
-    
+
+    def test_weight(self):
+        '''
+            test_weight
+            ------------------------------
+
+            Test the axis parameter with a weight.
+        '''
+        axisstat = visstat(weight_sigma_path, axis='weight')
+
+        self.assertTrue( type(axisstat) == type(dict()), msg='output is not a dict for axis weight')
+        self.assertTrue(sorted(list(axisstat[list(axisstat.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis weight')
+
+    def test_sigma(self):
+        '''
+            test_sigma
+            ------------------------------
+
+            Test the axis parameter with a sigma.
+        '''
+        axisstat = visstat(weight_sigma_path, axis='sigma')
+
+        self.assertTrue( type(axisstat) == type(dict()), msg='output is not a dict for axis sigma')
+        self.assertTrue(sorted(list(axisstat[list(axisstat.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis sigma')
             
+    def test_sigma_spectrum(self):
+        '''
+            test_sigma_spectrum
+            ------------------------------
+
+            Test the axis parameter with a sigma_spectrum.
+        '''
+        axisstat = visstat(sigma_spec_path, axis='sigma_spectrum')
+
+        self.assertTrue( type(axisstat) == type(dict()), msg='output is not a dict for axis sigma_spectrum')
+        self.assertTrue(sorted(list(axisstat[list(axisstat.keys())[0]].keys())) == keylist, msg='keys do not match the key list for axis sigma_spectrum')
+
     def test_reportingaxes(self):
         '''
             test_reportingaxes
@@ -200,30 +238,30 @@ class visstat_test(unittest.TestCase):
         self.assertTrue(withflags != withoutflags)
         self.assertTrue(flagsmms != noflagmms)
         
-    def test_datacolumn(self):
+    def test_complex_operator(self):
         '''
-            test_datacolumn
+            test_complex_operator
             ----------------------------
             
-            Check the data column parameter.
+            Check the different values of the complex operator parameter.
             
-            Iterate over possible data column inputs and check that a dictionary is created by visstat
+            Iterate over possible complex operator and check that a dictionary is created by visstat
             also check that all the keys that should be present are there.
             
-            (This last step may not be nessisary for this test)
         '''
         
-        for col in [ 'data', 'corrected', 'model' ]:
-            colstat = visstat(datapath, datacolumn=col)
-            colmms = visstat(mms_data, datacolumn=col)
+        for operator in [ 'amp', 'phase', 'real' , 'imag' ]:
+            for axis in [ 'data', 'corrected', 'model' ]:
+                colstat = visstat(datapath, axis=axis, operator=operator)
+                colmms = visstat(mms_data, axis=axis, operator=operator)
             
-            self.assertTrue( type(colstat) == type(dict()), msg = 'Fails for column: {}'.format(col) )
-            self.assertTrue( type(colmms) == type(dict()), msg = 'Fails for column: {} on mms'.format(col) )
+                self.assertTrue( type(colstat) == type(dict()), msg = 'Fails for column: {}'.format(operator) )
+                self.assertTrue( type(colmms) == type(dict()), msg = 'Fails for column: {} on mms'.format(operator) )
             
-            self.assertTrue(sorted(list(colstat[list(colstat.keys())[0]].keys())) == keylist, msg = 'Fails for column: {}'.format(col))
-            self.assertTrue(sorted(list(colmms[list(colmms.keys())[0]].keys())) == keylist, msg = 'Fails for column: {} on mms'.format(col))
+                self.assertTrue(sorted(list(colstat[list(colstat.keys())[0]].keys())) == keylist, msg = 'Fails for column: {}'.format(operator))
+                self.assertTrue(sorted(list(colmms[list(colmms.keys())[0]].keys())) == keylist, msg = 'Fails for column: {} on mms'.format(operator))
             
-        floatstat = visstat(singledish, datacolumn='float_data')
+        floatstat = visstat(singledish, axis='float_data')
         self.assertTrue( type(floatstat) == type(dict()) )
             
     def test_spw(self):
@@ -537,7 +575,7 @@ class visstat_test(unittest.TestCase):
                                         'sumsq': 776391995.3973862,
                                         'variance': 268.3701951590845}}}
 
-        v2 = visstat(vis=self.msfile, axis='amp', datacolumn='data', reportingaxes='ddid')
+        v2 = visstat(vis=self.msfile, axis='data', operator='amp', reportingaxes='ddid')
 
         if v2.keys() != expected[self.msfile].keys():
             retValue['success']=False
@@ -582,7 +620,7 @@ class visstat_test(unittest.TestCase):
         for ch in [1, 2, 4, 7, 13, 62]:
           for corr in ['ll', 'rr', 'll,rr']:
             print("Call with spw='0:1~"+str(ch)+"', correlation="+corr)
-            s2 = visstat(vis=self.msfile, axis='amp', datacolumn='data', spw='0:1~'+str(ch), correlation=corr, reportingaxes='ddid', useflags=True)
+            s2 = visstat(vis=self.msfile, axis='data', operator='amp', spw='0:1~'+str(ch), correlation=corr, reportingaxes='ddid', useflags=True)
             print('')
             print('s2', s2)
             n_expected = 2660994/63 * ch
@@ -622,7 +660,7 @@ class visstat_test(unittest.TestCase):
                                         'sumsq': 2660994.0,
                                         'variance': 0.0}}}
 
-        v2 = visstat(vis=self.msfile, axis='amp', datacolumn='model', reportingaxes='ddid')
+        v2 = visstat(vis=self.msfile, axis='model', operator='amp', reportingaxes='ddid')
         if v2.keys() != expected[self.msfile].keys():
             retValue['success']=False
             retValue['error_msgs']=retValue['error_msgs']\
@@ -677,7 +715,7 @@ class visstat_test(unittest.TestCase):
                 raise Exception("Error!")
 
         for scan in range(1, 8):
-            s2 = visstat(vis=self.msfile, axis='scan_number', scan=str(scan))
+            s2 = visstat(vis=self.msfile, axis='scan', scan=str(scan))
             if abs(s2['DATA_DESC_ID=0']['mean'] - scan) > epsilon:
                 retValue['success']=False
                 retValue['error_msgs']=retValue['error_msgs']\
@@ -711,8 +749,9 @@ class visstat_test(unittest.TestCase):
                 for time in tt:
                     for spwin in spw_list:
                         trange = qa.time(me.epoch('ref','%fs' % time)['m0'], prec=8, form='ymd')[0]
-                        v2 = visstat(vis=self.msfile2, axis='amp', timerange=str(trange),reportingaxes=reporting_axes[0],
-                                      correlation=col, datacolumn=dt, spw=spwin, intent=intent_list[0])
+                        v2 = visstat(vis=self.msfile2, axis=dt, operator='amp', timerange=str(trange),
+                                     reportingaxes=reporting_axes[0],
+                                     correlation=col, spw=spwin, intent=intent_list[0])
                         v2_keys=list(v2.keys())
                         for check in check_list:
                             print(check, v2[str(v2_keys[0])][check])
@@ -729,11 +768,10 @@ class visstat_test(unittest.TestCase):
     def test_reportAxisField(self):
         '''Visstat 06: Test using reportingaxes=field'''
 
-        datacolumn_list=['data', 'corrected', 'model']
         correlation_type=['RR', 'LL']
         field_list=['0','1','2']
         spw_list=['0']
-        axis_list=['amp', 'scan_number']
+        axis_list=['data', 'corrected', 'model', 'scan']
         field_list=['0','1','2']
         useflags_list=[True, False]
         reporting_axes=['field']
@@ -742,24 +780,18 @@ class visstat_test(unittest.TestCase):
         ax_scan=[]
         ax_amp=[]
 
-        for ax in axis_list:
-            for col in correlation_type:
-                for fd in field_list:
-                    for spwin in spw_list:
-                        for fg in useflags_list:
-
-                            if(ax=='scan_number'):
-                                v2 = visstat(vis=self.msfile, axis=ax, useflags=fg, correlation=col,
-                                      spw=spwin, reportingaxes=reporting_axes[0])
-                                for check in check_list:
+        for col in correlation_type:
+            for fd in field_list:
+                for spwin in spw_list:
+                    for fg in useflags_list:
+                        for ax in axis_list:
+                            v2 = visstat(vis=self.msfile, axis=ax, operator='amp', useflags=fg, correlation=col,
+                                  spw=spwin, reportingaxes=reporting_axes[0])
+                            for check in check_list:
+                                if ax == 'scan':
                                     ax_scan.append(check+':'+str(v2['FIELD_ID='+ fd][check]))
-
-                            if(ax=='amp'):
-                                for dt in datacolumn_list:
-                                    v2 = visstat(vis=self.msfile, axis=ax, useflags=fg, datacolumn=dt, correlation=col,
-                                      spw=spwin, reportingaxes=reporting_axes[0])
-                                    for check in check_list:
-                                        ax_amp.append(check+':'+str(v2['FIELD_ID='+ fd][check]))
+                                else:
+                                    ax_amp.append(check+':'+str(v2['FIELD_ID='+ fd][check]))
 
         with open('visstat2_test6_scan.txt','r') as fout:
             f_scan = fout.read()
@@ -768,7 +800,7 @@ class visstat_test(unittest.TestCase):
 
         #check when ax=scan
         self.compare(np.array(ax_scan),np.array(f_scan[:-1].split(' ')))
-        #check when ax~amp
+        #check when ax is not scan
         self.compare(np.array(ax_amp),np.array(f_amp[:-1].split(' ')))
 
     def test_datacolCorrected(self):
@@ -796,7 +828,7 @@ class visstat_test(unittest.TestCase):
                                         'sumsq': 776391995.3973862,
                                         'variance': 268.3701951590845}}}
 
-        v2 = visstat(vis=self.msfile, axis='amp', datacolumn='corrected', reportingaxes='ddid')
+        v2 = visstat(vis=self.msfile, axis='corrected', operator='amp', reportingaxes='ddid')
         if v2.keys() != expected[self.msfile].keys():
             retValue['success']=False
             retValue['error_msgs']=retValue['error_msgs']\
@@ -845,7 +877,7 @@ class visstat_test(unittest.TestCase):
         tb.close()
 
         trange = qa.time(me.epoch('ref','%fs' % tt[0])['m0'], prec=8, form='ymd')[0]
-        s2 = visstat(vis=self.msfile, axis='amp', timerange=str(trange),reportingaxes='integration')
+        s2 = visstat(vis=self.msfile, axis='data', operator='amp', timerange=str(trange),reportingaxes='integration')
         s2_keys=list(s2.keys())
 
         check_list=['rms', 'medabsdevmed', 'min', 'max', 'sum', 'median', 'sumsq', 'stddev', 'variance', 'npts', 'mean']
@@ -856,7 +888,7 @@ class visstat_test(unittest.TestCase):
                 num_tt=0
                 for time in tt:
                     trange = qa.time(me.epoch('ref','%fs' % time)['m0'], prec=8, form='ymd')[0]
-                    s2 = visstat(vis=self.msfile, axis='amp', timerange=str(trange),reportingaxes='integration', correlation=col, datacolumn=dt)
+                    s2 = visstat(vis=self.msfile, axis=dt, operator='amp', timerange=str(trange),reportingaxes='integration', correlation=col)
                     for check in check_list:
                         result_list.append(check+':' + str(s2[str(s2_keys[0])][check]))
 
@@ -893,8 +925,8 @@ class visstat_test(unittest.TestCase):
                 for time in tt:
                     for spwin in spw_list:
                         trange = qa.time(me.epoch('ref','%fs' % time)['m0'], prec=8, form='ymd')[0]
-                        v2 = visstat(vis=self.msfile2, axis='amp', timerange=str(trange),reportingaxes=reporting_axes[0],
-                                      correlation=col, datacolumn=dt, spw=spwin, intent=intent_list[0])
+                        v2 = visstat(vis=self.msfile2, axis=dt, operator='amp', timerange=str(trange),reportingaxes=reporting_axes[0],
+                                      correlation=col, spw=spwin, intent=intent_list[0])
                         v2_keys=list(v2.keys())
                         for check in check_list:
                             result_list.append(check+':' + str(v2[str(v2_keys[0])][check]))
@@ -924,10 +956,10 @@ class visstat_test(unittest.TestCase):
         for dt in datacolumn_list:
             for col, sd_pol in loc_zip(correlation_type, sd_correlation_type):
                     for fd in field_list:
-                        v2_intent_on = visstat(vis=self.msfile3, axis='real',reportingaxes=reporting_axes[0],
-                                         correlation=col, datacolumn=dt, intent='OBSERVE_TARGET#ON_SOURCE',field=fd)
-                        v2_intent_off = visstat(vis=self.msfile5, axis='real',reportingaxes=reporting_axes[0],
-                                         correlation=col, datacolumn=dt, intent='OBSERVE_TARGET#OFF_SOURCE',field=fd)
+                        v2_intent_on = visstat(vis=self.msfile3, axis=dt, operator='real',reportingaxes=reporting_axes[0],
+                                         correlation=col, intent='OBSERVE_TARGET#ON_SOURCE',field=fd)
+                        v2_intent_off = visstat(vis=self.msfile5, axis=dt, operator='real',reportingaxes=reporting_axes[0],
+                                         correlation=col, intent='OBSERVE_TARGET#OFF_SOURCE',field=fd)
                         for check in check_list:
                             print('')
                             print('check intent on', check)
@@ -961,9 +993,9 @@ class visstat_test(unittest.TestCase):
         all_scans.sort()
         tb.close()
 
-        v2 = visstat(vis=self.msfile, axis='amp', reportingaxes='ddid',
-                      datacolumn='data', useflags=False, timeaverage=True,
-                      timebin='%ds' % period)
+        v2 = visstat(vis=self.msfile, axis='data', operator='amp', reportingaxes='ddid',
+                     useflags=False, timeaverage=True,
+                     timebin='%ds' % period)
         def scanTime(x):
             '''Get scan number and time from a single statistics result set
             in dictionary returned from visstat'''
@@ -1017,8 +1049,8 @@ class visstat_test(unittest.TestCase):
 
         period = 120
 
-        v2 = visstat(vis=self.msfile, axis='amp', reportingaxes='ddid',
-                      datacolumn='data', useflags=False, timeaverage=True,
+        v2 = visstat(vis=self.msfile, axis='data', reportingaxes='ddid',
+                      operator='amp', useflags=False, timeaverage=True,
                       timebin='%ds' % period, timespan='scan')
 
         def statTime(x):
@@ -1060,7 +1092,7 @@ class visstat_test(unittest.TestCase):
             
         # The MS used in this test is the result of flagging spw=1, as follows:
         # flagdata(vis='OrionS_rawACSmod_calave.ms', mode='manual', spw='1')
-        res = visstat(vis=self.msfile_flagged_spw1, axis='amp', datacolumn='corrected',
+        res = visstat(vis=self.msfile_flagged_spw1, axis='corrected', operator='amp',
                       useflags=True, reportingaxes='ddid')
             
         # Check output dict for empty groups/sub-selection across reportingaxes (spw)
@@ -1079,7 +1111,7 @@ class visstat_test(unittest.TestCase):
         """test doquantiles parameter"""
         # doquantiles=True, all stats computed
         res = visstat(
-            vis=self.msfile, axis='amp', datacolumn='data',
+            vis=self.msfile, axis='data', operator='amp',
             useflags=True, reportingaxes='ddid', doquantiles=True
         )
         self.assertTrue(
@@ -1103,7 +1135,7 @@ class visstat_test(unittest.TestCase):
 
         # doquantiles=False, no quantiles computed
         res = visstat(
-            vis=self.msfile, axis='amp', datacolumn='data',
+            vis=self.msfile, axis='data', operator='amp',
             useflags=True, reportingaxes='ddid', doquantiles=False
         )
         self.assertTrue(

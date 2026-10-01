@@ -3,7 +3,7 @@ from casatools import ms as mstool
 from casatasks import casalog
 
 def visstat(
-    vis=None, axis=None, datacolumn=None, useflags=None,
+    vis=None, axis=None, operator=None, useflags=None,
     spw=None, field=None, selectdata=None, antenna=None,
     uvrange=None, timerange=None, correlation=None,
     scan=None, array=None, observation=None,
@@ -18,12 +18,10 @@ def visstat(
 
     mslocal.open(vis)
 
-    if axis in ['amp', 'amplitude', 'phase', 'imag', 'imaginary', 'real']:
-        complex_type = axis
-        col = datacolumn
-    else:
-        complex_type = ''
-        col = axis
+    col = axis
+    complex_value=''
+    if axis in ['data', 'corrected', 'model']:
+        complex_value = operator
 
     if (not selectdata):
         antenna=''
@@ -35,7 +33,7 @@ def visstat(
         observation = ''
 
     s = mslocal.statistics(
-        column=col.upper(), complex_value=complex_type,
+        column=col.upper(), complex_value=complex_value,
         useflags=useflags, useweights=False, spw=spw,
         field=field, baseline=antenna, uvrange=uvrange,
         time=timerange, correlation=correlation,
