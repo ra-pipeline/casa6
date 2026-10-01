@@ -56,7 +56,7 @@
 #include <casacore/casa/Quanta/Unit.h>
 #include <casacore/casa/Quanta/QLogical.h>
 #include <iostream>
-
+#include <fftw3.h>
 #include <memory>
 
 namespace casa {
@@ -271,6 +271,236 @@ template <class T> void Image2DConvolver<T>::_convolve(
     _logBeamInfo(iiOut, "Output " + this->_getOutname());
 }
 
+  template <class T> SPIIT Image2DConvolver<T>::convByMultiplyGaussInFT(const Quantity& bmaj, const Quantity& bmin, const Quantity& bpa) {
+    ThrowIf(
+        _axes.nelements() != 2, "You must give two pixel axes to convolve"
+    );
+    auto inc = this->_getImage()->coordinates().increment();
+    auto units = this->_getImage()->coordinates().worldAxisUnits();
+    ThrowIf(
+        ! near (
+            casacore::Quantity(fabs(inc[_axes[0]]), units[_axes[0]]),
+            casacore::Quantity(fabs(inc[_axes[1]]), units[_axes[1]])
+        ),
+        "Pixels must be square, please regrid your image so that they are"
+    );
+    setKernel("Gaussian", bmaj, bmin, bpa);
+    ThrowIf(
+        _targetres,
+        "convolveGaussianByFTMultiplication does not support target resolution "
+        "convolution, use ia.deconvolve to get difference Gaussian and then use it here"
+    );
+    auto subImage = SubImageFactory<T>::createImage(
+        *this->_getImage(), "", *this->_getRegion(), this->_getMask(),
+        this->_getDropDegen(), false, false, this->_getStretch()
+    );
+    const auto nDim = subImage->ndim();
+    ThrowIf(
+        _axes(0) < 0 || _axes(0) >= nDim
+        || _axes(1) < 0 || _axes(1) >= nDim,
+        "The pixel axes " + casacore::String::toString(_axes) + " are illegal"
+    );
+    ThrowIf(
+        nDim < 2, "The image axes must have at least 2 pixel axes"
+    );
+     // The brightness unit determines the normalization applied to the kernel.
+    const auto bUnitIn = upcase(subImage->units().getName());
+    ThrowIf(
+        ! bUnitIn.contains("PIXEL") && ! bUnitIn.contains("BEAM"),
+        String("Input image brightness units must be Jy/pixel or Jy/beam, "
+        "but this image is in ") + subImage->units().getName()
+    );
+    GaussianBeam inputBeam = (subImage->imageInfo()).restoringBeam();
+    CoordinateSystem cs=subImage->coordinates();
+    Int dirIndex=cs.findCoordinate(Coordinate::DIRECTION);
+    ThrowIf(
+               (dirIndex !=0 || _axes[0] !=0 || _axes[1] !=1) , "This function works with sky being the first 2 axes"
+    );
+    Vector<double> incr=cs.directionCoordinate(dirIndex).increment();
+    Vector<String> wunits=cs.directionCoordinate(dirIndex).worldAxisUnits();
+    double dx=Quantity(incr[0], wunits[0]).getValue("rad");
+    double dy=Quantity(incr[1], wunits[1]).getValue("rad");
+    int nx=subImage->shape()[0];
+    int ny=subImage->shape()[1];
+    double bmaj_rad=bmaj.getValue("rad");
+    double bmin_rad=bmin.getValue("rad");
+    double bpa_rad=bpa.getValue("rad");
+    if(dx < 0.0) { //east is towards the left from y-axis
+      bpa_rad +=M_PI/2.0;
+    }
+    else{ //east is towards the right
+      bpa_rad=3.0*M_PI/2.0-bpa_rad;
+    }
+    T ampFactor=M_PI*bmaj_rad*bmin_rad/(4.0*std::log(2)*abs(dx*dy));
+     const bool isJyPerBeam = bUnitIn.contains("BEAM");
+    Array<double> kernel;
+       double kernelVolume = -1;
+    std::vector<casacore::Quantity> originalParms{bmaj, bmin, bpa};
+    Vector<casacore::Quantity> vGParms(originalParms);
+   
+     String outUnit("Jy/beam");
+  
+    shared_ptr<TempImage<T>> outImage(
+        new casacore::TempImage<T>(
+            subImage->shape(), subImage->coordinates()
+        )
+     );
+
+
+       // Update restoring beam. The convolution of the input response with a
+    // Gaussian kernel is a Gaussian whose second moments are the sums of those
+    // of the inputs, so the output beam(s) can be computed analytically.
+   
+    const auto& iiIn = subImage->imageInfo();
+    auto iiOut=outImage->imageInfo();
+    if(!isJyPerBeam){
+      iiOut.setRestoringBeam(vGParms);
+   }
+   
+    GaussianBeam kernelBeam(vGParms);
+    if (iiIn.hasMultipleBeams()) {
+      const auto& beamsIn = iiIn.getBeamSet().getBeams();
+      const auto nSpec = beamsIn.shape()(0);
+      const auto nPol = beamsIn.shape()(1);
+      iiOut.setAllBeams(nSpec, nPol, casacore::GaussianBeam());
+      for (uint iSpec = 0; iSpec < nSpec; ++iSpec) {
+        for (uint iPol = 0; iPol < nPol; ++iPol) {
+          const auto& beamIn = beamsIn(iSpec, iPol);
+          iiOut.setBeam(
+                        iSpec, iPol,
+                        beamIn.isNull()
+                        ? kernelBeam
+                        : _combineGaussianBeams(beamIn, kernelBeam)
+                        );
+        }
+      }
+    }
+    else {
+      const auto beamIn = iiIn.restoringBeam();
+      iiOut.setRestoringBeam(
+                             beamIn.isNull()
+                             ? kernelBeam
+                             : _combineGaussianBeams(beamIn, kernelBeam)
+                             );
+    }
+
+    Int specAxis=CoordinateUtil::findSpectralAxis(cs);
+    
+    //Loop over channels and pols
+    LatticeStepper inls(subImage->shape(), IPosition(4,nx,ny,1,1),
+		       IPosition(4,0,1,2,3));
+    RO_LatticeIterator<T> inlsli(*subImage,inls);
+    LatticeStepper outls(outImage->shape(), IPosition(4,nx,ny,1,1),
+		       IPosition(4,0,1,2,3));
+   LatticeIterator<T> outlsli(*outImage,outls);
+  
+   for(inlsli.reset(), outlsli.reset(); !inlsli.atEnd(); inlsli++, outlsli++){
+     
+     const Matrix<T> inMat(inlsli.matrixCursor());
+     Matrix<T> outMat(outlsli.rwMatrixCursor());
+     
+     _gaussConvByMultFT(
+                        inMat, outMat, dx, dy, bmaj_rad, bmin_rad, bpa_rad
+                        );
+     if(!isJyPerBeam){
+       outMat *= ampFactor;
+      }
+     else{
+       GaussianBeam outBeam;
+       GaussianBeam inBeam;
+       T fac=1.0;
+       if(iiOut.hasMultipleBeams()){
+         IPosition pos=outlsli.position();
+         int ichan=pos[specAxis];
+         outBeam=iiOut.getBeamSet().getBeam(ichan, 0);
+         inBeam=iiIn.getBeamSet().getBeam(ichan, 0);
+         
+       }
+       else{
+         outBeam=iiOut.restoringBeam();
+         inBeam=iiIn.restoringBeam();
+         
+       }
+      
+       fac=outBeam.getArea("rad*rad")/inBeam.getArea("rad*rad");
+       outMat *= fac;
+     } //isJyPerBeam
+   }
+  
+   outImage->setImageInfo(iiOut);
+   outImage->setUnits("Jy/beam");
+    if (subImage->isMasked()) {
+        TempLattice<bool> mask(outImage->shape());
+        ImageTask<T>::_copyMask(mask, *subImage);
+        outImage->attachMask(mask);
+    }
+    return this->_prepareOutputImage(*outImage);
+  }
+
+  template<class T> void Image2DConvolver<T>:: _gaussConvByMultFT(const Matrix<T>& inArr, Matrix<T>& outArr, const double& incx, const double&incy, double& bmaj_rad, double& bmin_rad, double& bpa_rad){
+
+
+    
+    long nx=inArr.shape()(0);
+    long ny=inArr.shape()(1);
+    const double abs_dx = std::abs(incx);
+    const double abs_dy = std::abs(incy);
+
+    // Real-to-Complex FFT yields an output grid of size ny x (nx / 2 + 1)
+    long n_complex_x = nx / 2 + 1;
+    size_t complex_size = static_cast<size_t>(ny * n_complex_x);
+    using S = std::conditional_t<std::is_same_v<T, float>, 
+                                 std::complex<float>, 
+                                 std::complex<double>>;
+   
+    FFTServer<T, S> fftm(inArr.shape());
+    Matrix<S> outFT;
+    fftm.fft(outFT, inArr);
+    // 2. Create FFTW Plans
+ 
+    // 3. Prepare parameters for Gaussian FT evaluation
+    double cos_pa = std::cos(bpa_rad);
+    double sin_pa = std::sin(bpa_rad);
+    Float ampFactor=M_PI*bmaj_rad*bmin_rad/(4.0*std::log(2)*incx*incy);
+    complex dc1=outFT(0,ny/2);
+    double factor = -(M_PI * M_PI) / (4.0 * std::log(2.0));
+    // 4. Multiply by Gaussian in the Fourier domain
+    for (long iy = -ny/2; iy < ny/2; ++iy) {
+
+      long freq_y_idx=iy;
+        double v = static_cast<double>(freq_y_idx) / double(ny * abs_dy);
+
+       
+        for (long  ix = 0; ix < n_complex_x; ++ix) {
+            // Frequency coordinate u (r2c layout only goes up to nx/2)
+            double u = static_cast<double>(ix) / double(nx * abs_dx);
+
+            // Rotate frequency coordinates by BPA
+            // u' aligned with major axis, v' with minor axis
+            double u_prime =  u * cos_pa + v * sin_pa;
+            double v_prime = -u * sin_pa + v * cos_pa;
+            
+            // Compute Fourier domain Gaussian value H(u,v)
+            double exponent = factor * (bmaj_rad * bmaj_rad * u_prime * u_prime + 
+                                       bmin_rad * bmin_rad * v_prime * v_prime);
+            float H = std::exp(exponent);
+
+
+            outFT(ix,iy+ny/2) *= Complex(H);
+    
+        }
+        }
+
+    complex dc2=outFT(0,ny/2);
+    // 5. Execute Inverse FFT
+    fftm.fft(outArr, outFT, false );
+
+  }
+
+
+
+  
+  
 template <class T> void Image2DConvolver<T>::_logBeamInfo(
     const ImageInfo& imageInfo, const String& desc
 ) const {
@@ -1007,4 +1237,57 @@ template <class T> void Image2DConvolver<T>::_fillGaussian(
    } 
 }
 
+template <class T> GaussianBeam Image2DConvolver<T>::_combineGaussianBeams(
+    const GaussianBeam& beam1, const GaussianBeam& beam2
+) const {
+   // Convolving two elliptical Gaussians yields an elliptical Gaussian whose
+   // covariance matrix is the sum of those of the inputs. Work in the (east,
+   // north) frame with axes expressed as Gaussian sigmas; since both beams
+   // and the result use the same (north -> east) pa convention, the frame
+   // choice is arbitrary as long as it is used consistently.
+   const double fwhmToSigma = 0.5/sqrt(2.0*M_LN2);
+   const GaussianBeam* beams[2] = { &beam1, &beam2 };
+   Double e2 = 0, en = 0, n2 = 0;
+   for (uint i = 0; i < 2; ++i) {
+      const double maj = beams[i]->getMajor(Unit("arcsec"))*fwhmToSigma;
+      const double min = beams[i]->getMinor(Unit("arcsec"))*fwhmToSigma;
+      const double pa = beams[i]->getPA(Unit("rad"), true);
+      const double sinPa = sin(pa), cosPa = cos(pa);
+      const double maj2 = maj*maj, min2 = min*min;
+      e2 += maj2*sinPa*sinPa + min2*cosPa*cosPa;
+      en += (maj2 - min2)*sinPa*cosPa;
+      n2 += maj2*cosPa*cosPa + min2*sinPa*sinPa;
+   }
+   // Eigen decomposition of the summed covariance matrix [[e2, en], [en, n2]]
+   const Double trace = e2 + n2;
+   const Double det = e2*n2 - en*en;
+   const Double disc = sqrt(max(trace*trace/4.0 - det, 0.0));
+   const Double lambdaMaj = trace/2.0 + disc;
+   const Double lambdaMin = max(trace/2.0 - disc, 0.0);
+   // The eigenvector belonging to lambdaMaj is (en, lambdaMaj - e2) in the
+   // (east, north) frame, hence the output pa is the angle of that vector
+   // from north towards east
+   Double paOut;
+   if (en == 0) {
+      paOut = e2 > n2 ? 90.0 : 0.0;
+   }
+   else {
+      paOut = atan2(en, lambdaMaj - e2)*180.0/M_PI;
+   }
+   // Bring pa into (-90, 90] degrees
+   while (paOut <= -90.0) paOut += 180.0;
+   while (paOut > 90.0) paOut -= 180.0;
+   const Double sigmaToFwhm = 2.0*sqrt(2.0*M_LN2);
+   return GaussianBeam(
+      Quantity(sigmaToFwhm*sqrt(lambdaMaj), Unit("arcsec")),
+      Quantity(sigmaToFwhm*sqrt(lambdaMin), Unit("arcsec")),
+      Quantity(paOut, Unit("deg"))
+   );
 }
+
+
+
+
+
+  
+}//namespace casa

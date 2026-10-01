@@ -157,6 +157,8 @@ coordinate system manipulation.
 
 \item <link anchor="images:image.convolve2d.function">convolve2d</link> - Convolve image by a 2D kernel
 
+\item <link anchor="images:image.convolveGaussianByFTMultiplication.function">convolveGaussianByFTMultiplication</link> - Convolve image by a Gaussian in sky axes by multiply in the Fourier domain
+
 \item <link anchor="images:image.sepconvolve.function">sepconvolve</link> - Separable convolution
 
 
@@ -3447,6 +3449,172 @@ ia.close()
 
 </example>
 </method>
+
+
+   <method name="convolveGaussianByFTMultiplication" type="function">
+   <shortdescription>Convolve image by a Gaussian beam</shortdescription>
+
+ <input>
+
+     <param name="outfile" type="string">
+     <description>Output image file name.  The default value is unset.</description>
+     <value/>
+     </param>
+
+     <param name="major" type="any">
+     <any type="variant"/>
+     <description>Major axis, Quantity, string, numeric (e.g. 10arcsec, 20pix, 3km, etc.).  This must be specified by the user. </description>
+     <value type="string">0deg</value>
+     </param>
+
+     <param name="minor" type="any">
+     <any type="variant"/>
+     <description>Minor axis, Quantity, string, numeric (e.g. 10arcsec, 20pix, 3km, etc.).  This must be specified by the user. </description>
+     <value type="string">0deg</value>
+     </param>
+
+     <param name="pa" type="any">
+     <any type="variant"/>
+     <description>Position Angle, Quantity, string, numeric (e.g. 10deg).  The default value is 0deg. </description>
+     <value type="string">0deg</value>
+     </param>
+
+     <param name="region" type="any">
+     <type>record</type><type>string</type>
+     <description>Region selection. Default is to use the full image.</description>
+     <value/>
+     </param>
+
+     <param name="mask" type="any">
+     <any type="variant"/>
+     <description>Mask to use. The default option is none.</description>
+     <value type="string"/>
+     </param>
+
+     <param name="overwrite" type="bool">
+     <description>Overwrite (unprompted) the pre-existing output file?</description>
+     <value>false</value>
+     </param>
+
+</input>
+<returns type="image"/>
+
+<description>
+
+This function performs  convolution of an \imagefile\
+by mutiplying the analytic Gaussian function in the Fourier domain.
+
+If {\stfaf outfile} is left unset, the image is written to the specified
+disk file.  If {\stfaf outfile} is not given, the newly constructed
+on-the-fly Image \tool\ is associated with a temporary image.  This
+temporary image may be stored in memory or on disk, depending on its size.
+When the user destroys the on-the-fly Image \tool\ (with the <link anchor="images:image.done.function">done</link> function) this
+temporary image is deleted.
+
+The image is expected to have the sky axes as the first 2 axes.
+
+
+
+The user specifies the Gaussian parameters of the convolution kernel via the arguments
+{\stfaf major}, {\stfaf minor}, and {\stfaf pa}.   These arguments can
+be specified in one of three ways:
+
+\begin{itemize}
+
+\item Quantity - for example {\stfaf major=qa.quantity(1, 'arcsec')}
+
+
+\item String - for example {\stfaf minor='1arcsec'} (i.e. one that the
+Quanta <link anchor="quanta:quanta">quantity function</link> accepts).
+
+\item Numeric - for example {\stfaf major=10}.  In this case, the units
+of {\stfaf major} and {\stfaf minor} are assumed to be in pixels.  Using
+pixel units allows the user to convolve unlike axes (see one of the provided
+example for this use case). For the position angle, units of degrees are assumed.
+
+\end{itemize}
+
+
+The position angle is measured North through East when a
+plane holding a celestial coordinate (the usual astronomical
+convention) is convolved.  
+
+
+
+
+Firstly, if the input image units are Jy/pixel, then the output image
+will have units of Jy/beam and be appropriately scaled.  In addition,
+the restoring beam of the output image will be the same as the
+convolution kernel.
+
+Secondly,if the input image units are Jy/beam, then the output
+image will also have units of Jy/beam and be appropriately
+scaled.  In addition, the restoring beam of the output image
+will be the convolution of the input image restoring beam and the
+convolution kernel. In the case of an image with per-plane beams, for
+each plane, the kernel is convolved with the appropriate beam and the
+result is associated with that plane in the output image.
+
+
+If the units on the original image include Jy/beam, the units on the
+output image will be rescaled by the ratio of the input and output
+beams as well as rescaling by the area of convolution kernel.
+
+This function does not handle images in unit of  K
+If the units on the original image include K, then only the image
+convolution kernel rescaling is done. 
+
+
+Masked pixels will be assigned the value 0.0 before convolution.
+The output mask is the intersection (logical AND) of the default input
+\pixelmask\ (if any) and the OTF mask.  Any other input \pixelmasks\
+will not be copied.  The function
+<link anchor="images:image.maskhandler.function">maskhandler</link>
+can be used if there is a need to copy other masks too.
+
+See also the other convolution functions:
+
+<link anchor="images:image.convolve.function">convolve</link>,
+<link anchor="images:image.convolve2D.function">convolve2D</link>,
+<link anchor="images:image.hanning.function">hanning</link>, and
+<link anchor="images:image.sepconvolve.function">sepconvolve</link>.
+
+</description>
+
+<example>
+
+&quot;&quot;&quot;
+#
+print &quot;\t----\t convolve2d Ex 1 \t----&quot;
+ia.maketestimage('xy',overwrite=true)         # Create a simple RA/DEC test image
+# Convolve axes 0 and 1 of the test image with a 20x10-arcsec, 45-degree Gaussian:
+im2 = ia.convolveGaussianByFTMultiplication(outfile='xy.con', 
+                    major='20arcsec', minor='10arcsec', pa='45deg',
+                    overwrite=true);
+# Clean up, by destroying the im2 tool and close the image tool:
+im2.done()
+ia.close()
+#
+
+ia.open('imagein.im')
+inbeam=ia.restoringbeam()
+diffbeam=ia.deconvolvefrombeam(['3.05arcsec', '1.6arcsec', '31deg'], [qa.tos(inbeam['major']), qa.tos(inbeam['minor']), qa.tos(inbeam['positionangle'])])['fit']
+ib=ia.convolveGaussianByFTMultiplication(outfile='outByGauss.im', major=decbeam['major'], minor=decbeam['minor'], pa=decbeam['pa'])
+print('final restoring beam=', ib.restoringbeam())
+ib.done()
+ia.done()
+### open an image which has a restoring beam  want to get a target beam of 3.05arcsec, 1.6arcsec, 31deg
+### deconvole targetbeam from inbeam
+### convolve with that by Gaussian multiplication in fourier domain
+### print the output restoring beam
+
+
+
+&quot;&quot;&quot;
+
+</example>
+</method>
+
 
  
    <method name="coordsys" type="function">

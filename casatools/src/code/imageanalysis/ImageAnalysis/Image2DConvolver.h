@@ -129,6 +129,8 @@ public:
     // be logged during convolution
     void setSuppressWarnings(casacore::Bool b) { _suppressWarnings = b; }
 
+  SPIIT convByMultiplyGaussInFT(const Quantity& bmaj, const Quantity& bmin, const Quantity& bpa);
+
 protected:
 
        CasacRegionManager::StokesControl _getStokesControl() const {
@@ -138,7 +140,8 @@ protected:
     std::vector<casacore::Coordinate::Type> _getNecessaryCoordinates() const {
         return std::vector<casacore::Coordinate::Type>();
     }
-
+  void _gaussConvByMultFT(const casacore::Matrix<T>& inArr, casacore::Matrix<T>& outArr, const double& incx, const double&incy,
+                                                double& bmaj_rad, double& bmin_rad, double& bpa_rad);
     inline casacore::Bool _supportsMultipleRegions() const {return true;}
 
 private:
@@ -224,7 +227,16 @@ private:
         const std::vector<casacore::Quantity>& targetBeamParms,
         const casacore::GaussianBeam& inputBeam
     ) const;
-
+  // Return the beam obtained by convolving beam1 with beam2. The
+  // convolution of two elliptical Gaussians is an elliptical Gaussian whose
+  // covariance matrix is the sum of the covariance matrices of the inputs.
+  // Both input beams and the result are in the usual (major axis, minor
+  // axis, pa) form, with pa measured from north towards east; neither input
+  // beam may be null.
+  casacore::GaussianBeam _combineGaussianBeams(
+                                               const casacore::GaussianBeam& beam1,
+                                               const casacore::GaussianBeam& beam2
+                                               ) const;
     void _logBeamInfo(
         const ImageInfo& imageInfo, const String& desc
     ) const;

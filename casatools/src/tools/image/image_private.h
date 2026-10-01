@@ -108,6 +108,11 @@ template<class T> image* _convolve2d(
     bool targetres, const record& beam
 );
 
+template<class T> image* _convolveGaussian(
+                                           SPIIT myImage, const string& outFile, const variant& major, const variant& minor,
+                                           const variant& pa, const variant& region,
+                                           const variant& vmask, bool overwrite
+                                           ) ;
 const casacore::CoordinateSystem& _coordinates() const;
 
 template<class T> image* _decimate(

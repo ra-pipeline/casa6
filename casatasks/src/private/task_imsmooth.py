@@ -43,13 +43,13 @@
 #
 # <synopsis>
 # task_imsmooth.py is a Python script providing an easy to use task
-# for smoothing an image. 
+# for smoothing an image.
 #
 # The convolv2d function of the image tool is used to do the work,
 # a description of this function can be found at
 # http://casa.nrao.edu/docs/casaref/image.convolve2d.html#x27-270001.1.1
-# 
-# </synopsis> 
+#
+# </synopsis>
 #
 # <example>
 # <srcblock>
@@ -70,11 +70,11 @@
 import inspect
 import os
 import sys
-import numpy
+import numpy as np
 
 from casatools import image, regionmanager, quanta
 from casatasks import casalog
-from .ialib import write_image_history
+from .ialib import write_image_history, regrid_sky_to_finer_grid, regrid_sky_to_csys_shape, test_conv_kernel_size
 _qa = quanta()
 
 from casatasks.private.callabletask import log_origin_setter
@@ -134,7 +134,7 @@ def imsmooth(
             minor=str(minor)+'arcsec'
         if isinstance(pa, (int, float)):
             pa=str(pa)+'deg'
-        
+
     try:
         outia = None
         if ( gkernel or ckernel):
@@ -158,12 +158,34 @@ def imsmooth(
                     raise ValueError("Minor axis must be specified")
                 if not pa:
                     raise ValueError("Position angle must be specified")
-     
-            outia = _myia.convolve2d(
-                axes=[0,1], region=reg, major=major,
-                minor=minor, pa=pa, outfile=outfile,
-                mask=mask, stretch=stretch, targetres=targetres,
-                overwrite=overwrite, beam=beam
+            #test if we need regridding
+            beamval=[major, minor, pa] if not beam else [beam['major'], beam['minor'], beam['pa']]
+            pixfac=test_conv_kernel_size(imagename, beamval)
+            if(pixfac > 1.0 and targetres):
+                casalog.post("difference Gaussian beam is subpixel doing regridding before convolution", "WARN")
+                factor=np.ceil(pixfac)
+                coordrec=_myia.coordsys().torecord()
+                origshp=_myia.shape()
+                ib=regrid_sky_to_finer_grid(input_image=imagename, output_image='', scale_factor=factor)
+                print('reg shape', ib.shape())
+                if(not ib):
+                    raise Exception('Could not regrid image  to do subpixel convolution')
+                outib=ib.convolve2d(
+                    axes=[0,1], region=reg, major=major,
+                    minor=minor, pa=pa, outfile='',
+                    mask=mask, stretch=stretch, targetres=targetres,
+                    overwrite=overwrite, beam=beam
+                )
+                ib.done()
+                print('outib.shape', outib.shape())
+                outia=regrid_sky_to_csys_shape(outib, outfile, origshp, coordrec)
+                outib.done()
+            else:
+                outia = _myia.convolve2d(
+                    axes=[0,1], region=reg, major=major,
+                    minor=minor, pa=pa, outfile=outfile,
+                    mask=mask, stretch=stretch, targetres=targetres,
+                    overwrite=overwrite, beam=beam
             )
         elif (bkernel ):
             if not major or not minor:
@@ -199,14 +221,14 @@ def imsmooth(
             _myia.open(imagename)
             outia = _myia.convolve(
                 outfile=outfile, kernel=kimage, scale=scale, region=reg,
-                mask=mask, overwrite=overwrite, stretch=stretch 
+                mask=mask, overwrite=overwrite, stretch=stretch
             )
         else:
             raise ValueError('Unrecognized kernel type: ' + kernel)
 
         try:
             param_names = imsmooth.__code__.co_varnames[:imsmooth.__code__.co_argcount]
-            param_vals = [eval(p) for p in param_names]   
+            param_vals = [eval(p) for p in param_names]
             write_image_history(
                 outia, sys._getframe().f_code.co_name,
                 param_names, param_vals, casalog
