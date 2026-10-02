@@ -119,6 +119,7 @@ def deconvolve(
     nterms,#=1,
     smallscalebias,#=0.0
     # TODO in CAS-13570: uncomment once asp is working
+    componenttable,  # =""
     fusedthreshold,#=0.0
     largestscale,#=-1
     relaxconstraintradius,#=0.5

@@ -85,6 +85,7 @@ MatrixCleaner::MatrixCleaner():
   itsMask( ),
   itsSmallScaleBias(0.0),
   itsMaskThreshold(0.9),
+  itsOddShift(2, 0),
   itsDirty( ),
   itsXfr( ),
   itsScaleSizes(0),
@@ -118,6 +119,7 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
 				  const Matrix<Float> &dirty):
   itsMask( ),
   itsSmallScaleBias(0.0),
+  itsOddShift(2, 0),
   itsScaleSizes(0),
   itsMaximumResidual(0.0),
   itsStrengthOptimum(0.),
@@ -201,6 +203,7 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
     itsStrengthOptimum = other.itsStrengthOptimum;
     itsTotalFlux=other.itsTotalFlux;
     itsMaskThreshold = other.itsMaskThreshold;
+    itsOddShift = other.itsOddShift;
     psfShape_p.resize(0, false);
     psfShape_p=other.psfShape_p;
     noClean_p=other.noClean_p;
@@ -323,7 +326,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
                          Bool /*showProgress*/)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
-
+  // Odd-length axes need the peak box shifted by one pixel; each axis is
+  // treated independently, so mixed even/odd images are handled.  CAS-14778.
+  itsOddShift = IPosition(2, model.shape()(0) % 2, model.shape()(1) % 2);
   LogIO os(LogOrigin("MatrixCleaner", "clean()", WHERE));
 
   Float tmpMaximumResidual=0.0;
@@ -511,7 +516,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       for (scale=0; scale<nScalesToClean; ++scale) {
 	// Find absolute maximum for the dirty image
 	//	cout << "in omp loop for scale : " << scale << " : " << blcDirty << " : " << trcDirty << " :: " << itsDirtyConvScales.nelements() << endl;
-    /*    Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);   
+    /*    Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
 	work = 0.0;
 	work = work + (itsDirtyConvScales[scale])(blcDirty,trcDirty);
 	maxima(scale)=0;
@@ -669,41 +674,50 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //support(1)=min(Int(support(1)), (trcDirty(1)-blcDirty(1)+
     //				Int(2*abs(positionOptimum(1)-blcDirty(1)/2.0-trcDirty(1)/2.0))));
 
-    IPosition blc(positionOptimum-support/2);
+    // itsOddShift is zero on an even-length axis, so this reduces to the
+    // original even-image boxes.  On an odd-length axis the extra pixel at the
+    // start of the model box, and the two pixels removed from the end of the
+    // psf box, make makeBoxesSameSize() re-centre both boxes one pixel over,
+    // which is the correction this ticket is about.  CAS-14778.
+    IPosition blc(positionOptimum-support/2+itsOddShift);
     IPosition trc(positionOptimum+support/2-1);
     LCBox::verify(blc, trc, inc, model.shape());
-    
+
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
 
     IPosition blcPsf(blc+itsPositionPeakPsf-positionOptimum);
-    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum);
+    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum-itsOddShift*2);
     LCBox::verify(blcPsf, trcPsf, inc, model.shape());
     makeBoxesSameSize(blc,trc,blcPsf,trcPsf);
     // cout << "blcPsf " << blcPsf.asVector() << " trcPsf " << trcPsf.asVector() << endl;
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
-    
+
     //Matrix<Float> modelSub=model(blc, trc);
     //Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
-    
+
     // Now do the addition of this scale to the model image....
     //modelSub += scaleFactor*scaleSub;
-    
+
     addScaledBox(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor);
+    // The applied center includes the box alignment correction on odd grids.
+    const IPosition componentPosition(blc-blcPsf+IPosition(2,model.nrow()/2,model.ncolumn()/2));
+    recordCleanComponent(scaleFactor,itsScaleSizes[optimumScale],componentPosition,
+                         itsScales[optimumScale],blc,trc,blcPsf);
 
     #pragma omp parallel default(shared) private(scale) num_threads(nth)
     {
-      #pragma omp  for 			
+      #pragma omp  for
       for (scale=0;scale<nScalesToClean; ++scale) {
-      
+
 	//Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
 	//AlwaysAssert(itsPsfConvScales[index(scale,optimumScale)], AipsError);
 	//Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
 	//dirtySub -= scaleFactor*psfSub;
-	
+
 	addScaledBox(itsDirtyConvScales[scale], itsPsfConvScales[index(scale,optimumScale)], blc, trc, blcPsf, trcPsf, -scaleFactor);
-	    
+
       }
     }//End parallel
     
@@ -1165,6 +1179,26 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
 }
   
 // Make a single scale size image
+void MatrixCleaner::recordCleanComponent(Float amplitude, Float scale,
+                                         const IPosition& position,
+                                         const Matrix<Float>& kernel,
+                                         const IPosition& blc,const IPosition& trc,
+                                         const IPosition& kernelBlc) {
+  if (!recordComponents_ || amplitude==0) return;
+  double volume=0,moment=0;
+  // Beyond 16 sigma every Float Gaussian value is zero; MS kernels are compact.
+  const Int radius=Int(std::min(Double(std::max(kernel.nrow(),kernel.ncolumn())),
+                              std::ceil(16*Double(scale))+2));
+  for (Int y=std::max(blc[1],position[1]-radius);y<=std::min(trc[1],position[1]+radius);++y)
+    for (Int x=std::max(blc[0],position[0]-radius);x<=std::min(trc[0],position[0]+radius);++x) {
+    const double value=kernel(x-blc[0]+kernelBlc[0],y-blc[1]+kernelBlc[1]);
+    volume+=value;
+    moment+=value*(double(x-position[0])*(x-position[0])+double(y-position[1])*(y-position[1]));
+  }
+  if (volume>0) components_.push_back({amplitude,scale,amplitude*volume,
+                                      std::sqrt(std::max(0.,moment/(2*volume))),position});
+}
+
 void MatrixCleaner::makeScale(Matrix<Float>& iscale, const Float& scaleSize) 
 {
   
@@ -1438,6 +1472,19 @@ Bool MatrixCleaner::makeScaleMasks()
     Matrix<Float> newResidual(itsDirty->shape());
     fft.fft0(newResidual, modelFT, false);
     fft.flip(newResidual, false, false);
+    
+    // Shift the convolved model by one pixel on each odd-length axis, to match
+    // the box shift applied in clean().  CAS-14778.
+    if (itsOddShift != IPosition(2, 0)) {
+      const IPosition shape(newResidual.shape());
+      const IPosition origin(2, 0);
+      Matrix<Float> unshifted(shape);
+      unshifted.assign_conforming(newResidual);
+      Matrix<Float> sub = newResidual(itsOddShift, shape-1);
+      sub.assign_conforming(unshifted(origin, shape-1-itsOddShift));
+    }
+
+
     newResidual=(*itsDirty)-newResidual;
     return newResidual;
   }

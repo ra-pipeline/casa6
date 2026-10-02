@@ -464,6 +464,24 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,deconvolver='mtmfs',parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0',self.img+'.model.tt1',self.img+'.alpha'], imgval=[(self.img+'.psf.tt0',1.0,[50,50,0,0]),(self.img+'.psf.tt1',1.039e-05,[50,50,0,0])])
           self.assertTrue(self.check_final(pstr=report))
+          
+     def test_onefield_odd_number_of_pixels(self):
+        """  [onefield] Test_Onefield_Odd_Number_Of_Pixels: Test whether the algorithms are still converging when facing an odd number of pixels"""
+        self.prepData('refim_twochan.ms')
+        
+        ret1 = tclean(vis=self.msfile,imagename=self.img+'0',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='multiscale',parallel=self.parallel)
+        report1=self.th.checkall(ret=ret1, peakres=0.131, modflux=1.063, iterdone=22,imgval=[(self.img+'0.psf',1.0,[50,50,0,0])])
+        
+        ret2 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='hogbom',parallel=self.parallel)
+        report2=self.th.checkall(ret=ret2, peakres=0.131, modflux=1.063, iterdone=21,imgval=[(self.img+'1.psf',1.0,[50,50,0,0])])
+        
+        ret3 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='asp',parallel=self.parallel)
+        report3=self.th.checkall(ret=ret3, peakres=0.123, modflux=1.343, iterdone=25,imgval=[(self.img+'2.psf',1.0,[50,50,0,0])])
+        
+        ret4 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='mtmfs',parallel=self.parallel)
+        report4=self.th.checkall(ret=ret4, peakres=0.825, modflux=1.094, iterdone=10,imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0])])
+        
+        self.assertTrue(self.check_final(report1+report2+report3+report4))
 
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """
@@ -4297,17 +4315,31 @@ class test_widefield(testref_base):
           msname = self.msfile
           #msname = '/home/heron2/kgolap/TEST/WFIELD/vla_wideband_2ptg_w_squint.ms'
 
-          ##Do IV after mvc for stokes bug CAS-14454 is fixed 
+          ##Doing IV now after mvc for stokes bug CAS-14454 has been  fixed
+          tclean(vis=msname, imagename=self.img+'.awp2.nosquint',  imsize=2000, cell='1.6arcsec',field='', 
+                 specmode='mvc', deconvolver='mtmfs', nchan=-1,
+                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
+                 computepastep=360, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
           tclean(vis=msname, imagename=self.img+'.awp2',  imsize=2000, cell='1.6arcsec',field='', 
                  specmode='mvc', deconvolver='mtmfs', nchan=-1,
-                 niter=20, weighting='uniform', stokes="I", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=4, 
-                 computepastep=15, pblimit=-0.1, pbcor=True, parallel=self.parallel)
+                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
+                 computepastep=15, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
                                   imgval=[(self.img+'.awp2.pb.tt0',0.54,[723,1446,0,0]),
-                                        (self.img+'.awp2.image.tt0.pbcor',0.7,[723,1446,0,0]),
-                                        (self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
-          self.assertTrue(self.check_final(report))    
+                                        (self.img+'.awp2.image.tt0.pbcor',0.59,[723,1446,0,0])],
+                                      epsilon=0.1)
+                                       ###re-add alpha once mtmfs produces these for IV 
+                                        #(self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
+          print(report)
+          ###squint test V value is higher when no squint correction is done. 
+          report2=self.th.checkall(
+                                  imgval=[(self.img+'.awp2.image.tt0.pbcor',-0.0014,[723,1446,1,0]),
+                                        (self.img+'.awp2.nosquint.image.tt0.pbcor',-0.0099,[723,1446,1,0])],
+                                      epsilon=0.1)
+          print(report2)
+          self.assertTrue(self.check_final(report))
+          self.assertTrue(self.check_final(report2))
      
      @unittest.skipIf((not testref_base.isGPUEnabled()) or ParallelTaskHelper.isMPIEnabled(), "Not Correct GPU or MPI is not compatible with hpg ")
      def test_widefield_awphpg_mfs(self):
@@ -6315,7 +6347,21 @@ class test_mtmfsviacube(testref_base):
                             (outimname2+'.alpha', -1.06, [100,100,0,0]) ])
          casalog.post(report, "SEVERE")
          self.assertTrue(self.check_final(pstr=report))
+         
+     def test_mvc_IV_standard(self):
+         """ [mvc_IV_standard] Tests specmode='mvc' """
 
+         self.prepData('vla_wideband_2ptg_w_squint.ms')
+         tclean(vis=self.msfile,selectdata=True,field='1',spw='', datacolumn='corrected',
+                imagename=self.img,imsize=1000,cell='1.6arcsec',phasecenter='',stokes='IV',
+                projection='SIN',startmodel='',specmode='mvc',reffreq='',nchan=-1,
+                gridder='standard',deconvolver='mtmfs',scales=[],nterms=2,weighting='natural',niter=20 )
+         report=self.th.checkall(imgexist=[self.img+'.psf.tt1', self.img+'.image.tt1',
+                    self.img+'.pb.tt0', self.img+'.pb'], 
+                                 imgval=[(self.img+'.image.tt0',0.46,[223,758,0,0]),
+                                          (self.img+'.image.tt0', -0.0051 ,[223,758,1,0])])
+         print(report)
+         self.assertTrue(self.check_final(report))
 
 
 

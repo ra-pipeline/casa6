@@ -104,7 +104,7 @@ namespace sdmbin {
      *  @param  na2  Index of the antenna 2
      *  @param  nfe  Index of the feed (required when using FPAs)
      *  @param  ndd  Index of the dataDescription
-     *  @param  nbin Index for the step in a switchCycle (0nbin=0 if no switchCycle mode used)
+     *  @param  nbin Index for the step in a switchCycle (nbin=0 if no switchCycle mode used)
      *  @return A position (counted in number of PDT values) in the container of cross-correlation 
      *          data where the data starts for the selection
      *  @note A baseline corresponds to a pair of indices. The convention is that the first index is 
@@ -113,6 +113,72 @@ namespace sdmbin {
      */ 
     unsigned int transferId(unsigned int na1, unsigned int na2, unsigned int nfe, unsigned int ndd,  unsigned int nbin, unsigned int napc);
 
+    /** Transfer identifier for the actual* fields for a given node in the tree hierarchy for the ANT part of the data
+     *  @pre WARNING: if the use-case is CROSS_AND_AUTO and the current index ndd corresponds
+     *       to the case when crossDataDescriptionId is not associated to an autoDataDescriptionId,
+     *       i.e. when v_pairDataDescriptionId[ndd]==false, it is an error to invoke this method. 
+     *       This situation is met with DSB front-ends, the sideband separation being possible only 
+     *       for the cross data. 
+     *  @param  na   Index of the antenna
+     *  @param  ndd  Index of the dataDescription
+     *  @param  nbin Index for the step in a switchCycle (nbin=0 if no switchCycle mode used)
+     *  @return A position (counted in number of PDT values) in the ANT part of either actual*
+     *          field where the values starts for the selection. The size of any BAL
+     *          part must be added to this returned position to locate the start of those values.
+     */ 
+    unsigned int actAntTransferId(unsigned int na,  unsigned int ndd, unsigned int nbin);
+
+    /** Transfer identifier for the actual* fields for a given node in the tree hierarchy for the ANT part of the data
+     *  @pre WARNING: if the use-case is CROSS_AND_AUTO and the current index ndd corresponds
+     *       to the case when crossDataDescriptionId is not associated to a autoDataDescriptionId,
+     *       i.e. when v_pairDataDescriptionId[ndd]==false, it is an error to invoke this method. 
+     *       This situation is met with DSB front-ends, the sideband separation being possible only 
+     *       for the cross data. 
+     *  @param  na   Index of the antenna
+     *  @param  nfe  Index of the feed (required when using FPAs)
+     *  @param  ndd  Index of the dataDescription
+     *  @param  nbin Index for the step in a switchCycle (nbin=0 if no switchCycle mode used)
+     *  @return A position (counted in number of PDT values) in the ANT part of either actual*
+     *          field where the vlaues starts for this selection. The size of any BAL
+     *          part must be added to this returned position to locate the start of those values.
+     */
+    unsigned int actAntTransferId(unsigned int na,  unsigned int nfe, unsigned int ndd, unsigned int nbin);
+
+    /** Transfer identifier for the actual* fields for a given node in the tree hierarchy for the BAL part of the data
+     *  @param  na1  Index of the antenna 1
+     *  @param  na2  Index of the antenna 2
+     *  @param  ndd  Index of the dataDescription
+     *  @param  nbin index for the step in a switchCycle (nbin=0 if no switchCycle mode used)
+     *  @return A position (counted in number of PDT values) in the BAL part of either actual*
+     *          field where the values starts for the selection.
+     *  @note A baseline corresponds to a pair of indices. The convention is that the first index is 
+     *        smaller than the second one (i.e. na1<na2). In case na2<na1, this method will consider 
+     *        na2 as the first index and na1 as the second one.
+     *  @note The actual* fields should have no APC axis
+     */ 
+    unsigned int actBalTransferId(unsigned int na1, unsigned int na2, unsigned int ndd, unsigned int nbin);
+
+    /** Transfer identifier for the actual* fields for a given node in the tree hierarchy for the BAL part of the data
+     *  @param  na1  Index of the antenna 1
+     *  @param  na2  Index of the antenna 2
+     *  @param  nfe  Index of the feed (required when using FPAs)
+     *  @param  ndd  Index of the dataDescription
+     *  @param  nbin Index for the step in a switchCycle (0nbin=0 if no switchCycle mode used)
+     *  @return A position (counted in number of PDT values) in the container of cross-correlation 
+     *          data where the data starts for the selection
+     *  @note A baseline corresponds to a pair of indices. The convention is that the first index is 
+     *        smaller than the second one (i.e. na1<na2). In case na2<na1, this method will consider 
+     *        na2 as the first index and na1 as the second one.
+     *  @note The actual* fields should have no APC axis
+     */ 
+    unsigned int actBalTransferId(unsigned int na1, unsigned int na2, unsigned int nfe, unsigned int ndd,  unsigned int nbin);
+      
+      // return the total size of any BAL part of the actual* fields that may be present
+      // this is added to the returned value of the Auto version of actTransferId to get the
+      // full offset into the actual* fields for the Auto values. This is not automatically added
+      // here because these classes do not know what's in the BDF axes for the actual* fields.
+      unsigned int getActBalSize();
+    
     /** Baseline number for a given antenna identifier. This number is equal to i+1 where i is the antenna index in the
      * list of antennas effectively producing data. In this context this is the 'zero-baseline' number. This number
      * never exceed the number of effectively used antennas (given by the method getNumEffAntennas()).
@@ -259,6 +325,9 @@ namespace sdmbin {
      */
     unsigned int getNumPDTvalue(Enum<DataContentMod::DataContent> e_dc, EnumSet<AxisNameMod::AxisName> es_an, bool effective);
 
+      // to be used during debugging, remove when done
+      void show(std::string prefix);
+
   private:
     std::vector<asdm::Tag>  v_AntennaIdArray_;   //!< Input array set of antenna identifiers (size numAntennas_)
     std::vector<int>  v_FeedIdArray_;      //!< Input array list of feed identifiers (size numFeed*numAntennas_)
@@ -268,6 +337,7 @@ namespace sdmbin {
     unsigned int numEffAntennas_;     //!< Effective number of antennas with data
     unsigned int numBaselines_;       //!< number of antenna pairs
     unsigned int numEffBaselines_;    //!< Effective number of antenna pairs
+    unsigned int actBalSize_;       //!< total size of any BAL part of the actual* fields that may be present
     std::vector<asdm::Tag>  v_effAntennaIdArray_;//!< Effective array of antenna identifiers
 
   };
@@ -286,6 +356,24 @@ namespace sdmbin {
       v_cumulCrossSize_ndd +                                          // /baseline/feed/datadesc
       nbin*(v_crossSize_ndd/numBin(ndd)) +                            // /baseline/feed/datadesc/bin
       napc*(v_crossSize_ndd/(numBin(ndd)*numApc_));                   // /baseline/feed/datadesc/bin/napc
+
+    return n;
+  }
+
+  inline unsigned int BaselinesSet::actBalTransferId(unsigned int na1,unsigned int na2,unsigned int nfe, unsigned int ndd,unsigned int nbin){
+
+    unsigned int baselineidx = baselineIndex(na1,na2);                   //cout << "baselineidx=" << baselineidx << endl;
+
+    unsigned int v_cumulActCrossSize_ndd=0;
+    if(v_cumulActCrossSize_.size()!=0)v_cumulActCrossSize_ndd = v_cumulActCrossSize_[ndd];
+    unsigned int v_actCrossSize_ndd=0;
+    if(v_actCrossSize_.size()!=0)     v_actCrossSize_ndd      = v_actCrossSize_[ndd];
+
+    unsigned int n = 
+        baselineidx*numFeeds_*sumActCrossSize_ +                           // /baseline
+        nfe*sumActCrossSize_ +                                             // /baseline/feed     
+        v_cumulActCrossSize_ndd +                                          // /baseline/feed/datadesc
+        nbin*(v_actCrossSize_ndd/numBin(ndd));                             // /baseline/feed/datadesc/bin
 
     return n;
   }

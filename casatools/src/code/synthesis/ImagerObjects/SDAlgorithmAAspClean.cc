@@ -106,6 +106,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void SDAlgorithmAAspClean::initializeDeconvolver()
   {
+    itsCleaner->recordComponents(!componentTablePath_.empty());
     LogIO os(LogOrigin("SDAlgorithmAAspClean", "initializeDeconvolver", WHERE));
     AlwaysAssert((bool)itsImages, AipsError);
 
@@ -209,6 +210,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     (itsImages->residual())->put( itsMatResidual );
     (itsImages->model())->put( itsMatModel );
+    appendComponents(itsCleaner->components());
   }
 
   void SDAlgorithmAAspClean::restore(std::shared_ptr<SIImageStore> imagestore)

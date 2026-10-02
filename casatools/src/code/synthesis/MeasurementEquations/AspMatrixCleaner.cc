@@ -255,6 +255,11 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   Float initRMSResidual = 1000.0;
   float initModelFlux = 0.0;
 
+  // Odd-length axes need the psf shifted by two pixels (itsPsfConvScale is the
+  // psf convolved with the scale, so each factor contributes one).  Each axis
+  // is treated independently, so mixed even/odd images work.  CAS-14778.
+  itsOddShift = IPosition(2, psfShape_p(0) % 2, psfShape_p(1) % 2);
+
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
   vector<Float> tempScaleSizes;
   itsIteration = itsStartingIter; // 0
@@ -279,7 +284,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   IPosition posmax((*itsDirty).shape().nelements(), 0);
   minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
   itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
-  
+
   vector<Float> vecItsStrengthOptimum;
   vector<Float> vecItsOptimumScaleSize;
   vecItsStrengthOptimum.clear();
@@ -322,6 +327,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     // make single optimized scale image
     os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumScaleSize << " at location " << itsPositionOptimum << LogIO::POST;
 
+    const Float componentScale = itsSwitchedToHogbom ? 0.0f : itsOptimumScaleSize;
     if (itsSwitchedToHogbom)
     {
       makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum);
@@ -550,6 +556,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     scaleFactor = itsGain * itsStrengthOptimum;
     
     addScaledBox(model, itsScale, blc, trc, blcPsf, trcPsf, scaleFactor);
+    recordCleanComponent(scaleFactor,componentScale,itsPositionOptimum,
+                         itsScale,blc,trc,blcPsf);
 
     // Now update the residual image
     // PSF * model
@@ -558,6 +566,15 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
+    //Avoid pixel shifting error for odd number of pixels
+    if (itsOddShift != IPosition(2, 0)) {
+      const IPosition origin(2, 0);
+      const IPosition shift = itsOddShift*2;
+      Matrix<Float> unshifted(psfShape_p);
+      unshifted.assign_conforming(itsPsfConvScale);
+      Matrix<Float> sub = itsPsfConvScale(shift, support-1);
+      sub.assign_conforming(unshifted(origin, support-1-shift));
+    }
 
     /* debug info
     float maxvalue;
@@ -2055,8 +2072,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     tempx.push_back(strengthOptimum);
     tempx.push_back(itsInitScaleSizes[optimumScale]);
     activeSetCenter.push_back(positionOptimum);
-    
-    itsRescale = abs(strengthOptimum / itsPsfWidth); 
+
+    itsRescale = abs(strengthOptimum / itsPsfWidth);
 
     // initialize alglib option
 	  unsigned int length = tempx.size();

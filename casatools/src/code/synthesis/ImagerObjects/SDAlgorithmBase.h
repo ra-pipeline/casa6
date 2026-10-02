@@ -49,6 +49,8 @@
 #include<synthesis/ImagerObjects/SIImageStore.h>
 #include<synthesis/ImagerObjects/SIImageStoreMultiTerm.h>
 
+#include <synthesis/ImagerObjects/CleanComponentTable.h>
+
 namespace casa { //# NAMESPACE CASA - BEGIN
 
   /* Forware Declaration */
@@ -72,6 +74,7 @@ public:
                    casacore::Record robuststats=casacore::Record(),
                    bool fullsummary=false);
 
+  void setComponentTableOutput(const casacore::String& path) { componentTablePath_=path; }
   void setRestoringBeam( casacore::GaussianBeam restbeam, casacore::String usebeam );
   //  void setMaskOptions( casacore::String maskstring );
 
@@ -85,6 +88,13 @@ public:
   ///returns the estimate of memory used in kilobytes (kB);
   virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
 protected:
+  casacore::String componentTablePath_;
+  std::shared_ptr<CleanComponentTable> componentTable_;
+  casacore::Int componentChannel_=0, componentPolarization_=0;
+  void appendComponents(const std::vector<CleanComponent>& components) {
+    if (componentTable_) componentTable_->append(components,componentChannel_,componentPolarization_);
+  }
+
 
   // Pure virtual functions to be implemented by various algorithm deconvolvers.
   virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
