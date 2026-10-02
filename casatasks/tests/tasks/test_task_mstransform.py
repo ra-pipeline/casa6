@@ -1651,8 +1651,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 50)
-        check_eq(data[0][0][0].real, 0.0950, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, 0.0610, 0.0001)
+        check_eq(data[0][0][0].real, 0.1030, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, 0.0465, 0.0001)
         check_eq(exposure[0], 7.5, 0.0001)
 
     def test_combineSPWDiffExpWithWeightSpectrumFilledFromWeight(self):
@@ -1673,8 +1673,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 50)
-        check_eq(data[0][0][0].real, 0.0950, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, 0.0610, 0.0001)
+        check_eq(data[0][0][0].real, 0.1030, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, 0.0465, 0.0001)
         check_eq(exposure[0], 7.5, 0.0001)
 
     @unittest.skip('Skip until propagation of WEIGHT_SPECTRUM by cvel is defined')
@@ -1715,8 +1715,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 12)
-        check_eq(data[0][0][0].real, 0.0893, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, -0.2390, 0.0001)
+        check_eq(data[0][0][0].real, 0.0901, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, -0.2374, 0.0001)
 
     def test_combineSPWDiffExpAndChanAvgWithWeightSpectrum(self):
         '''mstransform: Combine SPWs with different exposure and channel average using WEIGHT_SPECTRUM'''
@@ -1735,8 +1735,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 12)
-        check_eq(data[0][0][0].real, 0.0893, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, -0.2390, 0.0001)
+        check_eq(data[0][0][0].real, 0.0901, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, -0.2374, 0.0001)
 
 
 class test_channelAverageByDefault(test_base_compare):

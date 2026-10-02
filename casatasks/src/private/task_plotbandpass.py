@@ -960,7 +960,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
     if (showimage == False):
         LO1 = lo1 = ''
     elif (lo1 != ''):
-        if re.match("^\d+?\.\d+?$", lo1) is None:
+        if re.match(r"^\d+?\.\d+?$", lo1) is None:
                 print("lo1 must be a float (entered as a string or number)")
                 return
         lo1 = float(lo1)
@@ -1497,7 +1497,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
         solutionTimeSpread = np.max(uniqueTimes)-np.min(uniqueTimes)
     casalogPost(debug,"Found solutions with %d unique times across all spws and fields (within a threshold of 1.0 second)." % (nUniqueTimes))
 
-    casalogPost(True,"Median difference between solution times = %f sec" % (np.median(np.diff(uniqueTimes))))
+    casalogPost(True,"Median difference between solution times = %f sec" % (np.median(np.diff(times))))
     if cal_scans is None or VisCal == 'SDSKY_PS':                                    ### added 2024Aug
         # this will show the spectrum for every solution / integration (appropriate for old Tsys tables and SDsky spectra)
         uniqueTimes = sloppyUnique(np.unique(times), solutionTimeThresholdSeconds)   ### indented 2024Aug

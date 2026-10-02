@@ -162,7 +162,7 @@ Run as root or as a used with sudo rights the following commands:
     # Packages needed for libsakura development
     $ sudo apt -y install libfftw3-dev libeigen3-dev
 
-    # Additional packages needed for CASA development 
+    # Additional packages needed for CASA development
     $ sudo apt -y install default-jdk python3-scipy python3-matplotlib python3-certifi python3-pytest-xvfb python3-pytest python3-wheel python3-venv python3-build python3-numpy swig ccache pkg-config libxerces-c-dev libxml2-dev libxslt1-dev libgsl-dev libsqlite3-dev protobuf-compiler-grpc libgrpc-dev grpc-proto libgrpc++-dev wcslib-dev libopenmpi-dev openmpi-bin xvfb patchelf imagemagick libxml2-utils
 ```
 #### Installing prerequisites in Debian  (tested only in Debian 11)
@@ -385,10 +385,15 @@ To install libsakura:
 
 To install casacore:
 
-Install measures data:
+Install measures data or make a link to an existing copy of the measures data:
 ```
+    # install a local copy of the measures data
     $ mkdir -p $CASAINSTALL/data
-    $ curl ftp://ftp.astron.nl/outgoing/Measures/WSRT_Measures.ztar | tar -C $CASAINSTALL/data -xzf -
+    $ curl https://www.astron.nl/iers/WSRT_Measures.ztar | tar -C $CASAINSTALL/data -xzf -
+
+    # OR link to an existing copy of the measures data, e.g. in your home ~/.casa directory
+    $ rm -rf $CASAINSTALL/data
+    $ ln -s ~/.casa/data $CASAINSTALL/data
 ```
 Compile and install with cmake (you might change the build directory or the make options):
 ```

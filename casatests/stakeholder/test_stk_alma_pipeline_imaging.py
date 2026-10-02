@@ -102,9 +102,13 @@ from casatestutils import generate_weblog
 from casatestutils import add_to_dict
 from casatestutils import stats_dict
 from casatestutils.stakeholder import almastktestutils
+from casatestutils import plotutils
 
 from casatools import ctsys, image
-from casatasks import tclean, immoments#, imview
+from casatools import regionmanager as rgtool
+from casatasks import tclean, immoments
+from casatasks import casalog
+#from casaviewer import imview
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 #from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelImagerHelper
 
@@ -230,6 +234,14 @@ class test_tclean_base(unittest.TestCase):
 
         return bmin_dict, bmaj_dict, pa_dict
 
+    def get_all_peak_locations(self, data:numpy.ndarray, value:float):
+        """
+        returns all locations with the value
+        """
+        # 4-d data
+        locations = numpy.where(data==value)
+        return [list(map(int,loc)) for loc in zip(*locations)]
+
     def image_stats(self, image, fit_region=None, field_regions=None, masks=None):
         """ function that takes an image file and returns a statistics
             dictionary
@@ -239,15 +251,42 @@ class test_tclean_base(unittest.TestCase):
         stats_dict = {}
 
         statistics = self._myia.statistics()
+        # there may be multiple locations with the same peak values
+        multiple_peak_locs = False
+        all_max_locations = None
+        all_min_locations = None
+        if image.endswith('pb') or image.endswith('psf'):
+            multiple_peak_locs = True
+            data_arr = self._myia.getchunk()
+            maxvalue = statistics['max'][0]
+            minvalue = statistics['min'][0]
+            all_max_locations = self.get_all_peak_locations(data_arr, maxvalue) 
+            all_min_locations = self.get_all_peak_locations(data_arr, minvalue) 
+
         imshape = self._myia.shape()
         npol = imshape[2]
         statisticsperpol={}
+        perpol_all_max_locations = {}
+        perpol_all_min_locations = {}
         if npol > 1:
             _rg = rgtool()
             stokes = list(self._myia.coordsys().torecord()['stokes1']['stokes'])
             for pol in stokes:
                 statisticsperpol[pol] = self._myia.statistics(region= \
                     _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
+                if multiple_peak_locs:
+                    perpol_data_arr = self._myia.getchunk([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0])
+                    perpol_maxvalue = statisticsperpol[pol]['max'][0]
+                    perpol_minvalue = statisticsperpol[pol]['min'][0]
+                    perpol_all_max_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_maxvalue)
+                    perpol_all_min_locations[pol] = self.get_all_peak_locations(perpol_data_arr, perpol_minvalue)
+                    # fix the pol index since ia.statistics report the positions with original dimension 
+                    for loc in perpol_all_max_locations[pol]:
+                        loc[2] = stokes.index(pol)
+                    for loc in perpol_all_min_locations[pol]:
+                        loc[2] = stokes.index(pol)
+                 
+                
         # Return data chunk; transpose to make channel selection easier
         chunk = numpy.transpose(self._myia.getchunk(dropdeg=True))
 
@@ -268,12 +307,17 @@ class test_tclean_base(unittest.TestCase):
         
         # stats returned for all images except .mask
         if not image.endswith('.mask'):
+                
             stats_dict['max_val'] = statistics['max'][0]
             stats_dict['max_val_pos'] = statistics['maxpos'].tolist()
+            if all_max_locations is not None:
+                stats_dict['all_max_val_pos'] = all_max_locations
             max_loc = [stats_dict['max_val_pos'][0], \
                 stats_dict['max_val_pos'][1]]
             stats_dict['min_val'] = statistics['min'][0]
             stats_dict['min_val_pos'] = statistics['minpos'].tolist()
+            if all_min_locations is not None:
+                stats_dict['all_min_val_pos'] = all_min_locations
             stats_dict['im_rms'] = statistics['rms'][0]
         # per polarization values
             if npol > 1:
@@ -286,7 +330,11 @@ class test_tclean_base(unittest.TestCase):
                     rmskey = 'im_rms_'+pol
                     stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
                     stats_dict[maxposkey] = statisticsperpol[pol]['maxpos'].tolist()
+                    if multiple_peak_locs and pol in perpol_all_max_locations:
+                        stats_dict['all_max_val_pos_'+pol] = perpol_all_max_locations[pol]
                     stats_dict[minkey] = statisticsperpol[pol]['min'][0]
+                    if multiple_peak_locs and pol in perpol_all_min_locations:
+                        stats_dict['all_min_val_pos_'+pol] = perpol_all_min_locations[pol]
                     stats_dict[minposkey] = statisticsperpol[pol]['minpos'].tolist()
                     stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
 
@@ -482,19 +530,14 @@ class test_tclean_base(unittest.TestCase):
             weblog
         """
         immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-        imview(raster={'file': image+'.moment8', 'range': range_list}, \
-            out = {'file': image+'.moment8.png'})
-        subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
+        plotutils.plot_image(image, imtype=".moment8", trim=True, pixrange=range_list)
 
     def mom_creator(self, image, moment, stokes, axis, range_list, outfile):
         """ function that takes an image with stokes and axis specfication 
             and turns it into a .png for weblog
         """
         immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
-        pngfile = outfile + '.png'
-        imview(raster={'file': outfile, 'range': range_list}, \
-            out = {'file': pngfile})
-        subprocess.call('mogrify -trim '+pngfile , shell=True)
+        plotutils.plot_image(outfile, trim=True, pixrange=range_list)
 
     def cube_profile_fit(self, image, max_loc, nchan):
         """ function that will retrieve a profile for cubes at the max position
@@ -568,6 +611,7 @@ class test_tclean_base(unittest.TestCase):
                 json.dump(nestedDict, outf)
         else:
             print("no saving with format:", outformat)
+
 
     def modify_dict(self, output=None, testname=None, parallel=None):
         ''' Modified test_dict constructed by casatestutils add_to_dict to include only
@@ -5183,8 +5227,7 @@ class Test_polarization(test_tclean_base):
             savedict['psf_stats_dict']=psf_stats_dict
             savedict['model_stats_dict']=model_stats_dict
             savedict['resid_stats_dict']=resid_stats_dict
-            savedict['sumwt_stats_dict']=sumwt_statGs_dict
-
+            savedict['sumwt_stats_dict']=sumwt_stats_dict
             self.save_dict_to_file(test_name, savedict, test_name+'_cur_stats')
 
         self.assertTrue(th.check_final(pstr = report), \

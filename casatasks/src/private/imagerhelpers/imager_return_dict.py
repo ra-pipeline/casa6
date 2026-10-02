@@ -662,7 +662,7 @@ class ImagingDict():
         return nstokes, nfreq, stokes_axis, freq_axis
 
 
-    def fill_summary_minor(self, channo, stokes, stokes_axis, freq_axis, fullsummary):
+    def fill_summary_minor(self, channo, stokes, stokes_axis, freq_axis, fullsummary, ia_resid=None, ia_mask=None, ia_model=None):
         """
         Given the input image name, and the corresponding field, channel number, and
         Stokes plane, extract the relevant information from the image to generate a
@@ -675,18 +675,23 @@ class ImagingDict():
         stokes_axis     The axis to index for Stokes, int
         freq_axis       The axis to index for frequency, int
         fullsummary     Construct a full summary, or only a subset, bool
+        ia_resid        (Optional) pre-opened residual image tool
+        ia_mask         (Optional) pre-opened mask image tool
+        ia_model        (Optional) pre-opened model image tool
 
         Returns:
         summaryparams     Dict containing the necessary (key:value) pairs
         """
 
-        ia = image()
+        if ia_resid is None:
+            if not os.path.exists(self.residname):
+                raise FileNotFoundError(f'Residual image {self.residname} does not exist.')
+            ia_r = image()
+            ia_r.open(self.residname)
+        else:
+            ia_r = ia_resid
 
-        if not os.path.exists(self.residname):
-            raise FileNotFoundError(f'Residual image {self.residname} does not exist.')
-
-        ia.open(self.residname)
-        shape = ia.shape()
+        shape = ia_r.shape()
 
         if stokes_axis == 2 and freq_axis == 3:
             blc = [0, 0, stokes, channo]
@@ -695,24 +700,40 @@ class ImagingDict():
             blc = [0, 0, channo, stokes]
             trc = [shape[0], shape[1], channo, stokes]
 
-        data = ia.getchunk(blc, trc, dropdeg=True)
-        ia.close()
+        data = ia_r.getchunk(blc, trc, dropdeg=True)
+        
+        if ia_resid is None:
+            ia_r.close()
 
         # Get the mask if it exists
         if len(self.maskname) > 0 and os.path.exists(self.maskname):
-            ia.open(self.maskname)
-            mask = ia.getchunk(blc, trc, dropdeg=True)
-            ia.close()
+            if ia_mask is None:
+                ia_m = image()
+                ia_m.open(self.maskname)
+            else:
+                ia_m = ia_mask
+                
+            mask = ia_m.getchunk(blc, trc, dropdeg=True)
+            
+            if ia_mask is None:
+                ia_m.close()
         else:
             mask = [] # No mask, so everything is unmasked
 
         # If model image exists, calc model flux, else set to 0
         model_sum = 0
         if os.path.exists(self.modelname):
-            ia.open(self.modelname)
-            model_data = ia.getchunk(blc, trc, dropdeg=True)
+            if ia_model is None:
+                ia_mod = image()
+                ia_mod.open(self.modelname)
+            else:
+                ia_mod = ia_model
+                
+            model_data = ia_mod.getchunk(blc, trc, dropdeg=True)
             model_sum = np.sum(model_data)
-            ia.close()
+            
+            if ia_model is None:
+                ia_mod.close()
 
         if len(mask) == 0:
             peak_resid = np.amax(data)
@@ -785,6 +806,10 @@ class ImagingDict():
 
         for ff in range(nfields):
             self.residname=impars[str(ff)]['imagename']+'.residual.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.residual.tt0')) else impars[str(ff)]['imagename']+'.residual'
+            
+            if not os.path.exists(self.residname):
+                continue
+
             self.modelname=impars[str(ff)]['imagename']+'.model.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.model.tt0')) else impars[str(ff)]['imagename']+'.model'
             if(os.path.exists(impars[str(ff)]['imagename']+'.mask')):
                 self.maskname=impars[str(ff)]['imagename']+'.mask'
@@ -803,6 +828,20 @@ class ImagingDict():
             fullsummary = decpars[str(ff)]['fullsummary']
             nstokes, nfreq, stokes_axis, freq_axis = self.image_dimensions()
 
+            # Cache the image tools to avoid repeatedly opening/closing images across loops
+            ia_resid = image()
+            ia_resid.open(self.residname)
+
+            ia_mask = None
+            if len(self.maskname) > 0 and os.path.exists(self.maskname):
+                ia_mask = image()
+                ia_mask.open(self.maskname)
+
+            ia_model = None
+            if os.path.exists(self.modelname):
+                ia_model = image()
+                ia_model.open(self.modelname)
+
             if ff not in self._returndict['summaryminor']:
                 self._returndict['summaryminor'][ff] = dict()
 
@@ -814,7 +853,13 @@ class ImagingDict():
                     if ss not in self._returndict['summaryminor'][ff][cc]:
                         self._returndict['summaryminor'][ff][cc][ss] = dict()
 
-                    self._returndict['summaryminor'][ff][cc][ss] = self.fill_summary_minor(cc, ss, stokes_axis, freq_axis, fullsummary)
+                    self._returndict['summaryminor'][ff][cc][ss] = self.fill_summary_minor(cc, ss, stokes_axis, freq_axis, fullsummary, ia_resid, ia_mask, ia_model)
+
+            ia_resid.close()
+            if ia_mask is not None:
+                ia_mask.close()
+            if ia_model is not None:
+                ia_model.close()
 
 
     def construct_residual_dict(self, paramList):
