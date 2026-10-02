@@ -328,6 +328,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     // make single optimized scale image
     os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumScaleSize << " at location " << itsPositionOptimum << LogIO::POST;
 
+    const Float componentScale = itsSwitchedToHogbom ? 0.0f : itsOptimumScaleSize;
     if (itsSwitchedToHogbom)
     {
       makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum);
@@ -556,6 +557,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     scaleFactor = itsGain * itsStrengthOptimum;
     
     addScaledBox(model, itsScale, blc, trc, blcPsf, trcPsf, scaleFactor);
+    recordCleanComponent(scaleFactor,componentScale,itsPositionOptimum,
+                         itsScale,blc,trc,blcPsf);
 
     // Now update the residual image
     // PSF * model

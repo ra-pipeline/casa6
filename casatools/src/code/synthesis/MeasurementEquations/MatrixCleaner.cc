@@ -701,6 +701,10 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //modelSub += scaleFactor*scaleSub;
 
     addScaledBox(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor);
+    // The applied center includes the box alignment correction on odd grids.
+    const IPosition componentPosition(blc-blcPsf+IPosition(2,model.nrow()/2,model.ncolumn()/2));
+    recordCleanComponent(scaleFactor,itsScaleSizes[optimumScale],componentPosition,
+                         itsScales[optimumScale],blc,trc,blcPsf);
 
     #pragma omp parallel default(shared) private(scale) num_threads(nth)
     {
@@ -1174,6 +1178,26 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
 }
   
 // Make a single scale size image
+void MatrixCleaner::recordCleanComponent(Float amplitude, Float scale,
+                                         const IPosition& position,
+                                         const Matrix<Float>& kernel,
+                                         const IPosition& blc,const IPosition& trc,
+                                         const IPosition& kernelBlc) {
+  if (!recordComponents_ || amplitude==0) return;
+  double volume=0,moment=0;
+  // Beyond 16 sigma every Float Gaussian value is zero; MS kernels are compact.
+  const Int radius=Int(std::min(Double(std::max(kernel.nrow(),kernel.ncolumn())),
+                              std::ceil(16*Double(scale))+2));
+  for (Int y=std::max(blc[1],position[1]-radius);y<=std::min(trc[1],position[1]+radius);++y)
+    for (Int x=std::max(blc[0],position[0]-radius);x<=std::min(trc[0],position[0]+radius);++x) {
+    const double value=kernel(x-blc[0]+kernelBlc[0],y-blc[1]+kernelBlc[1]);
+    volume+=value;
+    moment+=value*(double(x-position[0])*(x-position[0])+double(y-position[1])*(y-position[1]));
+  }
+  if (volume>0) components_.push_back({amplitude,scale,amplitude*volume,
+                                      std::sqrt(std::max(0.,moment/(2*volume))),position});
+}
+
 void MatrixCleaner::makeScale(Matrix<Float>& iscale, const Float& scaleSize) 
 {
   

@@ -1299,8 +1299,8 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
     <param type="string" name="deconvolver">
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-<description>Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,spectralasp)</shortdescription>
+<description>Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,spectralasp)
 
                        Each of the following algorithms operate on residual images and PSFs
                        from the gridder and produce output model and restored images.
@@ -1377,6 +1377,23 @@ to use the correct direction in which the antenna is pointing with respect to th
                                        - Repeat from step 2
 
 
+
+                       spectralasp : Fit supplied Gaussian components jointly with L-BFGS,
+                           keeping their pixel positions fixed; no CLEAN peak search.
+                           Reads a CASA component table given by componenttable.
+                           Each row supplies AMPLITUDE, SIGMA_PIX, X_PIX and Y_PIX.
+                           Positions are zero-based image pixels; widths are Gaussian
+                           sigma in pixels. Zero input widths start at one pixel.
+                           Gaussian prefactor is 1/(sqrt(2*pi)*sigma), as in Asp;
+                           amplitudes therefore are not integrated component fluxes.
+                           niter/cycleniter budget optimizer iterations. Fits use unit
+                           gain, independently of gain; scales, fusedthreshold and
+                           largestscale do not control the supplied component list.
+                           The mask selects pixels in the least-squares objective.
+                           Fits replace the total model within this component basis;
+                           existing model flux is accounted for before fitting.
+                           Despite its name, this is not a multi-term spectral fit.
+                           Each image plane is fitted separately using these positions.
 </description>
       <value type="string">hogbom</value>
       <allowed kind="enum">
@@ -1389,6 +1406,7 @@ to use the correct direction in which the antenna is pointing with respect to th
               <value>mtmfs</value>
               <value>mem</value>
               <value>asp</value>
+              <value>spectralasp</value>
 
       </allowed>
     </param>
@@ -1480,6 +1498,49 @@ to use the correct direction in which the antenna is pointing with respect to th
 		      The effect of smallscalebias is more pronounced when using multi-scale relative to mtmfs. 
 </description>
       <value type="double">0.0</value>
+    </param>
+
+    <param type="string" name="componenttable" subparam="true">
+      <shortdescription>Component table: CLEAN output or spectralasp input</shortdescription>
+      <description>
+        For deconvolver='multiscale' or 'asp': an empty string disables output.
+        A nonempty path creates a NEW CASA table and appends every component
+        actually applied to the model, including loop gain, across minor cycles.
+        Existing paths are rejected without overwriting. The table contains only
+        this run's increments, not any pre-existing model. Export is serial only
+        (tclean parallel=False); use a distinct path for each image field.
+        Native parameters are preserved in NATIVE_AMPLITUDE and NATIVE_SCALE_PIX,
+        with the applied integrated flux in INTEGRATED_FLUX. MS-CLEAN spheroids
+        are converted to Gaussian seeds with matched radial second moment and
+        integrated flux. Asp Gaussian widths retain their native sigma; exported
+        amplitudes match the applied flux on the finite image. Point components
+        have SIGMA_PIX=0 and are initialized at sigma=1 pixel by spectralasp,
+        with the exported amplitude normalized for that Gaussian seed.
+        These Gaussian seeds approximate MS-CLEAN/point components; they are not
+        an exact reconstruction of a spheroidal or point-source CLEAN model.
+        CHANNEL_INDEX and POLARIZATION_INDEX associate rows with image planes.
+
+        For deconvolver='spectralasp': required path to a read-only CASA table,
+        with one row per Gaussian and these scalar columns:
+        AMPLITUDE and SIGMA_PIX (float or double), X_PIX and Y_PIX (int32).
+        Values must be finite, widths nonnegative, and positions inside the image.
+        Required table keywords:
+          FORMAT_VERSION = 1 (integer)
+          PIXEL_ORIGIN = 0 (integer)
+          AMPLITUDE_NORMALIZATION = 'ASP_GAUSSIAN_1D' (string)
+          IMAGE_SHAPE = [nx, ny] (integer array, direction-plane dimensions)
+          COORDINATE_SYSTEM = record from image.coordsys().torecord()
+        The direction coordinate must match the image; spectral/Stokes axes are
+        ignored when comparing coordinates. If CHANNEL_INDEX and
+        POLARIZATION_INDEX are present (both scalar int32, zero-based), only rows
+        for the current plane are fitted. Without them, rows apply to all planes.
+        Empty tables or planes with no rows leave that plane's model unchanged.
+        Amplitude multiplies exp(-r*r/(2*sigma*sigma))/(sqrt(2*pi)*sigma).
+        Spectralasp loads the matching component rows and never modifies the input table.
+        No fitted-component output table is written. Legacy binary files are
+        no longer read. Other deconvolvers ignore this parameter.
+      </description>
+      <value type="string"></value>
     </param>
 
     <param type="double" name="fusedthreshold" subparam="true">
@@ -2856,6 +2917,7 @@ to use the correct direction in which the antenna is pointing with respect to th
        <equals type="string" value="clark">
        </equals>
        <equals type="string" value="multiscale">
+         <default param="componenttable"><value type="string"></value></default>
          <default param="scales"><value type="intVec"/></default>
          <default param="smallscalebias"><value>0.0</value></default>
        </equals>
@@ -2864,7 +2926,11 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="nterms"><value>2</value></default>
 	       <default param="smallscalebias"><value>0.0</value></default>
        </equals>
+       <equals type="string" value="spectralasp">
+         <default param="componenttable"><value type="string"></value></default>
+       </equals>
        <equals type="string" value="asp">
+         <default param="componenttable"><value type="string"></value></default>
          <default param="fusedthreshold"><value>0.0</value></default>
          <default param="largestscale"><value>-1</value></default>
        </equals>

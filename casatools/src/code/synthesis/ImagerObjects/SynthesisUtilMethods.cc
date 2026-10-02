@@ -4429,6 +4429,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               }
           }
         //param for the Asp-Clean to trigger Hogbom Clean
+        if (inrec.isDefined("componenttable"))
+          err += readVal(inrec, String("componenttable"), componenttable);
         if (inrec.isDefined("fusedthreshold"))
         {
           if (inrec.dataType("fusedthreshold") == TpFloat || inrec.dataType("fusedthreshold") == TpDouble)
@@ -4744,6 +4746,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     nMask=0;
     interactive=false;
     autoAdjust=False;
+    componenttable = "";
     fusedThreshold = 0.0;
     specmode="mfs";
     largestscale = -1;
@@ -4761,6 +4764,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("scales",scales);
     decpar.define("scalebias",scalebias);
     decpar.define("usemask",maskType);
+    decpar.define("componenttable", componenttable);
     decpar.define("fusedthreshold", fusedThreshold);
     decpar.define("specmode", specmode);
     decpar.define("largestscale", largestscale);

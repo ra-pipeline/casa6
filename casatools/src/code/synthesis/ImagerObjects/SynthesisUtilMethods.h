@@ -468,6 +468,7 @@ public:
   casacore::Float nsigma;
   int nMask;
   bool autoAdjust;
+  casacore::String componenttable;
   casacore::Float fusedThreshold;
   casacore::String specmode;
   casacore::Int largestscale;

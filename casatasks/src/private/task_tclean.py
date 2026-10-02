@@ -107,6 +107,7 @@ def tclean(
     scales,  # =[],
     nterms,  # =1,
     smallscalebias,  # =0.0
+    componenttable,  # =""
     fusedthreshold,  # =0.0
     largestscale,  # =-1
     ### restoration options
@@ -170,6 +171,8 @@ def tclean(
     #### Sanity checks and controls
     #####################################################
 
+    if componenttable and deconvolver in ('multiscale', 'asp') and parallel:
+        raise ValueError("componenttable output requires parallel=False")
     inpparams = locals().copy()
     # deal with parameters that are not the same name
     inpparams, defparm = sanitize_tclean_inputs(inpparams)

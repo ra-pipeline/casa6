@@ -145,6 +145,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMEM( "entropy" ));
 	  }
+	else if (decpars.algorithm==String("spectralasp"))
+	  {
+            itsDeconvolver.reset(new SDAlgorithmSpectralAspClean(decpars.componenttable));
+	  }
 	else if (decpars.algorithm==String("asp"))
 	  {
             /*bool isSingle = false;
@@ -165,6 +169,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );
 	  }
+
+        if (decpars.algorithm=="multiscale" || decpars.algorithm=="asp")
+          itsDeconvolver->setComponentTableOutput(decpars.componenttable);
 
 	// Set restoring beam options
 	itsDeconvolver->setRestoringBeam( decpars.restoringbeam, decpars.usebeam );
