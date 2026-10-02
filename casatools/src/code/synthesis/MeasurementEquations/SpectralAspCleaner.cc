@@ -37,6 +37,7 @@
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/tables/Tables/TableRecord.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <memory>
 #include <limits>
 
@@ -115,6 +116,9 @@ void SpectralAspCleaner::configure(const Matrix<Float>& psf,
   if (psf.shape()!=residual.shape() || mask.shape()!=residual.shape())
     throw AipsError("spectralasp: PSF, residual and mask shapes differ");
   if (channel!=channel_ || polarization!=polarization_) {
+    // Even when adjacent fine channels share one coarse seed bin, they are
+    // separate fits. Reload the seeds instead of carrying fitted amplitudes
+    // and widths from the previous fine channel into the next one.
     parameters_.clear(); centers_.clear();
     channel_=channel; polarization_=polarization;
   }
@@ -183,14 +187,70 @@ Int SpectralAspCleaner::MFaspclean(Matrix<Float>& model, Int maxIterations) {
       channels.reset(new TableColumn(table,"CHANNEL_INDEX"));
       polarizations.reset(new TableColumn(table,"POLARIZATION_INDEX"));
     }
+    // Backward compatibility: tables without full-cube metadata select rows
+    // by channel index, as before. Tables without plane columns use all rows.
+    // FULL_IMAGE_SHAPE describes the source image [x,y,Stokes,channel]; it is
+    // needed to check coverage even if some source channels have no components.
+    Int seedChannel=channel_;
+    Int seedChannelCount=-1;
+    if (planeColumns && keywords.isDefined("FULL_IMAGE_SHAPE")) {
+      if (keywords.dataType("FULL_IMAGE_SHAPE")!=TpArrayInt)
+        throw AipsError("spectralasp: invalid FULL_IMAGE_SHAPE");
+      const Vector<Int> fullShape(keywords.asArrayInt("FULL_IMAGE_SHAPE"));
+      if (fullShape.size()!=4 || fullShape[3]<=0)
+        throw AipsError("spectralasp: FULL_IMAGE_SHAPE must describe a four-axis image");
+      seedChannelCount=fullShape[3];
+      // Single-channel/MFS tables retain their index-based convention. For
+      // cubes, choose the source bin containing this image plane's frequency.
+      // configure() receives the sliced plane coordinates, so pixel zero is
+      // the current fine channel, not channel_ in the original full cube.
+      if (seedChannelCount>1) {
+        if (coords->findCoordinate(Coordinate::SPECTRAL)<0 ||
+            coordinates_.findCoordinate(Coordinate::SPECTRAL)<0)
+          throw AipsError("spectralasp: cube component mapping requires spectral coordinates");
+        auto source=coords->spectralCoordinate();
+        auto target=coordinates_.spectralCoordinate();
+        // Compare physical frequencies in the same frame and units. Converting
+        // Hz/GHz is sufficient here; we deliberately reject a frame mismatch
+        // (e.g. LSRK versus TOPO) rather than silently assign the wrong seed bin.
+        if (source.frequencySystem(True)!=target.frequencySystem(True))
+          throw AipsError("spectralasp: component and image spectral frames must match");
+        Vector<String> hz(1); hz[0]="Hz";
+        if (!source.setWorldAxisUnits(hz) || !target.setWorldAxisUnits(hz))
+          throw AipsError("spectralasp: cannot convert spectral coordinates to Hz");
+        Double frequency, sourcePixel;
+        // Source pixel k denotes a bin center, with edges k-0.5 and k+0.5.
+        // Choose the nearest center in source-pixel space, using half-open bins
+        // [k-0.5,k+0.5). Reject uncovered target centers instead of clamping them
+        // to the first/last bin. This also works for decreasing frequency axes.
+        if (!target.toWorld(frequency,0.0) || !source.toPixel(sourcePixel,frequency) ||
+            !std::isfinite(sourcePixel) || sourcePixel < -0.5 ||
+            sourcePixel >= seedChannelCount-0.5)
+          throw AipsError("spectralasp: image channel lies outside the component cube");
+        // Example (radio velocity, same frame): fine centers 550,552,...,748
+        // km/s and coarse centers 559,579,...,739 km/s have matching bin edges.
+        // Fine channels 0..9 map to coarse 0, 10..19 to coarse 1, etc. The
+        // coordinate mapping supplies this grouping without hard-coding ten.
+        seedChannel=Int(std::floor(sourcePixel+0.5));
+        LogIO os;
+        os << "SpectralAsp seed mapping: image channel " << channel_
+           << " -> component channel " << seedChannel << LogIO::POST;
+      }
+    }
     std::vector<double> pars;
     std::vector<IPosition> centers;
+    // Reuse the selected coarse rows as initial guesses, not as a shared fitted
+    // model. Do not divide their amplitudes by the number of fine channels:
+    // these are per-channel brightness seeds, not flux integrated over a bin.
+    // Each fine plane optimizes its own amplitudes and widths, with positions
+    // fixed. The source table stays read-only and its rows are not duplicated.
     for (rownr_t j=0; j<table.nrow(); ++j) {
       if (planeColumns) {
         if (!channels->isDefined(j) || !polarizations->isDefined(j) ||
-            channels->asInt(j)<0 || polarizations->asInt(j)<0)
+            channels->asInt(j)<0 || polarizations->asInt(j)<0 ||
+            (seedChannelCount>0 && channels->asInt(j)>=seedChannelCount))
           throw AipsError("spectralasp: invalid component plane index");
-        if (channels->asInt(j)!=channel_ || polarizations->asInt(j)!=polarization_) continue;
+        if (channels->asInt(j)!=seedChannel || polarizations->asInt(j)!=polarization_) continue;
       }
       if (!amps.isDefined(j) || !widths.isDefined(j) || !xs.isDefined(j) || !ys.isDefined(j))
         throw AipsError("spectralasp: undefined component table value");

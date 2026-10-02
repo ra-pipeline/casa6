@@ -316,10 +316,18 @@
           AMPLITUDE_NORMALIZATION = 'ASP_GAUSSIAN_1D' (string)
           IMAGE_SHAPE = [nx, ny] (integer array, direction-plane dimensions)
           COORDINATE_SYSTEM = record from image.coordsys().torecord()
-        The direction coordinate must match the image; spectral/Stokes axes are
-        ignored when comparing coordinates. If CHANNEL_INDEX and
-        POLARIZATION_INDEX are present (both scalar int32, zero-based), only rows
-        for the current plane are fitted. Without them, rows apply to all planes.
+        The direction coordinate must match the image. If CHANNEL_INDEX and
+        POLARIZATION_INDEX are present (both scalar int32, zero-based), rows are
+        selected per plane. Exported cube tables also have FULL_IMAGE_SHAPE:
+        each target channel uses the source spectral bin containing its center
+        frequency (nearest source pixel, with half-pixel bin edges). Spectral
+        frames must match and target centers must lie within the source cube.
+        Thus a properly aligned 10-channel table can seed 100 fine channels,
+        with each source bin reused for ten independent fits. Positions remain
+        fixed; amplitudes and widths are fitted separately in each target plane.
+        Tables without FULL_IMAGE_SHAPE and single-channel tables use channel
+        indices directly. Polarization indices must correspond between cubes.
+        Without plane-index columns, all rows apply to every plane.
         Empty tables or planes with no rows leave that plane's model unchanged.
         Amplitude multiplies exp(-r*r/(2*sigma*sigma))/(sqrt(2*pi)*sigma).
         Spectralasp loads the matching component rows and never modifies the input table.
