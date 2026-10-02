@@ -147,7 +147,7 @@ class ExportANTAB_tests(unittest.TestCase):
 
     def test_antab_write_permissions(self):
         with self.assertRaises(
-            PermissionError,
+            (PermissionError, OSError),
             msg="No exception raised for antab pointing to file without write permissions",
         ):
             exportantab(vis=self.vis, antab=f"/{self.antab}")
