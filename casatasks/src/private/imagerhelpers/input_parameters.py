@@ -162,6 +162,8 @@ class ImagerParameters:
         convertfirst="never",
         minweight=0.0,
         clipminmax=False,
+        waveletweights=[],
+        wavelettype="dog",
     ):
 
         self.allparameters = dict(locals())
@@ -317,6 +319,8 @@ class ImagerParameters:
                 "nterms": nterms,
                 "scales": scales,
                 "scalebias": scalebias,
+                "waveletweights": waveletweights,
+                "wavelettype": wavelettype,
                 "restoringbeam": restoringbeam,
                 "usemask": usemask,
                 "mask": mask,

@@ -164,6 +164,8 @@ def tclean(
     psfcutoff,  # =0.35
     ####### State parameters
     parallel,
+    waveletweights=[],
+    wavelettype="dog",
 ):  # =False):
 
     #####################################################

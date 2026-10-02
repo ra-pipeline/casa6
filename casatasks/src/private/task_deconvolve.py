@@ -150,7 +150,7 @@ def deconvolve(
     cutthreshold,#=0.01,
     growiterations,#=100
     dogrowprune,#=True
-    verbose): #=False
+    verbose, waveletweights=[], wavelettype="dog"): #=False
     """
     Runs the minor cycle only of tclean.
     Most of this code is copied directly from tclean.

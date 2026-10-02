@@ -137,6 +137,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmClarkClean2("clarkstokes"));
 	  }
+        else if(decpars.algorithm==String("waveletmultiscale"))
+          {
+            itsDeconvolver.reset(new SDAlgorithmWaveletMSClean(decpars.scales, decpars.scalebias, decpars.waveletWeights, decpars.waveletType));
+          }
 	else if(decpars.algorithm==String("multiscale"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMSClean( decpars.scales, decpars.scalebias ));

@@ -117,7 +117,7 @@ public:
   void setDirty(const casacore::Matrix<casacore::Float>& dirty);
   //Calculate the convolutions for the dirt
   //Obviously the
-  void makeDirtyScales();
+  virtual void makeDirtyScales();
   // Update the dirty image only (equiv of setDirty + makeDirtyScales)
   void update(const casacore::Matrix<casacore::Float> & dirty);
   
@@ -130,7 +130,7 @@ public:
   //followed by makeDirtyScales
   void setPsf(const casacore::Matrix<casacore::Float>& psf);
   //calculate the convolutions of the psf
-  void makePsfScales();
+  virtual void makePsfScales();
 
   // Set a number of scale sizes. The units of the scale are pixels.
   // The 2 functions below assume you have the dirty image and the psf set
@@ -139,7 +139,7 @@ public:
   casacore::Bool setscales(const casacore::Int nscales, const casacore::Float scaleInc=1.0);
 
   // Set a specific set of scales
-  casacore::Bool setscales(const casacore::Vector<casacore::Float> & scales);
+  virtual casacore::Bool setscales(const casacore::Vector<casacore::Float> & scales);
 
 
 
@@ -194,7 +194,7 @@ public:
   // code is exactly the same as before this parameter has been introduced.
   void setMask(casacore::Matrix<casacore::Float> & mask, const casacore::Float& maskThreshold = 0.9);
   // Call the function below if the psf is changed ..no need to setMask again
-  casacore::Bool makeScaleMasks();
+  virtual casacore::Bool makeScaleMasks();
 
   // remove the mask;
   // useful when keeping object and sending a new dirty image to clean
@@ -216,6 +216,9 @@ public:
   // 1.0 - itsSmallScaleBias * itsScaleSizes(scale)/itsScaleSizes(nScalesToClean-1);
   // Typical bias values range from 0.2 to 1.0.
   void setSmallScaleBias(const casacore::Float x=0.5) { itsSmallScaleBias = x; }
+
+  // Empty weights preserve the standard small-scale bias.
+  void setScaleWeights(const casacore::Vector<casacore::Float>& weights) { itsScaleWeights = weights; }
 
   // During early iterations of a cycled casacore::MS Clean in mosaicing, it common
   // to come across an ocsilatory pattern going between positive and
@@ -259,6 +262,16 @@ public:
   //static void addTo(casacore::Matrix<casacore::Float>& to, const casacore::Matrix<casacore::Float> & add);
 
 protected:
+  virtual void recordComponent(casacore::Int, casacore::Float,
+                               const casacore::IPosition&) const {}
+  virtual casacore::Bool periodicComponents() const { return false; }
+  // Selection and coefficient fitting are separate for dictionary cleaners.
+  virtual casacore::Float selectionScore(casacore::Int scale,
+      casacore::Float peak, casacore::Float pixel,
+      casacore::Float response, casacore::Float bias) const;
+  virtual casacore::Float componentAmplitude(casacore::Int scale,
+      casacore::Float score, casacore::Float pixel,
+      casacore::Float response, casacore::Float bias) const;
   friend class MatrixNACleaner;
   // Make sure that the peak of the Psf is within the image
   casacore::Bool validatePsf(const casacore::Matrix<casacore::Float> & psf);
@@ -302,6 +315,7 @@ protected:
   casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsMask;
   casacore::IPosition itsPositionPeakPsf;
   casacore::Float itsSmallScaleBias;
+  casacore::Vector<casacore::Float> itsScaleWeights;
   casacore::Block<casacore::Matrix<casacore::Float> > itsScaleMasks;
   casacore::Block<casacore::Matrix<casacore::Complex> > itsScaleXfrs;
   casacore::Bool itsScalesValid;

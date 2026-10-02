@@ -96,9 +96,9 @@
     </param>
 
     <param type="string" name="deconvolver">
-      <!-- ><shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)</shortdescription> -->
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes,asp)
+      <!-- ><shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mem,clarkstokes)</shortdescription> -->
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
+      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mem,clarkstokes,asp)
 
                         Each of the following algorithms operate on residual images and psfs
                         from the gridder and produce output model and restored images.
@@ -172,6 +172,7 @@
         <value>clark_exp</value>
         <value>clarkstokes_exp</value>
         <value>multiscale</value>
+              <value>waveletmultiscale</value>
         <value>mtmfs</value>
         <value>mem</value>
         <value>asp</value>
@@ -741,9 +742,55 @@
       </description>
     </param>
 
+    <param type="doubleVec" name="waveletweights" subparam="true">
+      <shortdescription>Optional per-scale weights for waveletmultiscale</shortdescription>
+      <description>Experimental LibRA wavelet MS-CLEAN (deconvolver='waveletmultiscale').
+      Scales must be in strictly increasing order; zero is the identity low-pass limit.
+      Positive scales define adjacent bands and a final low-pass according to
+      wavelettype. Supply one positive finite weight per
+      scale, or leave empty for the Mueller &amp; Lobanov (2023) norm-based selection rule.
+      These weights multiply the analytic selection score; smallscalebias is ignored
+      for waveletmultiscale. Selection uses the absolute residual correlation with
+      the dirty wavelet divided by ||PSF*wavelet||_2 ||wavelet||_2. An empty scales list selects [0].
+      For dog, Gaussians are truncated at five sigma and normalized on the pixel grid.
+      Band-pass atoms have negative centers and zero sum.
+      Mask coverage uses the absolute kernel, with centers restricted to the mask
+      and, for dog, support restricted to the image. See wavelettype for other families.</description>
+      <value type="doubleVec"/>
+    </param>
+
+    <param type="string" name="wavelettype" subparam="true">
+      <shortdescription>Wavelet family: dog, dob, or meyer</shortdescription>
+      <description>Family for deconvolver='waveletmultiscale'. All families use the
+      Mueller and Lobanov norm-based selection rule. A leading zero forms the complementary finest band.
+      dog (default): adjacent Gaussian differences; scales are Gaussian sigma in pixels.
+      dob: adjacent differences of radial Bessel low-pass kernels, constructed as
+      sharp Fourier rings. A positive scale s is the inverse disk cutoff: 1/s cycles/pixel.
+      meyer: radial Meyer windows with nu(t)=t^4(35-84t+70t^2-20t^3).
+      The low-pass H_s has unit response below 1/(3s) cycles/pixel and a cosine
+      transition to zero at 2/(3s). Adjacent bands are -sqrt(H_s^2-H_next^2),
+      yielding Meyer bands for dyadic scales and a squared-partition extension
+      for arbitrary scales. The final positive scale is the family's low-pass.
+      Positive-scale widths have different meanings across families.
+      DoB and Meyer use the full periodic image grid, including component shifts
+      and absolute-kernel mask coverage; use a padded field of view for long tails.
+      Bands with no sampled Fourier frequencies are rejected. Zero width has unit low-pass response: the first band
+      is G_next-delta for dog, H_next-1 for dob, and -sqrt(1-H_next^2) for meyer.
+      A singleton [0] is just the final identity low-pass, with no additional bands. This option selects a single dictionary
+      for both analysis and model synthesis; it does not switch DoB models to DoG.</description>
+      <value>dog</value>
+      <allowed kind="enum"><value>dog</value><value>dob</value><value>meyer</value></allowed>
+    </param>
+
     <constraints>
 
       <when param="deconvolver">
+       <equals type="string" value="waveletmultiscale">
+         <default param="scales"><value type="intVec"/></default>
+         <default param="smallscalebias"><value>0.0</value></default>
+         <default param="waveletweights"><value type="doubleVec"/></default>
+         <default param="wavelettype"><value>dog</value></default>
+       </equals>
         <equals type="string" value="hogbom">
         </equals>
         <equals type="string" value="clark">

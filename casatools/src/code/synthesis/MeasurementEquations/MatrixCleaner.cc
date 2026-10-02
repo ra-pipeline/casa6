@@ -196,6 +196,7 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
     itsMaximumResidual = other.itsMaximumResidual;
     itsIgnoreCenterBox = other.itsIgnoreCenterBox;
     itsSmallScaleBias = other.itsSmallScaleBias;
+    itsScaleWeights = other.itsScaleWeights;
     itsStopAtLargeScaleNegative = other.itsStopAtLargeScaleNegative;
     itsStopPointMode = other.itsStopPointMode;
     itsDidStopPointMode = other.itsDidStopPointMode;
@@ -217,6 +218,15 @@ MatrixCleaner::~MatrixCleaner()
   if(!itsMask.null()) itsMask=0;
 }
 
+
+Float MatrixCleaner::selectionScore(Int, Float peak, Float pixel,
+                                    Float response, Float bias) const {
+  return peak / response * bias * pixel;
+}
+Float MatrixCleaner::componentAmplitude(Int, Float score, Float pixel,
+                                        Float, Float bias) const {
+  return score / bias / pixel;
+}
 
 void MatrixCleaner::makeDirtyScales(){
 
@@ -349,7 +359,10 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 
   Int scale;
   Vector<Float> scaleBias(nScalesToClean);
-  if (nScalesToClean > 1) {
+  if (itsScaleWeights.nelements() > 0) {
+    AlwaysAssert(itsScaleWeights.nelements() == static_cast<uInt>(nScalesToClean), AipsError);
+    scaleBias = itsScaleWeights;
+  } else if (nScalesToClean > 1) {
     for (scale=0;scale<nScalesToClean;scale++) {
       scaleBias(scale) = 1 - itsSmallScaleBias *
 	itsScaleSizes(scale)/itsScaleSizes(nScalesToClean-1);
@@ -540,9 +553,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 	// the flux scale
 	//cout << "scale " << scale << " maxPsfconvscale " << maxPsfConvScales(scale) << endl;
 	//cout << "posmax " << posMaximum[scale] << " blcdir " << blcDirty << endl;
-	maxima(scale)/=maxPsfConvScales(scale);
-	maxima(scale) *= scaleBias(scale);
-	maxima(scale) *= (itsDirtyConvScales[scale])(posMaximum[scale]); //makes maxima(scale) positive to ensure correct scale is selected in itsStrengthOptimum for loop (next for loop).
+        maxima(scale) = selectionScore(scale, maxima(scale),
+            itsDirtyConvScales[scale](posMaximum[scale]),
+            maxPsfConvScales(scale), scaleBias(scale));
 	
 	//posMaximum[scale]+=blcDirty;
 	
@@ -560,11 +573,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     if (abs(itsStrengthOptimum) == 0) {
       os << LogIO::SEVERE << "Attempting to divide 0. Scale maxima for scale " << optimumScale << "is 0." << LogIO::POST;
     } else {
-      if (abs(scaleBias(optimumScale)) == 0) {
-        os << LogIO::SEVERE << "Attempting to divide by 0. Scale bias for scale " << optimumScale << "is 0." << LogIO::POST;
-      }
-      itsStrengthOptimum /= scaleBias(optimumScale); 
-      itsStrengthOptimum /=  (itsDirtyConvScales[optimumScale])(posMaximum[optimumScale]); 
+      itsStrengthOptimum = componentAmplitude(optimumScale, itsStrengthOptimum,
+          itsDirtyConvScales[optimumScale](posMaximum[optimumScale]),
+          maxPsfConvScales(optimumScale), scaleBias(optimumScale));
     }
 
     AlwaysAssert(optimumScale<nScalesToClean, AipsError);
@@ -657,6 +668,20 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     Float scaleFactor;
     scaleFactor=itsGain*itsStrengthOptimum;
 
+    if (periodicComponents()) {
+      // Full periodic atoms preserve the Fourier support of long-tailed kernels.
+      const Int nx=model.nrow(), ny=model.ncolumn();
+      const Int dx=positionOptimum[0]-nx/2, dy=positionOptimum[1]-ny/2;
+      for(Int y=0;y<ny;++y) for(Int x=0;x<nx;++x) {
+        const Int sx=(x-dx+nx)%nx, sy=(y-dy+ny)%ny;
+        model(x,y)+=scaleFactor*itsScales[optimumScale](sx,sy);
+        for(Int j=0;j<nScalesToClean;++j)
+          itsDirtyConvScales[j](x,y)-=scaleFactor*itsPsfConvScales[index(j,optimumScale)](sx,sy);
+      }
+      recordComponent(optimumScale, scaleFactor, positionOptimum);
+      continue;
+    }
+
     // Continuing: subtract the peak that we found from all dirty images
     // Define a subregion so that that the peak is centered
     IPosition support(model.shape());
@@ -717,6 +742,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       }
     }//End parallel
     
+     recordComponent(optimumScale, scaleFactor, positionOptimum);
      blcDirty = blc;
      trcDirty = trc;
   }
@@ -1455,8 +1481,14 @@ Bool MatrixCleaner::makeScaleMasks()
       const IPosition origin(2, 0);
       Matrix<Float> unshifted(shape);
       unshifted.assign_conforming(newResidual);
-      Matrix<Float> sub = newResidual(itsOddShift, shape-1);
-      sub.assign_conforming(unshifted(origin, shape-1-itsOddShift));
+      if (periodicComponents()) {
+        for(Int y=0;y<shape[1];++y) for(Int x=0;x<shape[0];++x)
+          newResidual(x,y)=unshifted((x+shape[0]-itsOddShift[0])%shape[0],
+                                     (y+shape[1]-itsOddShift[1])%shape[1]);
+      } else {
+        Matrix<Float> sub = newResidual(itsOddShift, shape-1);
+        sub.assign_conforming(unshifted(origin, shape-1-itsOddShift));
+      }
     }
 
 
