@@ -1,4 +1,6 @@
 #include <synthesis/MeasurementEquations/ComponentRelaxationMatrixCleaner.h>
+#include <synthesis/MeasurementEquations/PointComponentOptimizer.h>
+#include <synthesis/MeasurementEquations/lbfgs/optimization.h>
 
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -113,6 +115,28 @@ int main()
     AlwaysAssertExit(max(abs(rejectedModel - expectedModel)) == 0.0f);
     AlwaysAssertExit(max(abs(rejectingCleaner.getterResidual()
                              - initialResidual)) == 0.0f);
+
+    // The shared optimizer also preserves negative seed signs for absorption
+    // components used by spectralhogbom.
+    Matrix<Float> negativeTruth(shape, 0.0f);
+    addBilinearPoint(negativeTruth, -1.0, 15.7, 16.35);
+    const Matrix<Float> negativeDirty = cleaner.convolve(negativeTruth);
+    std::vector<PointComponentOptimizer::Component> negativeSeed{
+        {-1.0, 16.0, 16.0}};
+    Matrix<Float> negativeSeedImage(shape, 0.0f);
+    PointComponentOptimizer::render(negativeSeed, negativeSeedImage);
+    const Matrix<Float> negativeResidual =
+        negativeDirty - cleaner.convolve(negativeSeedImage);
+    PointComponentOptimizer pointOptimizer;
+    const auto negativeResult = pointOptimizer.optimize(
+        negativeResidual, negativeSeed, 1.0, 0.0,
+        [&cleaner](const Matrix<Float>& image) {
+          return cleaner.convolve(image);
+        });
+    AlwaysAssertExit(negativeResult.accepted);
+    AlwaysAssertExit(negativeResult.components[0].flux < 0.0);
+    AlwaysAssertExit(negativeResult.finalResidualNorm
+                     < negativeResult.initialResidualNorm);
 
     // Exercise the end-to-end minor-cycle entry used by
     // ComponentRelaxationMatrixCleaner::aspclean().  This specifically

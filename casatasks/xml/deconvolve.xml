@@ -97,7 +97,7 @@
 
     <param type="string" name="deconvolver">
       <!-- ><shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)</shortdescription> -->
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,spectralasp)</shortdescription>
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,spectralasp,spectralhogbom)</shortdescription>
       <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes,asp,spectralasp)
 
                         Each of the following algorithms operate on residual images and psfs
@@ -201,6 +201,7 @@
         <value>asp</value>
         <value>component-relaxation</value>
         <value>spectralasp</value>
+        <value>spectralhogbom</value>
 
       </allowed>
     </param>
@@ -295,9 +296,10 @@
 
     <!-- TODO in CAS-13570: uncomment once asp is working -->
     <param type="string" name="componenttable" subparam="true">
-      <shortdescription>Component table: CLEAN output or spectralasp input</shortdescription>
+      <shortdescription>Component table: CLEAN output or spectral refinement input</shortdescription>
       <description>
-        For deconvolver='multiscale' or 'asp': an empty string disables output.
+        For deconvolver='hogbom', 'multiscale', or 'asp': an empty string
+        disables output.
         A nonempty path creates a NEW CASA table and appends every component
         actually applied to the model, including loop gain, across minor cycles.
         Existing paths are rejected without overwriting. The table contains only
@@ -356,6 +358,13 @@
         Spectralasp loads the matching component rows and never modifies the input table.
         No fitted-component output table is written. Legacy binary files are
         no longer read. Other deconvolvers ignore this parameter.
+
+        For deconvolver='spectralhogbom': required path to a table written by
+        deconvolver='hogbom'. Each fine channel selects the containing coarse
+        spectral bin using the same coordinate mapping as spectralasp. Net
+        Högbom increments at identical pixels are coalesced. Their amplitudes
+        and sub-pixel positions are jointly refined with the component-relaxation
+        MINBLEIC objective; widths are not introduced.
       </description>
       <value type="string"></value>
     </param>
@@ -878,6 +887,7 @@
 
       <when param="deconvolver">
         <equals type="string" value="hogbom">
+         <default param="componenttable"><value type="string"></value></default>
         </equals>
         <equals type="string" value="clark">
         </equals>
@@ -893,6 +903,12 @@
         </equals>
         <equals type="string" value="spectralasp">
          <default param="componenttable"><value type="string"></value></default>
+       </equals>
+       <equals type="string" value="spectralhogbom">
+         <default param="componenttable"><value type="string"></value></default>
+         <default param="relaxconstraintradius"><value>0.5</value></default>
+         <default param="relaxmaxcomponents"><value>100</value></default>
+         <default param="relaxminimprovement"><value>0.001</value></default>
        </equals>
        <equals type="string" value="asp">
          <default param="componenttable"><value type="string"></value></default>

@@ -167,7 +167,7 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
     //    itsModelFlux(0.0),
     //    itsMatMask()
  {
-   itsAlgorithmName=String("Hogbom");
+   itsAlgorithmName=String("hogbom");
  }
 
   SDAlgorithmHogbomClean::~SDAlgorithmHogbomClean()
@@ -184,6 +184,7 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
     itsImages->model()->get( itsMatModel, true );
     itsImages->psf()->get( itsMatPsf, true );
     itsImages->mask()->get( itsMatMask, true );
+    itsComponents.clear();
 
     //    cout << "initDecon : " << itsImages->residual()->shape() << " : " << itsMatResidual.shape() 
     //	 << itsImages->model()->shape() << " : " << itsMatModel.shape() 
@@ -207,6 +208,11 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
 					    Float &modelflux, 
 					    Int &iterdone)
   {
+
+    // Keep the established Fortran Högbom implementation.  Component-table
+    // output recovers the net point components from this minor-cycle increment;
+    // repeated visits to one pixel are intentionally coalesced.
+    const Array<Float> modelAtStart = itsMatModel.copy();
 
     Bool delete_iti, delete_its, delete_itp, delete_itm;
     const Float *lpsf_data, *lmask_data;
@@ -273,14 +279,23 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
     peakresidual = itsPeakResidual;
 
     modelflux = sum( itsMatModel ); // Performance hog ?
+    if (!componentTablePath_.empty()) {
+      const Array<Float> increment = itsMatModel - modelAtStart;
+      const IPosition shape = increment.shape();
+      for (Int y=0; y<shape[1]; ++y) for (Int x=0; x<shape[0]; ++x) {
+        const Float flux = increment(IPosition(2,x,y));
+        if (flux != 0.0f)
+          itsComponents.push_back({flux,0.0,flux,0.0,IPosition(2,x,y)});
+      }
+    }
   }	    
 
   void SDAlgorithmHogbomClean::finalizeDeconvolver()
   {
     (itsImages->residual())->put( itsMatResidual );
     (itsImages->model())->put( itsMatModel );
+    appendComponents(itsComponents);
   }
 
 
 } //# NAMESPACE CASA - END
-

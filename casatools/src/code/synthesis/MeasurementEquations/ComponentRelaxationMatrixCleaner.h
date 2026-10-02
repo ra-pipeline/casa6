@@ -3,7 +3,6 @@
 #define SYNTHESIS_COMPONENTRELAXATIONMATRIXCLEANER_H
 
 #include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
-#include <synthesis/MeasurementEquations/lbfgs/optimization.h>
 
 namespace casa {
 
@@ -46,29 +45,6 @@ protected:
       const casacore::Matrix<casacore::Float>& modelAtStart);
 
 private:
-  struct Component {
-    casacore::Double flux;
-    casacore::Double x;
-    casacore::Double y;
-  };
-
-  struct ObjectiveContext {
-    casacore::Matrix<casacore::Float> residualPsfCorrelation;
-    casacore::Matrix<casacore::Float> psfAutocorrelation;
-    casacore::Double baseResidualNorm;
-    casacore::Int nx;
-    casacore::Int ny;
-  };
-
-  static void objectiveGradient(const alglib::real_1d_array& x,
-      double& value, alglib::real_1d_array& gradient, void* ptr);
-  static double evaluate(const alglib::real_1d_array& x,
-      const ObjectiveContext& context, alglib::real_1d_array* gradient=nullptr);
-  static casacore::Matrix<casacore::Float> correlate(
-      const casacore::Matrix<casacore::Float>& left,
-      const casacore::Matrix<casacore::Float>& right);
-  void renderComponents(const alglib::real_1d_array& x,
-      casacore::Matrix<casacore::Float>& image) const;
   casacore::Float itsConstraintRadiusBeams;
   casacore::Int itsMaxActiveComponents;
   casacore::Float itsMinimumImprovement;

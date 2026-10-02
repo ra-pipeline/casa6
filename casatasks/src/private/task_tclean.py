@@ -179,7 +179,7 @@ def tclean(
     #### Sanity checks and controls
     #####################################################
 
-    if componenttable and deconvolver in ('multiscale', 'asp') and parallel:
+    if componenttable and deconvolver in ('hogbom', 'multiscale', 'asp') and parallel:
         raise ValueError("componenttable output requires parallel=False")
     inpparams = locals().copy()
     # deal with parameters that are not the same name

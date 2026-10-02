@@ -1,0 +1,241 @@
+//# PointComponentOptimizer.cc: shared sub-pixel point-component optimization
+#include <synthesis/MeasurementEquations/PointComponentOptimizer.h>
+
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+using namespace casacore;
+
+namespace casa {
+
+Double PointComponentOptimizer::squaredNorm(const Matrix<Float>& image)
+{
+  Double value = 0.0;
+  for (auto it = image.begin(); it != image.end(); ++it)
+    value += Double(*it) * Double(*it);
+  return value;
+}
+
+Matrix<Float> PointComponentOptimizer::correlate(
+    const Matrix<Float>& left, const Matrix<Float>& right)
+{
+  AlwaysAssert(left.shape() == right.shape(), AipsError);
+  FFTServer<Float, Complex> fft(left.shape());
+  Matrix<Complex> leftTransform;
+  Matrix<Complex> rightTransform;
+  fft.fft0(leftTransform, left);
+  fft.fft0(rightTransform, right);
+  Matrix<Complex> product = leftTransform * conj(rightTransform);
+  Matrix<Float> result(left.shape());
+  fft.fft0(result, product, false);
+  return result;
+}
+
+void PointComponentOptimizer::render(
+    const std::vector<Component>& components, Matrix<Float>& image)
+{
+  image = 0.0f;
+  const Int nx = image.shape()(0);
+  const Int ny = image.shape()(1);
+  for (const auto& component : components) {
+    const Double px = std::min<Double>(nx - 1,
+        std::max<Double>(0.0, component.x));
+    const Double py = std::min<Double>(ny - 1,
+        std::max<Double>(0.0, component.y));
+    const Int x0 = Int(std::floor(px));
+    const Int y0 = Int(std::floor(py));
+    const Int x1 = std::min(nx - 1, x0 + 1);
+    const Int y1 = std::min(ny - 1, y0 + 1);
+    const Double dx = px - x0;
+    const Double dy = py - y0;
+    image(x0, y0) += Float(component.flux * (1.0 - dx) * (1.0 - dy));
+    image(x1, y0) += Float(component.flux * dx * (1.0 - dy));
+    image(x0, y1) += Float(component.flux * (1.0 - dx) * dy);
+    image(x1, y1) += Float(component.flux * dx * dy);
+  }
+}
+
+void PointComponentOptimizer::objectiveGradient(
+    const alglib::real_1d_array& x, double& value,
+    alglib::real_1d_array& gradient, void* ptr)
+{
+  const ObjectiveContext& context = *static_cast<ObjectiveContext*>(ptr);
+  value = evaluate(x, context, &gradient);
+}
+
+double PointComponentOptimizer::evaluate(
+    const alglib::real_1d_array& x, const ObjectiveContext& context,
+    alglib::real_1d_array* gradient)
+{
+  struct Tap {
+    Int component;
+    Int x;
+    Int y;
+    Double amplitude;
+    Double weight;
+    Double dWeightDx;
+    Double dWeightDy;
+  };
+
+  const Int componentCount = Int(x.length() / 3);
+  std::vector<Tap> taps;
+  taps.reserve(4 * componentCount);
+  for (Int component = 0; component < componentCount; ++component) {
+    const Int j = 3 * component;
+    const Double flux = x[j];
+    const Double px = std::min<Double>(context.nx - 1,
+        std::max<Double>(0.0, x[j + 1]));
+    const Double py = std::min<Double>(context.ny - 1,
+        std::max<Double>(0.0, x[j + 2]));
+    const Int x0 = Int(std::floor(px));
+    const Int y0 = Int(std::floor(py));
+    const Int x1 = std::min(context.nx - 1, x0 + 1);
+    const Int y1 = std::min(context.ny - 1, y0 + 1);
+    const Double dx = px - x0;
+    const Double dy = py - y0;
+    const Double weights[4] = {(1.0 - dx) * (1.0 - dy),
+        dx * (1.0 - dy), (1.0 - dx) * dy, dx * dy};
+    const Double derivativesX[4] = {-(1.0 - dy), 1.0 - dy, -dy, dy};
+    const Double derivativesY[4] = {-(1.0 - dx), -dx, 1.0 - dx, dx};
+    const Int tapX[4] = {x0, x1, x0, x1};
+    const Int tapY[4] = {y0, y0, y1, y1};
+    for (Int tap = 0; tap < 4; ++tap)
+      taps.push_back({component, tapX[tap], tapY[tap],
+          flux * weights[tap], weights[tap], derivativesX[tap],
+          derivativesY[tap]});
+  }
+
+  const Int centerX = context.nx / 2;
+  const Int centerY = context.ny / 2;
+  auto wrap = [](Int value, Int size) {
+    value %= size;
+    return value < 0 ? value + size : value;
+  };
+
+  Double value = context.baseResidualNorm;
+  std::vector<Double> amplitudeGradient(taps.size(), 0.0);
+  for (size_t a = 0; a < taps.size(); ++a) {
+    const Int lagX = wrap(taps[a].x - centerX, context.nx);
+    const Int lagY = wrap(taps[a].y - centerY, context.ny);
+    const Double cross = context.residualPsfCorrelation(lagX, lagY);
+    value -= 2.0 * taps[a].amplitude * cross;
+    amplitudeGradient[a] = -2.0 * cross;
+  }
+  for (size_t a = 0; a < taps.size(); ++a) {
+    for (size_t b = 0; b < taps.size(); ++b) {
+      const Int correlationX = wrap(taps[b].x - taps[a].x, context.nx);
+      const Int correlationY = wrap(taps[b].y - taps[a].y, context.ny);
+      const Double gram = context.psfAutocorrelation(correlationX, correlationY);
+      value += taps[a].amplitude * taps[b].amplitude * gram;
+      amplitudeGradient[a] += 2.0 * taps[b].amplitude * gram;
+    }
+  }
+
+  if (gradient != nullptr) {
+    AlwaysAssert(gradient->length() == x.length(), AipsError);
+    for (alglib::ae_int_t j = 0; j < x.length(); ++j)
+      (*gradient)[j] = 0.0;
+    for (size_t tap = 0; tap < taps.size(); ++tap) {
+      const Int j = 3 * taps[tap].component;
+      const Double flux = x[j];
+      (*gradient)[j] += taps[tap].weight * amplitudeGradient[tap];
+      (*gradient)[j + 1] += flux * taps[tap].dWeightDx
+          * amplitudeGradient[tap];
+      (*gradient)[j + 2] += flux * taps[tap].dWeightDy
+          * amplitudeGradient[tap];
+    }
+  }
+  return value;
+}
+
+PointComponentOptimizer::Result PointComponentOptimizer::optimize(
+    const Matrix<Float>& currentResidual,
+    const std::vector<Component>& components,
+    Double constraintRadiusPixels, Double minimumImprovement,
+    const Convolver& convolve, Int maximumIterations) const
+{
+  Result output;
+  output.components = components;
+  output.selectedModel.resize(currentResidual.shape());
+  output.fittedModel.resize(currentResidual.shape());
+  output.residual = currentResidual.copy();
+  if (components.empty()) return output;
+
+  render(components, output.selectedModel);
+  const Matrix<Float> baseResidual =
+      currentResidual + convolve(output.selectedModel);
+  const Int nx = currentResidual.shape()(0);
+  const Int ny = currentResidual.shape()(1);
+  Matrix<Float> centeredPoint(currentResidual.shape(), 0.0f);
+  centeredPoint(nx / 2, ny / 2) = 1.0f;
+  const Matrix<Float> pointResponse = convolve(centeredPoint);
+  ObjectiveContext context{correlate(baseResidual, pointResponse),
+      correlate(pointResponse, pointResponse), squaredNorm(baseResidual), nx, ny};
+
+  alglib::real_1d_array initial, lower, upper;
+  const alglib::ae_int_t n = alglib::ae_int_t(3 * components.size());
+  initial.setlength(n);
+  lower.setlength(n);
+  upper.setlength(n);
+  for (size_t i = 0; i < components.size(); ++i) {
+    const alglib::ae_int_t j = alglib::ae_int_t(3 * i);
+    initial[j] = components[i].flux;
+    initial[j + 1] = components[i].x;
+    initial[j + 2] = components[i].y;
+    // Preserve the CLEAN component's sign.  Continuum relaxation supplies
+    // positive components, while spectral-line Högbom tables may represent
+    // either emission or absorption.
+    if (components[i].flux >= 0.0) {
+      lower[j] = 0.0;
+      upper[j] = std::numeric_limits<double>::max();
+    } else {
+      lower[j] = -std::numeric_limits<double>::max();
+      upper[j] = 0.0;
+    }
+    lower[j + 1] = std::max(0.0, components[i].x - constraintRadiusPixels);
+    upper[j + 1] = std::min(Double(nx - 1),
+        components[i].x + constraintRadiusPixels);
+    lower[j + 2] = std::max(0.0, components[i].y - constraintRadiusPixels);
+    upper[j + 2] = std::min(Double(ny - 1),
+        components[i].y + constraintRadiusPixels);
+  }
+
+  output.initialObjective = evaluate(initial, context);
+  alglib::minbleicstate state;
+  alglib::minbleicreport report;
+  alglib::minbleiccreate(initial, state);
+  alglib::minbleicsetbc(state, lower, upper);
+  alglib::minbleicsetcond(state, 1.0e-6, 1.0e-8, 1.0e-5,
+      std::max<Int>(1, maximumIterations));
+  alglib::minbleicoptimize(state, objectiveGradient, nullptr, &context);
+  alglib::real_1d_array result;
+  alglib::minbleicresults(state, result, report);
+  output.iterations = Int(report.iterationscount);
+  output.evaluations = Int(report.nfev);
+  output.finalObjective = evaluate(result, context);
+  if (!std::isfinite(output.finalObjective)
+      || !(output.finalObjective < output.initialObjective))
+    return output;
+
+  for (size_t i = 0; i < output.components.size(); ++i) {
+    const alglib::ae_int_t j = alglib::ae_int_t(3 * i);
+    output.components[i] = {result[j], result[j + 1], result[j + 2]};
+  }
+  render(output.components, output.fittedModel);
+  output.residual = baseResidual - convolve(output.fittedModel);
+  output.initialResidualNorm = squaredNorm(currentResidual);
+  output.finalResidualNorm = squaredNorm(output.residual);
+  const Double epsilon = std::numeric_limits<Double>::epsilon();
+  output.dataImprovement =
+      (output.initialResidualNorm - output.finalResidualNorm)
+      / std::max(output.initialResidualNorm, epsilon);
+  output.accepted = output.dataImprovement >= minimumImprovement;
+  return output;
+}
+
+} // namespace casa

@@ -4726,7 +4726,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if( pbMask < 0.0)
       {err += "pbmask must be a positive value \n"; }
 
-    if (algorithm == "component-relaxation")
+    if (algorithm == "component-relaxation" || algorithm == "spectralhogbom")
       {
         if (relaxConstraintRadius < 0.0f)
           err += "relaxconstraintradius must be nonnegative\n";

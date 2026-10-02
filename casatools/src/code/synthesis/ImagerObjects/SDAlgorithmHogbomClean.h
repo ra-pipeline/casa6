@@ -40,6 +40,8 @@
 #include <casacore/casa/System/PGPlotter.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/MeasurementEquations/CleanComponent.h>
+#include <vector>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -63,6 +65,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void finalizeDeconvolver();
 
     casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    std::vector<CleanComponent> itsComponents;
 
   };
 
