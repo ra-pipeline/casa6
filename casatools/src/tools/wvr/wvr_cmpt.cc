@@ -456,7 +456,7 @@ std::vector<std::set<size_t> >  tiedIDs(const std::vector<std::set<std::string> 
 	std::map<size_t, std::string>::const_iterator it = srcmap.find(srcid);
 	if(it == srcmap.end()) { // id does not exist
 	  *itsLog << LogIO::WARN << "Parameter 'tie': The source id " << *j << " is an integer but not a valid numerical Source ID. Will try to interpret it as a name ..." << LogIO::POST;
-	  throw std::exception();
+	  throw casacore::AipsError();
 	}
 	cs.insert(srcid);
       }
