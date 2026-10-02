@@ -1,4 +1,4 @@
-//# AspMatrixCleaner.h: Minor Cycle for Asp deconvolution
+//# SpectralAspCleaner.h: Fixed-component amplitude fitting
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -24,18 +24,17 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //#
-//# $Id: AspMatrixCleaner.h Genie H. 2020-04-06 <mhsieh@nrao.edu $
 
 #ifndef SYNTHESIS_SPECTRALASPCLEANER_H
 #define SYNTHESIS_SPECTRALASPCLEANER_H
 #include <casacore/images/Images/ImageInterface.h>
-#include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
+
 #include <vector>
 
 namespace casa {
-// Port of LibRA SpectralAspCleaner: fit supplied components, without CLEAN search.
+// Fit amplitudes of fixed Gaussian components, without a CLEAN peak search.
 // Components and image-grid metadata are read from a versioned CASA table.
-class SpectralAspCleaner : public AspMatrixCleaner {
+class SpectralAspCleaner {
 public:
   explicit SpectralAspCleaner(const casacore::String& componentTable="")
     : componentTable_(componentTable) {}
@@ -51,10 +50,23 @@ public:
 private:
   casacore::Int channel_=-1, polarization_=-1;
   casacore::String componentTable_;
+  // Cached columns of the masked PSF response; only one plane is retained.
+  std::vector<size_t> fitPixels_;
+  std::vector<std::vector<casacore::Float>> responseColumns_;
+  // Unconvolved fixed-width templates, shared by all components of that width.
+  // Offsets span the full possible image displacement, including broad tails.
+  struct GaussianPixel {
+    casacore::Int dx, dy;
+    casacore::Float value;
+  };
+  std::vector<std::vector<GaussianPixel>> gaussianTemplates_;
+  std::vector<size_t> componentTemplate_;
+  casacore::Int fitAmplitudes(casacore::Matrix<casacore::Float>& model,
+                             casacore::Int maxIterations);
   casacore::CoordinateSystem coordinates_;
   casacore::Matrix<casacore::Float> residual_, mask_;
   casacore::Matrix<casacore::Complex> psfFT_;
-  std::vector<double> parameters_;
+  std::vector<double> amplitudes_, widths_;
   std::vector<casacore::IPosition> centers_;
 };
 }

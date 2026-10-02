@@ -1378,12 +1378,16 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
 
-                       spectralasp : Fit supplied Gaussian components jointly with L-BFGS,
-                           keeping their pixel positions fixed; no CLEAN peak search.
+                       spectralasp : Fit amplitudes of supplied Gaussian components,
+                           keeping positions and widths fixed, without a CLEAN peak
+                           search. Solves masked linear least squares using conjugate
+                           gradients for least squares (CGLS) and cached Gaussian-PSF
+                           responses. Amplitudes may have either sign; there is no
+                           positivity constraint or regularization.
                            Reads a CASA component table given by componenttable.
                            Each row supplies AMPLITUDE, SIGMA_PIX, X_PIX and Y_PIX.
                            Positions are zero-based image pixels; widths are Gaussian
-                           sigma in pixels. Zero input widths start at one pixel.
+                           sigma in pixels. Zero input widths use sigma=1 pixel.
                            Gaussian prefactor is 1/(sqrt(2*pi)*sigma), as in Asp;
                            amplitudes therefore are not integrated component fluxes.
                            niter/cycleniter budget optimizer iterations. Fits use unit
@@ -1537,13 +1541,28 @@ to use the correct direction in which the antenna is pointing with respect to th
         frequency (nearest source pixel, with half-pixel bin edges). Spectral
         frames must match and target centers must lie within the source cube.
         Thus a properly aligned 10-channel table can seed 100 fine channels,
-        with each source bin reused for ten independent fits. Positions remain
-        fixed; amplitudes and widths are fitted separately in each target plane.
+        with each source bin reused for ten independent fits. Positions and widths
+        remain fixed; amplitudes are fitted separately in each target plane.
         Tables without FULL_IMAGE_SHAPE and single-channel tables use channel
         indices directly. Polarization indices must correspond between cubes.
         Without plane-index columns, all rows apply to every plane.
         Empty tables or planes with no rows leave that plane's model unchanged.
         Amplitude multiplies exp(-r*r/(2*sigma*sigma))/(sqrt(2*pi)*sigma).
+        Matching rows with exactly equal effective widths and pixel positions
+        are merged by adding their amplitudes before fitting. Zero-sum components
+        remain in the basis so that the fit can assign them nonzero amplitudes.
+        One Gaussian-PSF convolution is computed per distinct width, then shifted
+        to each component position, with corrections for clipping at image edges.
+        Responses on mask pixels and unconvolved Gaussian templates are cached
+        within each plane initialization and reused by subsequent fitting steps.
+        The cache is rebuilt on initialization to respect changing PSFs and masks.
+        Response storage is approximately 4 * masked_pixels * merged_components
+        bytes, in addition to the shared Gaussian templates. Linear iterations
+        perform no Gaussian generation or PSF convolutions. The final model is
+        reconstructed from the shared fixed-width templates.
+        niter/cycleniter count linear solver iterations. The solve stops when the
+        normal-residual norm reaches 1e-6 of its initial value (absolute floor
+        1e-12), or the iteration limit. Gain is always one for spectralasp.
         Spectralasp loads the matching component rows and never modifies the input table.
         No fitted-component output table is written. Legacy binary files are
         no longer read. Other deconvolvers ignore this parameter.
