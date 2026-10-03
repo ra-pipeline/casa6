@@ -14,9 +14,10 @@ namespace casa {
 
 SDAlgorithmSpectralHogbomClean::SDAlgorithmSpectralHogbomClean(
     const String& componentTable, Float constraintRadiusBeams,
-    Int maxComponents, Float minimumImprovement)
+    Bool fitPositions, Int maxComponents, Float minimumImprovement)
   : cleaner_(componentTable), constraintRadiusBeams_(constraintRadiusBeams),
-    maxComponents_(maxComponents), minimumImprovement_(minimumImprovement)
+    fitPositions_(fitPositions), maxComponents_(maxComponents),
+    minimumImprovement_(minimumImprovement)
 {
   itsAlgorithmName="spectralhogbom";
 }
@@ -42,7 +43,7 @@ void SDAlgorithmSpectralHogbomClean::initializeDeconvolver()
       Matrix<Float>(mask),itsImages->model()->coordinates(),
       componentChannel_,componentPolarization_,
       constraintRadiusBeams_*std::max(1.0,beamWidth),
-      maxComponents_,minimumImprovement_);
+      fitPositions_,maxComponents_,minimumImprovement_);
 }
 
 void SDAlgorithmSpectralHogbomClean::takeOneStep(Float, Int cycleNiter,

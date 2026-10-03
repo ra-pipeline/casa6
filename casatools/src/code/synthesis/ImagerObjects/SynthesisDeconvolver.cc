@@ -153,7 +153,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
             itsDeconvolver.reset(new SDAlgorithmSpectralHogbomClean(
                 decpars.componenttable, decpars.relaxConstraintRadius,
-                decpars.relaxMaxComponents, decpars.relaxMinImprovement));
+                decpars.relaxPositions, decpars.relaxMaxComponents,
+                decpars.relaxMinImprovement));
 	  }
 	else if (decpars.algorithm==String("asp"))
 	  {

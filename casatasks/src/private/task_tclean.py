@@ -111,6 +111,7 @@ def tclean(
     fusedthreshold,  # =0.0
     largestscale,  # =-1
     relaxconstraintradius,  # =0.5
+    relaxpositions,  # =True
     relaxmaxcomponents,  # =100
     relaxsuperresolve,  # =True
     relaxsuperresolvefactor,  # =0.5

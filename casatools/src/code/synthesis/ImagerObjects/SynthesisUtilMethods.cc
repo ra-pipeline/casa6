@@ -4455,6 +4455,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
         if (inrec.isDefined("relaxconstraintradius"))
           err += readVal(inrec, String("relaxconstraintradius"), relaxConstraintRadius);
+        if (inrec.isDefined("relaxpositions"))
+          err += readVal(inrec, String("relaxpositions"), relaxPositions);
         if (inrec.isDefined("relaxmaxcomponents"))
           err += readVal(inrec, String("relaxmaxcomponents"), relaxMaxComponents);
         if (inrec.isDefined("relaxsuperresolve"))
@@ -4785,6 +4787,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     specmode="mfs";
     largestscale = -1;
     relaxConstraintRadius = 0.5f;
+    relaxPositions = true;
     relaxMaxComponents = 100;
     relaxSuperresolve = true;
     relaxSuperresolveFactor = 0.5f;
@@ -4811,6 +4814,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("specmode", specmode);
     decpar.define("largestscale", largestscale);
     decpar.define("relaxconstraintradius", relaxConstraintRadius);
+    decpar.define("relaxpositions", relaxPositions);
     decpar.define("relaxmaxcomponents", relaxMaxComponents);
     decpar.define("relaxsuperresolve", relaxSuperresolve);
     decpar.define("relaxsuperresolvefactor", relaxSuperresolveFactor);

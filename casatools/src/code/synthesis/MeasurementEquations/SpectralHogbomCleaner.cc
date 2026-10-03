@@ -24,7 +24,7 @@ namespace casa {
 void SpectralHogbomCleaner::configure(const Matrix<Float>& psf,
     const Matrix<Float>& residual, const Matrix<Float>& mask,
     const CoordinateSystem& coordinates, Int channel, Int polarization,
-    Double constraintRadiusPixels, Int maxComponents,
+    Double constraintRadiusPixels, Bool fitPositions, Int maxComponents,
     Double minimumImprovement)
 {
   if (psf.shape()!=residual.shape() || mask.shape()!=residual.shape())
@@ -35,6 +35,7 @@ void SpectralHogbomCleaner::configure(const Matrix<Float>& psf,
   channel_ = channel;
   polarization_ = polarization;
   constraintRadiusPixels_ = std::max(0.0, constraintRadiusPixels);
+  fitPositions_ = fitPositions;
   maxComponents_ = std::max(1, maxComponents);
   minimumImprovement_ = std::max(0.0, minimumImprovement);
   components_.clear();
@@ -178,7 +179,8 @@ Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
   const Matrix<Float> seedResidual = data - convolve(seedModel);
   PointComponentOptimizer optimizer;
   auto result=optimizer.optimize(seedResidual,components_,
-      constraintRadiusPixels_,-std::numeric_limits<Double>::infinity(),
+      fitPositions_ ? constraintRadiusPixels_ : 0.0,
+      -std::numeric_limits<Double>::infinity(),
       [this](const Matrix<Float>& image) { return convolve(image); },
       maxIterations);
   Double currentNorm=0.0;
@@ -198,7 +200,9 @@ Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
   components_=result.components;
   LogIO os;
   os << "Accepted SpectralHogbom fit of " << components_.size()
-     << " points; residual improvement " << improvement << ", "
+     << (fitPositions_ ? " points with free positions; "
+                       : " fixed-position points; ")
+     << "residual improvement " << improvement << ", "
      << result.iterations << " MINBLEIC iterations and "
      << result.evaluations << " objective/gradient evaluations" << LogIO::POST;
   return std::max(1,result.iterations);

@@ -419,6 +419,11 @@
       <description>Maximum displacement along each image axis from the component's original Hogbom pixel, expressed in fitted PSF beam widths. A value of 1.0 is one beam FWHM.</description>
       <value type="double">0.5</value>
     </param>
+    <param type="bool" name="relaxpositions" subparam="true">
+      <shortdescription>Fit SpectralHogbom component positions</shortdescription>
+      <description>For deconvolver='spectralhogbom', jointly optimize component amplitudes and subpixel positions when true. When false, retain every coarse Högbom component position exactly and optimize amplitudes only; relaxconstraintradius is then ignored. Other deconvolvers ignore this parameter.</description>
+      <value type="bool">True</value>
+    </param>
     <param type="int" name="relaxmaxcomponents" subparam="true">
       <shortdescription>Maximum components relaxed per minor cycle</shortdescription>
       <description>Maximum number of strongest components added by the latest minor cycle that participate in the joint relaxation.</description>
@@ -907,6 +912,7 @@
        <equals type="string" value="spectralhogbom">
          <default param="componenttable"><value type="string"></value></default>
          <default param="relaxconstraintradius"><value>0.5</value></default>
+         <default param="relaxpositions"><value>True</value></default>
          <default param="relaxmaxcomponents"><value>100</value></default>
          <default param="relaxminimprovement"><value>0.001</value></default>
        </equals>

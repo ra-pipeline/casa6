@@ -473,6 +473,7 @@ public:
   casacore::String specmode;
   casacore::Int largestscale;
   casacore::Float relaxConstraintRadius;
+  casacore::Bool relaxPositions;
   casacore::Int relaxMaxComponents;
   casacore::Bool relaxSuperresolve;
   casacore::Float relaxSuperresolveFactor;

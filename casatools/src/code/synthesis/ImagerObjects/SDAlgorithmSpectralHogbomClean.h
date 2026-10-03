@@ -11,6 +11,7 @@ class SDAlgorithmSpectralHogbomClean : public SDAlgorithmBase {
 public:
   SDAlgorithmSpectralHogbomClean(const casacore::String& componentTable,
       casacore::Float constraintRadiusBeams,
+      casacore::Bool fitPositions,
       casacore::Int maxComponents,
       casacore::Float minimumImprovement);
 protected:
@@ -23,6 +24,7 @@ private:
   SpectralHogbomCleaner cleaner_;
   casacore::Array<casacore::Float> model_;
   casacore::Float constraintRadiusBeams_;
+  casacore::Bool fitPositions_;
   casacore::Int maxComponents_;
   casacore::Float minimumImprovement_;
 };

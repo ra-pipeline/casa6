@@ -138,6 +138,30 @@ int main()
     AlwaysAssertExit(negativeResult.finalResidualNorm
                      < negativeResult.initialResidualNorm);
 
+    // A zero position radius is the amplitude-only mode used when
+    // spectralhogbom is called with relaxpositions=false.  The optimizer must
+    // improve the flux without moving the coarse-grid component at all.
+    Matrix<Float> fixedTruth(shape, 0.0f);
+    fixedTruth(16, 16) = 1.0f;
+    const Matrix<Float> fixedDirty = cleaner.convolve(fixedTruth);
+    std::vector<PointComponentOptimizer::Component> fixedSeed{
+        {0.4, 16.0, 16.0}};
+    Matrix<Float> fixedSeedImage(shape, 0.0f);
+    PointComponentOptimizer::render(fixedSeed, fixedSeedImage);
+    const Matrix<Float> fixedResidual =
+        fixedDirty - cleaner.convolve(fixedSeedImage);
+    const auto fixedResult = pointOptimizer.optimize(
+        fixedResidual, fixedSeed, 0.0, 0.0,
+        [&cleaner](const Matrix<Float>& image) {
+          return cleaner.convolve(image);
+        });
+    AlwaysAssertExit(fixedResult.accepted);
+    AlwaysAssertExit(fixedResult.components[0].x == fixedSeed[0].x);
+    AlwaysAssertExit(fixedResult.components[0].y == fixedSeed[0].y);
+    AlwaysAssertExit(std::abs(fixedResult.components[0].flux - 1.0) < 1.0e-4);
+    AlwaysAssertExit(fixedResult.finalResidualNorm
+                     < fixedResult.initialResidualNorm);
+
     // Exercise the end-to-end minor-cycle entry used by
     // ComponentRelaxationMatrixCleaner::aspclean().  This specifically
     // verifies that MatrixCleaner::setscales() allocates the point-scale
