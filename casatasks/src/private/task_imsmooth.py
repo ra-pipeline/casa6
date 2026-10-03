@@ -167,7 +167,6 @@ def imsmooth(
                 coordrec=_myia.coordsys().torecord()
                 origshp=_myia.shape()
                 ib=regrid_sky_to_finer_grid(input_image=imagename, output_image='', scale_factor=factor)
-                print('reg shape', ib.shape())
                 if(not ib):
                     raise Exception('Could not regrid image  to do subpixel convolution')
                 outib=ib.convolve2d(
@@ -177,7 +176,6 @@ def imsmooth(
                     overwrite=overwrite, beam=beam
                 )
                 ib.done()
-                print('outib.shape', outib.shape())
                 outia=regrid_sky_to_csys_shape(outib, outfile, origshp, coordrec)
                 outib.done()
             else:

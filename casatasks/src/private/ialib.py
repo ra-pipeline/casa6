@@ -4,6 +4,7 @@ import numpy as np
 from stat import S_ISDIR, ST_MODE
 
 from casatools import image
+from casatools import coordsys
 from casatools import ctsys
 from casatools import quanta
 
@@ -220,24 +221,34 @@ def test_conv_kernel_size(input_image:str, beam: dict) -> float :
     float
      image increment ratio of  min axis of kernel divided
     """
-    qa=quanta()
-    ia=locimage()
-    ia.open(input_image)
-    if(ia.brightnessunit() != "Jy/beam"):
+    factor=0.0
+    try:
+        qa=quanta()
+        ia=locimage()
+        ia.open(input_image)
+        if(ia.brightnessunit() != "Jy/beam"):
+            ia.done()
+            return 0
+        imbeamrec=ia.commonbeam()
+        source=[qa.tos(imbeamrec['major']), qa.tos(imbeamrec['minor']), qa.tos(imbeamrec['pa'])]
+        #print(f'source={source}, beam={beam}')
+        res=ia.deconvolvefrombeam(source=beam, beam=source)
+        #print(res, ' val ', qa.convert(res['fit']['minor'], 'rad')['value'])
+        if(not res['fit']['success']):
+            ia.done()
+            return 0
+        csys=ia.coordsys()
+        incr=min(np.abs(csys.increment()['numeric'][1]),np.abs(csys.increment()['numeric'][0]) )
+        dirunits=csys.units()[0]
+        factor=incr/qa.convert(res['fit']['minor'], dirunits)['value']
         ia.done()
-        return True
-    imbeamrec=ia.commonbeam()
-    source=[qa.tos(imbeamrec['major']), qa.tos(imbeamrec['minor']), qa.tos(imbeamrec['pa'])]
-    #print(f'source={source}, beam={beam}')
-    res=ia.deconvolvefrombeam(source=beam, beam=source)
-    print(res, ' val ', qa.convert(res['fit']['minor'], 'rad')['value'])
-    if(not res['fit']['success']):
-        ia.done()
-        return True
-    csys=ia.coordsys()
-    incr=min(np.abs(csys.increment()['numeric'][1]),np.abs(csys.increment()['numeric'][0]) )
-    factor=incr/qa.convert(res['fit']['minor'], 'rad')['value']
-    ia.done()
-    csys.done()
+        csys.done()
+        return factor
+    except Exception:
+        if(('ia' in locals()) and (type(ia)==image)):
+            ia.done()
+        if(('csys' in locals()) and (type(csys)==coordsys)): 
+            csys.done()
+        return 0.0
     return factor
 
