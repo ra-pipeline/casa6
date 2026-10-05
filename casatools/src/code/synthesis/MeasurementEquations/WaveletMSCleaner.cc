@@ -105,6 +105,32 @@ void WaveletMSCleaner::recordComponent(Int scale, Float amplitude,
      << " y=" << position[1] << LogIO::POST;
 }
 
+void WaveletMSCleaner::recordCleanComponent(Float amplitude, Float scale,
+    const IPosition& position, const Matrix<Float>& kernel, const IPosition& lower,
+    const IPosition& upper, const IPosition& kernelLower)
+{
+  if (!recordComponents_ || amplitude==0) return;
+  Int index=0;
+  while (index<itsNscales && itsScaleSizes[index]!=scale) ++index;
+  AlwaysAssert(index<itsNscales, AipsError);
+  CleanComponent component{amplitude,scale,0.0,0.0,position};
+  double volume=0.0;
+  if (periodicComponents()) {
+    for (const auto value:kernel) volume+=value;
+  } else {
+    for (Int y=lower[1];y<=upper[1];++y)
+      for (Int x=lower[0];x<=upper[0];++x)
+        volume+=kernel(x-lower[0]+kernelLower[0],y-lower[1]+kernelLower[1]);
+  }
+  component.flux=amplitude*volume;
+  component.family=waveletType;
+  component.nextScale=itsScaleSizes[std::min(index+1,itsNscales-1)];
+  component.lowPass=index==itsNscales-1;
+  component.lower=lower;
+  component.upper=upper;
+  components_.push_back(component);
+}
+
 void WaveletMSCleaner::setWaveletType(const String& type)
 {
   if (type!="dog" && type!="dob" && type!="meyer")
@@ -115,6 +141,14 @@ void WaveletMSCleaner::setWaveletType(const String& type)
 
 void WaveletMSCleaner::makeWavelet(Matrix<Float>& kernel, Float scale, Float next)
 {
+  makeKernel(kernel, waveletType, scale, next);
+}
+
+void WaveletMSCleaner::makeKernel(Matrix<Float>& kernel, const String& waveletType,
+                                  Float scale, Float next)
+{
+  if (waveletType!="dog" && waveletType!="dob" && waveletType!="meyer")
+    throw AipsError("Unknown wavelet kernel family");
   if (waveletType=="dog") {
     makeScaleDiff(kernel, scale, next);
     return;

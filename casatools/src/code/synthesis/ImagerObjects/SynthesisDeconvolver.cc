@@ -195,7 +195,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
         if (decpars.algorithm=="hogbom" || decpars.algorithm=="multiscale" ||
-            decpars.algorithm=="asp")
+            decpars.algorithm=="asp" || decpars.algorithm=="waveletmultiscale")
           itsDeconvolver->setComponentTableOutput(decpars.componenttable);
 
 	// Set restoring beam options
@@ -626,7 +626,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // jointly. This is a serial component-table path, including parallel=False
     // runs that would otherwise use CASA's cube chunking internally.
     const Bool usesComponentTable = !itsDecPars.componenttable.empty() &&
-        (itsDecPars.algorithm == "hogbom" ||
+        (itsDecPars.algorithm == "waveletmultiscale" ||
+         itsDecPars.algorithm == "hogbom" ||
          itsDecPars.algorithm == "multiscale" ||
          itsDecPars.algorithm == "asp" ||
          itsDecPars.algorithm == "spectralasp" ||

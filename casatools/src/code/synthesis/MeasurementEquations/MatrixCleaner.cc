@@ -678,6 +678,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
         for(Int j=0;j<nScalesToClean;++j)
           itsDirtyConvScales[j](x,y)-=scaleFactor*itsPsfConvScales[index(j,optimumScale)](sx,sy);
       }
+      recordCleanComponent(scaleFactor,itsScaleSizes[optimumScale],positionOptimum,
+                           itsScales[optimumScale],IPosition(2,0,0),
+                           IPosition(2,nx-1,ny-1),IPosition(2,0,0));
       recordComponent(optimumScale, scaleFactor, positionOptimum);
       continue;
     }

@@ -29,10 +29,17 @@
 #ifndef SYNTHESIS_CLEANCOMPONENT_H
 #define SYNTHESIS_CLEANCOMPONENT_H
 #include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/BasicSL/String.h>
 namespace casa {
 struct CleanComponent {
   double amplitude, scale, flux, momentSigma;
   casacore::IPosition position;
+  // Native wavelet coefficients cannot be encoded via integrated flux.
+  casacore::String family = "";
+  double nextScale = 0;
+  bool lowPass = false;
+  casacore::IPosition lower, upper;
+
 };
 }
 #endif

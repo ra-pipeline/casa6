@@ -45,6 +45,10 @@ class WaveletMSCleaner : public MatrixCleaner
 public:
   WaveletMSCleaner();
   ~WaveletMSCleaner();
+  // Shared with SpectralAsp: identical samples, sign and normalization.
+  static void makeKernel(casacore::Matrix<casacore::Float>& kernel,
+                         const casacore::String& family,
+                         casacore::Float scale, casacore::Float next);
   void setWaveletType(const casacore::String& type);
   void makePsfScales() override;
   void makeDirtyScales() override;
@@ -53,6 +57,10 @@ public:
   casacore::Bool setscales(const casacore::Vector<casacore::Float>& scales) override;
 
 protected:
+  void recordCleanComponent(casacore::Float amplitude, casacore::Float scale,
+      const casacore::IPosition& position, const casacore::Matrix<casacore::Float>& kernel,
+      const casacore::IPosition& lower, const casacore::IPosition& upper,
+      const casacore::IPosition& kernelLower) override;
   void recordComponent(casacore::Int scale, casacore::Float amplitude,
                        const casacore::IPosition& position) const override;
   casacore::Bool periodicComponents() const override { return waveletType != "dog"; }
@@ -67,7 +75,7 @@ protected:
       casacore::Float bias) const override;
   casacore::Vector<casacore::Double> selectionNorms;
   casacore::Block<casacore::Matrix<casacore::Complex>> analysisXfrs;
-  void makeScaleDiff(casacore::Matrix<casacore::Float>& kernel,
+  static void makeScaleDiff(casacore::Matrix<casacore::Float>& kernel,
                      const casacore::Float& sigma1, const casacore::Float& sigma2);
 };
 } // namespace casa

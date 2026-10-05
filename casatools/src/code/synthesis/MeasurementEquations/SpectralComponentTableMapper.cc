@@ -36,8 +36,11 @@ SpectralComponentTableMapper::openAndMap(
   const auto& keywords=table.keywordSet();
   if (!keywords.isDefined("FORMAT_VERSION") ||
       keywords.dataType("FORMAT_VERSION")!=TpInt ||
-      keywords.asInt("FORMAT_VERSION")!=1)
-    throw AipsError(prefix+"component table requires FORMAT_VERSION=1");
+      (keywords.asInt("FORMAT_VERSION")!=1 &&
+       !(caller=="spectralasp" && keywords.asInt("FORMAT_VERSION")==2)))
+    throw AipsError(prefix+(caller=="spectralasp"
+        ? "component table requires FORMAT_VERSION=1 (Gaussian) or 2 (native wavelet)"
+        : "component table requires FORMAT_VERSION=1"));
   if (!keywords.isDefined("PIXEL_ORIGIN") ||
       keywords.dataType("PIXEL_ORIGIN")!=TpInt ||
       keywords.asInt("PIXEL_ORIGIN")!=0)

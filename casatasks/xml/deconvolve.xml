@@ -167,16 +167,18 @@
                                        and subpixel positions at the end of each minor cycle.
 					     
 
-                       spectralasp : Fit amplitudes of supplied Gaussian components,
+                       spectralasp : Fit amplitudes of supplied Gaussian or native wavelet components,
                            keeping positions and widths fixed, without a CLEAN peak
                            search. Solves masked linear least squares using conjugate
-                           gradients for least squares (CGLS) and cached Gaussian-PSF
+                           gradients for least squares (CGLS) and cached kernel-PSF
                            responses. Amplitudes may have either sign; there is no
                            positivity constraint or regularization.
                            Reads a CASA component table given by componenttable.
-                           Each row supplies AMPLITUDE, SIGMA_PIX, X_PIX and Y_PIX.
-                           Positions are zero-based image pixels; widths are Gaussian
-                           sigma in pixels. Zero input widths use sigma=1 pixel.
+                           Gaussian rows supply AMPLITUDE, SIGMA_PIX, X_PIX and Y_PIX.
+                           Native wavelet tables retain DoG, DoB or Meyer kernels;
+                           the table selects the family and scale boundaries automatically.
+                           Positions are zero-based image pixels. For Gaussian tables,
+                           widths are sigma in pixels; zero widths use sigma=1 pixel.
                            Gaussian prefactor is 1/(sqrt(2*pi)*sigma), as in Asp;
                            amplitudes therefore are not integrated component fluxes.
                            niter/cycleniter budget optimizer iterations. Fits use unit
@@ -317,8 +319,27 @@
         an exact reconstruction of a spheroidal or point-source CLEAN model.
         CHANNEL_INDEX and POLARIZATION_INDEX associate rows with image planes.
 
-        For deconvolver='spectralasp': required path to a read-only CASA table,
-        with one row per Gaussian and these scalar columns:
+        For deconvolver='waveletmultiscale': a nonempty path exports native
+        coefficients in a version-2 table; an empty string disables output.
+        The output must not already exist, and tclean requires parallel=False.
+        AMPLITUDE_NORMALIZATION is WAVELET_NATIVE. Each row records AMPLITUDE,
+        KERNEL_FAMILY (dog, dob, meyer), SCALE_PIX, NEXT_SCALE_PIX, LOW_PASS,
+        X_PIX, Y_PIX, CHANNEL_INDEX and POLARIZATION_INDEX. LOW_PASS marks the
+        final equal-boundary low-pass atom. X_MIN, Y_MIN, X_MAX, Y_MAX record
+        the applied image box. DoG atoms are clipped; DoB/Meyer atoms wrap
+        periodically. INTEGRATED_FLUX is informational only: zero-sum bands
+        retain nonzero coefficients. SIGMA_PIX is unused for native wavelets.
+        Family, sign, sampled normalization and zero-width limit are identical
+        to waveletmultiscale. The image shape and direction grid must match.
+
+        Spectralasp reads these native tables automatically, preserving kernels,
+        positions and bounds while fitting signed amplitudes. Equal kernels at
+        equal positions and applied bounds are merged; one PSF convolution is
+        cached per distinct kernel. The family and scales are inferred from the
+        table. The same coarse-to-fine mapping described below applies.
+
+        For deconvolver='spectralasp': componenttable is a required, read-only
+        input. For Gaussian input, use one row per Gaussian and these scalar columns:
         AMPLITUDE and SIGMA_PIX (float or double), X_PIX and Y_PIX (int32).
         Values must be finite, widths nonnegative, and positions inside the image.
         Required table keywords:
@@ -933,6 +954,7 @@
 
       <when param="deconvolver">
        <equals type="string" value="waveletmultiscale">
+         <default param="componenttable"><value type="string"></value></default>
          <default param="scales"><value type="intVec"/></default>
          <default param="smallscalebias"><value>0.0</value></default>
          <default param="waveletweights"><value type="doubleVec"/></default>

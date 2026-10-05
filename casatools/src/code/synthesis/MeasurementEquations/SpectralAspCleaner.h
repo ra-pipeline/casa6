@@ -30,9 +30,10 @@
 #include <casacore/images/Images/ImageInterface.h>
 
 #include <vector>
+#include <casacore/tables/Tables/Table.h>
 
 namespace casa {
-// Fit amplitudes of fixed Gaussian components, without a CLEAN peak search.
+// Fit amplitudes of fixed Gaussian or native wavelet components, without a CLEAN peak search.
 // Components and image-grid metadata are read from a versioned CASA table.
 class SpectralAspCleaner {
 public:
@@ -50,16 +51,26 @@ public:
 private:
   casacore::Int channel_=-1, polarization_=-1;
   casacore::String componentTable_;
+  struct WaveletComponent {
+    casacore::String family;
+    double scale, next;
+    casacore::Int xmin, ymin, xmax, ymax;
+  };
+  bool waveletInput_=false;
+  std::vector<WaveletComponent> wavelets_;
+  void loadWavelets(const casacore::Table& table, casacore::Int seedChannel,
+                    casacore::Int seedChannelCount);
+  void cacheWavelets(const casacore::IPosition& shape);
   // Cached columns of the masked PSF response; only one plane is retained.
   std::vector<size_t> fitPixels_;
   std::vector<std::vector<casacore::Float>> responseColumns_;
-  // Unconvolved fixed-width templates, shared by all components of that width.
-  // Offsets span the full possible image displacement, including broad tails.
-  struct GaussianPixel {
+  // Unconvolved templates shared by components with the same kernel. Gaussian
+  // offsets span all possible displacements; wavelets use their sampled grid.
+  struct TemplatePixel {
     casacore::Int dx, dy;
     casacore::Float value;
   };
-  std::vector<std::vector<GaussianPixel>> gaussianTemplates_;
+  std::vector<std::vector<TemplatePixel>> templates_;
   std::vector<size_t> componentTemplate_;
   casacore::Int fitAmplitudes(casacore::Matrix<casacore::Float>& model,
                              casacore::Int maxIterations);

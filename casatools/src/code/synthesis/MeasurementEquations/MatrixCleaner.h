@@ -280,7 +280,7 @@ protected:
       casacore::Float score, casacore::Float pixel,
       casacore::Float response, casacore::Float bias) const;
 
-  void recordCleanComponent(casacore::Float amplitude, casacore::Float scale,
+  virtual void recordCleanComponent(casacore::Float amplitude, casacore::Float scale,
                             const casacore::IPosition& position,
                             const casacore::Matrix<casacore::Float>& kernel,
                             const casacore::IPosition& blc, const casacore::IPosition& trc,
