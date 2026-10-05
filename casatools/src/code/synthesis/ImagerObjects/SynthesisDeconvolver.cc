@@ -149,6 +149,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMEM( "entropy" ));
 	  }
+	else if (decpars.algorithm==String("spectralasp"))
+	  {
+            itsDeconvolver.reset(new SDAlgorithmSpectralAspClean(decpars.componenttable));
+	  }
+	else if (decpars.algorithm==String("spectralhogbom"))
+	  {
+            itsDeconvolver.reset(new SDAlgorithmSpectralHogbomClean(
+                decpars.componenttable, decpars.relaxConstraintRadius,
+                decpars.relaxPositions, decpars.relaxMaxComponents,
+                decpars.relaxMinImprovement));
+	  }
 	else if (decpars.algorithm==String("asp"))
 	  {
             /*bool isSingle = false;
@@ -165,10 +176,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             bool isSingle = false;
             itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
+	else if (decpars.algorithm==String("component-relaxation"))
+	  {
+            bool isSingle = false;
+            itsDeconvolver.reset(new SDAlgorithmAAspClean(
+                decpars.fusedThreshold, isSingle, decpars.largestscale,
+                -1, true, decpars.relaxConstraintRadius,
+                decpars.relaxMaxComponents,
+                decpars.relaxSuperresolve, decpars.relaxSuperresolveFactor,
+                decpars.relaxMinImprovement,
+                decpars.relaxRapidProgressRatio,
+                decpars.relaxStalledProgressRatio,
+                decpars.relaxRmsNormalizationIter));
+	  }
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );
 	  }
+
+        if (decpars.algorithm=="hogbom" || decpars.algorithm=="multiscale" ||
+            decpars.algorithm=="asp")
+          itsDeconvolver->setComponentTableOutput(decpars.componenttable);
 
 	// Set restoring beam options
 	itsDeconvolver->setRestoringBeam( decpars.restoringbeam, decpars.usebeam );
@@ -586,7 +614,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ///if cube execute cube deconvolution...check on residual shape as itsimagestore return 0 shape sometimes
     if(!itsImages)
       throw(AipsError("Initminor Cycle has not been called yet"));
-    if(itsImages->residual()->shape()[3]> 1){
+    // Component tables belong to the full cube. Keep the same deconvolver
+    // across cycles so output is appended and plane indices remain global.
+    // The chunked path creates independent temporary deconvolvers, each with
+    // local channel indices and a separate table writer.
+    // For MS/Asp export that would make later chunks try to recreate the same
+    // table, and their local CHANNEL_INDEX values would refer to wrong planes.
+    // SpectralAsp likewise needs full-image channel identities when selecting
+    // seeds. executeCoreMinorCycle still processes one channel/polarization
+    // plane at a time through SDAlgorithmBase; it does not fit the whole cube
+    // jointly. This is a serial component-table path, including parallel=False
+    // runs that would otherwise use CASA's cube chunking internally.
+    const Bool usesComponentTable = !itsDecPars.componenttable.empty() &&
+        (itsDecPars.algorithm == "hogbom" ||
+         itsDecPars.algorithm == "multiscale" ||
+         itsDecPars.algorithm == "asp" ||
+         itsDecPars.algorithm == "spectralasp" ||
+         itsDecPars.algorithm == "spectralhogbom");
+    if(itsImages->residual()->shape()[3]> 1 && !usesComponentTable){
      return  executeCubeMinorCycle(minorCycleControlRec);
     }
 
@@ -1295,4 +1340,3 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cerr << "SETT::ItsRobustStats " << Vector<Double>(itsRobustStats.asArrayDouble("min")) << endl;
   }
 } //# NAMESPACE CASA - END
-

@@ -1299,8 +1299,8 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
     <param type="string" name="deconvolver">
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-<description>Name of minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mtmfs,mem,clarkstokes,asp)
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mtmfs,mem,clarkstokes,asp,spectralasp,spectralhogbom)</shortdescription>
+<description>Name of minor cycle algorithm (hogbom,clark,multiscale,waveletmultiscale,mtmfs,mem,clarkstokes,asp,spectralasp,spectralhogbom)
 
                        Each of the following algorithms operate on residual images and PSFs
                        from the gridder and produce output model and restored images.
@@ -1376,7 +1376,32 @@ to use the correct direction in which the antenna is pointing with respect to th
                                        - Compute the model image and update the residual image
                                        - Repeat from step 2
 
+                       component-relaxation : Experimental Högbom CLEAN with a terminal
+                                       joint image-domain relaxation of component fluxes
+                                       and subpixel positions at the end of each minor cycle.
 
+
+
+                       spectralasp : Fit amplitudes of supplied Gaussian components,
+                           keeping positions and widths fixed, without a CLEAN peak
+                           search. Solves masked linear least squares using conjugate
+                           gradients for least squares (CGLS) and cached Gaussian-PSF
+                           responses. Amplitudes may have either sign; there is no
+                           positivity constraint or regularization.
+                           Reads a CASA component table given by componenttable.
+                           Each row supplies AMPLITUDE, SIGMA_PIX, X_PIX and Y_PIX.
+                           Positions are zero-based image pixels; widths are Gaussian
+                           sigma in pixels. Zero input widths use sigma=1 pixel.
+                           Gaussian prefactor is 1/(sqrt(2*pi)*sigma), as in Asp;
+                           amplitudes therefore are not integrated component fluxes.
+                           niter/cycleniter budget optimizer iterations. Fits use unit
+                           gain, independently of gain; scales, fusedthreshold and
+                           largestscale do not control the supplied component list.
+                           The mask selects pixels in the least-squares objective.
+                           Fits replace the total model within this component basis;
+                           existing model flux is accounted for before fitting.
+                           Despite its name, this is not a multi-term spectral fit.
+                           Each image plane is fitted separately using these positions.
 </description>
       <value type="string">hogbom</value>
       <allowed kind="enum">
@@ -1390,6 +1415,9 @@ to use the correct direction in which the antenna is pointing with respect to th
               <value>mtmfs</value>
               <value>mem</value>
               <value>asp</value>
+              <value>component-relaxation</value>
+              <value>spectralasp</value>
+              <value>spectralhogbom</value>
 
       </allowed>
     </param>
@@ -1483,6 +1511,80 @@ to use the correct direction in which the antenna is pointing with respect to th
       <value type="double">0.0</value>
     </param>
 
+    <param type="string" name="componenttable" subparam="true">
+      <shortdescription>Component table: CLEAN output or spectral refinement input</shortdescription>
+      <description>
+        For deconvolver='hogbom', 'multiscale', or 'asp': an empty string
+        disables output.
+        A nonempty path creates a NEW CASA table and appends every component
+        actually applied to the model, including loop gain, across minor cycles.
+        Existing paths are rejected without overwriting. The table contains only
+        this run's increments, not any pre-existing model. Export is serial only
+        (tclean parallel=False); use a distinct path for each image field.
+        Native parameters are preserved in NATIVE_AMPLITUDE and NATIVE_SCALE_PIX,
+        with the applied integrated flux in INTEGRATED_FLUX. MS-CLEAN spheroids
+        are converted to Gaussian seeds with matched radial second moment and
+        integrated flux. Asp Gaussian widths retain their native sigma; exported
+        amplitudes match the applied flux on the finite image. Point components
+        have SIGMA_PIX=0 and are initialized at sigma=1 pixel by spectralasp,
+        with the exported amplitude normalized for that Gaussian seed.
+        These Gaussian seeds approximate MS-CLEAN/point components; they are not
+        an exact reconstruction of a spheroidal or point-source CLEAN model.
+        CHANNEL_INDEX and POLARIZATION_INDEX associate rows with image planes.
+
+        For deconvolver='spectralasp': required path to a read-only CASA table,
+        with one row per Gaussian and these scalar columns:
+        AMPLITUDE and SIGMA_PIX (float or double), X_PIX and Y_PIX (int32).
+        Values must be finite, widths nonnegative, and positions inside the image.
+        Required table keywords:
+          FORMAT_VERSION = 1 (integer)
+          PIXEL_ORIGIN = 0 (integer)
+          AMPLITUDE_NORMALIZATION = 'ASP_GAUSSIAN_1D' (string)
+          IMAGE_SHAPE = [nx, ny] (integer array, direction-plane dimensions)
+          COORDINATE_SYSTEM = record from image.coordsys().torecord()
+        The direction coordinate must match the image. If CHANNEL_INDEX and
+        POLARIZATION_INDEX are present (both scalar int32, zero-based), rows are
+        selected per plane. Exported cube tables also have FULL_IMAGE_SHAPE:
+        each target channel uses the source spectral bin containing its center
+        frequency (nearest source pixel, with half-pixel bin edges). Spectral
+        frames must match and target centers must lie within the source cube.
+        Thus a properly aligned 10-channel table can seed 100 fine channels,
+        with each source bin reused for ten independent fits. Positions and widths
+        remain fixed; amplitudes are fitted separately in each target plane.
+        Tables without FULL_IMAGE_SHAPE and single-channel tables use channel
+        indices directly. Polarization indices must correspond between cubes.
+        Without plane-index columns, all rows apply to every plane.
+        Empty tables or planes with no rows leave that plane's model unchanged.
+        Amplitude multiplies exp(-r*r/(2*sigma*sigma))/(sqrt(2*pi)*sigma).
+        Matching rows with exactly equal effective widths and pixel positions
+        are merged by adding their amplitudes before fitting. Zero-sum components
+        remain in the basis so that the fit can assign them nonzero amplitudes.
+        One Gaussian-PSF convolution is computed per distinct width, then shifted
+        to each component position, with corrections for clipping at image edges.
+        Responses on mask pixels and unconvolved Gaussian templates are cached
+        within each plane initialization and reused by subsequent fitting steps.
+        The cache is rebuilt on initialization to respect changing PSFs and masks.
+        Response storage is approximately 4 * masked_pixels * merged_components
+        bytes, in addition to the shared Gaussian templates. Linear iterations
+        perform no Gaussian generation or PSF convolutions. The final model is
+        reconstructed from the shared fixed-width templates.
+        niter/cycleniter count linear solver iterations. The solve stops when the
+        normal-residual norm reaches 1e-6 of its initial value (absolute floor
+        1e-12), or the iteration limit. Gain is always one for spectralasp.
+        Spectralasp loads the matching component rows and never modifies the input table.
+        No fitted-component output table is written. Legacy binary files are
+        no longer read. Other deconvolvers ignore this parameter.
+
+        For deconvolver='spectralhogbom': required path to a table written by
+        deconvolver='hogbom'. Each fine channel selects the containing coarse
+        spectral bin using the same coordinate mapping as spectralasp. Net
+        Högbom increments at identical pixels are coalesced. Their amplitudes
+        and sub-pixel positions are jointly refined with the component-relaxation
+        MINBLEIC objective; widths are not introduced.
+      </description>
+      <value type="string"></value>
+    </param>
+
     <param type="double" name="fusedthreshold" subparam="true">
      <shortdescription>Threshold for triggering Hogbom Clean </shortdescription>
      <description> Threshold for triggering Hogbom Clean (number in units of Jy).
@@ -1528,6 +1630,52 @@ to use the correct direction in which the antenna is pointing with respect to th
       <value type="int">-1</value>
     </param>
 
+
+    <param type="double" name="relaxconstraintradius" subparam="true">
+      <shortdescription>Component-relaxation position constraint in beam widths</shortdescription>
+      <description>Maximum displacement along each image axis from the component's original Hogbom pixel, expressed in fitted PSF beam widths. A value of 1.0 is one beam FWHM.</description>
+      <value type="double">0.5</value>
+    </param>
+    <param type="bool" name="relaxpositions" subparam="true">
+      <shortdescription>Fit SpectralHogbom component positions</shortdescription>
+      <description>For deconvolver='spectralhogbom', jointly optimize component amplitudes and subpixel positions when true. When false, retain every coarse Högbom component position exactly and optimize amplitudes only; relaxconstraintradius is then ignored. Other deconvolvers ignore this parameter.</description>
+      <value type="bool">True</value>
+    </param>
+    <param type="int" name="relaxmaxcomponents" subparam="true">
+      <shortdescription>Maximum components relaxed per minor cycle</shortdescription>
+      <description>Maximum number of strongest components added by the latest minor cycle that participate in the joint relaxation.</description>
+      <value type="int">100</value>
+    </param>
+    <param type="bool" name="relaxsuperresolve" subparam="true">
+      <shortdescription>Write nominal and explicitly superresolved images</shortdescription>
+      <description>When true and restoration is enabled, retain the nominal restored imagename.image and also write imagename.superresolved.image in Jy per nominal clean beam. Its model term is convolved with the smaller beam selected by relaxsuperresolvefactor, converted to the nominal-beam brightness normalization, and then combined with the unchanged residual. The image metadata retains the nominal clean beam, while the peak-normalized smaller convolution kernel and its beam metadata are written to imagename.superresolved.clean_beam.</description>
+      <value type="bool">True</value>
+    </param>
+    <param type="double" name="relaxsuperresolvefactor" subparam="true">
+      <shortdescription>Superresolved restoring-beam factor</shortdescription>
+      <description>Factor multiplying both axes of the nominal clean beam for the component-relaxation superresolved product. It must be greater than zero and no larger than 1.0. For example, 0.5 uses a restoring beam with half the nominal major and minor axes. No automatic beam-size heuristic is applied.</description>
+      <value type="double">0.5</value>
+    </param>
+    <param type="double" name="relaxminimprovement" subparam="true">
+      <shortdescription>Minimum true-residual fractional improvement</shortdescription>
+      <description>Minimum fractional improvement required in the selected objective after forming the actual post-convolution residual. Zero accepts any strict improvement.</description>
+      <value type="double">0.001</value>
+    </param>
+    <param type="double" name="relaxrapidprogressratio" subparam="true">
+      <shortdescription>RMS ratio for immediate component relaxation</shortdescription>
+      <description>Start component relaxation when the Högbom RMS-after/RMS-before ratio, normalized to relaxrmsnormalizationiter iterations, is less than or equal to this value. The default 0.25 identifies strongly compressible sparse component sets.</description>
+      <value type="double">0.25</value>
+    </param>
+    <param type="double" name="relaxstalledprogressratio" subparam="true">
+      <shortdescription>RMS ratio for relaxation after Högbom stalls</shortdescription>
+      <description>Start component relaxation when the Högbom RMS-after/RMS-before ratio, normalized to relaxrmsnormalizationiter iterations, is greater than or equal to this value. It must be larger than relaxrapidprogressratio and at most one.</description>
+      <value type="double">0.78</value>
+    </param>
+    <param type="int" name="relaxrmsnormalizationiter" subparam="true">
+      <shortdescription>Reference iteration count for relaxation-start RMS ratios</shortdescription>
+      <description>Positive reference iteration count used to normalize the observed Högbom RMS ratio: normalized_ratio = observed_ratio ** (relaxrmsnormalizationiter / iterations_done). This makes the start criterion independent of cycleniter.</description>
+      <value type="int">100</value>
+    </param>
 
     <param type="bool" name="restoration">
      <shortdescription>Do restoration steps (or not)</shortdescription>
@@ -2899,10 +3047,12 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="wavelettype"><value>dog</value></default>
        </equals>
        <equals type="string" value="hogbom">
+         <default param="componenttable"><value type="string"></value></default>
        </equals>
        <equals type="string" value="clark">
        </equals>
        <equals type="string" value="multiscale">
+         <default param="componenttable"><value type="string"></value></default>
          <default param="scales"><value type="intVec"/></default>
          <default param="smallscalebias"><value>0.0</value></default>
        </equals>
@@ -2911,9 +3061,32 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="nterms"><value>2</value></default>
 	       <default param="smallscalebias"><value>0.0</value></default>
        </equals>
+       <equals type="string" value="spectralasp">
+         <default param="componenttable"><value type="string"></value></default>
+       </equals>
+       <equals type="string" value="spectralhogbom">
+         <default param="componenttable"><value type="string"></value></default>
+         <default param="relaxconstraintradius"><value>0.5</value></default>
+         <default param="relaxpositions"><value>True</value></default>
+         <default param="relaxmaxcomponents"><value>100</value></default>
+         <default param="relaxminimprovement"><value>0.001</value></default>
+       </equals>
        <equals type="string" value="asp">
+         <default param="componenttable"><value type="string"></value></default>
          <default param="fusedthreshold"><value>0.0</value></default>
          <default param="largestscale"><value>-1</value></default>
+       </equals>
+       <equals type="string" value="component-relaxation">
+         <default param="fusedthreshold"><value>0.0</value></default>
+         <default param="largestscale"><value>-1</value></default>
+         <default param="relaxconstraintradius"><value>0.5</value></default>
+         <default param="relaxmaxcomponents"><value>100</value></default>
+         <default param="relaxsuperresolve"><value>True</value></default>
+         <default param="relaxsuperresolvefactor"><value>0.5</value></default>
+         <default param="relaxminimprovement"><value>0.001</value></default>
+         <default param="relaxrapidprogressratio"><value>0.25</value></default>
+         <default param="relaxstalledprogressratio"><value>0.78</value></default>
+         <default param="relaxrmsnormalizationiter"><value>100</value></default>
        </equals>
      </when>
 

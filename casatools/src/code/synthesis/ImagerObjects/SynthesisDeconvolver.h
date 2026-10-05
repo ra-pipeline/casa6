@@ -44,6 +44,8 @@
 #include<synthesis/ImagerObjects/SDAlgorithmWaveletMSClean.h>
 #include<synthesis/ImagerObjects/SDAlgorithmMEM.h>
 #include<synthesis/ImagerObjects/SDAlgorithmAAspClean.h>
+#include<synthesis/ImagerObjects/SDAlgorithmSpectralAspClean.h>
+#include<synthesis/ImagerObjects/SDAlgorithmSpectralHogbomClean.h>
 
 #include<synthesis/ImagerObjects/SDMaskHandler.h>
 #include <synthesis/ImagerObjects/SIMinorCycleController.h>

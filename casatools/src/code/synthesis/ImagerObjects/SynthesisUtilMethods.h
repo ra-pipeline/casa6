@@ -470,9 +470,19 @@ public:
   casacore::Float nsigma;
   int nMask;
   bool autoAdjust;
+  casacore::String componenttable;
   casacore::Float fusedThreshold;
   casacore::String specmode;
   casacore::Int largestscale;
+  casacore::Float relaxConstraintRadius;
+  casacore::Bool relaxPositions;
+  casacore::Int relaxMaxComponents;
+  casacore::Bool relaxSuperresolve;
+  casacore::Float relaxSuperresolveFactor;
+  casacore::Float relaxMinImprovement;
+  casacore::Float relaxRapidProgressRatio;
+  casacore::Float relaxStalledProgressRatio;
+  casacore::Int relaxRmsNormalizationIter;
   // task deconvolve needs to tell siimagestore that we don't need to check for the sumwt image
   casacore::Bool noRequireSumwt = casacore::False;
 

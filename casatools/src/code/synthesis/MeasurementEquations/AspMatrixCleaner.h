@@ -31,6 +31,7 @@
 
 //# Includes
 #include <casacore/scimath/Mathematics/FFTServer.h>
+#include <casacore/images/Images/ImageInterface.h>
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
 #include <deque>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -46,7 +47,7 @@ public:
   AspMatrixCleaner();
 
   // The destructor does nothing special.
-  ~AspMatrixCleaner();
+  virtual ~AspMatrixCleaner();
 
   casacore::Bool setaspcontrol(const casacore::Int niter,
       const casacore::Float gain, const casacore::Quantity& aThreshold,
@@ -60,7 +61,9 @@ public:
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging
   // -3 = clean is diverging rather than converging
-  casacore::Int aspclean(casacore::Matrix<casacore::Float> & model, casacore::Bool doPlotProgress=false);
+  virtual casacore::Int aspclean(
+      casacore::Matrix<casacore::Float>& model,
+      casacore::Bool doPlotProgress=false);
 
   // helper functions for ASP
   float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
@@ -81,7 +84,7 @@ public:
   void maxDirtyConvInitScales(float& strengthOptimum, int& optimumScale, casacore::IPosition& positionOptimum);
 
   // returns the active-set aspen for cleaning
-  std::vector<casacore::Float> getActiveSetAspen();
+  virtual std::vector<casacore::Float> getActiveSetAspen();
 
   // Juat define the active-set aspen scales
   void defineAspScales(std::vector<casacore::Float>& scaleSizes);
@@ -101,7 +104,16 @@ public:
   void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
 
 
-//protected:
+protected:
+  casacore::Matrix<casacore::Float>& residualMatrix() { return *itsDirty; }
+  const casacore::Matrix<casacore::Float>& residualMatrix() const { return *itsDirty; }
+  casacore::Matrix<casacore::Float> convolveWithPsf(
+      const casacore::Matrix<casacore::Float>& image);
+  casacore::Int runHogbomMinorCycle(
+      casacore::Matrix<casacore::Float>& model,
+      casacore::Bool doPlotProgress=false);
+  void refreshPeakResidual();
+
 private:
 
   using MatrixCleaner::findMaxAbs;

@@ -107,8 +107,18 @@ def tclean(
     scales,  # =[],
     nterms,  # =1,
     smallscalebias,  # =0.0
+    componenttable,  # =""
     fusedthreshold,  # =0.0
     largestscale,  # =-1
+    relaxconstraintradius,  # =0.5
+    relaxpositions,  # =True
+    relaxmaxcomponents,  # =100
+    relaxsuperresolve,  # =True
+    relaxsuperresolvefactor,  # =0.5
+    relaxminimprovement,  # =0.001
+    relaxrapidprogressratio,  # =0.25
+    relaxstalledprogressratio,  # =0.78
+    relaxrmsnormalizationiter,  # =100
     ### restoration options
     restoration,
     restoringbeam,  # =[],
@@ -172,6 +182,8 @@ def tclean(
     #### Sanity checks and controls
     #####################################################
 
+    if componenttable and deconvolver in ('hogbom', 'multiscale', 'asp') and parallel:
+        raise ValueError("componenttable output requires parallel=False")
     inpparams = locals().copy()
     # deal with parameters that are not the same name
     inpparams, defparm = sanitize_tclean_inputs(inpparams)

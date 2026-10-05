@@ -40,6 +40,9 @@
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/Utilities/CountedPtr.h>
 
+#include <synthesis/MeasurementEquations/CleanComponent.h>
+#include <vector>
+
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 //# Forward Declarations
@@ -90,6 +93,10 @@ class MatrixNACleaner;
 class MatrixCleaner
 {
 public:
+  // Enabled only for requested component-table output; capture actual updates.
+  void recordComponents(bool enable) { recordComponents_=enable; components_.clear(); }
+  const std::vector<CleanComponent>& components() const { return components_; }
+
 
   // Create a cleaner : default constructor
   MatrixCleaner();
@@ -272,6 +279,15 @@ protected:
   virtual casacore::Float componentAmplitude(casacore::Int scale,
       casacore::Float score, casacore::Float pixel,
       casacore::Float response, casacore::Float bias) const;
+
+  void recordCleanComponent(casacore::Float amplitude, casacore::Float scale,
+                            const casacore::IPosition& position,
+                            const casacore::Matrix<casacore::Float>& kernel,
+                            const casacore::IPosition& blc, const casacore::IPosition& trc,
+                            const casacore::IPosition& kernelBlc);
+  bool recordComponents_=false;
+  std::vector<CleanComponent> components_;
+
   friend class MatrixNACleaner;
   // Make sure that the peak of the Psf is within the image
   casacore::Bool validatePsf(const casacore::Matrix<casacore::Float> & psf);

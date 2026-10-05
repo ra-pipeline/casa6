@@ -141,8 +141,18 @@ class ImagerParameters:
         minpercentchange=0.0,
         verbose=False,
         fastnoise=True,
+        componenttable="",
         fusedthreshold=0.0,
         largestscale=-1,
+        relaxconstraintradius=0.5,
+        relaxpositions=True,
+        relaxmaxcomponents=100,
+        relaxsuperresolve=True,
+        relaxsuperresolvefactor=0.5,
+        relaxminimprovement=0.001,
+        relaxrapidprogressratio=0.25,
+        relaxstalledprogressratio=0.78,
+        relaxrmsnormalizationiter=100,
         # usescratch=True,
         # readonly=True,
         calcres=True,
@@ -334,9 +344,19 @@ class ImagerParameters:
                 "lownoisethreshold": lownoisethreshold,
                 "negativethreshold": negativethreshold,
                 "smoothfactor": smoothfactor,
+                "componenttable": componenttable,
                 "fusedthreshold": fusedthreshold,
                 "specmode": specmode,
                 "largestscale": largestscale,
+                "relaxconstraintradius": relaxconstraintradius,
+                "relaxpositions": relaxpositions,
+                "relaxmaxcomponents": relaxmaxcomponents,
+                "relaxsuperresolve": relaxsuperresolve,
+                "relaxsuperresolvefactor": relaxsuperresolvefactor,
+                "relaxminimprovement": relaxminimprovement,
+                "relaxrapidprogressratio": relaxrapidprogressratio,
+                "relaxstalledprogressratio": relaxstalledprogressratio,
+                "relaxrmsnormalizationiter": relaxrmsnormalizationiter,
                 "minbeamfrac": minbeamfrac,
                 "cutthreshold": cutthreshold,
                 "growiterations": growiterations,
@@ -1349,6 +1369,3 @@ def sanitize_tclean_inputs(inpparams):
     )
 
     return inpparams, defparm
-
-
-

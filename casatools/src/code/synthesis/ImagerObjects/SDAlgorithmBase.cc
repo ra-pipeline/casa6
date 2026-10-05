@@ -88,6 +88,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //    cout << "Check imstore from deconvolver : " << endl;
     imagestore->validate();
+    if (!componentTablePath_.empty() && !componentTable_)
+      componentTable_=std::make_shared<CleanComponentTable>(componentTablePath_,itsAlgorithmName,
+                         imagestore->getShape(),imagestore->model()->coordinates());
+
 
     //itsImages = imagestore;
 
@@ -118,6 +122,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    //	    itsImages = imagestore->getSubImageStoreOld( chanid, onechan, polid, onepol );
 	    itsImages = imagestore->getSubImageStore( 0, 1, chanid, nSubChans, polid, nSubPols );
+            componentChannel_=chanid; componentPolarization_=polid;
 
 	    Int startiteration = loopcontrols.getIterDone(); // TODO : CAS-8767 key off subimage index
 	    Float peakresidual=0.0, peakresidualnomask=0.0;

@@ -40,6 +40,7 @@
 
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
 #include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
+#include <memory>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -52,7 +53,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0,
+        bool isSingle = true, casacore::Int largestScale = -1,
+        casacore::Int stoppointmode = -1,
+        bool componentRelaxation = false,
+        casacore::Float relaxConstraintRadius = 0.5f,
+        casacore::Int relaxMaxComponents = 100,
+        casacore::Bool relaxSuperresolve = true,
+        casacore::Float relaxSuperresolveFactor = 0.5f,
+        casacore::Float relaxMinImprovement = 0.001f,
+        casacore::Float relaxRapidProgressRatio = 0.25f,
+        casacore::Float relaxStalledProgressRatio = 0.78f,
+        casacore::Int relaxRmsNormalizationIter = 100);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
@@ -61,6 +73,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
+    void restore(std::shared_ptr<SIImageStore> imagestore) override;
 
 
     /*
@@ -78,7 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
-    AspMatrixCleaner itsCleaner;
+    std::unique_ptr<AspMatrixCleaner> itsCleaner;
     std::vector<casacore::Float> itsScaleSizes;
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
@@ -93,6 +106,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool itsMCsetup; // if we should do setup or not   
     casacore::Float itsPrevPsfWidth;
     bool itsIsSingle;
+    casacore::Bool itsComponentRelaxation;
+    casacore::Bool itsRelaxSuperresolve;
+    casacore::Double itsSuperresolutionBeamFactor;
 
   };
 

@@ -4431,6 +4431,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               }
           }
         //param for the Asp-Clean to trigger Hogbom Clean
+        if (inrec.isDefined("componenttable"))
+          err += readVal(inrec, String("componenttable"), componenttable);
         if (inrec.isDefined("fusedthreshold"))
         {
           if (inrec.dataType("fusedthreshold") == TpFloat || inrec.dataType("fusedthreshold") == TpDouble)
@@ -4453,6 +4455,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           else 
             err += "largestscale must be an integer";
         }
+        if (inrec.isDefined("relaxconstraintradius"))
+          err += readVal(inrec, String("relaxconstraintradius"), relaxConstraintRadius);
+        if (inrec.isDefined("relaxpositions"))
+          err += readVal(inrec, String("relaxpositions"), relaxPositions);
+        if (inrec.isDefined("relaxmaxcomponents"))
+          err += readVal(inrec, String("relaxmaxcomponents"), relaxMaxComponents);
+        if (inrec.isDefined("relaxsuperresolve"))
+          err += readVal(inrec, String("relaxsuperresolve"), relaxSuperresolve);
+        if (inrec.isDefined("relaxsuperresolvefactor"))
+          err += readVal(inrec, String("relaxsuperresolvefactor"), relaxSuperresolveFactor);
+        if (inrec.isDefined("relaxminimprovement"))
+          err += readVal(inrec, String("relaxminimprovement"), relaxMinImprovement);
+        if (inrec.isDefined("relaxrapidprogressratio"))
+          err += readVal(inrec, String("relaxrapidprogressratio"), relaxRapidProgressRatio);
+        if (inrec.isDefined("relaxstalledprogressratio"))
+          err += readVal(inrec, String("relaxstalledprogressratio"), relaxStalledProgressRatio);
+        if (inrec.isDefined("relaxrmsnormalizationiter"))
+          err += readVal(inrec, String("relaxrmsnormalizationiter"), relaxRmsNormalizationIter);
         //params for the new automasking algorithm
         if( inrec.isDefined("sidelobethreshold"))
           {
@@ -4710,6 +4730,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if( pbMask < 0.0)
       {err += "pbmask must be a positive value \n"; }
 
+    if (algorithm == "component-relaxation" || algorithm == "spectralhogbom")
+      {
+        if (relaxConstraintRadius < 0.0f)
+          err += "relaxconstraintradius must be nonnegative\n";
+        if (relaxSuperresolveFactor <= 0.0f
+            || relaxSuperresolveFactor > 1.0f)
+          err += "relaxsuperresolvefactor must be in (0, 1]\n";
+        if (relaxMinImprovement < 0.0f || relaxMinImprovement >= 1.0f)
+          err += "relaxminimprovement must be in [0, 1)\n";
+        if (relaxRapidProgressRatio < 0.0f
+            || relaxRapidProgressRatio >= relaxStalledProgressRatio)
+          err += "relaxrapidprogressratio must be nonnegative and smaller than relaxstalledprogressratio\n";
+        if (relaxStalledProgressRatio > 1.0f)
+          err += "relaxstalledprogressratio must not exceed 1\n";
+        if (relaxRmsNormalizationIter <= 0)
+          err += "relaxrmsnormalizationiter must be positive\n";
+      }
+
     if(  maskType=="none" ) 
       {
         if( maskString!="" || (maskList.nelements()!=0 && maskList[0]!="") )
@@ -4748,9 +4786,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     nMask=0;
     interactive=false;
     autoAdjust=False;
+    componenttable = "";
     fusedThreshold = 0.0;
     specmode="mfs";
     largestscale = -1;
+    relaxConstraintRadius = 0.5f;
+    relaxPositions = true;
+    relaxMaxComponents = 100;
+    relaxSuperresolve = true;
+    relaxSuperresolveFactor = 0.5f;
+    relaxMinImprovement = 0.001f;
+    relaxRapidProgressRatio = 0.25f;
+    relaxStalledProgressRatio = 0.78f;
+    relaxRmsNormalizationIter = 100;
   }
 
   Record SynthesisParamsDeconv::toRecord() const
@@ -4767,9 +4815,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("waveletweights",waveletWeights);
     decpar.define("wavelettype",waveletType);
     decpar.define("usemask",maskType);
+    decpar.define("componenttable", componenttable);
     decpar.define("fusedthreshold", fusedThreshold);
     decpar.define("specmode", specmode);
     decpar.define("largestscale", largestscale);
+    decpar.define("relaxconstraintradius", relaxConstraintRadius);
+    decpar.define("relaxpositions", relaxPositions);
+    decpar.define("relaxmaxcomponents", relaxMaxComponents);
+    decpar.define("relaxsuperresolve", relaxSuperresolve);
+    decpar.define("relaxsuperresolvefactor", relaxSuperresolveFactor);
+    decpar.define("relaxminimprovement", relaxMinImprovement);
+    decpar.define("relaxrapidprogressratio", relaxRapidProgressRatio);
+    decpar.define("relaxstalledprogressratio", relaxStalledProgressRatio);
+    decpar.define("relaxrmsnormalizationiter", relaxRmsNormalizationIter);
     if( maskList.nelements()==1 && maskList[0]=="") 
       {
         decpar.define("mask",maskString);
@@ -4813,4 +4871,3 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 } //# NAMESPACE CASA - END
-

@@ -113,6 +113,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  void SDAlgorithmMSClean::initializeDeconvolver( Float &peakresidual, Float &modelflux )
   void SDAlgorithmMSClean::initializeDeconvolver()
   {
+    itsCleaner.recordComponents(!componentTablePath_.empty());
     LogIO os( LogOrigin("SDAlgorithmMSClean","initializeDeconvolver",WHERE) );
 
     AlwaysAssert( (bool) itsImages, AipsError );
@@ -231,6 +232,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeLocker lock2 (*(itsImages->model()), FileLocker::Write);
     (itsImages->residual())->put( itsMatResidual );
     (itsImages->model())->put( itsMatModel );
+    appendComponents(itsCleaner.components());
   }
 
 
