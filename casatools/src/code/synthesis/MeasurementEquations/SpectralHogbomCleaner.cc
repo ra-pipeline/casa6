@@ -1,20 +1,17 @@
 //# SpectralHogbomCleaner.cc: refine coarse-cube point components on fine planes
 #include <synthesis/MeasurementEquations/SpectralHogbomCleaner.h>
+#include <synthesis/MeasurementEquations/SpectralComponentTableMapper.h>
 
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Logging/LogIO.h>
-#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
-#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
-#include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/tables/Tables/TableRecord.h>
 
 #include <algorithm>
 #include <cmath>
 #include <map>
-#include <memory>
 #include <limits>
 
 using namespace casacore;
@@ -62,74 +59,21 @@ Matrix<Float> SpectralHogbomCleaner::convolve(const Matrix<Float>& image) const
 
 void SpectralHogbomCleaner::loadComponents(const Matrix<Float>& model)
 {
-  if (componentTable_.empty() || !Table::isReadable(componentTable_))
-    throw AipsError("spectralhogbom: componenttable must name a readable CASA component table");
-  Table table(componentTable_,Table::Old);
+  auto mapping=SpectralComponentTableMapper::openAndMap(componentTable_,
+      model.nrow(),model.ncolumn(),coordinates_,channel_,true,
+      "spectralhogbom");
+  const Table& table=mapping.table;
   const auto& keywords=table.keywordSet();
-  if (!keywords.isDefined("FORMAT_VERSION") ||
-      keywords.dataType("FORMAT_VERSION")!=TpInt ||
-      keywords.asInt("FORMAT_VERSION")!=1)
-    throw AipsError("spectralhogbom: component table requires FORMAT_VERSION=1");
-  if (!keywords.isDefined("PIXEL_ORIGIN") ||
-      keywords.dataType("PIXEL_ORIGIN")!=TpInt ||
-      keywords.asInt("PIXEL_ORIGIN")!=0)
-    throw AipsError("spectralhogbom: component table requires PIXEL_ORIGIN=0");
   if (!keywords.isDefined("SOURCE_ALGORITHM") ||
       keywords.dataType("SOURCE_ALGORITHM")!=TpString ||
       keywords.asString("SOURCE_ALGORITHM")!="hogbom")
     throw AipsError("spectralhogbom: input table must be written by deconvolver='hogbom'");
-  if (!keywords.isDefined("IMAGE_SHAPE") ||
-      keywords.dataType("IMAGE_SHAPE")!=TpArrayInt)
-    throw AipsError("spectralhogbom: component table requires IMAGE_SHAPE");
-  const Vector<Int> shape(keywords.asArrayInt("IMAGE_SHAPE"));
-  if (shape.size()!=2 || shape[0]!=model.nrow() || shape[1]!=model.ncolumn())
-    throw AipsError("spectralhogbom: component table IMAGE_SHAPE does not match image");
-  if (!keywords.isDefined("COORDINATE_SYSTEM") ||
-      keywords.dataType("COORDINATE_SYSTEM")!=TpRecord)
-    throw AipsError("spectralhogbom: component table requires COORDINATE_SYSTEM");
-  Record saved;
-  saved.defineRecord("coordsys",keywords.asRecord("COORDINATE_SYSTEM"));
-  std::unique_ptr<CoordinateSystem> sourceCoordinates(
-      CoordinateSystem::restore(saved,"coordsys"));
-  if (!sourceCoordinates ||
-      sourceCoordinates->findCoordinate(Coordinate::DIRECTION)<0 ||
-      coordinates_.findCoordinate(Coordinate::DIRECTION)<0 ||
-      !sourceCoordinates->directionCoordinate().near(
-          coordinates_.directionCoordinate(),1.e-10))
-    throw AipsError("spectralhogbom: component-table direction coordinates do not match image");
-  for (const auto name:{"INTEGRATED_FLUX","X_PIX","Y_PIX",
-                        "CHANNEL_INDEX","POLARIZATION_INDEX"})
+  for (const auto name:{"INTEGRATED_FLUX","X_PIX","Y_PIX"})
     if (!table.tableDesc().isColumn(name) ||
         !table.tableDesc().columnDesc(name).isScalar())
       throw AipsError(String("spectralhogbom: missing scalar column ")+name);
 
-  Int seedChannel=channel_;
-  Int seedChannelCount=-1;
-  if (keywords.isDefined("FULL_IMAGE_SHAPE")) {
-    const Vector<Int> fullShape(keywords.asArrayInt("FULL_IMAGE_SHAPE"));
-    if (fullShape.size()!=4 || fullShape[3]<=0)
-      throw AipsError("spectralhogbom: invalid FULL_IMAGE_SHAPE");
-    seedChannelCount=fullShape[3];
-    if (seedChannelCount>1) {
-      if (sourceCoordinates->findCoordinate(Coordinate::SPECTRAL)<0 ||
-          coordinates_.findCoordinate(Coordinate::SPECTRAL)<0)
-        throw AipsError("spectralhogbom: cube mapping requires spectral coordinates");
-      auto source=sourceCoordinates->spectralCoordinate();
-      auto target=coordinates_.spectralCoordinate();
-      if (source.frequencySystem(True)!=target.frequencySystem(True))
-        throw AipsError("spectralhogbom: component and image spectral frames must match");
-      Vector<String> hz(1); hz[0]="Hz";
-      if (!source.setWorldAxisUnits(hz) || !target.setWorldAxisUnits(hz))
-        throw AipsError("spectralhogbom: cannot convert spectral coordinates to Hz");
-      Double frequency, sourcePixel;
-      if (!target.toWorld(frequency,0.0) ||
-          !source.toPixel(sourcePixel,frequency) ||
-          !std::isfinite(sourcePixel) || sourcePixel < -0.5 ||
-          sourcePixel >= seedChannelCount-0.5)
-        throw AipsError("spectralhogbom: image channel lies outside component cube");
-      seedChannel=Int(std::floor(sourcePixel+0.5));
-    }
-  }
+  const Int seedChannel=mapping.seedChannel;
 
   TableColumn fluxes(table,"INTEGRATED_FLUX"), xs(table,"X_PIX"),
       ys(table,"Y_PIX"), channels(table,"CHANNEL_INDEX"),

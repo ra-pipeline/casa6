@@ -26,17 +26,15 @@
 //#
 
 #include <synthesis/MeasurementEquations/SpectralAspCleaner.h>
+#include <synthesis/MeasurementEquations/SpectralComponentTableMapper.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <algorithm>
 #include <cmath>
-#include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/tables/Tables/TableRecord.h>
-#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
-#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <memory>
 #include <limits>
 #include <map>
@@ -90,34 +88,15 @@ Int SpectralAspCleaner::MFaspclean(Matrix<Float>& model, Int maxIterations) {
   if (maxIterations<=0) return 0;
   if (model.shape()!=residual_.shape()) throw AipsError("spectralasp: model shape mismatch");
   if (amplitudes_.empty()) {
-    if (componentTable_.empty() || !Table::isReadable(componentTable_))
-      throw AipsError("spectralasp: componenttable must name a readable CASA component table");
-    Table table(componentTable_,Table::Old); // Read-only: never modify the seed table.
+    auto mapping=SpectralComponentTableMapper::openAndMap(componentTable_,
+        model.nrow(),model.ncolumn(),coordinates_,channel_,false,
+        "spectralasp");
+    const Table& table=mapping.table; // Read-only: never modify the seed table.
     const auto& keywords=table.keywordSet();
-    if (!keywords.isDefined("FORMAT_VERSION") || keywords.dataType("FORMAT_VERSION")!=TpInt ||
-        keywords.asInt("FORMAT_VERSION")!=1)
-      throw AipsError("spectralasp: component table requires FORMAT_VERSION=1");
-    if (!keywords.isDefined("PIXEL_ORIGIN") || keywords.dataType("PIXEL_ORIGIN")!=TpInt ||
-        keywords.asInt("PIXEL_ORIGIN")!=0)
-      throw AipsError("spectralasp: component table requires PIXEL_ORIGIN=0");
     if (!keywords.isDefined("AMPLITUDE_NORMALIZATION") ||
         keywords.dataType("AMPLITUDE_NORMALIZATION")!=TpString ||
         keywords.asString("AMPLITUDE_NORMALIZATION")!="ASP_GAUSSIAN_1D")
       throw AipsError("spectralasp: AMPLITUDE_NORMALIZATION must be ASP_GAUSSIAN_1D");
-    if (!keywords.isDefined("IMAGE_SHAPE") || keywords.dataType("IMAGE_SHAPE")!=TpArrayInt)
-      throw AipsError("spectralasp: component table requires IMAGE_SHAPE=[nx,ny]");
-    const Vector<Int> shape(keywords.asArrayInt("IMAGE_SHAPE"));
-    if (shape.size()!=2 || shape[0]!=model.nrow() || shape[1]!=model.ncolumn())
-      throw AipsError("spectralasp: component table IMAGE_SHAPE does not match image");
-    if (!keywords.isDefined("COORDINATE_SYSTEM") || keywords.dataType("COORDINATE_SYSTEM")!=TpRecord)
-      throw AipsError("spectralasp: component table requires a COORDINATE_SYSTEM record");
-    Record saved;
-    saved.defineRecord("coordsys",keywords.asRecord("COORDINATE_SYSTEM"));
-    std::unique_ptr<CoordinateSystem> coords(CoordinateSystem::restore(saved,"coordsys"));
-    if (!coords || coords->findCoordinate(Coordinate::DIRECTION)<0 ||
-        coordinates_.findCoordinate(Coordinate::DIRECTION)<0 ||
-        !coords->directionCoordinate().near(coordinates_.directionCoordinate(),1.e-10))
-      throw AipsError("spectralasp: component table direction coordinates do not match image");
     for (const auto name:{"AMPLITUDE","SIGMA_PIX","X_PIX","Y_PIX"}) {
       if (!table.tableDesc().isColumn(name) || !table.tableDesc().columnDesc(name).isScalar())
         throw AipsError(String("spectralasp: missing scalar column ")+name);
@@ -128,14 +107,9 @@ Int SpectralAspCleaner::MFaspclean(Matrix<Float>& model, Int maxIterations) {
     }
     TableColumn amps(table,"AMPLITUDE"), widths(table,"SIGMA_PIX");
     TableColumn xs(table,"X_PIX"), ys(table,"Y_PIX");
-    const bool planeColumns=table.tableDesc().isColumn("CHANNEL_INDEX");
-    if (planeColumns!=table.tableDesc().isColumn("POLARIZATION_INDEX"))
-      throw AipsError("spectralasp: both component plane-index columns are required");
+    const bool planeColumns=mapping.hasPlaneColumns;
     std::unique_ptr<TableColumn> channels,polarizations;
     if (planeColumns) {
-      for (const auto name:{"CHANNEL_INDEX","POLARIZATION_INDEX"})
-        if (!table.tableDesc().columnDesc(name).isScalar() || table.tableDesc().columnDesc(name).dataType()!=TpInt)
-          throw AipsError("spectralasp: plane-index columns must be scalar int32");
       channels.reset(new TableColumn(table,"CHANNEL_INDEX"));
       polarizations.reset(new TableColumn(table,"POLARIZATION_INDEX"));
     }
@@ -143,51 +117,12 @@ Int SpectralAspCleaner::MFaspclean(Matrix<Float>& model, Int maxIterations) {
     // by channel index, as before. Tables without plane columns use all rows.
     // FULL_IMAGE_SHAPE describes the source image [x,y,Stokes,channel]; it is
     // needed to check coverage even if some source channels have no components.
-    Int seedChannel=channel_;
-    Int seedChannelCount=-1;
-    if (planeColumns && keywords.isDefined("FULL_IMAGE_SHAPE")) {
-      if (keywords.dataType("FULL_IMAGE_SHAPE")!=TpArrayInt)
-        throw AipsError("spectralasp: invalid FULL_IMAGE_SHAPE");
-      const Vector<Int> fullShape(keywords.asArrayInt("FULL_IMAGE_SHAPE"));
-      if (fullShape.size()!=4 || fullShape[3]<=0)
-        throw AipsError("spectralasp: FULL_IMAGE_SHAPE must describe a four-axis image");
-      seedChannelCount=fullShape[3];
-      // Single-channel/MFS tables retain their index-based convention. For
-      // cubes, choose the source bin containing this image plane's frequency.
-      // configure() receives the sliced plane coordinates, so pixel zero is
-      // the current fine channel, not channel_ in the original full cube.
-      if (seedChannelCount>1) {
-        if (coords->findCoordinate(Coordinate::SPECTRAL)<0 ||
-            coordinates_.findCoordinate(Coordinate::SPECTRAL)<0)
-          throw AipsError("spectralasp: cube component mapping requires spectral coordinates");
-        auto source=coords->spectralCoordinate();
-        auto target=coordinates_.spectralCoordinate();
-        // Compare physical frequencies in the same frame and units. Converting
-        // Hz/GHz is sufficient here; we deliberately reject a frame mismatch
-        // (e.g. LSRK versus TOPO) rather than silently assign the wrong seed bin.
-        if (source.frequencySystem(True)!=target.frequencySystem(True))
-          throw AipsError("spectralasp: component and image spectral frames must match");
-        Vector<String> hz(1); hz[0]="Hz";
-        if (!source.setWorldAxisUnits(hz) || !target.setWorldAxisUnits(hz))
-          throw AipsError("spectralasp: cannot convert spectral coordinates to Hz");
-        Double frequency, sourcePixel;
-        // Source pixel k denotes a bin center, with edges k-0.5 and k+0.5.
-        // Choose the nearest center in source-pixel space, using half-open bins
-        // [k-0.5,k+0.5). Reject uncovered target centers instead of clamping them
-        // to the first/last bin. This also works for decreasing frequency axes.
-        if (!target.toWorld(frequency,0.0) || !source.toPixel(sourcePixel,frequency) ||
-            !std::isfinite(sourcePixel) || sourcePixel < -0.5 ||
-            sourcePixel >= seedChannelCount-0.5)
-          throw AipsError("spectralasp: image channel lies outside the component cube");
-        // Example (radio velocity, same frame): fine centers 550,552,...,748
-        // km/s and coarse centers 559,579,...,739 km/s have matching bin edges.
-        // Fine channels 0..9 map to coarse 0, 10..19 to coarse 1, etc. The
-        // coordinate mapping supplies this grouping without hard-coding ten.
-        seedChannel=Int(std::floor(sourcePixel+0.5));
-        LogIO os;
-        os << "SpectralAsp seed mapping: image channel " << channel_
-           << " -> component channel " << seedChannel << LogIO::POST;
-      }
+    const Int seedChannel=mapping.seedChannel;
+    const Int seedChannelCount=mapping.seedChannelCount;
+    if (seedChannelCount>1) {
+      LogIO os;
+      os << "SpectralAsp seed mapping: image channel " << channel_
+         << " -> component channel " << seedChannel << LogIO::POST;
     }
     std::vector<double> amplitudes, seedWidths;
     std::vector<IPosition> centers;
