@@ -45,6 +45,7 @@ class Fringefit_tests(unittest.TestCase):
     uvfile = 'gaincaltest2copy.ms'
 
     def setUp(self):
+        print("Just the basics")
         shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
         shutil.copytree(os.path.join(datapath, 'gaincaltest2.ms'), self.uvfile)
 
@@ -189,26 +190,25 @@ class Fringefit_dispersive_tests(unittest.TestCase):
         shutil.rmtree(self.prefix + '.disp', True)
 
     def test_manual_phase_cal(self):
-        fringefit(vis="n14p1.ms", caltable="n14p1.mpc",
+        mpcal = self.prefix + '.mpc'
+        fringefit(vis=self.msfile, caltable=mpcal,
                   scan="1", solint="300", refant="WB",
                   minsnr=50, zerorates=True,
                   globalsolve=True, niter=100, gaintable=[],
                   parang=True)
-        mpcal = self.prefix + '.mpc'
         reference = os.path.join(datapath, mpcal)
         self.assertTrue(th.compTables(mpcal, reference, ['WEIGHT', 'SNR']))
+        dispcal = self.prefix + '.disp'
         fringefit(vis=self.prefix + '.ms',
-                  caltable='n14p1.disp', refant="WB",
+                  caltable=dispcal, refant="WB",
                   scan='1', solint='60', spw='0,1,2',
                   paramactive=[True, True, True],
                   minsnr=50,
                   niter=100,
-                  gaintable=['n14p1.mpc'],
+                  gaintable=[mpcal],
                   parang=True)
-        dispcal = self.prefix + '.disp'
         reference = os.path.join(datapath, dispcal)
         self.assertTrue(th.compTables(dispcal, reference, ['WEIGHT', 'SNR']))
-
 
 class Fringefit_refant_bookkeeping_tests(unittest.TestCase):
     prefix = 'n08c1-single'
@@ -247,6 +247,7 @@ class FreqMetaTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.msfile)
         shutil.rmtree(self.prefix + '.mbdcal', True)
+        shutil.rmtree(self.prefix + '-zerorates.sbdcal', True)
 
     def test_metadata(self):
         sbdcal = self.prefix + '-zerorates.sbdcal'
@@ -442,9 +443,12 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
     nocallib = 'nocallib.cal'
     withcallib = 'withcallib.cal'
     manualdefault = 'manualcallib.cal'
+    singlechan = 'singlechan.cal'
+    singletime= 'singletime.cal'
     
     def setUp(self):
         shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        self.make_preapply_table()
         
     def tearDown(self):
         shutil.rmtree(self.msfile)
@@ -457,11 +461,14 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
             shutil.rmtree(self.withcallib)
         if os.path.exists(self.manualdefault):
             shutil.rmtree(self.manualdefault)
+        if os.path.exists(self.singlechan):
+            shutil.rmtree(self.singlechan)
+        if os.path.exists(self.singletime):
+            shutil.rmtree(self.singletime)
         if os.path.exists(self.testcallib):
             os.remove(self.testcallib)
-        
-    def test_paramactive_callib(self):
-        """ Test that the default state for paramactive with callib matches [T,T,F]"""
+
+    def make_preapply_table(self):
         # create the table to pre-apply
         fringefit(vis=self.msfile, caltable=self.preapplytable, refant='0')
         
@@ -469,11 +476,14 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         with open(self.testcallib, 'w') as f:
             f.write(f"caltable=\'{self.preapplytable}\'")
             
+        
+    def test_paramactive_callib(self):
+        """ Test that the default state for paramactive with callib matches [T,T,F]"""
         # run with gaintable preapply and with callib and running default paramactive
         fringefit(vis=self.msfile, caltable=self.nocallib, refant='0', docallib=False, gaintable=[self.preapplytable], paramactive=[])
         fringefit(vis=self.msfile, caltable=self.withcallib, refant='0', docallib=True, callib=self.testcallib, paramactive=[])
         fringefit(vis=self.msfile, caltable=self.manualdefault, refant='0', docallib=True, callib=self.testcallib, paramactive=[True,True,False])
-        
+
         # get the FPARAM data for each table and compare
         tblocal.open(self.nocallib)
         res1 = tblocal.getcol('FPARAM')
@@ -486,10 +496,30 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         tblocal.open(self.manualdefault)
         res3 = tblocal.getcol('FPARAM')
         tblocal.close()
-        
+
         self.assertTrue(np.all(res1 == res2), msg='Results differ when preapplying with callib vs gaintable')
         self.assertTrue(np.all(res2 == res3), msg='Results differ between paramactive [] and [True,True,False]')
+
+        # Apparently nocallib.cal has no WEIGHT column so compTables core dumps.
+        # Good work, everyone!
+        # self.assertTrue(th.compTables(self.nocallib, self.withcallib, ['FPARAM']))
+        # self.assertTrue(th.compTables(self.nocallib, self.manualdefault, ['FPARAM']))
+         
     
+    # def test_single_time(self):
+    #     try:
+    #         fringefit(vis=self.msfile, caltable=self.singletime, timerange='17:06:30~17:06:32', refant='0',
+    #                   docallib=True, callib=self.testcallib, paramactive=[True, False,False])
+    #         print("In test_single_time, a fringefit which should have thrown an exception did not!")
+    #         self.assertTrue(False)
+    #     except RuntimeError as e: 
+    #         print(e)
+    #         self.assertTrue(True)
+
+            
+    def test_single_chan(self):
+        fringefit(vis=self.msfile, caltable=self.singlechan, spw='0:16', refant='0',
+                  docallib=True, callib=self.testcallib, paramactive=[False,True,False])
 
 
 class Fringefit_spw_surgery(unittest.TestCase):
@@ -512,6 +542,32 @@ class Fringefit_spw_surgery(unittest.TestCase):
                   corrdepflags=False,corrcomb='none',concatspws=True)
         tblocal.open(self.testout)
         fl=tblocal.getcol('FLAG')
+        tblocal.close()
+
+
+class Fringefit_ignore_stations(unittest.TestCase):
+    prefix = 'ud017g_scan469'
+    msfile = f'{prefix}.ms'
+    testout = f'{prefix}.fj'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_spw(self):
+        fringefit(vis=self.msfile, caltable=self.testout,
+                  solint='20s',
+                  refant='KP,PT,NL', spw='3', scan='469',
+                  antenna='BR,HN,KP,LA,MK,NL,PT,SC', parang=True)
+        tblocal.open(self.testout)
+        tb2 = tblocal.query('ANTENNA1==1', columns="TIME, FLAG")
+        flags = tb2.getcol('FLAG').squeeze()[3,:]
+        self.assertTrue(np.all(flags== np.array([ True,  True,  True, False, False])), msg="Flags for antenna 1 are inconsistent")
+        tb2.close()
         tblocal.close()
 
 

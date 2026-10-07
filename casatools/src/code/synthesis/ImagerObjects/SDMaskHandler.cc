@@ -1029,6 +1029,24 @@ itsTooLongForFname = false;
     //      
     // create a working copy of residual image (including pixel masks) 
     os << LogIO::NORMAL2 <<"algorithm:"<<alg<<LogIO::POST;
+
+    // Compute per-image budget for autoMaskByMultiThreshold so that disk-spill
+    // triggers when simultaneous allocations would exceed the configured limit.
+    // Gridding footprint is estimated with the standard GridFT fudge factor of 8;
+    // N_CONCURRENT_AMT is the empirically measured peak concurrency (~14 planes).
+    IPosition amtImShape = imstore->residual()->shape();
+    Double amtPlaneMB = Double(amtImShape(0)) * Double(amtImShape(1)) * sizeof(Float)
+                        / (1024.0 * 1024.0);
+    Double amtConfiguredMB = AppRC::getMemoryAvailable() / 1e6;
+    Double amtGriddingMB   = 8.0 * amtPlaneMB * Double(amtImShape(2)) * Double(amtImShape(3));
+    Double amtRemainingMB  = amtConfiguredMB - amtGriddingMB;
+    const Double N_CONCURRENT_AMT = 14.0;
+    Double perImageBudgetMB = (amtRemainingMB > 0.0 ? amtRemainingMB : amtConfiguredMB)
+                              / N_CONCURRENT_AMT;
+    os << LogIO::NORMAL << "auto-multithresh per-image memory budget: " << perImageBudgetMB
+       << " MB (configured=" << amtConfiguredMB << " MB, gridding est="
+       << amtGriddingMB << " MB)" << LogIO::POST;
+
     TempImage<Float>* tempres = new TempImage<Float>(imstore->residual()->shape(), imstore->residual()->coordinates(), memoryToUse()); 
     //Array<Float> maskdata;
     //Array<Float> psfdata;
@@ -1263,7 +1281,7 @@ itsTooLongForFname = false;
       autoMaskByThreshold2(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, thestats, sigma, nmask);
     }
     else if (alg==String("multithresh")) {
-      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached);
+      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB);
     }
 
     // this did not work (it won't physically remove the mask from the image 
@@ -1787,12 +1805,31 @@ itsTooLongForFname = false;
         }
         else {
           //os<<"[C"<<ichan<<"] Using the image statitistics in a region outside the mask"<<LogIO::POST;
-          min = arrmins(statsind);
-          max = arrmaxs(statsind);
-          rms = arrrmss(statsind);
-          if (robust) { 
-             mad = arrmads(statsind);
-             mdn = arrmdns(statsind);
+          // If the outside-mask region is empty (e.g. mask covers the whole PB),
+          // fall back to the whole-cube Chauvenet stats.
+          if (arrmins.nelements()==0 || arrmaxs.nelements()==0 || arrrmss.nelements()==0) {
+            if (arrminsNoMask.nelements()==0 || arrmaxsNoMask.nelements()==0 || arrrmssNoMask.nelements()==0) {
+              throw(AipsError("No image statistics possible on zero element data"));
+            }
+            min = arrminsNoMask(statsind);
+            max = arrmaxsNoMask(statsind);
+            rms = arrrmssNoMask(statsind);
+            if (robust) {
+              if (arrmadsNoMask.nelements()==0 || arrmdnsNoMask.nelements()==0) {
+                throw(AipsError("No robust image statistics possible on zero element data"));
+              }
+              mad = arrmadsNoMask(statsind);
+              mdn = arrmdnsNoMask(statsind);
+            }
+          }
+          else {
+            min = arrmins(statsind);
+            max = arrmaxs(statsind);
+            rms = arrrmss(statsind);
+            if (robust) { 
+               mad = arrmads(statsind);
+               mdn = arrmdns(statsind);
+            }
           }
         }
 
@@ -2223,9 +2260,12 @@ itsTooLongForFname = false;
                                           const Int growIterations,
                                           const Bool doGrowPrune,
                                           const Bool verbose,
-                                          const Bool isthresholdreached)
+                                          const Bool isthresholdreached,
+                                          Double perImageBudgetMB)
   {
     LogIO os( LogOrigin("SDMaskHandler","autoMaskByMultiThreshold",WHERE) );
+    // Use caller-supplied per-image budget when available; fall back to memoryToUse().
+    Double budgetMB = (perImageBudgetMB > 0.0) ? perImageBudgetMB : memoryToUse();
     Array<Double> rmss, maxs, mins, mads, mdns;
     Array<Double> resRmss;
     IPosition minrmspos, maxrmspos, minmaxpos, maxmaxpos, minmadpos, maxmadpos;
@@ -2254,17 +2294,9 @@ itsTooLongForFname = false;
       tempcurinmask.copyData(mask);
     }
       
-    // tempmsk: working image for the curret mask
-    TempImage<Float> tempmask(mask.shape(), mask.coordinates(), memoryToUse());
-    tempmask.set(0);
-    // prevmask: mask from previous iter.
-    TempImage<Float> prevmask(mask.shape(), mask.coordinates(), memoryToUse());
-    // use positive only previous mask
-    //prevmask.copyData(LatticeExpr<Float>(mask) );
-    prevmask.copyData(LatticeExpr<Float>(posmask) );
     // set up a container for a full cube negative mask
     //if (negativeThresholdFactor > 0) {
-    TempImage<Float> thenegmask(mask.shape(), mask.coordinates(), memoryToUse());
+    TempImage<Float> thenegmask(mask.shape(), mask.coordinates(), budgetMB);
     thenegmask.set(0);  
     //}
     // taking account for beam or input resolution
@@ -2498,12 +2530,12 @@ itsTooLongForFname = false;
             Slicer sl(start, length);
             AxesSpecifier aspec(True); // keep degenerate axes
             SubImage<Float> planeResImage(res, sl, aspec, true);    
-            TempImage<Float> planeTempMask(planeResImage.shape(), planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> planeTempMask(planeResImage.shape(), planeResImage.coordinates(), budgetMB);
             planeTempMask.set(0); // initialize
             //SubImage<Float> subprevmask(prevmask, sl, true, aspec, true);
             // working copy of per-plane previous total mask to be modified. Started with en empty mask. 
             // For an un-touched version of per-plane previous mask, subMask is created at the grow mask step.
-            TempImage<Float> subprevmask(planeshp, planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> subprevmask(planeshp, planeResImage.coordinates(), budgetMB);
             subprevmask.set(0);
             SubImage<Float> subposmask(posmask, sl, true, aspec, true);
             //Vector<Bool> allPruned(nchan);
@@ -2526,7 +2558,7 @@ itsTooLongForFname = false;
               // make temp mask image consist of the original pix value and below the threshold is set to 0 
               //TempImage<Float> maskedRes(res.shape(), res.coordinates(), memoryToUse());
               // single plane
-              TempImage<Float> maskedRes(planeshp, planeResImage.coordinates(), memoryToUse());
+              TempImage<Float> maskedRes(planeshp, planeResImage.coordinates(), budgetMB);
               maskedRes.set(0);
               //makeMaskByPerChanThreshold(res, chanFlag, maskedRes, maskThreshold, dummysizes); 
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, maskedRes, maskThreshold1elem, dummysizes); 
@@ -2611,9 +2643,11 @@ itsTooLongForFname = false;
             } // DONE PRUNING STAGE 
 
             // ***** SMOOTHING *******
+            
             os << LogIO::NORMAL3 << "Start smoothing: the initial threshold mask" << LogIO::POST;
             timer.mark();
             SPIIF outmask = convolveMask(planeTempMask, modbeam );
+            
             if (debug2 ) {
                 String tmpfname3="tmp-postSmoothMask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
                 PagedImage<Float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
@@ -2641,7 +2675,7 @@ itsTooLongForFname = false;
           
             //TempImage<Float> thenewmask(res.shape(),res.coordinates(), memoryToUse());
             //thenewmask.set(0);
-            TempImage<Float> thenewmask(planeshp,planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> thenewmask(planeshp,planeResImage.coordinates(), budgetMB);
             thenewmask.set(0);
             //makeMaskByPerChanThreshold(*outmask, chanFlag, thenewmask, cutThresholdValue, dummysizes); 
             makeMaskByPerChanThreshold(*outmask, chanFlag1elem, thenewmask, cutThresholdValue, dummysizes); 
@@ -2710,7 +2744,7 @@ itsTooLongForFname = false;
               // corresponds to calcThresholdMask with lowNoiseThreshold...
               //TempImage<Float> constraintMaskImage(res.shape(), res.coordinates(), memoryToUse()); 
               // per-plane constraint mask image
-              TempImage<Float> constraintMaskImage(planeshp, planeResImage.coordinates(), memoryToUse()); 
+              TempImage<Float> constraintMaskImage(planeshp, planeResImage.coordinates(), budgetMB); 
               constraintMaskImage.set(0);
               // constrainMask is 1/0 mask
               //makeMaskByPerChanThreshold(res, chanFlag, constraintMaskImage, lowMaskThreshold, dummysizes);
@@ -2741,7 +2775,7 @@ itsTooLongForFname = false;
               // does opposite T/F interpretation NEED to CHANGE)
               //TempImage<Bool> constraintMask(res.shape(),res.coordinates(), memoryToUse());
               //constraintMask.copyData( LatticeExpr<Bool> (iif(constraintMaskImage > 0, true, false)) );
-              TempImage<Bool> constraintMask(planeshp, planeResImage.coordinates(), memoryToUse());
+              TempImage<Bool> constraintMask(planeshp, planeResImage.coordinates(), budgetMB);
               constraintMask.copyData( LatticeExpr<Bool> (iif(constraintMaskImage > 0, true, false)) );
               // simple structure element for binary dilation
               IPosition axislen(2, 3, 3);
@@ -2759,7 +2793,7 @@ itsTooLongForFname = false;
                 beforeBinaryDilationIm.copyData(subMask);
               }
               // CHECK THIS works for a single plane but 4 dim image 
-
+				
               subprevmask.set(0);
               binaryDilation(subMask, se, growIterations, constraintMask, dogrow, subprevmask); 
               if(debug2) {
@@ -2780,6 +2814,7 @@ itsTooLongForFname = false;
               }
 
               // **** pruning on grow mask ****
+                            
               if (minBeamFrac > 0.0 && doGrowPrune) {
                 //os<<LogIO::NORMAL << "Pruning the growed previous mask "<<LogIO::POST;
                 os << LogIO::NORMAL3 << "Start pruning: on the grow mask "<< LogIO::POST;
@@ -2806,6 +2841,7 @@ itsTooLongForFname = false;
               }
 
               // ***** smoothing on grow mask *****
+                         
               os << LogIO::NORMAL3 << "Start smoothing: the grow mask " << LogIO::POST;
               timer.mark();
               ///SPIIF outprevmask = convolveMask( prevmask, modbeam);
@@ -2846,7 +2882,7 @@ itsTooLongForFname = false;
             } //end - GROW (iterdone && dogrowiteration)
           
             // ****** save positive (emission) mask only ******
-
+            
             // temporary save negative mask from the previous one
             //TempImage<Float> prevnegmask(res.shape(), res.coordinates(), memoryToUse());
             //prevnegmask.copyData( (LatticeExpr<Float>)( iif( (mask - posmask ) > 0.0, 1.0, 0.0 ) ) );
@@ -2879,8 +2915,9 @@ itsTooLongForFname = false;
             }
 
             // **** NEGATIVE MASK creation *****
+            
             //TempImage<Float> thenegmask(res.shape(),res.coordinates(), memoryToUse());
-            TempImage<Float> subnegmask(planeshp, planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> subnegmask(planeshp, planeResImage.coordinates(), budgetMB);
             subnegmask.set(0);
             //Vector<Float> negmaskpixs;
             Vector<Float> negmaskpixs1elem;
@@ -2889,7 +2926,7 @@ itsTooLongForFname = false;
               timer.mark();
               //os<<LogIO::NORMAL<<"Creating a mask for negative features. "<<LogIO::POST;
               //TempImage<Float> negativeMaskImage(res.shape(), res.coordinates(), memoryToUse()); 
-              TempImage<Float> negativeSubMaskImage(planeshp, planeResImage.coordinates(), memoryToUse()); 
+              TempImage<Float> negativeSubMaskImage(planeshp, planeResImage.coordinates(), budgetMB); 
               negativeSubMaskImage.set(0);
               //makeMaskByPerChanThreshold(res, chanFlag, negativeMaskImage , negativeMaskThreshold, dummysizes);
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, negativeSubMaskImage, negativeMaskThreshold1elem, dummysizes);
@@ -3008,7 +3045,7 @@ itsTooLongForFname = false;
 
     }
     // make a copy of unmodified previous mask 
-    TempImage<Float> unmodifiedprevmask(res.shape(),res.coordinates(), memoryToUse());
+    TempImage<Float> unmodifiedprevmask(res.shape(),res.coordinates(), budgetMB);
     unmodifiedprevmask.copyData(mask);
      
     if (res.hasPixelMask()) {
@@ -3781,7 +3818,7 @@ itsTooLongForFname = false;
   }
 
   //yet another pruneRegions - using connect component labelling with depth first search alogirthm ..
-  std::shared_ptr<casacore::ImageInterface<Float> >  SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
+  /*std::shared_ptr<casacore::ImageInterface<Float> >  SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
   {
     LogIO os( LogOrigin("SDMaskHandler", "YAPruneRegions",WHERE) );
     Timer timer;
@@ -3912,8 +3949,293 @@ itsTooLongForFname = false;
       }
     } 
     return std::shared_ptr<ImageInterface<Float> >(fullIm);
-  }
+  }*/
+  
+std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
+{
+    LogIO os(LogOrigin("SDMaskHandler", "YAPruneRegions", WHERE));
+    Timer timer;
 
+    const Bool debug(False);
+
+    Bool recordPruned(False);
+    if (allpruned.nelements() > 0) {
+        recordPruned = True;
+        allpruned.set(False);
+    }
+
+    IPosition fullimShape = image.shape();
+
+    TempImage<Float>* fullIm = new TempImage<Float>(
+        TiledShape(fullimShape, image.niceCursorShape()),
+        image.coordinates(),
+        memoryToUse()
+    );
+    fullIm->set(0.0f);
+
+    if (prunesize == 0.0) {
+        os << LogIO::DEBUG1
+           << "Skip pruning of mask regions"
+           << LogIO::POST;
+
+        fullIm->copyData(image);
+        return std::shared_ptr<ImageInterface<Float> >(fullIm);
+    }
+
+    os << LogIO::DEBUG1
+       << "pruneRegions with size=" << prunesize
+       << " is applied"
+       << LogIO::POST;
+
+    IPosition shp = image.shape();
+    Int specaxis = CoordinateUtil::findSpectralAxis(image.coordinates());
+    uInt nchan = shp(specaxis);
+
+    nreg.resize(nchan);
+    npruned.resize(nchan);
+
+    for (uInt ich = 0; ich < nchan; ++ich) {
+        if (chanflag(ich)) {
+            nreg[ich] = 0;
+            npruned[ich] = 0;
+
+            if (showchanlabel) {
+                os << LogIO::DEBUG1
+                   << "Skipping chan " << ich
+                   << " from pruning"
+                   << LogIO::POST;
+            } else {
+                os << LogIO::DEBUG1
+                   << "Skipping this plane from pruning"
+                   << LogIO::POST;
+            }
+
+            continue;
+        }
+
+        IPosition start(4, 0, 0, 0, ich);
+        IPosition length(4, shp(0), shp(1), shp(2), 1);
+        Slicer sl(start, length);
+
+        AxesSpecifier aspec(False);
+        SubImage<Float>* subIm = new SubImage<Float>(image, sl, aspec, True);
+
+        TempImage<Float>* tempIm = new TempImage<Float>(
+            TiledShape(subIm->shape(), subIm->niceCursorShape()),
+            subIm->coordinates(),
+            memoryToUse()
+        );
+
+        // Preserve original behavior: search/prune both positive and negative regions.
+        tempIm->copyData(LatticeExpr<Float>(abs(*subIm)));
+
+        Array<Float> tempImarr;
+        tempIm->get(tempImarr);
+
+        const Float sumMaskVal = sum(tempImarr);
+
+        uInt removeBySize = 0;
+        uInt nBlob = 0;
+
+        os << LogIO::DEBUG1
+           << " total pix of 1s=" << sumMaskVal
+           << LogIO::POST;
+
+        if (sumMaskVal != 0.0f) {
+            os << LogIO::DEBUG1
+               << "Calling pruneSmallRegionsInArray."
+               << LogIO::POST;
+
+            timer.mark();
+
+            pruneSmallRegionsInArray(
+                tempImarr,
+                prunesize,
+                nBlob,
+                removeBySize
+            );
+
+            os << LogIO::DEBUG1
+               << "Processing time for pruneSmallRegionsInArray: real "
+               << timer.real() << "s ; user " << timer.user() << "s"
+               << LogIO::POST;
+
+            tempIm->put(tempImarr);
+        }
+
+        String chanlabel("");
+        if (showchanlabel) {
+            chanlabel = "[C" + String::toString(ich) + "]";
+        }
+
+        if (removeBySize > 0) {
+            os << LogIO::DEBUG1
+               << chanlabel
+               << " pruneRegions removed "
+               << removeBySize
+               << " regions (out of " << nBlob
+               << " ) from the mask image. "
+               << LogIO::POST;
+
+            if (recordPruned && removeBySize == nBlob) {
+                allpruned(ich) = True;
+            }
+        } else {
+            if (sumMaskVal != 0.0f) {
+                os << LogIO::NORMAL
+                   << chanlabel
+                   << " No regions are removed in pruning process."
+                   << LogIO::POST;
+            } else {
+                os << LogIO::NORMAL
+                   << chanlabel
+                   << " No regions are found in this plane."
+                   << LogIO::POST;
+            }
+        }
+
+        nreg[ich] = nBlob;
+        npruned[ich] = removeBySize;
+
+        if (debug) {
+            PagedImage<Float> debugPrunedIm(
+                tempIm->shape(),
+                tempIm->coordinates(),
+                "tmp-prunedSub.im"
+            );
+            debugPrunedIm.copyData(*tempIm);
+        }
+
+        Array<Float> subimData;
+        tempIm->getSlice(
+            subimData,
+            IPosition(2, 0),
+            tempIm->shape(),
+            IPosition(2, 1, 1)
+        );
+
+        fullIm->putSlice(
+            subimData,
+            start,
+            IPosition(4, 1, 1, 1, 1)
+        );
+
+        delete tempIm;
+        tempIm = 0;
+
+        delete subIm;
+        subIm = 0;
+    }
+
+    return std::shared_ptr<ImageInterface<Float> >(fullIm);
+}
+
+void SDMaskHandler::pruneSmallRegionsInArray(Array<Float>& maskarr,const Double prunesize,uInt& nreg,uInt& npruned)
+{
+    nreg = 0;
+    npruned = 0;
+
+    if (prunesize <= 0.0) {
+        return;
+    }
+
+    IPosition shp = maskarr.shape();
+
+    const Int nx = shp(0);
+    const Int ny = shp(1);
+    const uInt nPix = maskarr.nelements();
+
+    Bool deleteMask = false;
+    Float* maskptr = maskarr.getStorage(deleteMask);
+
+    std::vector<Int> labels(nPix, 0);
+    std::vector<uInt> blobsizes;
+
+    std::stack<uInt> mystack;
+
+    for (Int y = 0; y < ny; ++y) {
+        const uInt rowOffset = nx * y;
+
+        for (Int x = 0; x < nx; ++x) {
+            const uInt start = rowOffset + x;
+
+            if (labels[start] != 0 || maskptr[start] == 0.0f) {
+                continue;
+            }
+
+            ++nreg;
+            blobsizes.push_back(0);
+
+            mystack.push(start);
+
+            while (!mystack.empty()) {
+                const uInt idx = mystack.top();
+                mystack.pop();
+
+                if (labels[idx] != 0 || maskptr[idx] == 0.0f) {
+                    continue;
+                }
+
+                labels[idx] = Int(nreg);
+                ++blobsizes[nreg - 1];
+
+                const Int ix = idx % nx;
+                const Int iy = idx / nx;
+
+                if (ix > 0) {
+                    const uInt nidx = idx - 1;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (ix < nx - 1) {
+                    const uInt nidx = idx + 1;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (iy > 0) {
+                    const uInt nidx = idx - nx;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+
+                if (iy < ny - 1) {
+                    const uInt nidx = idx + nx;
+                    if (labels[nidx] == 0 && maskptr[nidx] != 0.0f) {
+                        mystack.push(nidx);
+                    }
+                }
+            }
+        }
+    }
+
+    if (nreg > 0) {
+        std::vector<Bool> removeRegion(nreg, False);
+
+        for (uInt i = 0; i < nreg; ++i) {
+            if (blobsizes[i] < prunesize) {
+                removeRegion[i] = True;
+                ++npruned;
+            }
+        }
+
+        if (npruned > 0) {
+            for (uInt idx = 0; idx < nPix; ++idx) {
+                const Int label = labels[idx];
+
+                if (label > 0 && removeRegion[label - 1]) {
+                    maskptr[idx] = 0.0f;
+                }
+            }
+        }
+    }
+
+    maskarr.putStorage(maskptr, deleteMask);
+}
 
   Float SDMaskHandler::pixelBeamArea(const GaussianBeam& beam, const CoordinateSystem& csys) 
   {
@@ -4008,8 +4330,79 @@ itsTooLongForFname = false;
       }
     } // loop over chans
   }
+  
+ /* void SDMaskHandler::makeMaskByPerChanThreshold(const ImageInterface<Float>& image,Vector<Bool>& chanflag,ImageInterface<Float>& mask,Vector<Float>& thresholds,Vector<Float>& masksizes)
+  {
+    IPosition imshape = image.shape();
 
-  void SDMaskHandler::binaryDilationCore(Lattice<Float>& inlattice,
+    CoordinateSystem imcsys = image.coordinates();
+    Vector<Int> diraxes = CoordinateUtil::findDirectionAxes(imcsys);
+    Int specaxis = CoordinateUtil::findSpectralAxis(imcsys);
+
+    uInt nchan = imshape(specaxis);
+    masksizes.resize(nchan);
+
+    if (nchan != thresholds.nelements()) {
+        throw(AipsError("Mismatch in the number of threshold values and the number of chan planes."));
+    }
+
+    IPosition stride(imshape.nelements(), 1);
+
+    for (uInt ich = 0; ich < nchan; ++ich) {
+        if (chanflag(ich)) {
+            masksizes[ich] = 0.0;
+            continue;
+        }
+
+        IPosition start(imshape.nelements(), 0);
+        IPosition length = imshape;
+
+        start(specaxis) = ich;
+        length(specaxis) = 1;
+
+        Slicer sl(start, length, stride);
+
+        AxesSpecifier aspec(False);
+        SubImage<Float> chanImage(image, sl, aspec, true);
+
+        Array<Float> data = chanImage.get();
+        Array<Float> out(data.shape());
+
+        const Float threshold = thresholds(ich);
+        Float count = 0.0;
+
+        Bool deleteIn = false;
+        Bool deleteOut = false;
+
+        const Float* inptr = data.getStorage(deleteIn);
+        Float* outptr = out.getStorage(deleteOut);
+
+        const uInt n = data.nelements();
+		
+        if (threshold < 0.0) {
+            for (uInt i = 0; i < n; ++i) {
+                const Float m = inptr[i] < threshold ? 1.0f : 0.0f;
+                outptr[i] = m;
+                count += m;
+            }
+        } else {
+            for (uInt i = 0; i < n; ++i) {
+                const Float m = inptr[i] > threshold ? 1.0f : 0.0f;
+                outptr[i] = m;
+                count += m;
+            }
+        }
+
+        data.freeStorage(inptr, deleteIn);
+        out.putStorage(outptr, deleteOut);
+		
+        mask.putSlice(out, start, stride);
+        masksizes[ich] = count;
+    }
+  }*/
+
+
+/*  void SDMaskHandler::binaryDilationCore(Lattice<Float>& inlattice,
                       Array<Float>& structure,
                       Lattice<Bool>& mask,
                       Array<Bool>& chanmask,
@@ -4100,9 +4493,140 @@ itsTooLongForFname = false;
     //cerr<<"afaterinarr sum pix ="<<sum(afterinarr)<<endl;
     //Array<Float> outarr = outlattice.get();
     //cerr<<"outlattice sum pix ="<<sum(outarr)<<endl;
-  }
+  }*/
+  
 
-  void SDMaskHandler::binaryDilation(ImageInterface<Float>& inImage,
+Bool SDMaskHandler::binaryDilationCore(
+    Lattice<Float>& inlattice,
+    Array<Float>& structure,
+    Lattice<Bool>& mask,
+    Array<Bool>& chanmask,
+    Lattice<Float>& outlattice)
+{
+    LogIO os(LogOrigin("SDMaskHandler", "binaryDilationCore", WHERE));
+
+    IPosition inshape = inlattice.shape();
+
+    const Int nx = inshape(0);
+    const Int ny = inshape(1);
+
+    if (mask.shape() != inshape) {
+        throw(AipsError("Incompatible mask shape. Need to be the same as the input image."));
+    }
+
+    IPosition seshape = structure.shape();
+    const Int se_nx = seshape(0);
+    const Int se_ny = seshape(1);
+
+    const Int se_cx = se_nx / 2;
+    const Int se_cy = se_ny / 2;
+
+    // Precompute active structure-element offsets.
+    std::vector<std::pair<Int, Int> > offsets;
+
+    for (Int ise = 0; ise < se_nx; ++ise) {
+        for (Int jse = 0; jse < se_ny; ++jse) {
+            if (ise == se_cx && jse == se_cy) {
+                continue;
+            }
+
+            if (structure(IPosition(2, ise, jse)) != 0.0f) {
+                offsets.push_back(
+                    std::make_pair(ise - se_cx, jse - se_cy)
+                );
+            }
+        }
+    }
+
+    IPosition cursorShape(4, nx, ny, 1, 1);
+    IPosition axisPath(4, 0, 1, 3, 2);
+
+    LatticeStepper tls(inlattice.shape(), cursorShape, axisPath);
+
+    RO_LatticeIterator<Float> li(inlattice, tls);
+    RO_LatticeIterator<Bool> mi(mask, tls);
+    LatticeIterator<Float> oli(outlattice, tls);
+
+    Bool changed = false;
+
+    IPosition ipch(chanmask.shape().size(), 0);
+
+    Int ich = 0;
+
+    for (li.reset(), mi.reset(), oli.reset(), ich = 0;
+         !li.atEnd();
+         ++li, ++mi, ++oli, ++ich)
+    {
+        ipch(0) = ich;
+
+        // Always copy input plane to output plane.
+        // We modify planeImage in memory and write it once at the end.
+        Array<Float> planeImage = li.cursor().copy();
+
+        if (!chanmask(ipch)) {
+            oli.woCursor() = planeImage;
+            continue;
+        }
+
+        Array<Bool> planeMask = mi.cursor();
+
+        Bool deleteImage = false;
+        Bool deleteMask = false;
+
+        Float* pix = planeImage.getStorage(deleteImage);
+        const Bool* mptr = planeMask.getStorage(deleteMask);
+
+        const uInt nPix = planeImage.nelements();
+
+        // Assumes CASA/casacore storage order with axis 0 fastest:
+        // index = i + nx*j for shape [nx, ny, 1, 1].
+        for (Int j = 0; j < ny; ++j) {
+            const uInt rowOffset = nx * j;
+
+            for (Int i = 0; i < nx; ++i) {
+                const uInt idx = rowOffset + i;
+
+                if (pix[idx] == 1.0f && mptr[idx]) {
+                    // Mark original active pixel as already processed.
+                    pix[idx] = 2.0f;
+
+                    for (uInt k = 0; k < offsets.size(); ++k) {
+                        const Int ii = i + offsets[k].first;
+                        const Int jj = j + offsets[k].second;
+
+                        if (ii < 0 || ii >= nx || jj < 0 || jj >= ny) {
+                            continue;
+                        }
+
+                        const uInt nidx = nx * jj + ii;
+
+                        if (pix[nidx] == 0.0f) {
+                            pix[nidx] = 2.0f;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Convert temporary value 2 back to binary 1.
+        for (uInt idx = 0; idx < nPix; ++idx) {
+            if (pix[idx] == 2.0f) {
+                pix[idx] = 1.0f;
+            }
+        }
+
+        planeImage.putStorage(pix, deleteImage);
+        planeMask.freeStorage(mptr, deleteMask);
+
+        oli.woCursor() = planeImage;
+    }
+
+    return changed;
+}  
+  
+
+  /*void SDMaskHandler::binaryDilation(ImageInterface<Float>& inImage,
                       Array<Float>& structure,
                       Int niteration,
                       Lattice<Bool>& mask,
@@ -4127,18 +4651,44 @@ itsTooLongForFname = false;
         binaryDilationCore(templattice,structure,mask,chanmask,outImage); 
         LatticeExpr<Float> diffIm( abs(templattice - outImage ) );
         diffTempImage.copyData(diffIm);
-        /***
-        if (isEmptyMask(diffTempImage)) { 
-          cerr<<"current iter"<<iter<<" diffim is 0 "<<endl;
-        }
-        else {
-          cerr<<"current iter"<<iter<<endl;
-        } 
-        ***/
+ //       
+//        if (isEmptyMask(diffTempImage)) { 
+//          cerr<<"current iter"<<iter<<" diffim is 0 "<<endl;
+//        }
+//        else {
+//          cerr<<"current iter"<<iter<<endl;
+//        } 
+//        
         iter++;
       }
       os<<"grow iter done="<<iter<<LogIO::POST;
-  }
+  }*/
+  
+void SDMaskHandler::binaryDilation(
+    ImageInterface<Float>& inImage,
+    Array<Float>& structure,
+    Int niteration,
+    Lattice<Bool>& mask,
+    Array<Bool>& chanmask,
+    ImageInterface<Float>& outImage)
+{
+    LogIO os(LogOrigin("SDMaskHandler", "binaryDilation", WHERE));
+
+    Bool changed = binaryDilationCore(
+        inImage, structure, mask, chanmask, outImage
+    );
+
+    Int iter = 1;
+
+    while (iter < niteration && changed) {
+        changed = binaryDilationCore(
+            outImage, structure, mask, chanmask, outImage
+        );
+        ++iter;
+    }
+
+    os << "grow iter done=" << iter << LogIO::POST;
+}
 
  
   void SDMaskHandler::autoMaskWithinPB(std::shared_ptr<SIImageStore> imstore, 
@@ -4211,180 +4761,6 @@ itsTooLongForFname = false;
 
     // else... same options as makePBMask (put it into a helper function)
   }// end of autoMaskWithinPB
-
-  //region labelling code
-  void SDMaskHandler::depthFirstSearch(Int x, 
-                                       Int y, 
-                                       Int cur_label, 
-                                       Array<Float>& inlatarr,
-                                       Array<Float>& lablatarr)
-  {
-    Vector<Int> dx(4);
-    Vector<Int> dy(4);
-    // 4-direction connectivity
-    dx(0) = 1; dx(1)=0;dx(2)=-1;dx(3)=0;
-    dy(0) = 0; dy(1)=1;dy(2)=0;dy(3)=-1;
-    //IPosition inshape = inlat.shape();
-    IPosition inshape = inlatarr.shape();
-    Int nrow = inshape(0);
-    Int ncol = inshape(1);
-    // out of bound condition
-    if(x < 0 || x == nrow) return;
-    if(y < 0 || y == ncol) return;
-    //2d lattice is assumed
-    IPosition loc(2,x,y);
-    // already labelled or not value 1 pixel 
-    if(lablatarr(loc) || !inlatarr(loc)) return;
-   
-    //cerr<<"cur_label="<<cur_label<<" loc="<<loc<<endl;
-
-    lablatarr(loc) = Float(cur_label);
-    //lablat.putAt(Float(cur_label), loc);
-    //
-    //
-    //recursively check the neighbor 
-    for (uInt inc = 0; inc < 4; ++inc)  
-      depthFirstSearch(x + dx[inc], y + dy[inc], cur_label, inlatarr, lablatarr);
-  }
-
-  void SDMaskHandler::depthFirstSearch2(Int x,
-                                       Int y,
-                                       Int cur_label,
-                                       Array<Float>& inlatarr,
-                                       Array<Float>& lablatarr)
-
-  {
-    std::stack<IPosition> mystack;
-    IPosition inshape = inlatarr.shape();
-    Int nrow = inshape(0);
-    Int ncol = inshape(1);
-    // out of bound condition
-    if(x < 0 || x == nrow) return;
-    if(y < 0 || y == ncol) return;
-    //2d lattice is assumed
-    IPosition loc(2,x,y);
-    // if already visited or not mask region, return 
-    if(lablatarr(loc) || !inlatarr(loc)) return;
-
-    IPosition curloc;
-    mystack.push(loc);
-    while (!mystack.empty()) {
-      curloc = mystack.top();
-      mystack.pop( );
-      //cerr<<"curloc="<<curloc<<" cur_label="<<cur_label<<endl;
-      lablatarr(curloc) = Float(cur_label);
-      Vector<IPosition> loclist = defineNeighbors(curloc, nrow, ncol);
-      //cerr<<"defineNeighbors done nelements="<<loclist.nelements()<<endl;
-      if (loclist.nelements()) {
-        for (uInt i=0; i < loclist.nelements(); ++i) 
-        {
-          if (inlatarr(loclist(i)) == 1 && lablatarr(loclist(i)) == 0 ) 
-          {
-            mystack.push(loclist(i));
-          }
-        }
-      }
-    } 
-  }      
-
-  Vector<IPosition> SDMaskHandler::defineNeighbors(IPosition& pos, Int nx, Int ny) 
-  {
-    Vector<IPosition> neighbors(0);
-    Int nelement=0;
-    // 4-direction connectivity
-    Vector<Int> dx(4);
-    Vector<Int> dy(4);
-    dx(0) = 1; dx(1)=0;dx(2)=-1;dx(3)=0;
-    dy(0) = 0; dy(1)=1;dy(2)=0;dy(3)=-1;
-    for (uInt inc = 0; inc < 4; ++inc) {
-      IPosition newpos(2,0);
-      newpos(0) = pos(0)+dx(inc);
-      newpos(1) = pos(1)+dy(inc);
-      if (newpos(0) >= 0 && newpos(0) < nx && newpos(1) >= 0 &&  newpos(1) < ny)
-      {
-        nelement++;
-        neighbors.resize(nelement,True);  
-        neighbors(nelement-1)=newpos;
-      }
-    } 
-    return neighbors;
-  }
-
-  void SDMaskHandler::labelRegions(Lattice<Float>& inlat, Lattice<Float>& lablat) 
-  {
-    Int blobId = 0;
-    IPosition inshape = inlat.shape();
-    Int nrow = inshape(0);
-    Int ncol = inshape(1);
-    Array<Float> inlatarr;
-    Array<Float> lablatarr;
-    inlat.get(inlatarr);
-    lablat.get(lablatarr);
-    //cerr<<"IN labelRegions:: inlat.shape="<<inlat.shape()<<" lablat.shape="<<lablat.shape()<<" nrow="<<nrow<<" ncol="<<ncol<<endl;
-
-    if ( sum(inlatarr) !=0.0 ) {
-      for (Int i = 0; i < nrow; ++i)
-      { 
-        for (Int j = 0; j < ncol; ++j) 
-        {
-          // evaluating elements with lattice seems to be very slow... 
-          // changed to use Arrarys
-          //if (!lablat(IPosition(2,i,j)) && inlat(IPosition(2,i,j) ) ) 
-          if (!lablatarr(IPosition(2,i,j)) && inlatarr(IPosition(2,i,j) ) ) 
-            //depthFirstSearch(i, j, ++blobId, inlatarr, lablatarr);
-            // Use non-recursive version
-            depthFirstSearch2(i, j, ++blobId, inlatarr, lablatarr);
-        }
-      }
-      lablat.put(lablatarr);
-    }
-    //cerr<<"done blobId="<<blobId<<endl;
-  }
-
-  Vector<Float> SDMaskHandler::findBlobSize(Lattice<Float>& lablat) 
-  {
-  // iterate through lablat (2D)
-  // find max label in lablat
-  // create groupsize list vector gsize(max-1)
-  // get val at each pixel in lablat (ival=lablat.get(loc)) and add 1 to gsize(ival-1) 
-  // print each labelled comp's size...
-
-    LogIO os( LogOrigin("SDMaskHandler","findBlobSize",WHERE) );
-    IPosition inshape = lablat.shape();
-    Int nrow = inshape(0);
-    Int ncol = inshape(1);
-    // getting max value via LatticeExprNode seems to be slower
-    //LatticeExprNode leMax=max(lablat);
-    //Float maxlab = leMax.getFloat();
-    Array<Float> lablatarr;
-    lablat.get(lablatarr);
-    Float maxlab = max(lablatarr);
-    //os<<LogIO::DEBUG1<<"maxlab="<<maxlab<<LogIO::POST;
-    
-    if (maxlab < 1.0) {
-      return Vector<Float>();  
-    }
-    Vector<Float> blobsizes(Int(maxlab),0);
-    for (Int i = 0; i < nrow; ++i) 
-    { 
-      for (Int j =0; j < ncol; ++j)
-      {
-        //IPosition loc(4, i, j, 0, 0);
-        IPosition loc(2, i, j);
-        //os<<LogIO::DEBUG1<<"i="<<i<<" j="<<j<<" labelat(loc)="<<lablat(loc)<<LogIO::POST;
-        //if (lablat(loc)) blobsizes[Int(lablat(loc))-1]+=1;
-        if (lablatarr(loc)) blobsizes[Int(lablatarr(loc))-1]+=1;
-      }
-    }
-
-    //for debug
-    for (Int k = 0;k < maxlab; ++k) 
-    {
-        os<<LogIO::DEBUG1<<"blobsizes["<<k<<"]="<<blobsizes[k]<<LogIO::POST;
-    } 
-
-    return blobsizes;
-  }
 
   void SDMaskHandler::printAutomaskSummary (const Array<Double>& rmss, 
                                             const Array<Double>& maxs, 

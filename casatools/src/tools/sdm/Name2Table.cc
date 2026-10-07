@@ -142,6 +142,8 @@ namespace asdm {
 	
 	      name2Table_["Holography"] = ASDM_HOLOGRAPHY::instance();	
 	
+	      name2Table_["Modulation"] = ASDM_MODULATION::instance();	
+	
 	      name2Table_["Observation"] = ASDM_OBSERVATION::instance();	
 	
 	      name2Table_["Pointing"] = ASDM_POINTING::instance();	
@@ -149,6 +151,8 @@ namespace asdm {
 	      name2Table_["PointingModel"] = ASDM_POINTINGMODEL::instance();	
 	
 	      name2Table_["Polarization"] = ASDM_POLARIZATION::instance();	
+	
+	      name2Table_["PostProcessing"] = ASDM_POSTPROCESSING::instance();	
 	
 	      name2Table_["Processor"] = ASDM_PROCESSOR::instance();	
 	

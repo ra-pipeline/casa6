@@ -106,6 +106,9 @@ private:
 
   using MatrixCleaner::findMaxAbs;
   using MatrixCleaner::findMaxAbsMask;
+  using MatrixCleaner::findMaxAbsBox;
+  using MatrixCleaner::findMaxAbsMaskBox;
+  using MatrixCleaner::addScaledBox;
   using MatrixCleaner::itsGain;
   using MatrixCleaner::itsMaxNiter;
   using MatrixCleaner::itsThreshold;
@@ -169,6 +172,7 @@ private:
   casacore::Float itsOptimumScaleSize;
   double itsUsedMemoryMB;
   float itsPeakResidual;
+  double itsRescale;
   float itsPrevPeakResidual;
   casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsOrigDirty;
 

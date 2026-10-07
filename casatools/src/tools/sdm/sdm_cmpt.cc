@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <vector>
+#include <unordered_set>
 
 #include <alma/ASDM/ASDM.h>
 #include <alma/ASDM/AntennaRow.h>
@@ -39,6 +40,7 @@
 #include <alma/Enumerations/CCorrelatorName.h>
 #include <alma/Enumerations/CStokesParameter.h>
 #include <alma/Enumerations/CFrequencyReferenceCode.h>
+#include <alma/Enumerations/CReceiverBand.h>
 #include <alma/Enumerations/CScanIntent.h>
 #include <alma/Enumerations/CSpectralResolutionType.h>
 #include <alma/Enumerations/CSubscanIntent.h>
@@ -899,13 +901,13 @@ namespace casac {
                     double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                     bool flagbackup, bool verbose, bool overwrite,
                     bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                    double polyephem_tabtimestep ) {
+                    double polyephem_tabtimestep, bool use_durations ) {
         sdm::verbose = verbose;
         if ( gen_ms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling, ocorr_mode, compression,
                      lazy, asis, wvr_corrected_data, scans, ignore_time, process_syspower, process_caldevice,
                      process_pointing, process_flags, tbuff, applyflags, savecmds, outfile, flagbackup, verbose,
                      overwrite, bdfflags, with_pointing_correction,
-                     convert_ephem2geo, polyephem_tabtimestep ) ) {
+                     convert_ephem2geo, polyephem_tabtimestep, use_durations ) ) {
             if ( bdfflags ) {
                 bool uncorrected_data = false;
                 if (wvr_corrected_data.compare("no") == 0)
@@ -923,7 +925,7 @@ namespace casac {
                       double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                       bool flagbackup, bool verbose, bool overwrite,
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                      double polyephem_tabtimestep ) {
+                      double polyephem_tabtimestep, bool use_durations ) {
 
         string dsName;
         string msNamePrefix;
@@ -1229,6 +1231,9 @@ namespace casac {
         //
         sdmbin::SDMBinData sdmBinData(ds, dsName);
 
+        // set useActuals as indicated
+        sdmBinData.setUseActuals(use_durations);
+
         // Define the SDM Main table subset of rows to be accepted
         sdmBinData.select( es_cm, es_srt, es_ts);   
   
@@ -1237,6 +1242,11 @@ namespace casac {
         EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection> allAPCs;
         allAPCs.fromString("AP_CORRECTED AP_UNCORRECTED");
         sdmBinData.selectDataSubset(e_query_cm, allAPCs);
+
+        // an unordered_set to keep track of any reasons why actualDurations are skipped
+        // used only if use_durations is true, avoids blasting out the same reason
+        // multiple times - only one logged message for each unique reason
+        std::unordered_set<std::string> uniqueSkippedReasons;
   
         //
         // Selection of the scans to consider.
@@ -1444,7 +1454,7 @@ namespace casac {
                 for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, string>::iterator iter = msNames.begin(); iter != msNames.end(); ++iter) {
                     info("About to create a filler for the measurement set '" + msNames[iter->first] + "'");
                     msFillers[iter->first] = new ASDM2MSFiller( msNames[iter->first], 0.0, complexData,
-                                                                withCompression, telName, maxNumCorr, maxNumChan,
+                                                                withCompression, telName, maxNumCorr, maxNumChan, ds->getSpectralWindow(),
                                                                 false, lazy );
                 }
             } catch(casacore::AipsError & e) {
@@ -1867,9 +1877,13 @@ namespace casac {
             const vector<FeedRow *>& v = selector(feedT.get(), ignoreTime);
             if (!ignoreTime)
                 infostream << v.size() << " of them in the exec blocks / selected scans ... ";
+
+            // needed to look up rows in the receiver table
+            ReceiverTable& receiverT = ds->getReceiver();
     
             info(infostream.str());
             size_t nFeed = v.size();
+            bool receiverIdSizeErr = false;
             for (size_t i = 0; i < nFeed; i++) {
                 r = v.at(i);
                 // For now we just adapt the types of the time related informations and compute a mid-time.
@@ -1882,6 +1896,44 @@ namespace casac {
                 // else {
                 time =  ((double) r->getTimeInterval().getStart().get()) / ArrayTime::unitsInASecond + interval/2.0;
                 //}
+
+                int sdmRcvrGen = -1;
+                if (r->isReceiverGenerationExists()) {
+                    sdmRcvrGen = r->getReceiverGeneration();
+                }
+                std::vector<std::string> sdmFreqBand(r->getNumReceptor(),"UNSPECIFIED");
+                // find the appropriate row in the receiver table for each receptor given the list of receiverIds in this row
+                const std::vector<int> rcvrIdList = r->getReceiverId();
+                if (r->getNumReceptor() != rcvrIdList.size()) {
+                    if (!receiverIdSizeErr) {
+                        // this is an error in the table, but don't treat it as fatal, so only issue a warning
+                        // make sure this warning is only reported once
+                        receiverIdSizeErr = true;
+                        infostream.str("");
+                        infostream << "unexpected size for receiverId in at least one row of the ASDM Field table. receiverId size != numReceptor. SDM_FREQUENCY_BAND set to 'UNSPECIFIED' for all problem rows." << endl;
+                        warning(infostream.str());
+                    }
+                } else {
+                    for (size_t rcvrIndx=0; rcvrIndx<rcvrIdList.size(); rcvrIndx++) {
+                        // loop through all of the rows of the Receiver table with this receiverId, stopping when an appropriate matching row is found
+                        ReceiverRow* matchRcvrRowPtr = 0;
+                        const std::vector<ReceiverRow *> rcvrTableRowPtrs = receiverT.getRowByReceiverId(rcvrIdList.at(rcvrIndx));
+                        size_t rcvrRow = 0;
+                        for (auto rcvrRowPtr : rcvrTableRowPtrs) {
+                            if ( (rcvrRowPtr->getSpectralWindowId() == r->getSpectralWindowId()) &&
+                                 (rcvrRowPtr->getTimeInterval().overlaps(r->getTimeInterval()))) {
+                                // this is a match
+                                matchRcvrRowPtr = rcvrRowPtr;
+                                break;
+                            }
+                            rcvrRow++;
+                        }
+                        if (matchRcvrRowPtr) {
+                            // frequencyBand is a required field
+                            sdmFreqBand.at(rcvrIndx) = CReceiverBand::name(matchRcvrRowPtr->getFrequencyBand());
+                        } // otherwise it remains UNSPECIFIED
+                    }
+                }
 
                 vector<double> beam_offset_ =  DConverter::toVectorD(r->getBeamOffset());
                 vector<std::string> polarization_type_ = PolTypeMapper().toStringVector(r->getPolarizationTypes());
@@ -1908,7 +1960,8 @@ namespace casac {
                                            swIdx2Idx[r->getSpectralWindowId().getTagValue()],
                                            time, interval, r->getNumReceptor(),  -1,             // We ignore the beamId array
                                            beam_offset_, polarization_type_,
-                                           polarization_response_, xyzPosition, receptor_angle_ );
+                                           polarization_response_, xyzPosition, receptor_angle_,
+                                           sdmRcvrGen, sdmFreqBand);
                 } 
             }
             if (nFeed) {
@@ -3095,6 +3148,18 @@ namespace casac {
 	  
                         fillMain( v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m,
                                   complexData, mute, ac_xc_per_timestamp, skipValues );
+
+                        // check for any skipped actualDurations
+                        if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                            // avoid repeated logs of the same reason
+                            std::string skippedReason = sdmBinData.actualSkippedReason();
+                            auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                            if (uniqueCheck.second) {
+                                infostream.str("");
+                                infostream << "ASDM Main row # " << mainRowIndex[i] << " (and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                warning(infostream.str());
+                            }
+                        }
           
                         infostream.str("");
                         infostream << "ASDM Main row #" << mainRowIndex[i] << " produced a total of " << (vmsDataPtr->v_antennaId1.size()-skipValues) << " MS Main rows." << endl;
@@ -3129,6 +3194,17 @@ namespace casac {
                                 numberOfReadIntegrations += numberOfIntegrations;
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();
                                 fillMain(v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m, complexData,  mute, ac_xc_per_timestamp);
+                                // check for any skipped actualDurations
+                                if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                                    // avoid repeated logs of the same reason
+                                    std::string skippedReason = sdmBinData.actualSkippedReason();
+                                    auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                                    if (uniqueCheck.second) {
+                                        infostream.str("");
+                                        infostream << "ASDM Main row # " << mainRowIndex[i] << "(and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                        warning(infostream.str());
+                                    }
+                                }
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                             }
@@ -3146,6 +3222,17 @@ namespace casac {
                                 msMainRowsInSubscanChecker.check(vmsDataPtr, v[i], mainRowIndex[i], absBDFpath);
                                 fillMain(v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m, complexData, mute, ac_xc_per_timestamp);
 	      
+                                // check for any skipped actualDurations
+                                if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                                    // avoid repeated logs of the same reason
+                                    std::string skippedReason = sdmBinData.actualSkippedReason();
+                                    auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                                    if (uniqueCheck.second) {
+                                        infostream.str("");
+                                        infostream << "ASDM Main row # " << mainRowIndex[i] << "(and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                        warning(infostream.str());
+                                    }
+                                }
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();
@@ -3827,7 +3914,7 @@ namespace casac {
                     }
                     assocNature_ = SConverter::toVectorS<SpectralResolutionTypeMod::SpectralResolutionType, CSpectralResolutionType>(r->getAssocNature());
                 }
-      
+
                 int numChan           = r->getNumChan();
                 string name           = r->isNameExists()?r->getName():"";
                 double refFreq        = r->getRefFreq().get();
@@ -3871,7 +3958,8 @@ namespace casac {
                                                      assocNature_,
                                                      windowFunction,
                                                      numBin,
-						     corrBit );
+						     corrBit,
+                                                     r );
                 }      
             }
             if (nSpectralWindow) {

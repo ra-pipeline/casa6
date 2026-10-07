@@ -82,6 +82,10 @@ namespace CorrelatorNameMod
     NRAO_VLA /*!< VLA correlator. */
      ,
     NRAO_WIDAR /*!< EVLA correlator. */
+     ,
+    ALMA_ATAC /*!< Advanced Technology ALMA Correlator */
+     ,
+    ALMA_TPGS /*!< ALMA Total Power GPU Spectrometer */
      
   };
   typedef CorrelatorName &CorrelatorName_out;
@@ -125,6 +129,10 @@ class CCorrelatorName {
 	static const std::string& sNRAO_VLA; /*!< A const string equal to "NRAO_VLA".*/
 	
 	static const std::string& sNRAO_WIDAR; /*!< A const string equal to "NRAO_WIDAR".*/
+	
+	static const std::string& sALMA_ATAC; /*!< A const string equal to "ALMA_ATAC".*/
+	
+	static const std::string& sALMA_TPGS; /*!< A const string equal to "ALMA_TPGS".*/
 	
 
 	/**

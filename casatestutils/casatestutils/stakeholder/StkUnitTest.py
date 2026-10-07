@@ -13,63 +13,88 @@ from casatasks import casalog, tclean
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 from casatestutils.imagerhelpers import TestHelpers
 
-cache_partial_results = False if ('CACHE_PARTIAL_RESULTS' not in os.environ) else os.environ['CACHE_PARTIAL_RESULTS']
-cache_partial_results = True if str(cache_partial_results).lower() in ['1', 'true'] else False
-enforce_runtime = False if ('ENFORCE_RUNTIME' not in os.environ) else os.environ['ENFORCE_RUNTIME']
-enforce_runtime = True if str(enforce_runtime).lower() in ['1', 'true'] else False
-use_partial_results = False if ('USE_PARTIAL_RESULTS' not in os.environ) else os.environ['USE_PARTIAL_RESULTS']
-use_partial_results = True if str(use_partial_results).lower() in ['1', 'true'] else False
+cache_partial_results = (
+    False
+    if ("CACHE_PARTIAL_RESULTS" not in os.environ)
+    else os.environ["CACHE_PARTIAL_RESULTS"]
+)
+cache_partial_results = (
+    True if str(cache_partial_results).lower() in ["1", "true"] else False
+)
+enforce_runtime = (
+    False if ("ENFORCE_RUNTIME" not in os.environ) else os.environ["ENFORCE_RUNTIME"]
+)
+enforce_runtime = True if str(enforce_runtime).lower() in ["1", "true"] else False
+use_partial_results = (
+    False
+    if ("USE_PARTIAL_RESULTS" not in os.environ)
+    else os.environ["USE_PARTIAL_RESULTS"]
+)
+use_partial_results = (
+    True if str(use_partial_results).lower() in ["1", "true"] else False
+)
+
 
 def _copy_file_or_dir(src, dst):
-    if (os.path.isdir(src)):
+    if os.path.isdir(src):
         shutil.copytree(src, dst)
     else:
         shutil.copy2(src, dst)
 
-# move this to the class method to access from the vlass test script 
-#def _del_file_or_dir(filename):
+
+# move this to the class method to access from the vlass test script
+# def _del_file_or_dir(filename):
 #    if (os.path.isdir(filename)):
 #        shutil.rmtree(filename)
 #    else:
 #        os.remove(filename)
 
+
 class StkUnitTest(unittest.TestCase):
-    """ Adds some stakeholder test specific extensions to the general unit test class """
+    """Adds some stakeholder test specific extensions to the general unit test class"""
 
     @classmethod
+    @classmethod
     def setUpClass(cls):
-        # The stakeholder test script conatins multiple test classes. 
-        # So the following will delete png files of all runs except those from  last test class 
-        #png_files = glob.glob('*.png')
-        html_files = glob.glob('*.html')
-        #for f in list(png_files)+list(html_files):
+        """
+        Class-level setup. Cleans up HTML files from previous runs.
+        """
+        html_files = glob.glob("*.html")
         for f in list(html_files):
-            cls.del_file_or_dir(cls,f)
+            cls.del_file_or_dir(cls, f)
 
     def setUp(self):
+        """
+        Test-level setup. Initializes helpers, table/image tools, and resets state.
+        """
         super().setUp()
         self.imgs = []
         self.th = TestHelpers()
         self.tb = table()
         self.ia = _ia()
-        self.vis = "" # measurement set name
+        self.vis = ""  # measurement set name
         self.parallel = ParallelTaskHelper.isMPIEnabled()
         self._clean_imgs_exist_dict()
         self.teardown_files = []
         self.mom8_images = []
 
     def tearDown(self):
+        """
+        Test-level teardown. Optionally cleans up generated data.
+        """
         super().tearDown()
-        #if not cache_partial_results:
+        # if not cache_partial_results:
         #    self.delData()
 
     def delData(self):
-        """ Clean up generated data. """
+        """
+        Clean up generated data files and images for the test.
+        """
         del_files = []
         if self.vis != "" and os.path.exists(self.vis):
             del_files.append(self.vis)
         for img in self.imgs:
-            img_files = glob.glob(img+'*')
+            img_files = glob.glob(img + "*")
             del_files += img_files
         for teardown_file in self.teardown_files:
             if teardown_file in del_files:
@@ -79,15 +104,17 @@ class StkUnitTest(unittest.TestCase):
             del_files.append(teardown_file)
 
         # don't delete weblogs at the end (done in setUpClass instead)
-        keep_files = list(filter(lambda f: f.endswith(".png") or f.endswith(".html"), del_files))
-        del_files  = list(filter(lambda f: f not in keep_files, del_files))
+        keep_files = list(
+            filter(lambda f: f.endswith(".png") or f.endswith(".html"), del_files)
+        )
+        del_files = list(filter(lambda f: f not in keep_files, del_files))
 
         # delete the del_files
         for f in del_files:
             self.del_file_or_dir(f)
 
     def prepData(self, msname, data_path_dir, *copyargs, partial_results_dirname=""):
-        """ Copies the given measurement set (and other copyargs) to the current directory.
+        """Copies the given measurement set (and other copyargs) to the current directory.
 
         This function fulfills a different purpose in the case that the environment variable
           USE_PARTIAL_RESULTS == "true"
@@ -110,7 +137,7 @@ class StkUnitTest(unittest.TestCase):
             mssrc = os.path.join(data_path_dir, self.vis)
             casalog.post(f"{mssrc} => {self.vis}", "INFO")
             # need this for a full suite test run with CACHE_PATIAL_RESULTS=True
-            if self.vis !='' and os.path.exists(self.vis):
+            if self.vis != "" and os.path.exists(self.vis):
                 shutil.rmtree(self.vis)
             shutil.copytree(mssrc, self.vis)
 
@@ -123,8 +150,13 @@ class StkUnitTest(unittest.TestCase):
             # continue running with partially computed results (eg, ran tclean last time, now check the values)
             from os.path import dirname, join
             import sys
-            partial_results_dirname = "partial_results" if partial_results_dirname == "" else partial_results_dirname
-            fromdir = join( dirname(dirname(os.getcwd())), partial_results_dirname )
+
+            partial_results_dirname = (
+                "partial_results"
+                if partial_results_dirname == ""
+                else partial_results_dirname
+            )
+            fromdir = join(dirname(dirname(os.getcwd())), partial_results_dirname)
             skipfiles = ["__pycache__"]
             files = list(filter(lambda x: x not in skipfiles, os.listdir(fromdir)))
             casalog.post(f"Restorting partial results [{len(files)}]", "SEVERE")
@@ -133,14 +165,14 @@ class StkUnitTest(unittest.TestCase):
                 _copy_file_or_dir(join(fromdir, files[i]), files[i])
                 self.teardown_files.append(files[i])
 
-    def del_file_or_dir(self,filename):
-        if (os.path.isdir(filename)):
+    def del_file_or_dir(self, filename):
+        if os.path.isdir(filename):
             shutil.rmtree(filename)
         else:
             os.remove(filename)
 
     def check_img_exists(self, img):
-        """ Returns true if the image exists. A report is collected internally, to be returned as a group report in get_imgs_exist_results(...).
+        """Returns true if the image exists. A report is collected internally, to be returned as a group report in get_imgs_exist_results(...).
 
         Args:
           img: The name of the image directory to check for
@@ -153,30 +185,36 @@ class StkUnitTest(unittest.TestCase):
           get_imgs_exist_results()
         """
         exists = self.th.image_exists(img)
-        success, report = self.th.check_val(exists, True, valname=f"image_exists('{img}')", exact=True, testname=self._testMethodName)
+        success, report = self.th.check_val(
+            exists,
+            True,
+            valname=f"image_exists('{img}')",
+            exact=True,
+            testname=self._testMethodName,
+        )
         if not exists:
             # log immediately: missing images could cause the rest of the test to fail
             casalog.post(report, "SEVERE")
-        self.imgs_exist['successes'].append(success)
-        self.imgs_exist['reports'].append(report)
+        self.imgs_exist["successes"].append(success)
+        self.imgs_exist["reports"].append(report)
         return success
 
     def get_imgs_exist_results(self):
-        """ Get a single collective result of check_img_exists(...)
+        """Get a single collective result of check_img_exists(...)
 
         Returns:
           (success bool, report string)
         """
-        success = all(self.imgs_exist['successes'])
-        report = "".join(self.imgs_exist['reports'])
+        success = all(self.imgs_exist["successes"])
+        report = "".join(self.imgs_exist["reports"])
         return success, report
 
     def _clean_imgs_exist_dict(self):
-        """ Clean the arrays that hold onto the list of images to check for existance.
+        """Clean the arrays that hold onto the list of images to check for existance.
 
         See also: check_img_exists(...)
         """
-        self.imgs_exist = { 'successes':[], 'reports':[] }
+        self.imgs_exist = {"successes": [], "reports": []}
 
     def _nparray_to_list(self, val):
         if isinstance(val, np.ndarray) and val.ndim > 0:
@@ -185,8 +223,10 @@ class StkUnitTest(unittest.TestCase):
                 val[i] = self._nparray_to_list(val[i])
         return val
 
-    def check_diff(self, actual, expected, diff, valname, desired_diff, max_diff, rms=None):
-        """ Check that the given difference is within tolerance.
+    def check_diff(
+        self, actual, expected, diff, valname, desired_diff, max_diff, rms=None
+    ):
+        """Check that the given difference is within tolerance.
 
         Compare the given difference to the desired and maximum tolerances.
         Logs a warning if outside of desired bounds.
@@ -206,11 +246,11 @@ class StkUnitTest(unittest.TestCase):
 
         # only worry about comparing the maximum value
         val = diff
-        casalog.post('diff='+str(diff))
+        casalog.post("diff=" + str(diff))
         if isinstance(diff, Iterable):
             val = max(diff)
-        casalog.post('val='+str(val))
-        
+        casalog.post("val=" + str(val))
+
         # convert numpy arrays to lists so that the logs get printed on a single line
         actual = self._nparray_to_list(actual)
         expected = self._nparray_to_list(expected)
@@ -224,26 +264,53 @@ class StkUnitTest(unittest.TestCase):
         # generate the report
         rms_str = "" if (rms == None) else f", rms: {rms}"
         if (desired_diff != None) and (val > desired_diff):
-            casalog.post(f"Warning, {valname}: {diff} vs desired {desired_diff}, (actual: {actual}, expected: {expected}{rms_str})", "WARN")
-        report = "[ {} ] {} is {} ( {} : should be {}{})\n".format(testname, valname, str(diff), self.th.verdict(success), str(correctval), rms_str )
-        report = report.rstrip() + f" (raw actual/expected values: {actual}/{expected})\n"
+            casalog.post(
+                f"Warning, {valname}: {diff} vs desired {desired_diff}, (actual: {actual}, expected: {expected}{rms_str})",
+                "WARN",
+            )
+        report = "[ {} ] {} is {} ( {} : should be {}{})\n".format(
+            testname,
+            valname,
+            str(diff),
+            self.th.verdict(success),
+            str(correctval),
+            rms_str,
+        )
+        report = (
+            report.rstrip() + f" (raw actual/expected values: {actual}/{expected})\n"
+        )
         if not success:
-            casalog.post(report, "WARN") # easier to read this way than in an assert statement
+            casalog.post(
+                report, "WARN"
+            )  # easier to read this way than in an assert statement
 
         return success, report
 
-    def check_fracdiff(self, actual, expected, valname, desired_diff=0.05, max_diff=0.1):
-        """ Calls check_diff( diff=(actual-expected)/expected )
+    def check_fracdiff(
+        self, actual, expected, valname, desired_diff=0.05, max_diff=0.1
+    ):
+        """Calls check_diff( diff=(actual-expected)/expected )
 
         Returns:
           (success bool, report string)
         """
-        fracdiff=abs(actual-expected)/abs(expected)
-        return self.check_diff(actual, expected, fracdiff, valname, desired_diff, max_diff)
+        fracdiff = abs(actual - expected) / abs(expected)
+        return self.check_diff(
+            actual, expected, fracdiff, valname, desired_diff, max_diff
+        )
 
-    def check_metrics_flux(self, actual, expected, valname, rms_or_std, desired_diff=0.05, max_diff=0.1, nsigma=2):
-        """ Logs a warning if outside of desired bounds, returns False if outside required bounds
-        
+    def check_metrics_flux(
+        self,
+        actual,
+        expected,
+        valname,
+        rms_or_std,
+        desired_diff=0.05,
+        max_diff=0.1,
+        nsigma=2,
+    ):
+        """Logs a warning if outside of desired bounds, returns False if outside required bounds
+
         Check that the given value(s) are within a reasonable tolerance of the truth value(s),
         while taking the rms noise floor into account. The default tolerances are:
         5% desired, 10% required, as from https://drive.google.com/file/d/1zw6UeDEoXoxM05oFg3rir0hrCMEJMxkH/view and https://open-confluence.nrao.edu/display/VLASS/Updated+VLASS+survey+science+requirements+and+parameters
@@ -271,30 +338,47 @@ class StkUnitTest(unittest.TestCase):
         ### At small values of "expected", rel_error == 1
         ### At large values of "expected", rel_error ~= abs( 1/expected )
         #################################################
-        calc = np.sign(expected) * ( np.abs(expected) + nsigma*std )
-        rel_error = np.abs(( calc - expected ))/ np.maximum(np.abs(expected),nsigma*std)
+        calc = np.sign(expected) * (np.abs(expected) + nsigma * std)
+        rel_error = np.abs((calc - expected)) / np.maximum(
+            np.abs(expected), nsigma * std
+        )
 
         #################################################
         ### [B] Empirical tolerances
         #################################################
-        emp_error = max_diff ## 0.1 = 10% relative error
+        emp_error = max_diff  ## 0.1 = 10% relative error
 
         #################################################
         ### Tolerance to use for the tests
         #################################################
-        tol_flux = np.maximum(rel_error, emp_error)  
+        tol_flux = np.maximum(rel_error, emp_error)
 
         #################################################
         ### Calculate the metrics for the input actual values
         #################################################
-        rel_error_flux = np.abs( ( actual - expected) ) / np.maximum(np.abs(expected),nsigma*std)
-        
-        return self.check_diff(actual, expected, rel_error_flux, valname, desired_diff, tol_flux)
+        rel_error_flux = np.abs((actual - expected)) / np.maximum(
+            np.abs(expected), nsigma * std
+        )
 
-    #def check_metrics_alpha(self, alpha_actual, alpha_expected, valname, rmss_or_stds, desired_diff=0.1, max_diff=0.2, nsigma=2):
-    def check_metrics_alpha(self, alpha_actual, alpha_expected, tt0_expected, tt1_expected, valname, rmss_or_stds, desired_diff=0.1, max_diff=0.2, nsigma=2):
-        """ Logs a warning if outside of desired bounds, returns False if outside required bounds
-        
+        return self.check_diff(
+            actual, expected, rel_error_flux, valname, desired_diff, tol_flux
+        )
+
+    # def check_metrics_alpha(self, alpha_actual, alpha_expected, valname, rmss_or_stds, desired_diff=0.1, max_diff=0.2, nsigma=2):
+    def check_metrics_alpha(
+        self,
+        alpha_actual,
+        alpha_expected,
+        tt0_expected,
+        tt1_expected,
+        valname,
+        rmss_or_stds,
+        desired_diff=0.1,
+        max_diff=0.2,
+        nsigma=2,
+    ):
+        """Logs a warning if outside of desired bounds, returns False if outside required bounds
+
         Check that the given value(s) are within a reasonable tolerance of the truth value(s),
         while taking the rms noise floor into account. The default tolerances are:
         0.1 desired, 0.2 required, as from https://drive.google.com/file/d/1zw6UeDEoXoxM05oFg3rir0hrCMEJMxkH/view and https://open-confluence.nrao.edu/display/VLASS/Updated+VLASS+survey+science+requirements+and+parameters
@@ -326,28 +410,50 @@ class StkUnitTest(unittest.TestCase):
         #################################################
         #       dIa =                 Ia       *    sqrt( (    dI0    /    I0        )**2 + (    dI1    /      I1      )**2 )
         # error propagation should be related I0 (tt0 flux density) and I1 (tt1 flux density)
-        #a_error_std = np.abs(   alpha_expected * np.sqrt( (nsigma*std0/alpha_expected)**2 + (nsigma*std1/alpha_expected)**2 )   )
-        a_error_std = np.abs(   alpha_expected * np.sqrt( (nsigma*std0/tt0_expected)**2 + (nsigma*std1/tt1_expected)**2 )   )
+        # a_error_std = np.abs(   alpha_expected * np.sqrt( (nsigma*std0/alpha_expected)**2 + (nsigma*std1/alpha_expected)**2 )   )
+        a_error_std = np.abs(
+            alpha_expected
+            * np.sqrt(
+                (nsigma * std0 / tt0_expected) ** 2
+                + (nsigma * std1 / tt1_expected) ** 2
+            )
+        )
 
         #################################################
         ### [B] Empirical tolerances
         #################################################
-        emp_a = max_diff ## probably 0.2, absolute error in spectral index 
+        emp_a = max_diff  ## probably 0.2, absolute error in spectral index
 
         #################################################
         ### Tolerance to use for the tests
         #################################################
-        tol_a =np.max([a_error_std, emp_a])
+        tol_a = np.max([a_error_std, emp_a])
 
         #################################################
         ### Calculate the metrics for the input measured values
         #################################################
-        abs_error_a = np.abs( alpha_actual - alpha_expected )
-        
-        return self.check_diff(alpha_actual, alpha_expected, abs_error_a, valname, desired_diff, tol_a)
+        abs_error_a = np.abs(alpha_actual - alpha_expected)
 
-    def check_metrics_alpha_fitted(self, alpha_actual, alpha_expected, valname, pcov, desired_diff=0.1, max_diff=0.2, nsigma=2):
-        """ For checking alpha, accounting for errors in fitting across several spws with scipy.optimize.curve_fit
+        return self.check_diff(
+            alpha_actual,
+            alpha_expected,
+            abs_error_a,
+            valname,
+            desired_diff,
+            tol_a,
+        )
+
+    def check_metrics_alpha_fitted(
+        self,
+        alpha_actual,
+        alpha_expected,
+        valname,
+        pcov,
+        desired_diff=0.1,
+        max_diff=0.2,
+        nsigma=2,
+    ):
+        """For checking alpha, accounting for errors in fitting across several spws with scipy.optimize.curve_fit
 
         For example:
           from scipy.optimize import curve_fit
@@ -359,7 +465,7 @@ class StkUnitTest(unittest.TestCase):
             ]
           logfreqs=np.log10(freqs)
           logfluxes=np.log10(fluxes)
-  
+
           def func(x, a, b):
              nu_0=3.0
              return a*(x-np.log10(nu_0))+b
@@ -373,14 +479,21 @@ class StkUnitTest(unittest.TestCase):
           (success bool, report string)
         """
         std_a = nsigma * np.sqrt(np.diag(pcov)[0])
-        emp_a = max_diff ## probably 0.2, absolute error in spectral index 
+        emp_a = max_diff  ## probably 0.2, absolute error in spectral index
         tol_a = np.max([std_a, emp_a])
-        abs_error_a = np.abs( alpha_actual - alpha_expected )
+        abs_error_a = np.abs(alpha_actual - alpha_expected)
 
-        return self.check_diff(alpha_actual, alpha_expected, abs_error_a, valname, desired_diff, tol_a)
+        return self.check_diff(
+            alpha_actual,
+            alpha_expected,
+            abs_error_a,
+            valname,
+            desired_diff,
+            tol_a,
+        )
 
     def check_column_exists(self, colname):
-        """ Verifies that the given column exists in the self.vis measurement set.
+        """Verifies that the given column exists in the self.vis measurement set.
 
         Returns:
           (success bool, report string)"""
@@ -388,13 +501,21 @@ class StkUnitTest(unittest.TestCase):
         cnt = self.tb.colnames().count(colname)
         self.tb.done()
         self.tb.close()
-        success, report = self.th.check_val(cnt, 1, valname=f"count('{colname}')", exact=True, testname=self._testMethodName)
+        success, report = self.th.check_val(
+            cnt,
+            1,
+            valname=f"count('{colname}')",
+            exact=True,
+            testname=self._testMethodName,
+        )
         if not success:
-            casalog.post(report, "WARN") # easier to read this way than in an assert statement
+            casalog.post(
+                report, "WARN"
+            )  # easier to read this way than in an assert statement
         return success, report
 
     def check_runtime(self, starttime, exp_runtime):
-        """ Verifies that the runtime is within 10% of the expected runtime.
+        """Verifies that the runtime is within 10% of the expected runtime.
 
         Probably only valid when running on the same hardware as was used to measure the previous runtime.
 
@@ -404,28 +525,49 @@ class StkUnitTest(unittest.TestCase):
         Returns:
           (success bool, report string)
         """
-        endtime         = datetime.now()
-        runtime         = (endtime-starttime).total_seconds()
+        endtime = datetime.now()
+        runtime = (endtime - starttime).total_seconds()
 
         if runtime >= exp_runtime and enforce_runtime:
             # a longer runtime might not be ok
-            success, report = self.th.check_val(runtime, exp_runtime, valname="runtime", exact=False, epsilon=0.1, testname=self._testMethodName)
+            success, report = self.th.check_val(
+                runtime,
+                exp_runtime,
+                valname="runtime",
+                exact=False,
+                epsilon=0.1,
+                testname=self._testMethodName,
+            )
             if not success:
                 casalog.post(report, "WARN")
         else:
             # a shorter runtime is fine
             # still warn us if it is too short, so that we adjust our expectations accordingling
-            is_reasonable, ir_report = self.th.check_val(runtime, exp_runtime, valname="runtime", exact=False, epsilon=0.1, testname=self._testMethodName)
+            is_reasonable, ir_report = self.th.check_val(
+                runtime,
+                exp_runtime,
+                valname="runtime",
+                exact=False,
+                epsilon=0.1,
+                testname=self._testMethodName,
+            )
             if not is_reasonable:
                 casalog.post(ir_report, "WARN")
 
             # but basically, as long as the runtime isn't < 0, we're good
-            success, report = self.th.check_val(runtime, exp_runtime, valname="runtime", exact=False, epsilon=1, testname=self._testMethodName)
-        
+            success, report = self.th.check_val(
+                runtime,
+                exp_runtime,
+                valname="runtime",
+                exact=False,
+                epsilon=1,
+                testname=self._testMethodName,
+            )
+
         return success, report
 
     def get_params_as_dict(self, **kwargs):
-        """ Get the parameters called of a given function as a dictionary of parameter name to value.
+        """Get the parameters called of a given function as a dictionary of parameter name to value.
 
         This can be useful to, for example, get a dictionary of parameter values
         for a previous call to tclean from the casalogs:
@@ -433,8 +575,8 @@ class StkUnitTest(unittest.TestCase):
         """
         return dict(kwargs)
 
-    def print_task_diff_params(self, fname, act_pars : dict, exp_pars : dict):
-        """ Compare the parameter values for the "act_pars" actual parameters
+    def print_task_diff_params(self, fname, act_pars: dict, exp_pars: dict):
+        """Compare the parameter values for the "act_pars" actual parameters
         and the "exp_pars" expected parameters. Print the parameters
         that are different and what their actual/expected values are.
 
@@ -470,24 +612,29 @@ class StkUnitTest(unittest.TestCase):
         diff_pars_str = ", ".join(diff_par_strs)
         new_pars_str = ", ".join(new_par_strs)
 
-        casalog.post(    f"These parameters are different/new: {diff_par_vals+new_par_vals}", "INFO")
+        casalog.post(
+            f"These parameters are different/new: {diff_par_vals+new_par_vals}",
+            "INFO",
+        )
         if len(diff_pars_str) > 0:
             casalog.post(f"                 (actual/expected): {diff_pars_str}", "INFO")
         if len(new_par_vals) > 0:
             casalog.post(f"                          new pars: {new_pars_str}", "INFO")
 
     def _run_tclean(self, **kwargs):
-        """ Tracks the "imagename" in self.imgs (for cleanup), checks for mask existance, and runs tclean.
+        """Tracks the "imagename" in self.imgs (for cleanup), checks for mask existance, and runs tclean.
 
         If the env var USE_PARTIAL_RESULTS == "true", then don't run tclean.
         """
-        if ('imagename' in kwargs):
-            img = kwargs['imagename']
-            if (img not in self.imgs):
+        if "imagename" in kwargs:
+            img = kwargs["imagename"]
+            if img not in self.imgs:
                 self.imgs.append(img)
-        if ('mask' in kwargs) and (kwargs['mask'] != ''):
-            if not os.path.exists(kwargs['mask']):
-                raise RuntimeError(f"Error: trying to run tclean with nonexistant mask {kwargs['mask']}")
+        if ("mask" in kwargs) and (kwargs["mask"] != ""):
+            if not os.path.exists(kwargs["mask"]):
+                raise RuntimeError(
+                    f"Error: trying to run tclean with nonexistant mask {kwargs['mask']}"
+                )
         try:
             if not use_partial_results:
                 return tclean(**kwargs)
@@ -496,24 +643,99 @@ class StkUnitTest(unittest.TestCase):
             # self.print_tclean(**kwargs)
             raise
 
-    def run_tclean(self, vis='', selectdata=True, field='', spw='', timerange='', uvrange='', antenna='',
-                    scan='', observation='', intent='', datacolumn='corrected', imagename='', imsize=[100],
-                    cell=['1arcsec'], phasecenter='', stokes='I', projection='SIN', startmodel='',
-                    specmode='mfs', reffreq='', nchan=- 1, start='', width='', outframe='LSRK',
-                    veltype='radio', restfreq=[], interpolation='linear', perchanweightdensity=True,
-                    gridder='standard', facets=1, psfphasecenter='', wprojplanes=1, vptable='',
-                    mosweight=True, aterm=True, psterm=False, wbawp=True, conjbeams=False, cfcache='',
-                    usepointing=False, computepastep=360.0, rotatepastep=360.0, pointingoffsetsigdev=[],
-                    pblimit=0.2, normtype='flatnoise', deconvolver='hogbom', scales='', nterms=2,
-                    smallscalebias=0.0, restoration=True, restoringbeam='', pbcor=False, outlierfile='',
-                    weighting='natural', robust=0.5, noise='1.0Jy', npixels=0, uvtaper=[], niter=0,
-                    gain=0.1, threshold=0.0, nsigma=0.0, cycleniter=- 1, cyclefactor=1.0, minpsffraction=0.05,
-                    maxpsffraction=0.8, interactive=False, usemask='user', mask='', pbmask=0.0,
-                    sidelobethreshold=3.0, noisethreshold=5.0, lownoisethreshold=1.5, negativethreshold=0.0,
-                    smoothfactor=1.0, minbeamfrac=0.3, cutthreshold=0.01, growiterations=75, dogrowprune=True,
-                    minpercentchange=- 1.0, verbose=False, fastnoise=True, restart=True, savemodel='none',
-                    calcres=True, calcpsf=True, psfcutoff=0.35, parallel=None, compare_tclean_pars=None):
-        """ Runs tclean with the default parameters from v6.4.0
+    def run_tclean(
+        self,
+        vis="",
+        selectdata=True,
+        field="",
+        spw="",
+        timerange="",
+        uvrange="",
+        antenna="",
+        scan="",
+        observation="",
+        intent="",
+        datacolumn="corrected",
+        imagename="",
+        imsize=[100],
+        cell=["1arcsec"],
+        phasecenter="",
+        stokes="I",
+        projection="SIN",
+        startmodel="",
+        specmode="mfs",
+        reffreq="",
+        nchan=-1,
+        start="",
+        width="",
+        outframe="LSRK",
+        veltype="radio",
+        restfreq=[],
+        interpolation="linear",
+        perchanweightdensity=True,
+        gridder="standard",
+        facets=1,
+        psfphasecenter="",
+        wprojplanes=1,
+        vptable="",
+        mosweight=True,
+        aterm=True,
+        psterm=False,
+        wbawp=True,
+        conjbeams=False,
+        cfcache="",
+        usepointing=False,
+        computepastep=360.0,
+        rotatepastep=360.0,
+        pointingoffsetsigdev=[],
+        pblimit=0.2,
+        normtype="flatnoise",
+        deconvolver="hogbom",
+        scales="",
+        nterms=2,
+        smallscalebias=0.0,
+        restoration=True,
+        restoringbeam="",
+        pbcor=False,
+        outlierfile="",
+        weighting="natural",
+        robust=0.5,
+        noise="1.0Jy",
+        npixels=0,
+        uvtaper=[],
+        niter=0,
+        gain=0.1,
+        threshold=0.0,
+        nsigma=0.0,
+        cycleniter=-1,
+        cyclefactor=1.0,
+        minpsffraction=0.05,
+        maxpsffraction=0.8,
+        interactive=False,
+        usemask="user",
+        mask="",
+        pbmask=0.0,
+        sidelobethreshold=3.0,
+        noisethreshold=5.0,
+        lownoisethreshold=1.5,
+        negativethreshold=0.0,
+        smoothfactor=1.0,
+        minbeamfrac=0.3,
+        cutthreshold=0.01,
+        growiterations=75,
+        dogrowprune=True,
+        minpercentchange=-1.0,
+        verbose=False,
+        fastnoise=True,
+        restart=True,
+        savemodel="none",
+        calcres=True,
+        calcpsf=True,
+        psfcutoff=0.35,
+        parallel=None,
+        compare_tclean_pars=None,
+    ):
+        """Runs tclean with the default parameters from v6.4.0
         If the 'compare_tclean_pars' dict is provided, then compare these values to the other parameters of this function.
 
         See also:
@@ -521,22 +743,35 @@ class StkUnitTest(unittest.TestCase):
         """
         parallel = (self.parallel) if (parallel == None) else (parallel)
         run_tclean_pars = locals()
-        run_tclean_pars = {k:run_tclean_pars[k] for k in filter(lambda x: x not in ['self', 'compare_tclean_pars', 'psfcutoff'] and '__' not in x, run_tclean_pars.keys())}
-        if (compare_tclean_pars != None):
-            self.print_task_diff_params('run_tclean', act_pars=run_tclean_pars, exp_pars=compare_tclean_pars)
+        run_tclean_pars = {
+            k: run_tclean_pars[k]
+            for k in filter(
+                lambda x: x not in ["self", "compare_tclean_pars", "psfcutoff"]
+                and "__" not in x,
+                run_tclean_pars.keys(),
+            )
+        }
+        if compare_tclean_pars != None:
+            self.print_task_diff_params(
+                "run_tclean",
+                act_pars=run_tclean_pars,
+                exp_pars=compare_tclean_pars,
+            )
         return self._run_tclean(**run_tclean_pars)
 
-    def resize_mask(self, maskname, outputmaskname, shape=[2000,2000,1,1]):
-        """ Resizes a .image mask from its current shape to the given shape """
-        from skimage.transform import resize # from package scikit-image
+    def resize_mask(self, maskname, outputmaskname, shape=[2000, 2000, 1, 1]):
+        """Resizes a .image mask from its current shape to the given shape"""
+        from skimage.transform import resize  # from package scikit-image
 
         # scrub the input
         # a trailing '/' on the image name causes calc to give weird results
         maskname = maskname.rstrip(" \t\n\r/\\")
-        if (len(shape) < 4): # ra, dec, chan, pol
-            shape += [1 for i in range(4-len(shape))]
+        if len(shape) < 4:  # ra, dec, chan, pol
+            shape += [1 for i in range(4 - len(shape))]
         if shape[2] != 1 or shape[3] != 1:
-            raise RuntimeError("Error: image must have length 1 in the third (chan) and fourth (pol) dimensions")
+            raise RuntimeError(
+                "Error: image must have length 1 in the third (chan) and fourth (pol) dimensions"
+            )
 
         # get the shape
         self.ia.open(maskname)
@@ -555,10 +790,10 @@ class StkUnitTest(unittest.TestCase):
                 pixels[r][d][0][0] = 0 if (pixels[r][d][0][0] < 0.5) else 1
 
         # create the new outputmask
-        if (pixeltype == 'dcomplex'):
-            pixeltype = 'cd'
+        if pixeltype == "dcomplex":
+            pixeltype = "cd"
         else:
-            pixeltype = pixeltype[0] # for 'f'loat, 'd'ouble, or 'c'omplex
+            pixeltype = pixeltype[0]  # for 'f'loat, 'd'ouble, or 'c'omplex
         if os.path.exists(outputmaskname):
             shutil.rmtree(outputmaskname)
         self.ia.fromarray(outputmaskname, pixels=pixels, type=pixeltype)
@@ -566,7 +801,7 @@ class StkUnitTest(unittest.TestCase):
         self.ia.done()
 
     def mom8_creator(self, image, range_list, scaling=0.0, imgname=None):
-        """ Takes and image and turns it into a .png for weblog.
+        """Takes and image and turns it into a .png for weblog.
         The output image will be named "{image}.moment8.png"
         Note that for casa 6.2-, this function will cause casa to hang.
 
@@ -581,23 +816,45 @@ class StkUnitTest(unittest.TestCase):
         from casaviewer import imview
         import subprocess
 
-        imgname = image+'.moment8.png' if (imgname is None) else imgname+'.png'
-        immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-        imview(raster={'file': image+'.moment8', 'range': range_list, 'scaling': scaling}, out = {'file': imgname})
-        subprocess.call('mogrify -trim '+imgname, shell=True)
+        imgname = image + ".moment8.png" if (imgname is None) else imgname + ".png"
+        immoments(imagename=image, moments=8, outfile=image + ".moment8")
+        imview(
+            raster={
+                "file": image + ".moment8",
+                "range": range_list,
+                "scaling": scaling,
+            },
+            out={"file": imgname},
+        )
+        subprocess.call("mogrify -trim " + imgname, shell=True)
         self.mom8_images.append(imgname)
 
     def filter_runtclean_parameters(self, runtclean_parameters, common_args):
-        """ Filter run_tclean parameters for tclean task call """
+        """Filter run_tclean parameters for tclean task call"""
         # extract individually specified parameters
-        pars = {i:runtclean_parameters[i] for i in filter(lambda x: x not in ['common_args', 'record', 'self'], runtclean_parameters.keys())}
+        pars = {
+            i: runtclean_parameters[i]
+            for i in filter(
+                lambda x: x not in ["common_args", "record", "self"],
+                runtclean_parameters.keys(),
+            )
+        }
         # filter out duplicated parameters defined both individually and in common_args and use the one individually specified
-        owpars = {k:runtclean_parameters[k] for k in filter(lambda x: x in common_args.keys() and x != 'common_args', runtclean_parameters.keys())}
-        subkargs = {j:common_args[j] for j in filter(lambda x: x not in owpars.keys(), common_args.keys())}
-        return ({**pars,**subkargs})
+        owpars = {
+            k: runtclean_parameters[k]
+            for k in filter(
+                lambda x: x in common_args.keys() and x != "common_args",
+                runtclean_parameters.keys(),
+            )
+        }
+        subkargs = {
+            j: common_args[j]
+            for j in filter(lambda x: x not in owpars.keys(), common_args.keys())
+        }
+        return {**pars, **subkargs}
 
     def _get_taskcall_parts(self, single_taskcall):
-        """ Splits the task call into the function call and parameters """
+        """Splits the task call into the function call and parameters"""
         braces_stack = []
         string_depth = 0
         task_name_part, taskcall = single_taskcall.split("(", 1)
@@ -606,8 +863,18 @@ class StkUnitTest(unittest.TestCase):
         # parse out the task name
         last_splitchar = 0
         for i in range(len(task_name_part)):
-            if task_name_part[i] in [' ', '\t', ',', '=', '+', '.', '-', '(', '[']:
-                last_splitchar = i+1
+            if task_name_part[i] in [
+                " ",
+                "\t",
+                ",",
+                "=",
+                "+",
+                ".",
+                "-",
+                "(",
+                "[",
+            ]:
+                last_splitchar = i + 1
         pre_task_name = task_name_part[:last_splitchar]
         task_name = task_name_part[last_splitchar:]
 
@@ -617,21 +884,21 @@ class StkUnitTest(unittest.TestCase):
         param_name = ""
         post_task_call = ""
         for cval in taskcall:
-            if cval in [',',')'] and len(braces_stack) == 0 and string_depth == 0:
+            if cval in [",", ")"] and len(braces_stack) == 0 and string_depth == 0:
                 task_params[param_name.strip()] = curr.strip()
                 curr = ""
 
                 # is this the closing task parenthesis?
-                if cval == ')':
-                    post_task_call = taskcall[idx+1:]
+                if cval == ")":
+                    post_task_call = taskcall[idx + 1 :]
                     break
-            elif cval == '=':
+            elif cval == "=":
                 param_name = curr
                 curr = ""
             else:
-                if cval == '[' and string_depth == 0:
-                    braces_stack += '['
-                elif cval == ']' and string_depth == 0:
+                if cval == "[" and string_depth == 0:
+                    braces_stack += "["
+                elif cval == "]" and string_depth == 0:
                     braces_stack.pop()
                 elif cval == '"':
                     string_depth = 1 if string_depth == 0 else 0
@@ -645,14 +912,16 @@ class StkUnitTest(unittest.TestCase):
         return pre_task_name, task_name, task_params, post_task_call
 
     def clean_taskcall(self, taskcall, localvars):
-        """ The default code from casatestutils/__init__.py doesn't do a great job
-        of finding task executions. Let's clean that up a little bit. """
+        """The default code from casatestutils/__init__.py doesn't do a great job
+        of finding task executions. Let's clean that up a little bit."""
         run_tclean_call = None
         task_calls = []
         ret = []
 
         for single_taskcall in taskcall:
-            pre_task_name, task_name, task_params, post_task_call = self._get_taskcall_parts(single_taskcall)
+            pre_task_name, task_name, task_params, post_task_call = (
+                self._get_taskcall_parts(single_taskcall)
+            )
             # remove certain parameters that are custom to the test scripts
             if "compare_tclean_pars" in task_params:
                 del task_params["compare_tclean_pars"]
@@ -667,10 +936,16 @@ class StkUnitTest(unittest.TestCase):
                 task_params[param_name] = param_val
 
             # register our custom run_tclean call
-            task_call = { "orig": single_taskcall, "pre": pre_task_name, "tn": task_name, "pars": task_params, "post": post_task_call }
+            task_call = {
+                "orig": single_taskcall,
+                "pre": pre_task_name,
+                "tn": task_name,
+                "pars": task_params,
+                "post": post_task_call,
+            }
             if pre_task_name.strip() == "def" and task_name.strip() == "run_tclean":
                 run_tclean_call = task_call
-            elif pre_task_name+task_name == "records.append":
+            elif pre_task_name + task_name == "records.append":
                 pass
             elif pre_task_name.strip() == "return":
                 pass
@@ -680,18 +955,20 @@ class StkUnitTest(unittest.TestCase):
         # replace our custom run_tclean calls with tclean calls
         if run_tclean_call != None:
             for task_call in task_calls:
-                if task_call['tn'] == 'run_tclean':
-                    task_call['tn'] = 'tclean'
-                    for param_name in run_tclean_call['pars']:
-                        if param_name not in task_call['pars']:
-                            task_call['pars'][param_name] = run_tclean_call['pars'][param_name]
+                if task_call["tn"] == "run_tclean":
+                    task_call["tn"] = "tclean"
+                    for param_name in run_tclean_call["pars"]:
+                        if param_name not in task_call["pars"]:
+                            task_call["pars"][param_name] = run_tclean_call["pars"][
+                                param_name
+                            ]
 
         # stringify!
         for task_call in task_calls:
             pars = []
-            for param_name in task_call['pars']:
+            for param_name in task_call["pars"]:
                 par = "" if param_name == "" else f"{param_name}="
-                param_val = task_call['pars'][param_name]
+                param_val = task_call["pars"][param_name]
                 if type(param_val) == str:
                     par += f"'{param_val}'"
                 else:
