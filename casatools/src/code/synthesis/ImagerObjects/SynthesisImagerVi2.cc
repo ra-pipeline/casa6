@@ -875,6 +875,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 			       const Quantity& filterbmin, const Quantity& filterbpa, Double fracBW)
   {
       LogIO os(LogOrigin("SynthesisImagerVi2", "weight()", WHERE));
+      
       if(rmode=="bwtaper") //See CAS-13021 for bwtaper algorithm details
       {
           if(fracBW == 0.0)
@@ -897,12 +898,9 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
                   
                   if((maxFreq != 0.0) || (minFreq != 0.0)) fracBW = 2*(maxFreq - minFreq)/(maxFreq + minFreq);
                   
-                  os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (determined from image) " << fracBW <<  LogIO::POST;
+                  os << LogIO::NORMAL << " Fractional bandwidth used by briggsbwtaper " << fracBW << endl;  //<< LogIO::POST;
                   
               }
-          }
-          else{
-             os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (as provided)  " << fracBW << LogIO::POST;
           }
       }
       
@@ -1015,11 +1013,12 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 		    //VisImagingWeight nat("natural");
 		    //vi_p->useImagingWeight(nat);
 		    if(rmode=="abs" && robust==0.0 && noise.getValue()==0.0)
-		      throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));      
-        CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust,fracBW, npixels, multiField);
-        for (Int k=0; k < itsMappers.nMappers(); ++k){
-            itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
-        }
+		      throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));
+                
+            CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust,fracBW, npixels, multiField);
+            for (Int k=0; k < itsMappers.nMappers(); ++k){
+                      itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
+                    }
               
               
 		  }
@@ -1276,9 +1275,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 		ss >> nlocal_procs;
 	}
 	// assumes all processes need the same amount of memory with a 10% overhead
-	//required_mem *= nlocal_procs*1.1;
-	required_mem *= nlocal_procs*1.2;
-        
+	required_mem *= nlocal_procs*1.1;
 	Double usr_memfrac, usr_mem;
 	AipsrcValue<Double>::find(usr_memfrac, "system.resources.memfrac", 80.);
 	AipsrcValue<Double>::find(usr_mem, "system.resources.memory", -1.);

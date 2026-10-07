@@ -1396,24 +1396,8 @@ bool SynthesisImager::unlockImages()
 
       // Set Starting model if it exists.
       // cout << "In SI, set starting model to : " << startmodel << endl;
-      
       if (startmodel.nelements() > 0) {
-        for (uInt k=0; k < startmodel.nelements(); ++k){
-          if(startmodel[k] != ""){
-            //Not a condition required for single dish
-            if(Table::isReadable(startmodel[k]) && !makeSingleDishStore){
-              PagedImage<Float> googoo(startmodel[k]);
-              if(!(googoo.units().getName().contains("Jy/pixel"))){
-                throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
-
-              }
-            }
-            else{
-              throw(AipsError("Model image "+startmodel[k]+" is not a readable Table"));
-            }
-          }
-          imstor->setModelImage(startmodel);
-        }
+        imstor->setModelImage(startmodel);
       }
 
       imstor->releaseLocks();

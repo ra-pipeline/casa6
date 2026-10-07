@@ -163,8 +163,6 @@ const TagType* TagType::Holography = new TagType("Holography") ;
 	
 
 	
-
-	
 const TagType* TagType::Observation = new TagType("Observation") ;
 	
 
@@ -176,10 +174,6 @@ const TagType* TagType::PointingModel = new TagType("PointingModel") ;
 
 	
 const TagType* TagType::Polarization = new TagType("Polarization") ;
-	
-
-	
-const TagType* TagType::PostProcessing = new TagType("PostProcessing") ;
 	
 
 	
@@ -374,8 +368,6 @@ map<string, const TagType*> fillName2TagType_m() {
 	
 
 	
-
-	
 	result["Observation"] = TagType::Observation ;
 	
 
@@ -387,10 +379,6 @@ map<string, const TagType*> fillName2TagType_m() {
 
 	
 	result["Polarization"] = TagType::Polarization ;
-	
-
-	
-	result["PostProcessing"] = TagType::PostProcessing ;
 	
 
 	

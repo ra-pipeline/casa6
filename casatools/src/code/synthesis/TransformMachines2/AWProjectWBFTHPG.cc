@@ -438,9 +438,9 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     //convSampling=4;
   //TESTOO
    
-    convSampling=20;
+    convSampling=10;
     if (min(nx, ny) > 600)
-      convSampling = 10;
+      convSampling = 4;
     ///////
 
     // we are not doing parallactiv angle here

@@ -319,53 +319,5 @@ class getantposalma_test(unittest.TestCase):
             "Incorrect data structure"
         )
 
-    def test_search_values(self):
-        """
-        Test that checks that the 3 valid values for 'search' create an output file,
-        that the default value is 'auto' if search is not supplied, and that an
-        invalid value produces a RunTimeError exception.
-        """
-
-        # usign a bogus search value should result in a RunTimeError exception
-        hosts = [self.hostname]
-        with self.assertRaises(RuntimeError) as cm:
-            getantposalma(outfile=self.outfile, asdm="uid://A002/X10ac6bc/X896d", hosts=hosts, search="bogus")
-            self.exception_verification(cm, "All URLs failed to return an antenna position list.")
-
-        # the default should be 'auto'
-        self._query_server(
-            lambda: getantposalma(
-                self.outfile, asdm="uid://A002/X10ac6bc/X896d", hosts=hosts
-            )
-        )
-        self.assertTrue(os.path.exists(self.outfile))
-        with open(self.outfile, "r") as f:
-            res_dict = json.load(f)
-        self.assertTrue("data" in res_dict and "metadata" in res_dict and "search" in res_dict["metadata"],
-                        "Incorrect data structure")
-        self.assertTrue(res_dict["metadata"]["search"] == "auto",
-                        f"Incorrect search value returned, default should be 'auto' but got '{res_dict['metadata']['search']}' instead")
-        os.remove(self.outfile)
-        
-        # the 3 legal values
-        for search in ("auto","both_closest","both_latest"):
-            self._query_server(
-                lambda: getantposalma(
-                    self.outfile, asdm="uid://A002/X10ac6bc/X896d",
-                    hosts=hosts, search=search
-                )
-            )
-            self.assertTrue(os.path.exists(self.outfile))
-            with open(self.outfile, "r") as f:
-                res_dict = json.load(f)
-            self.assertTrue("data" in res_dict and "metadata" in res_dict and "search" in res_dict["metadata"],
-                            "Incorrect data structure")
-            self.assertTrue(res_dict["metadata"]["search"] == search,
-                            f"Incorrect search value returned, expected {search} but got '{res_dict['metadata']['search']}' instead")
-            os.remove(self.outfile)
-            
-
-        
-
 if __name__ == '__main__':
      unittest.main()

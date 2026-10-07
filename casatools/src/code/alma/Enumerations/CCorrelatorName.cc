@@ -46,7 +46,7 @@ string CCorrelatorName::revision () {
 }
 
 unsigned int CCorrelatorName::size() {
-	return 13;
+	return 11;
 	}
 	
 	
@@ -72,10 +72,6 @@ const std::string& CCorrelatorName::sNRAO_VLA = "NRAO_VLA";
 	
 const std::string& CCorrelatorName::sNRAO_WIDAR = "NRAO_WIDAR";
 	
-const std::string& CCorrelatorName::sALMA_ATAC = "ALMA_ATAC";
-	
-const std::string& CCorrelatorName::sALMA_TPGS = "ALMA_TPGS";
-	
 const std::vector<std::string> CCorrelatorName::names() {
     std::vector<std::string> enumSet;
     
@@ -100,10 +96,6 @@ const std::vector<std::string> CCorrelatorName::names() {
     enumSet.insert(enumSet.end(), CCorrelatorName::sNRAO_VLA);
     
     enumSet.insert(enumSet.end(), CCorrelatorName::sNRAO_WIDAR);
-    
-    enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_ATAC);
-    
-    enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_TPGS);
         
     return enumSet;
 }
@@ -143,12 +135,6 @@ std::string CCorrelatorName::name(const CorrelatorNameMod::CorrelatorName& f) {
     
     case CorrelatorNameMod::NRAO_WIDAR:
       return CCorrelatorName::sNRAO_WIDAR;
-    
-    case CorrelatorNameMod::ALMA_ATAC:
-      return CCorrelatorName::sALMA_ATAC;
-    
-    case CorrelatorNameMod::ALMA_TPGS:
-      return CCorrelatorName::sALMA_TPGS;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -200,14 +186,6 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::newCorrelatorName(const std::
     if (name == CCorrelatorName::sNRAO_WIDAR) {
         return CorrelatorNameMod::NRAO_WIDAR;
     }
-    	
-    if (name == CCorrelatorName::sALMA_ATAC) {
-        return CorrelatorNameMod::ALMA_ATAC;
-    }
-    	
-    if (name == CCorrelatorName::sALMA_TPGS) {
-        return CorrelatorNameMod::ALMA_TPGS;
-    }
     
     throw badString(name);
 }
@@ -256,14 +234,6 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::literal(const std::string& na
     	
     if (name == CCorrelatorName::sNRAO_WIDAR) {
         return CorrelatorNameMod::NRAO_WIDAR;
-    }
-    	
-    if (name == CCorrelatorName::sALMA_ATAC) {
-        return CorrelatorNameMod::ALMA_ATAC;
-    }
-    	
-    if (name == CCorrelatorName::sALMA_TPGS) {
-        return CorrelatorNameMod::ALMA_TPGS;
     }
     
     throw badString(name);

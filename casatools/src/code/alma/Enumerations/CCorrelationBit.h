@@ -66,10 +66,6 @@ namespace CorrelationBitMod
     BITS_3x3 /*!<  three bit correlation */
      ,
     BITS_4x4 /*!< four bit correlation */
-     ,
-    BITS_6x6 /*!< six bit correlation */
-     ,
-    BITS_32x32 /*!< thirty-two bit correlation */
      
   };
   typedef CorrelationBit &CorrelationBit_out;
@@ -97,10 +93,6 @@ class CCorrelationBit {
 	static const std::string& sBITS_3x3; /*!< A const string equal to "BITS_3x3".*/
 	
 	static const std::string& sBITS_4x4; /*!< A const string equal to "BITS_4x4".*/
-	
-	static const std::string& sBITS_6x6; /*!< A const string equal to "BITS_6x6".*/
-	
-	static const std::string& sBITS_32x32; /*!< A const string equal to "BITS_32x32".*/
 	
 
 	/**

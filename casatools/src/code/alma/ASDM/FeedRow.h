@@ -60,10 +60,6 @@
 	
 
 	 
-#include <alma/ASDM/Frequency.h>
-	
-
-	 
 #include <alma/ASDM/Tag.h>
 	
 
@@ -86,10 +82,6 @@
 
 	
 #include <alma/Enumerations/CPolarizationType.h>
-	
-
-	
-
 	
 
 	
@@ -648,88 +640,6 @@ public:
 	
 
 
-	
-	// ===> Attribute receiverGeneration, which is optional
-	
-	
-	
-	/**
-	 * The attribute receiverGeneration is optional. Return true if this attribute exists.
-	 * @return true if and only if the receiverGeneration attribute exists. 
-	 */
-	bool isReceiverGenerationExists() const;
-	
-
-	
- 	/**
- 	 * Get receiverGeneration, which is optional.
- 	 * @return receiverGeneration as int
- 	 * @throws IllegalAccessException If receiverGeneration does not exist.
- 	 */
- 	int getReceiverGeneration() const;
-	
- 
- 	
- 	
- 	/**
- 	 * Set receiverGeneration with the specified int.
- 	 * @param receiverGeneration The int value to which receiverGeneration is to be set.
- 	 
- 		
- 	 */
- 	void setReceiverGeneration (int receiverGeneration);
-		
-	
-	
-	
-	/**
-	 * Mark receiverGeneration, which is an optional field, as non-existent.
-	 */
-	void clearReceiverGeneration ();
-	
-
-
-	
-	// ===> Attribute digitizerOffset, which is optional
-	
-	
-	
-	/**
-	 * The attribute digitizerOffset is optional. Return true if this attribute exists.
-	 * @return true if and only if the digitizerOffset attribute exists. 
-	 */
-	bool isDigitizerOffsetExists() const;
-	
-
-	
- 	/**
- 	 * Get digitizerOffset, which is optional.
- 	 * @return digitizerOffset as Frequency
- 	 * @throws IllegalAccessException If digitizerOffset does not exist.
- 	 */
- 	Frequency getDigitizerOffset() const;
-	
- 
- 	
- 	
- 	/**
- 	 * Set digitizerOffset with the specified Frequency.
- 	 * @param digitizerOffset The Frequency value to which digitizerOffset is to be set.
- 	 
- 		
- 	 */
- 	void setDigitizerOffset (Frequency digitizerOffset);
-		
-	
-	
-	
-	/**
-	 * Mark digitizerOffset, which is an optional field, as non-existent.
-	 */
-	void clearDigitizerOffset ();
-	
-
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1040,8 +950,6 @@ void positionFromBin( EndianIStream& eis);
 void skyCouplingFromBin( EndianIStream& eis);
 void numChanFromBin( EndianIStream& eis);
 void skyCouplingSpectrumFromBin( EndianIStream& eis);
-void receiverGenerationFromBin( EndianIStream& eis);
-void digitizerOffsetFromBin( EndianIStream& eis);
 
 
 	 /**
@@ -1287,32 +1195,6 @@ private:
 	
  	
 
-	
-	// ===> Attribute receiverGeneration, which is optional
-	
-	
-	bool receiverGenerationExists;
-	
-
-	int receiverGeneration;
-
-	
-	
- 	
-
-	
-	// ===> Attribute digitizerOffset, which is optional
-	
-	
-	bool digitizerOffsetExists;
-	
-
-	Frequency digitizerOffset;
-
-	
-	
- 	
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1398,8 +1280,6 @@ void positionFromBin( EndianIStream& eis);
 void skyCouplingFromBin( EndianIStream& eis);
 void numChanFromBin( EndianIStream& eis);
 void skyCouplingSpectrumFromBin( EndianIStream& eis);
-void receiverGenerationFromBin( EndianIStream& eis);
-void digitizerOffsetFromBin( EndianIStream& eis);
 
 */
 	
@@ -1458,12 +1338,6 @@ void numChanFromText (const std::string & s);
 	
 	
 void skyCouplingSpectrumFromText (const std::string & s);
-	
-	
-void receiverGenerationFromText (const std::string & s);
-	
-	
-void digitizerOffsetFromText (const std::string & s);
 	
 	
 	

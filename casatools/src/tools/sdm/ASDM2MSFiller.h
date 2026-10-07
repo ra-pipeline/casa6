@@ -74,11 +74,6 @@
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/OS/File.h>
 #include <casacore/casa/OS/Path.h>
-
-#include <alma/ASDM/ASDM.h>
-#include <alma/ASDM/SpectralWindowTable.h>
-#include <alma/ASDM/SpectralWindowRow.h>
-
 #include <complex>
 
 #include <vector>
@@ -148,22 +143,9 @@ namespace casac {
         int            itsNumAntenna;
         casacore::MeasurementSet *itsMS;
         casacore::MSMainColumns  *itsMSCol;
-        
-        // SPECTRAL_WINDOW non-standard columns
         casacore::ScalarColumn<casacore::String> *itsWinFuncCol;
         casacore::ScalarColumn<casacore::Int> *itsNumBinCol;
         casacore::ScalarColumn<casacore::String> *itsCorrBitCol;
-        casacore::ArrayColumn<casacore::Int> *itsOrigFreqSlicesCol;
-        casacore::ArrayColumn<casacore::Int> *itsNumBinFactorsCol;
-        casacore::ScalarColumn<casacore::Bool> *itsQuantizationCol;
-        casacore::ScalarColumn<casacore::Int> *itsQuantizationBitsCol;
-        casacore::ArrayColumn<casacore::Bool> *itsRequantizationCol;
-        casacore::ArrayColumn<casacore::Int> *itsRequantizationBitsCol;
-        
-        // FEED non-standard columns
-        casacore::ScalarColumn<casacore::Int> *itsRcvrGenCol;
-        casacore::ArrayColumn<casacore::String> *itsFreqBandCol;
-        
         casacore::String itsMSPath;
         casacore::rownr_t itsMSMainRow;
         /*casacore::TiledDataStManAccessor itsImWgtAcc;*/
@@ -183,7 +165,6 @@ namespace casac {
                       const std::string& telName, 
                       int maxNumCorr,
                       int maxNumChan,
-                      const asdm::SpectralWindowTable &spwT, 
                       bool withCorrectedData=false,
                       bool useAsdmStMan4DATA=false );
 
@@ -200,7 +181,6 @@ namespace casac {
                         const std::string&  telName, 
                         int            intintmaxNumCorr,
                         int            maxNumChan,
-                        const asdm::SpectralWindowTable &spwT,
                         bool		withCorrectedData=false,
                         bool           useAsdmStMan4DATA=false );
   
@@ -307,9 +287,7 @@ namespace casac {
                       std::vector<std::string> & pol_type_,
                       std::vector<std::complex<float> > & polarization_response_,
                       std::vector<double>&   position_,  // Must be a 3 elements vector !!!
-                      std::vector<double>&   receptor_angle_,
-                      int      receiver_generation_,
-                      std::vector<std::string> & frequency_band_ ); 
+                      std::vector<double>&   receptor_angle_ );
   
         void addField( const std::string&			name_,
                        const std::string&			code_,
@@ -414,8 +392,7 @@ namespace casac {
                                               const std::vector<std::string>&	assoc_nature_,
                                               const std::string & windowFunction_,
                                               int numBin_,
-                                              const std::string & corrBit_,
-                                              const asdm::SpectralWindowRow *spwRow_ );
+                                              const std::string & corrBit_ );
 
         casacore::rownr_t  addUniqueState( bool sig_,
                                            bool ref_,

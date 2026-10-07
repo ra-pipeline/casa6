@@ -122,8 +122,6 @@
 
 #include <alma/ASDM/HolographyTable.h>
 
-#include <alma/ASDM/ModulationTable.h>
-
 #include <alma/ASDM/ObservationTable.h>
 
 #include <alma/ASDM/PointingTable.h>
@@ -131,8 +129,6 @@
 #include <alma/ASDM/PointingModelTable.h>
 
 #include <alma/ASDM/PolarizationTable.h>
-
-#include <alma/ASDM/PostProcessingTable.h>
 
 #include <alma/ASDM/ProcessorTable.h>
 
@@ -267,8 +263,6 @@ using asdm::HistoryTable;
 
 using asdm::HolographyTable;
 
-using asdm::ModulationTable;
-
 using asdm::ObservationTable;
 
 using asdm::PointingTable;
@@ -276,8 +270,6 @@ using asdm::PointingTable;
 using asdm::PointingModelTable;
 
 using asdm::PolarizationTable;
-
-using asdm::PostProcessingTable;
 
 using asdm::ProcessorTable;
 
@@ -536,10 +528,6 @@ namespace asdm {
 		table.push_back(holography);
 		tableEntity["Holography"] = emptyEntity;
 
-		modulation = new ModulationTable (*this);
-		table.push_back(modulation);
-		tableEntity["Modulation"] = emptyEntity;
-
 		observation = new ObservationTable (*this);
 		table.push_back(observation);
 		tableEntity["Observation"] = emptyEntity;
@@ -555,10 +543,6 @@ namespace asdm {
 		polarization = new PolarizationTable (*this);
 		table.push_back(polarization);
 		tableEntity["Polarization"] = emptyEntity;
-
-		postProcessing = new PostProcessingTable (*this);
-		table.push_back(postProcessing);
-		tableEntity["PostProcessing"] = emptyEntity;
 
 		processor = new ProcessorTable (*this);
 		table.push_back(processor);
@@ -1041,14 +1025,6 @@ namespace asdm {
 	}
 
 	/**
-	 * Get the table Modulation.
-	 * @return The table Modulation as a ModulationTable.
-	 */
-	ModulationTable & ASDM::getModulation () const {
-		return *modulation;
-	}
-
-	/**
 	 * Get the table Observation.
 	 * @return The table Observation as a ObservationTable.
 	 */
@@ -1078,14 +1054,6 @@ namespace asdm {
 	 */
 	PolarizationTable & ASDM::getPolarization () const {
 		return *polarization;
-	}
-
-	/**
-	 * Get the table PostProcessing.
-	 * @return The table PostProcessing as a PostProcessingTable.
-	 */
-	PostProcessingTable & ASDM::getPostProcessing () const {
-		return *postProcessing;
 	}
 
 	/**
@@ -1459,8 +1427,6 @@ namespace asdm {
 		
 		result->holography = *(this->holography->toIDL());
 		
-		result->modulation = *(this->modulation->toIDL());
-		
 		result->observation = *(this->observation->toIDL());
 		
 		result->pointing = *(this->pointing->toIDL());
@@ -1468,8 +1434,6 @@ namespace asdm {
 		result->pointingModel = *(this->pointingModel->toIDL());
 		
 		result->polarization = *(this->polarization->toIDL());
-		
-		result->postProcessing = *(this->postProcessing->toIDL());
 		
 		result->processor = *(this->processor->toIDL());
 		
@@ -1606,8 +1570,6 @@ namespace asdm {
 		
 		this->holography->fromIDL(x->holography);
 		
-		this->modulation->fromIDL(x->modulation);
-		
 		this->observation->fromIDL(x->observation);
 		
 		this->pointing->fromIDL(x->pointing);
@@ -1615,8 +1577,6 @@ namespace asdm {
 		this->pointingModel->fromIDL(x->pointingModel);
 		
 		this->polarization->fromIDL(x->polarization);
-		
-		this->postProcessing->fromIDL(x->postProcessing);
 		
 		this->processor->fromIDL(x->processor);
 		
@@ -3403,43 +3363,6 @@ namespace asdm {
 			dataset->getHolography().fromXML(tableDoc);						
 		}
 
-		entity = dataset->tableEntity["Modulation"];
-		if (entity.getEntityId().getId().length()  != 0) {
-			// Which file must we read ?
-			string tablename = xmlDirectory + "/Modulation.xml";
-
-			// Determine the file size
-			ifstream::pos_type size;	
-			ifstream tablein (tablename.c_str() , ios::in|ios::binary|ios::ate);
-  			if (tablein.is_open()) { 
-  				size = tablein.tellg(); 
-  			}
-			else {
-				throw ConversionException("Could not open file " + tablename, "Modulation");
-			}
-			
-			// Read the file in a string
-			string tableDoc;
-
-			tableDoc.reserve(size);
-			tablein.seekg (0);	
-			int nread = BLOCKSIZE;	
-			while (nread == BLOCKSIZE) {
-				tablein.read(c, BLOCKSIZE);
-				if (tablein.rdstate() == istream::failbit || tablein.rdstate() == istream::badbit) {
-					throw ConversionException("Error reading file " + tablename,"ASDM");
-				}
-				nread = tablein.gcount();
-				tableDoc.append(c, nread);
-			}
-			tablein.close();
-			if (tablein.rdstate() == istream::failbit)
-				throw ConversionException("Could not close file " + tablename,"ASDM");
-			
-			// And finally parse the XML document to populate the table.	
-			dataset->getModulation().fromXML(tableDoc);						
-		}
-
 		entity = dataset->tableEntity["Observation"];
 		if (entity.getEntityId().getId().length()  != 0) {
 			// Which file must we read ?
@@ -3586,43 +3509,6 @@ namespace asdm {
 			
 			// And finally parse the XML document to populate the table.	
 			dataset->getPolarization().fromXML(tableDoc);						
-		}
-
-		entity = dataset->tableEntity["PostProcessing"];
-		if (entity.getEntityId().getId().length()  != 0) {
-			// Which file must we read ?
-			string tablename = xmlDirectory + "/PostProcessing.xml";
-
-			// Determine the file size
-			ifstream::pos_type size;	
-			ifstream tablein (tablename.c_str() , ios::in|ios::binary|ios::ate);
-  			if (tablein.is_open()) { 
-  				size = tablein.tellg(); 
-  			}
-			else {
-				throw ConversionException("Could not open file " + tablename, "PostProcessing");
-			}
-			
-			// Read the file in a string
-			string tableDoc;
-
-			tableDoc.reserve(size);
-			tablein.seekg (0);	
-			int nread = BLOCKSIZE;	
-			while (nread == BLOCKSIZE) {
-				tablein.read(c, BLOCKSIZE);
-				if (tablein.rdstate() == istream::failbit || tablein.rdstate() == istream::badbit) {
-					throw ConversionException("Error reading file " + tablename,"ASDM");
-				}
-				nread = tablein.gcount();
-				tableDoc.append(c, nread);
-			}
-			tablein.close();
-			if (tablein.rdstate() == istream::failbit)
-				throw ConversionException("Could not close file " + tablename,"ASDM");
-			
-			// And finally parse the XML document to populate the table.	
-			dataset->getPostProcessing().fromXML(tableDoc);						
 		}
 
 		entity = dataset->tableEntity["Processor"];
@@ -4592,10 +4478,6 @@ namespace asdm {
 			getHolography().toFile(directory);
 		}
 	
-		if (getModulation().size() > 0) {
-			getModulation().toFile(directory);
-		}
-	
 		if (getObservation().size() > 0) {
 			getObservation().toFile(directory);
 		}
@@ -4610,10 +4492,6 @@ namespace asdm {
 	
 		if (getPolarization().size() > 0) {
 			getPolarization().toFile(directory);
-		}
-	
-		if (getPostProcessing().size() > 0) {
-			getPostProcessing().toFile(directory);
 		}
 	
 		if (getProcessor().size() > 0) {
@@ -5033,11 +4911,6 @@ namespace asdm {
 				getHolography().setFromFile(directory_);
 			}
 	
-			entity = tableEntity["Modulation"];
-			if (entity.getEntityId().getId().length()  != 0) {
-				getModulation().setFromFile(directory_);
-			}
-	
 			entity = tableEntity["Observation"];
 			if (entity.getEntityId().getId().length()  != 0) {
 				getObservation().setFromFile(directory_);
@@ -5056,11 +4929,6 @@ namespace asdm {
 			entity = tableEntity["Polarization"];
 			if (entity.getEntityId().getId().length()  != 0) {
 				getPolarization().setFromFile(directory_);
-			}
-	
-			entity = tableEntity["PostProcessing"];
-			if (entity.getEntityId().getId().length()  != 0) {
-				getPostProcessing().setFromFile(directory_);
 			}
 	
 			entity = tableEntity["Processor"];
@@ -5256,8 +5124,6 @@ namespace asdm {
 	
 			getHolography().presentInMemory = tableEntity["Holography"].getEntityId().getId().length() == 0;	
 	
-			getModulation().presentInMemory = tableEntity["Modulation"].getEntityId().getId().length() == 0;	
-	
 			getObservation().presentInMemory = tableEntity["Observation"].getEntityId().getId().length() == 0;	
 	
 			getPointing().presentInMemory = tableEntity["Pointing"].getEntityId().getId().length() == 0;	
@@ -5265,8 +5131,6 @@ namespace asdm {
 			getPointingModel().presentInMemory = tableEntity["PointingModel"].getEntityId().getId().length() == 0;	
 	
 			getPolarization().presentInMemory = tableEntity["Polarization"].getEntityId().getId().length() == 0;	
-	
-			getPostProcessing().presentInMemory = tableEntity["PostProcessing"].getEntityId().getId().length() == 0;	
 	
 			getProcessor().presentInMemory = tableEntity["Processor"].getEntityId().getId().length() == 0;	
 	
@@ -5673,13 +5537,6 @@ namespace asdm {
 			container->getHolography().fromXML(xml);
 		}
 			
-		entity = container->tableEntity["Modulation"];
-		if (entity.getEntityId().getId().size() != 0) {
-			container->getModulation().setEntity(entity);
-			xml = getXMLEntity(entity.getEntityId());
-			container->getModulation().fromXML(xml);
-		}
-			
 		entity = container->tableEntity["Observation"];
 		if (entity.getEntityId().getId().size() != 0) {
 			container->getObservation().setEntity(entity);
@@ -5706,13 +5563,6 @@ namespace asdm {
 			container->getPolarization().setEntity(entity);
 			xml = getXMLEntity(entity.getEntityId());
 			container->getPolarization().fromXML(xml);
-		}
-			
-		entity = container->tableEntity["PostProcessing"];
-		if (entity.getEntityId().getId().size() != 0) {
-			container->getPostProcessing().setEntity(entity);
-			xml = getXMLEntity(entity.getEntityId());
-			container->getPostProcessing().fromXML(xml);
 		}
 			
 		entity = container->tableEntity["Processor"];

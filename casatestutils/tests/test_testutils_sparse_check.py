@@ -2,17 +2,10 @@ import os, shutil
 import unittest
 from casatestutils import sparse_check
 
-
 class test_data_download(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
-        for dataset in [
-            "ngc5921.ms",
-            "pm_ngc5921.ms",
-            "gaincaltest2.ms",
-            "gaincaltest2.ms.G0",
-            "gaincaltest2.ms.T0",
-        ]:
+        for dataset in ["ngc5921.ms", "pm_ngc5921.ms","gaincaltest2.ms","gaincaltest2.ms.G0","gaincaltest2.ms.T0"]:
             if os.path.exists(dataset):
                 shutil.rmtree(dataset)
 
@@ -27,6 +20,5 @@ class test_data_download(unittest.TestCase):
         self.assertFalse(os.path.exists("gaincaltest2.ms.G0"))
         self.assertFalse(os.path.exists("gaincaltest2.ms.T0"))
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

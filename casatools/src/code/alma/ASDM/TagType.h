@@ -206,8 +206,6 @@ class TagType {
 	
 
 	
-
-	
 	/**
 	  * The TagType for a Observation Tag.
 	  */
@@ -228,13 +226,6 @@ class TagType {
 	  * The TagType for a Polarization Tag.
 	  */
 	static const TagType*  Polarization ;
-	
-
-	
-	/**
-	  * The TagType for a PostProcessing Tag.
-	  */
-	static const TagType*  PostProcessing ;
 	
 
 	
@@ -470,8 +461,6 @@ class TagType {
 	
 
 	
-
-	
 	if (TagType:: Observation) { delete TagType::Observation; TagType::Observation = 0; }
 	
 
@@ -483,10 +472,6 @@ class TagType {
 
 	
 	if (TagType:: Polarization) { delete TagType::Polarization; TagType::Polarization = 0; }
-	
-
-	
-	if (TagType:: PostProcessing) { delete TagType::PostProcessing; TagType::PostProcessing = 0; }
 	
 
 	

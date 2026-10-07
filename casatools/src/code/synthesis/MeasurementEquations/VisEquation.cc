@@ -35,6 +35,7 @@
 
 #include <casacore/casa/Exceptions/Error.h>
 #include <msvis/MSVis/VisBuffer.h>
+//#include <casa/Quanta/MVTime.h>
 #include <iostream>
 
 #include <casacore/casa/OS/Timer.h>
@@ -697,20 +698,15 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   // TBD: optimize in combo with model origination?
   vb.sortCorr();
 
-  if (prtlev()>0) cout << "Number of correlations: " << vb.nCorr() << endl;
-  
   // initialize LHS/RHS indices
   Int lidx=0;
   Int ridx=napp_-1;
 
-#ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
-    cout << "vb.visCube    original corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
-    cout << "vb.model      original corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
-  }
+#ifdef RI_DEBUG
+  cout << "vb.visCube    original: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
+  cout << "vb.model      original: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
 #endif
 
-  
   // copy data to model, to be corrupted in place there.
   // 20091030 RI changed skyequation to use Observed.  the below 
   // should not require scratch columns 
@@ -720,10 +716,8 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   // if we don't have an AMueller we don't get anything from this.  
   vb.setVisCube(0.0);
    
-#ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
-    cout << "vb.visCube before crct corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
-  }
+#ifdef RI_DEBUG
+  cout << "vb.visCube before crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
 #endif
 
   // Correct DATA up to pivot 
@@ -737,13 +731,11 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
     lidx++;
   }
 
-#ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
-    cout << "vb.visCube  after crct corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
-    cout << "vb.model   before crpt corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
-  }
+#ifdef RI_DEBUG
+  cout << "vb.visCube  after crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
+  cout << "vb.model   before crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
 #endif
-  
+
   // Corrupt Model down to (and including) the pivot
   while (ridx>-1    && vc()[ridx]->type() >= pivot_) {
     if (prtlev()>2) cout << vc()[lidx]->typeName();
@@ -763,14 +755,11 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
     if (prtlev()>2) cout << endl;
     ridx--;
   }
-
-#ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
-    cout << "vb.model    after crpt corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
-    cout << "vb.visCube  after crpt corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl << endl;
-  }
+  
+#ifdef RI_DEBUG
+  cout << "vb.model    after crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
+  cout << "vb.visCube  after crpt: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl << endl;
 #endif
-
 
   // add corrected/scaled data (e.g. noise) to corrupted model
   // vb.modelVisCube()+=vb.visCube();
@@ -778,13 +767,6 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   // add corrupted Model to corrected/scaled data (i.e.. noise)
   vb.visCube()+=vb.modelVisCube();
 
-#ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
-    cout << "vb.model    after final add corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
-    cout << "vb.visCube  after final add corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl << endl;
-  }
-#endif
-  
   // Put correlations back in original order
   //  (~no-op if already canonical)
   vb.unSortCorr();

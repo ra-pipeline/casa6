@@ -236,27 +236,21 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
   rowAxisAntennaPair_p(blc, trc).set(0);
   /// Let us rescale convolution function to match nx, ny and incr of image that makes 
   /// uvgrid
-  //cerr << "npixes " << nx_p << "   " << calcNpix_p << " incrs "
-  //     << outcsys_p.increment()[0] << "   " << calcCsys_p.increment()[0] << endl;
-  Float fovRatioX = fabs(calcCsys_p.increment()(0) * Float(calcNpix_p) /
-                         outcsys_p.increment()(0)) /
-                    Float(nx_p);
-  Float fovRatioY=fabs(calcCsys_p.increment()(1)*Float(calcNpix_p)/outcsys_p.increment()(1))/Float(ny_p);
+  Float factorX=fabs(calcCsys_p.increment()(0)/outcsys_p.increment()(0));
+  Float factorY=fabs(calcCsys_p.increment()(1)/outcsys_p.increment()(1));
+  //cerr <<  "####Factor " <<  factorX <<  "   " <<  factorY <<  endl;
+  factorX = Float(nx_p) *Float(oversamp_p)/Float(calcNpix_p)/factorX;
+  factorY = Float(ny_p) *Float(oversamp_p)/Float(calcNpix_p)/factorY;
   
-  //cerr << "####FovRatio X, Y  " << fovRatioX << "   " << fovRatioY << endl;
-  Float factorX = Float(oversamp_p)/fovRatioX;
-  Float factorY = Float(oversamp_p)/fovRatioY;
-  // cerr <<  "factors " <<  factorX <<  "   " <<  factorY <<  "nx,  ny" << nx_p
-  // << "   " << ny_p << " calcNpix " << calcNpix_p << " oversamp " <<
-  // oversamp_p << endl;
+  //cerr <<  "factors " <<  factorX <<  "   " <<  factorY <<  "nx,  ny" <<  nx_p << "   " << ny_p << " calcNpix " << calcNpix_p << " oversamp " << oversamp_p << endl;
   MathUtils m;
   Array<Complex> newAWConv;
   Array<Complex> newWtConv;
   // For small images or factor less than 1.0  use linear interpolation
   //cerr << "Shape before " << awConv.shape() << endl;
   // factor/oversamp is ratio of im fov  to pb fov
-  if ((fovRatioX) > 1.0 || (fovRatioY) > 1.0 ||
-      nx_p < 4000 || ny_p < 4000 || isSingleField_p) {
+  if ((factorX / oversamp_p) < 1.0 || (factorY / oversamp_p) < 1.0 ||
+      nx_p < 200 || ny_p < 200) {
     newAWConv = m.resample(awConv, factorX, factorY);
     newWtConv = m.resample(aWwtConv, factorX, factorY);
 

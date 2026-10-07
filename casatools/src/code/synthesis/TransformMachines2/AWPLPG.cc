@@ -81,8 +81,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
   //But not more than 10000 pixels
  convSampling=(max(nx, ny) < 100) ? 100: Int(ceil(10000.0/max(nx, ny)));
 
-  if(convSampling <10) 
-    convSampling=10;
+  if(convSampling <4) 
+    convSampling=4;
   //For multiple pa angle reduce mem consumed
   //if(doSquint_p)
   //  convSampling = 2;
@@ -177,8 +177,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       freqs.push_back((f1 + f2) / 2.0);
     }
     // tell holder it is a single field or not
-    //(*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
-    (*awConvs_p).setSingleField((fields.size() == 1));
+    (*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
+
 
     Double paMax=0.0;
     if(pAs.size()>1){

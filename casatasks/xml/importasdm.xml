@@ -475,28 +475,7 @@ ephemerides. A value less than or equal to 0 sets the timestep to 0.001 days.
     <value>0.</value>
     </param>
 
-    <param name="use_durations" type="bool">
-<shortdescription>if True, use any actualDurations values to fill the EXPOSURE column, if False or none available use the same value as the INTERVAL column. This option is experimental.</shortdescription>
-<description>If True, use any actualDurations values found in in the binary data files (BDFs)
-to fill the EXPOSURE column. If False or the actualDurations values are not available
-or can not be used then use the same value used to fill the INTERVAL
-column in the EXPOSURE column (both columns would then have the same value).
-
-The BDF files always contain an interval value for each data subset. That value is used to fill the INTERVAL column. A data subset may
-also contain actualDurations values (which take into account blanking and other reasons why the data may be not accumulated over that
-entire interval). If this parameter is True and actualDurations is available then the appropriate actualDurations values are used to
-fill the EXPOSURE column. The actualDurations values are typically recorded with separate values for each polarization or stokes
-value. In that case all of those separate values are averaged to arrive at a single value for EXPOSURE to be used in the approprate
-row of the filled MS.
-
-This option is experimental and has not been tested for use with downstream methods that use the EXPOSURE column. Use of this
-option with the lazy option turned off (lazy=False) will also adjust the WEIGHT and SIGMA columns appropriately. That has
-also not been tested for use with downstream methods that use those columns.
-</description>
-      <value>False</value>
-    </param>
-
-  </input>
+    </input>
 
   <returns type="void"/>
 

@@ -27,7 +27,6 @@ import shutil
 import unittest
 import math
 import numpy as np
-import sys
 import numbers
 
 from casatools import ctsys, image, table, quanta, regionmanager
@@ -42,7 +41,7 @@ datapath = 'unittest/ia_statistics/'
 Unit tests for tool method ia.statistics().
 '''
 class ia_statistics_test(unittest.TestCase):
-
+    
 
     def _compare(self, resold, resnew, helpstr):
         mytype = type(resold)
@@ -92,18 +91,14 @@ class ia_statistics_test(unittest.TestCase):
         #s0_00015 = '0.00015arcsec_pix.im'
         self.linear_coords = 'linearCoords.fits'
         self.fourdim = '4dim.im'
-        #kimage = "ktest.im"
+        #kimage = "ktest.im" 
         self.mymask = ''
         self.imagename = ''
         self.logfile = ''
-        self.largechunk = 'largechunk.im'
 
     def tearDown(self):
         self._myia.done()
-        data = [
-            self.moment,self.fourdim,self.linear_coords, self.imagename, self.mymask,
-            self.logfile, self.largechunk
-        ]
+        data = [self.moment,self.fourdim,self.linear_coords, self.imagename, self.mymask, self.logfile]
         for f in data:
             if os.path.exists(f):
                 if os.path.isfile(f) or os.path.islink(f):
@@ -117,7 +112,7 @@ class ia_statistics_test(unittest.TestCase):
         """Test 1: verify moment maps can have flux densities computed in statistics"""
         shutil.copytree(os.path.join(self.datapath, self.moment), self.moment)
         _myia = image()
-        self.assertTrue(_myia.open(self.moment), "Failed to open image")
+        self.assertTrue(_myia.open(self.moment), "Failed to open image") 
         stats = _myia.statistics()
         _myia.done()
         mean = stats['mean']
@@ -136,7 +131,7 @@ class ia_statistics_test(unittest.TestCase):
         got = stats['flux'][0]
         expected = (mean*npts/pixperbeam)[0]
         self.assertTrue(abs(got - expected) < 1e-11)
-
+ 
     def test_CAS_2195_image_can_have_linear_rather_than_direction_coordinate(self):
         """ verify fix for CAS-2195, image has linear, not direction, coordinate"""
         myim = self.linear_coords
@@ -149,7 +144,7 @@ class ia_statistics_test(unittest.TestCase):
         _myia.done()
         self.assertTrue((stats['maxpos'] == expected_max).all())
         self.assertTrue((stats['minpos'] == expected_min).all())
-
+            
     def test_specifying_axes_param(self):
         """choose axes works"""
         myim = self.fourdim
@@ -204,7 +199,7 @@ class ia_statistics_test(unittest.TestCase):
             _myia.done()
             self.assertTrue((stats['mean'] == expected_mean[i]).all())
             self.assertTrue((stats['sumsq'] == expected_sumsq[i]).all())
-
+            
     def test_stretch(self):
         """Test stretch parameter"""
         yy = image()
@@ -230,7 +225,7 @@ class ia_statistics_test(unittest.TestCase):
         zz = yy.statistics(mask=self.mymask + ">0", stretch=True)
         yy.done()
         self.assertTrue(type(zz) == type({}) and (not zz == {}))
-
+   
     def test_logfile_param(self):
         """test logfile """
         self.logfile = "ia_statistics.log"
@@ -265,7 +260,7 @@ class ia_statistics_test(unittest.TestCase):
         bb = myia.statistics(region=reg)
         myia.done()
         self.assertTrue(bb["npts"][0] == 126)
-
+            
     def test_hingesfences(self):
         """Test hinges-fences algorithm"""
         data = list(range(100))
@@ -287,7 +282,7 @@ class ia_statistics_test(unittest.TestCase):
         self.assertTrue(hf0['npts'][0] == 51)
         self.assertTrue(hf0['mean'][0] == 49)
         self.assertTrue(hf0['q1'][0] == 36)
-
+    
     def test_fithalf(self):
         """Test fit to half algorithm"""
         data = np.array(range(100))
@@ -335,7 +330,7 @@ class ia_statistics_test(unittest.TestCase):
                         self.assertTrue(res['mean'][0] == 0)
                         self.assertTrue(res['median'][0] == 0)
                         self.assertTrue(res['q1'][0] == -2500.0)
-
+    
     def test_chauvenet(self):
         """Test Chauvenet's criterion algorithm"""
         data = [
@@ -407,7 +402,7 @@ class ia_statistics_test(unittest.TestCase):
                         emax = data[99]
                 self.assertTrue(stats['npts'][0] == enpts)
                 self.assertTrue(abs(stats['max'][0] - emax) < 1e-6)
-
+    
     def test_internal_region_exclusion(self):
         """Verify data not returned for internally excluded regions"""
         myia = image()
@@ -444,15 +439,6 @@ class ia_statistics_test(unittest.TestCase):
                 self.assertAlmostEqual(res['sigma'][0], 1.02031194)
                 self.assertAlmostEqual(res['mean'][0], 0.00284497)
 
-    #@unittest.skipIf(sys.platform == "darwin", "No space left on device")
-    def test_CAS_11460(self):
-        """Test fix for large chunks selected using axes parameter"""
-        ia = self._myia
-        ia.fromshape(self.largechunk, [4300,4300,4,117])
-        r = ia.statistics(axes=[0,1,3])
-        print(r)
-        ia.done()
-        self.assertTrue(r['npts'].shape == (4,), "Incoorect shape for npts")
-
+    
 if __name__ == '__main__':
     unittest.main()

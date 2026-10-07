@@ -247,20 +247,6 @@ namespace asdm {
 	
 
 	
-  		
-		
-		x->delayModelVersionExists = delayModelVersionExists;
-		
-		
-			
-				
-		x->delayModelVersion = CORBA::string_dup(delayModelVersion.c_str());
-				
- 			
-		
-	
-
-	
 	
 		
 	
@@ -437,20 +423,6 @@ namespace asdm {
 			
 		x.nutationInObliquityRate = nutationInObliquityRate.toIDLAngularRate();
 			
-		
-	
-
-	
-  		
-		
-		x.delayModelVersionExists = delayModelVersionExists;
-		
-		
-			
-				
-		x.delayModelVersion = CORBA::string_dup(delayModelVersion.c_str());
-				
- 			
 		
 	
 
@@ -643,21 +615,6 @@ namespace asdm {
 	
 
 	
-		
-		delayModelVersionExists = x.delayModelVersionExists;
-		if (x.delayModelVersionExists) {
-		
-		
-			
-		setDelayModelVersion(string (x.delayModelVersion));
-			
- 		
-		
-		}
-		
-	
-
-	
 	
 		
 	
@@ -810,18 +767,6 @@ namespace asdm {
 		
 	
 
-  	
- 		
-		if (delayModelVersionExists) {
-		
-		
-		Parser::toXML(delayModelVersion, "delayModelVersion", buf);
-		
-		
-		}
-		
-	
-
 	
 	
 		
@@ -966,16 +911,6 @@ namespace asdm {
         if (row.isStr("<nutationInObliquityRate>")) {
 			
 	  		setNutationInObliquityRate(Parser::getAngularRate("nutationInObliquityRate","DelayModelVariableParameters",rowDoc));
-			
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<delayModelVersion>")) {
-			
-	  		setDelayModelVersion(Parser::getString("delayModelVersion","DelayModelVariableParameters",rowDoc));
 			
 		}
  		
@@ -1138,20 +1073,6 @@ namespace asdm {
 	
 		
 	nutationInObliquityRate.toBin(eoss);
-		
-	
-
-	}
-
-	eoss.writeBoolean(delayModelVersionExists);
-	if (delayModelVersionExists) {
-	
-	
-	
-		
-						
-			eoss.writeString(delayModelVersion);
-				
 		
 	
 
@@ -1338,23 +1259,6 @@ void DelayModelVariableParametersRow::nutationInObliquityRateFromBin(EndianIStre
 	}
 	
 }
-void DelayModelVariableParametersRow::delayModelVersionFromBin(EndianIStream& eis) {
-		
-	delayModelVersionExists = eis.readBoolean();
-	if (delayModelVersionExists) {
-		
-	
-	
-		
-			
-		delayModelVersion =  eis.readString();
-			
-		
-	
-
-	}
-	
-}
 	
 	
 	DelayModelVariableParametersRow* DelayModelVariableParametersRow::fromBin(EndianIStream& eis, DelayModelVariableParametersTable& table, const vector<string>& attributesSeq) {
@@ -1523,17 +1427,6 @@ void DelayModelVariableParametersRow::delayModelVersionFromBin(EndianIStream& ei
 		 
           
 		nutationInObliquityRate = ASDMValuesParser::parse<AngularRate>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an String 
-	void DelayModelVariableParametersRow::delayModelVersionFromText(const string & s) {
-		delayModelVersionExists = true;
-		 
-          
-		delayModelVersion = ASDMValuesParser::parse<string>(s);
           
 		
 	}
@@ -2032,53 +1925,6 @@ void DelayModelVariableParametersRow::delayModelVersionFromBin(EndianIStream& ei
 	
 
 	
-	/**
-	 * The attribute delayModelVersion is optional. Return true if this attribute exists.
-	 * @return true if and only if the delayModelVersion attribute exists. 
-	 */
-	bool DelayModelVariableParametersRow::isDelayModelVersionExists() const {
-		return delayModelVersionExists;
-	}
-	
-
-	
- 	/**
- 	 * Get delayModelVersion, which is optional.
- 	 * @return delayModelVersion as std::string
- 	 * @throw IllegalAccessException If delayModelVersion does not exist.
- 	 */
- 	std::string DelayModelVariableParametersRow::getDelayModelVersion() const  {
-		if (!delayModelVersionExists) {
-			throw IllegalAccessException("delayModelVersion", "DelayModelVariableParameters");
-		}
-	
-  		return delayModelVersion;
- 	}
-
- 	/**
- 	 * Set delayModelVersion with the specified std::string.
- 	 * @param delayModelVersion The std::string value to which delayModelVersion is to be set.
- 	 
- 	
- 	 */
- 	void DelayModelVariableParametersRow::setDelayModelVersion (std::string delayModelVersion) {
-	
- 		this->delayModelVersion = delayModelVersion;
-	
-		delayModelVersionExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark delayModelVersion, which is an optional field, as non-existent.
-	 */
-	void DelayModelVariableParametersRow::clearDelayModelVersion () {
-		delayModelVersionExists = false;
-	}
-	
-
-	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -2187,10 +2033,6 @@ void DelayModelVariableParametersRow::delayModelVersionFromBin(EndianIStream& ei
 	
 
 	
-		delayModelVersionExists = false;
-	
-
-	
 	
 
 	
@@ -2229,8 +2071,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 	
 
 	
-
-	
 	
 	 fromBinMethods["delayModelVariableParametersId"] = &DelayModelVariableParametersRow::delayModelVariableParametersIdFromBin; 
 	 fromBinMethods["time"] = &DelayModelVariableParametersRow::timeFromBin; 
@@ -2248,7 +2088,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 	 fromBinMethods["nutationInLongitudeRate"] = &DelayModelVariableParametersRow::nutationInLongitudeRateFromBin; 
 	 fromBinMethods["nutationInObliquity"] = &DelayModelVariableParametersRow::nutationInObliquityFromBin; 
 	 fromBinMethods["nutationInObliquityRate"] = &DelayModelVariableParametersRow::nutationInObliquityRateFromBin; 
-	 fromBinMethods["delayModelVersion"] = &DelayModelVariableParametersRow::delayModelVersionFromBin; 
 	
 	
 	
@@ -2310,10 +2149,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 				
 	fromTextMethods["nutationInObliquityRate"] = &DelayModelVariableParametersRow::nutationInObliquityRateFromText;
 		 	
-	 
-				
-	fromTextMethods["delayModelVersion"] = &DelayModelVariableParametersRow::delayModelVersionFromText;
-		 	
 		
 	}
 	
@@ -2355,10 +2190,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 
 	
 		nutationInObliquityRateExists = false;
-	
-
-	
-		delayModelVersionExists = false;
 	
 
 	
@@ -2422,13 +2253,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 		else
 			nutationInObliquityRateExists = false;
 		
-		if (row->delayModelVersionExists) {
-			delayModelVersion = row->delayModelVersion;		
-			delayModelVersionExists = true;
-		}
-		else
-			delayModelVersionExists = false;
-		
 		}
 		
 		 fromBinMethods["delayModelVariableParametersId"] = &DelayModelVariableParametersRow::delayModelVariableParametersIdFromBin; 
@@ -2447,7 +2271,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 		 fromBinMethods["nutationInLongitudeRate"] = &DelayModelVariableParametersRow::nutationInLongitudeRateFromBin; 
 		 fromBinMethods["nutationInObliquity"] = &DelayModelVariableParametersRow::nutationInObliquityFromBin; 
 		 fromBinMethods["nutationInObliquityRate"] = &DelayModelVariableParametersRow::nutationInObliquityRateFromBin; 
-		 fromBinMethods["delayModelVersion"] = &DelayModelVariableParametersRow::delayModelVersionFromBin; 
 			
 	}
 
@@ -2623,7 +2446,6 @@ polarOffsetsType = CDifferenceType::from_int(0);
 		result["nutationInLongitudeRate"] = &DelayModelVariableParametersRow::nutationInLongitudeRateFromBin;
 		result["nutationInObliquity"] = &DelayModelVariableParametersRow::nutationInObliquityFromBin;
 		result["nutationInObliquityRate"] = &DelayModelVariableParametersRow::nutationInObliquityRateFromBin;
-		result["delayModelVersion"] = &DelayModelVariableParametersRow::delayModelVersionFromBin;
 			
 		
 		return result;	

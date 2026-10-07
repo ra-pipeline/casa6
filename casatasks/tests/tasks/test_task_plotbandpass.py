@@ -248,427 +248,427 @@ class plotbandpass_1_test(unittest.TestCase):
         width,height = pngWidthHeight(os.getcwd()+'/regression10.spw00.t00.png')
         self.assertTrue(width == 864,"Observed: {}, Expected: {}".format(width, 864) )
 
-# class plotbandpass_2_test(unittest.TestCase):
+class plotbandpass_2_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
+    def setUp(self):
+        os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/X3c1.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/X3c1.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
 
-#     @classmethod
-#     def tearDownClass(cls):
-#         pass
+    @classmethod
+    def tearDownClass(cls):
+        pass
 
-#     #11
-#     @unittest.skip("N/A")
-#     def test_b_skipspw19high_regression11(self):
-#         '''test_plotbandpass: test_b_skipspw19high_regression11'''
-#         plotbandpass(datapath + 'bandpass_b_skipspw19high.bcal',yaxis='amp',field='0',xaxis='freq',
-#                   caltable2=datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw='0,1',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(11),debug=False)
+    #11
+    @unittest.skip("N/A")
+    def test_b_skipspw19high_regression11(self):
+        '''test_plotbandpass: test_b_skipspw19high_regression11'''
+        plotbandpass(datapath + 'bandpass_b_skipspw19high.bcal',yaxis='amp',field='0',xaxis='freq',
+                  caltable2=datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw='0,1',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(11),debug=False)
 
-#     # 12
-#     @unittest.skip("N/A")
-#     def test_b_skipspw19high_regression12(self):
-#         '''test_plotbandpass: test_b_skipspw19high_regression12'''
-#         plotbandpass(datapath +'bandpass_b_skipspw19high.bcal',yaxis='phase',field='0',xaxis='freq',
-#                   caltable2= datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw=0,
-#                   caltable3= datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(12),debug=False)
+    # 12
+    @unittest.skip("N/A")
+    def test_b_skipspw19high_regression12(self):
+        '''test_plotbandpass: test_b_skipspw19high_regression12'''
+        plotbandpass(datapath +'bandpass_b_skipspw19high.bcal',yaxis='phase',field='0',xaxis='freq',
+                  caltable2= datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw=0,
+                  caltable3= datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(12),debug=False)
 
 
-#     # 13
-#     @unittest.skip("N/A")
-#     def test_b_skipspw19high_regression13(self):
-#         '''test_plotbandpass: test_b_skipspw19high_regression13'''
-#         plotbandpass(datapath + 'bandpass_b_skipspw19high.bcal',yaxis='both',field='0',xaxis='freq',
-#                   caltable2= datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw=0,
-#                   caltable3= datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(13),debug=False)
+    # 13
+    @unittest.skip("N/A")
+    def test_b_skipspw19high_regression13(self):
+        '''test_plotbandpass: test_b_skipspw19high_regression13'''
+        plotbandpass(datapath + 'bandpass_b_skipspw19high.bcal',yaxis='both',field='0',xaxis='freq',
+                  caltable2= datapath + 'bandpass_bpoly_skipspw19high.bcal',showpoints=True,spw=0,
+                  caltable3= datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(13),debug=False)
 
-# class plotbandpass_X3c1_test(unittest.TestCase):
+class plotbandpass_X3c1_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
+    def setUp(self):
+        os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/X3c1.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/X3c1.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
 
-#     @classmethod
-#     def tearDownClass(cls):
-#         pass
+    @classmethod
+    def tearDownClass(cls):
+        pass
 
-#     #14
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_fdm_regression14(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression14'''
-#         plotbandpass(datapath + 'X3c1.tsys.fdm',overlay='antenna',yaxis='amp',field='1',xaxis='chan',
-#                   showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(14)) 
+    #14
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_fdm_regression14(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression14'''
+        plotbandpass(datapath + 'X3c1.tsys.fdm',overlay='antenna',yaxis='amp',field='1',xaxis='chan',
+                  showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(14)) 
 
-#     # 15
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_fdm_regression15(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression15'''
-#         plotbandpass(datapath + 'X3c1.tsys.fdm',overlay='antenna',yaxis='amp',field='1',xaxis='chan',
-#                   poln='y',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(15),debug=False)
+    # 15
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_fdm_regression15(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression15'''
+        plotbandpass(datapath + 'X3c1.tsys.fdm',overlay='antenna',yaxis='amp',field='1',xaxis='chan',
+                  poln='y',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(15),debug=False)
 
 
-#     # 16
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression16(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression16'''
-#         plotbandpass(datapath + 'X3c1.tsys',overlay='antenna',yaxis='amp',field='0~1,4',xaxis='chan',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(16),debug=False)
+    # 16
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression16(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression16'''
+        plotbandpass(datapath + 'X3c1.tsys',overlay='antenna',yaxis='amp',field='0~1,4',xaxis='chan',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(16),debug=False)
 
-#     # 17
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression17(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression17'''
-#         plotbandpass(datapath + 'X3c1.tsys',overlay='time',yaxis='amp',field='2',xaxis='chan',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(17),debug=False)
+    # 17
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression17(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression17'''
+        plotbandpass(datapath + 'X3c1.tsys',overlay='time',yaxis='amp',field='2',xaxis='chan',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(17),debug=False)
 
-#     # 18
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression18(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression18'''
-#         plotbandpass(datapath + 'X3c1.tsys',overlay='',yaxis='amp',field='',xaxis='freq',showfdm=True,interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(18),debug=False)
+    # 18
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression18(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression18'''
+        plotbandpass(datapath + 'X3c1.tsys',overlay='',yaxis='amp',field='',xaxis='freq',showfdm=True,interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(18),debug=False)
 
-#     # 19
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression19(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression19'''
-#         plotbandpass(datapath + 'X3c1.tsys',overlay='time',yaxis='amp',field='',xaxis='freq',showfdm=True,interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(19),debug=False)
+    # 19
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression19(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression19'''
+        plotbandpass(datapath + 'X3c1.tsys',overlay='time',yaxis='amp',field='',xaxis='freq',showfdm=True,interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(19),debug=False)
 
-#     # 20
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression20(self):
-#         '''test_plotbandpass: test_X3c1_tsys_fdm_regression20'''
-#         plotbandpass(datapath + 'X3c1.tsys',overlay='',yaxis='amp',field='2',xaxis='freq',chanrange='45~65',
-#              interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(20),debug=False,
-#              chanrangeSetXrange=True)
+    # 20
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression20(self):
+        '''test_plotbandpass: test_X3c1_tsys_fdm_regression20'''
+        plotbandpass(datapath + 'X3c1.tsys',overlay='',yaxis='amp',field='2',xaxis='freq',chanrange='45~65',
+             interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(20),debug=False,
+             chanrangeSetXrange=True)
 
-# class plotbandpass_smooth_test(unittest.TestCase):
+class plotbandpass_smooth_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'Band7multi_april22.ms', os.getcwd() + '/Band7multi_april22.ms')
+    def setUp(self):
+        os.symlink(datapath+'Band7multi_april22.ms', os.getcwd() + '/Band7multi_april22.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/Band7multi_april22.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/Band7multi_april22.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     @classmethod
-#     def tearDownClass(cls):
-#         pass
+    @classmethod
+    def tearDownClass(cls):
+        pass
 
-#     # 21
-#     @unittest.skip("N/A")
-#     def test_b_skipspw19high_regression21(self):
-#         '''test_plotbandpass: test_b_skipspw19high_regression21'''
-#         plotbandpass(datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(21),debug=False,xaxis='freq')
+    # 21
+    @unittest.skip("N/A")
+    def test_b_skipspw19high_regression21(self):
+        '''test_plotbandpass: test_b_skipspw19high_regression21'''
+        plotbandpass(datapath + 'bandpass_bpoly_skipspw19high.bcal',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(21),debug=False,xaxis='freq')
 
 
-#     # 22
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression22(self):
-#         '''test_plotbandpass: test_b_smooth_regression22'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(22),debug=False) 
+    # 22
+    @unittest.skip("N/A")
+    def test_b_smooth_regression22(self):
+        '''test_plotbandpass: test_b_smooth_regression22'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(22),debug=False) 
   
-#     # 23
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression23(self):
-#         '''test_plotbandpass: test_b_smooth_regression23'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',yaxis='ampdb',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(23),debug=False) 
+    # 23
+    @unittest.skip("N/A")
+    def test_b_smooth_regression23(self):
+        '''test_plotbandpass: test_b_smooth_regression23'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',yaxis='ampdb',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(23),debug=False) 
 
-#     # 24
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression24(self):
-#         '''test_plotbandpass: test_b_smooth_regression24'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',yaxis='phase', xaxis='freq',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(24),debug=False)
+    # 24
+    @unittest.skip("N/A")
+    def test_b_smooth_regression24(self):
+        '''test_plotbandpass: test_b_smooth_regression24'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',yaxis='phase', xaxis='freq',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(24),debug=False)
   
-#     # 25
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression25(self):
-#         '''test_plotbandpass: test_b_smooth_regression25'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',chanrange='1000~3000',
-#              interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(25),debug=False,
-#              chanrangeSetXrange=True)
+    # 25
+    @unittest.skip("N/A")
+    def test_b_smooth_regression25(self):
+        '''test_plotbandpass: test_b_smooth_regression25'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',chanrange='1000~3000',
+             interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(25),debug=False,
+             chanrangeSetXrange=True)
   
-#     # 26
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression26(self):
-#         '''test_plotbandpass: test_b_smooth_regression26'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',showtsky=True,
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(26),debug=False)
+    # 26
+    @unittest.skip("N/A")
+    def test_b_smooth_regression26(self):
+        '''test_plotbandpass: test_b_smooth_regression26'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',showtsky=True,
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(26),debug=False)
   
-#     # 27
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression27(self):
-#         '''test_plotbandpass: test_b_smooth_regression27'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',poln='x',
-#                   showflagged=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(27),debug=False) 
+    # 27
+    @unittest.skip("N/A")
+    def test_b_smooth_regression27(self):
+        '''test_plotbandpass: test_b_smooth_regression27'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',poln='x',
+                  showflagged=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(27),debug=False) 
   
-#     # 28
-#     @unittest.skip("N/A")
-#     def test_b_smooth_regression28(self):
-#         '''test_plotbandpass: test_b_smooth_regression28'''
-#         plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',poln='x',
-#                   showflagged=True, showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(28),debug=False)
+    # 28
+    @unittest.skip("N/A")
+    def test_b_smooth_regression28(self):
+        '''test_plotbandpass: test_b_smooth_regression28'''
+        plotbandpass(datapath +'bandpass.bcal',caltable2=datapath +'bandpass.bcal_smooth',xaxis='freq',poln='x',
+                  showflagged=True, showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(28),debug=False)
 
-# class plotbandpass_X3c1_2_test(unittest.TestCase):
+class plotbandpass_X3c1_2_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
+    def setUp(self):
+        os.symlink(datapath+'X3c1.ms', os.getcwd() + '/X3c1.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/X3c1.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/X3c1.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     #29
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression29(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression29'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(29),debug=False) 
+    #29
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression29(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression29'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(29),debug=False) 
 
-#     # 30
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression30(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression30'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
-#                   showtsky=True, interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(30),debug=False) 
+    # 30
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression30(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression30'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
+                  showtsky=True, interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(30),debug=False) 
   
-#     # 31
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression31(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression31'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='amp',xaxis='freq',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(31),debug=False)
+    # 31
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression31(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression31'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='amp',xaxis='freq',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(31),debug=False)
 
-#     # 32
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression32(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression32'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='amp',xaxis='freq',
-#                   showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(32),debug=False) 
+    # 32
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression32(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression32'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='amp',xaxis='freq',
+                  showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(32),debug=False) 
 
-#     # 33
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression33(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression33'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',caltable2=datapath +'X3c1.tsys.fdm',    yaxis='both',xaxis='freq',
-#              chanrange='10~118',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(33),
-#              debug=False, chanrangeSetXrange=True)
+    # 33
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression33(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression33'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',caltable2=datapath +'X3c1.tsys.fdm',    yaxis='both',xaxis='freq',
+             chanrange='10~118',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(33),
+             debug=False, chanrangeSetXrange=True)
 
-#     # 34
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression34(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression34'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
-#              chanrange='1000~3000',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(34),
-#              debug=False, chanrangeSetXrange=True)
+    # 34
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression34(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression34'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
+             chanrange='1000~3000',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(34),
+             debug=False, chanrangeSetXrange=True)
   
-#     # 35
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression35(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression35'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
-#              chanrange='1000~3000',showtsky=True,interactive=False,buildpdf=True,
-#              figfile=figdir+'regression%02d'%(35),debug=False, chanrangeSetXrange=True) 
+    # 35
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression35(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression35'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='amp',xaxis='freq',
+             chanrange='1000~3000',showtsky=True,interactive=False,buildpdf=True,
+             figfile=figdir+'regression%02d'%(35),debug=False, chanrangeSetXrange=True) 
 
-#     # 36
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression36(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression36'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(36),debug=False) 
+    # 36
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression36(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression36'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(36),debug=False) 
 
-#     # 37
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression37(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression37'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
-#                   showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(37),debug=False)
+    # 37
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression37(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression37'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
+                  showtsky=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(37),debug=False)
 
-#     # 38
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression38(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression38'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='both',xaxis='freq',
-#                   zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(38),debug=False)
+    # 38
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression38(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression38'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',    yaxis='both',xaxis='freq',
+                  zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(38),debug=False)
 
-#     # 39
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression39(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression39'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
-#                   zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(39),debug=False)
+    # 39
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression39(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression39'''
+        plotbandpass(caltable=datapath +'X3c1.tsys',    caltable2=datapath +'X3c1.tsys.fdm',yaxis='both',xaxis='freq',
+                  zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(39),debug=False)
   
-#     # 40
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression40(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression40'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',xaxis='freq',poln='XX',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(40),debug=False) 
+    # 40
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression40(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression40'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',xaxis='freq',poln='XX',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(40),debug=False) 
 
-#     # 41
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression41(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression41'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',field='1',xaxis='freq',
-#                   poln='YY',zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(41),debug=False)
+    # 41
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression41(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression41'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',field='1',xaxis='freq',
+                  poln='YY',zoom='intersect',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(41),debug=False)
 
-#     # 42
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression42(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression42'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',field='1',xaxis='freq',
-#                   poln='YY',zoom='intersect',showatm=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(42),debug=False)
+    # 42
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression42(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression42'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',caltable2=datapath +'X3c1.tsys',yaxis='amp',field='1',xaxis='freq',
+                  poln='YY',zoom='intersect',showatm=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(42),debug=False)
 
-#     # 43 
-#     @unittest.skip("N/A")
-#     def test_X3c1_tsys_regression43(self):
-#         '''test_plotbandpass: test_X3c1_tsys_regression43'''
-#         plotbandpass(caltable=datapath +'X3c1.tsys.fdm',yaxis='amp',field='1',xaxis='chan',poln='YY',zoom='intersect',
-#                   showatm=True,showimage=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(43),debug=False)
+    # 43 
+    @unittest.skip("N/A")
+    def test_X3c1_tsys_regression43(self):
+        '''test_plotbandpass: test_X3c1_tsys_regression43'''
+        plotbandpass(caltable=datapath +'X3c1.tsys.fdm',yaxis='amp',field='1',xaxis='chan',poln='YY',zoom='intersect',
+                  showatm=True,showimage=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(43),debug=False)
 
-# class plotbandpass_multi_field_bandpass_test(unittest.TestCase):
+class plotbandpass_multi_field_bandpass_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'Band7multi_april22.ms', os.getcwd() + '/Band7multi_april22.ms')
+    def setUp(self):
+        os.symlink(datapath+'Band7multi_april22.ms', os.getcwd() + '/Band7multi_april22.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/Band7multi_april22.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/Band7multi_april22.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
 
-#     #tests for multi-field bandpass solution overlay: in SciVer/TWHya
-#     # 44
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression44(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression44'''
-#         plotbandpass(datapath + 'band7multi_a6p7_titan.bcal',caltable2=datapath +'band7multi_b.bcal',xaxis='freq',
-#              yaxis='amp',chanrange='',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(44),
-#              debug=False)
+    #tests for multi-field bandpass solution overlay: in SciVer/TWHya
+    # 44
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression44(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression44'''
+        plotbandpass(datapath + 'band7multi_a6p7_titan.bcal',caltable2=datapath +'band7multi_b.bcal',xaxis='freq',
+             yaxis='amp',chanrange='',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(44),
+             debug=False)
   
-#     # 45
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression45(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression45'''
-#         plotbandpass(datapath +'band7multi_a6p7_titan.bcal',caltable2=datapath +'band7multi_b.bcal',xaxis='freq',
-#              yaxis='amp',chanrange='',showflagged=True,interactive=False,buildpdf=True,
-#              figfile=figdir+'regression%02d'%(45),debug=False)
+    # 45
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression45(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression45'''
+        plotbandpass(datapath +'band7multi_a6p7_titan.bcal',caltable2=datapath +'band7multi_b.bcal',xaxis='freq',
+             yaxis='amp',chanrange='',showflagged=True,interactive=False,buildpdf=True,
+             figfile=figdir+'regression%02d'%(45),debug=False)
   
-#     # 46
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression46(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression46'''
-#         plotbandpass(caltable=datapath +'band7multi_b.bcal',caltable3=datapath +'band7multi_bpoly_a6p7_titan.bcal',
-#                   caltable2=datapath +'band7multi_bpoly.bcal',xaxis='freq',yaxis='both',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(46),debug=False)
+    # 46
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression46(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression46'''
+        plotbandpass(caltable=datapath +'band7multi_b.bcal',caltable3=datapath +'band7multi_bpoly_a6p7_titan.bcal',
+                  caltable2=datapath +'band7multi_bpoly.bcal',xaxis='freq',yaxis='both',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(46),debug=False)
 
 
-# class plotbandpass_multi_field_Tsys_solution_overlay_test(unittest.TestCase):
+class plotbandpass_multi_field_Tsys_solution_overlay_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'2011.0.00150.S/uid___A002_X54d35d_X761.ms.tsys', os.getcwd() + '/uid___A002_X54d35d_X761.ms.tsys')
-#         os.symlink(datapath+'2011.0.00150.S/uid___A002_X54d35d_X761.ms', os.getcwd() + '/uid___A002_X54d35d_X761.ms')
+    def setUp(self):
+        os.symlink(datapath+'2011.0.00150.S/uid___A002_X54d35d_X761.ms.tsys', os.getcwd() + '/uid___A002_X54d35d_X761.ms.tsys')
+        os.symlink(datapath+'2011.0.00150.S/uid___A002_X54d35d_X761.ms', os.getcwd() + '/uid___A002_X54d35d_X761.ms')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_X54d35d_X761.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_X54d35d_X761.ms.tsys')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_X54d35d_X761.ms')
+        os.unlink(os.getcwd() + '/uid___A002_X54d35d_X761.ms.tsys')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
 
-#     # 47
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression47(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression47'''
-#         #tests for multi-field Tsys solution overlay (new-style cal tables):
+    # 47
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression47(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression47'''
+        #tests for multi-field Tsys solution overlay (new-style cal tables):
 
-#         plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', xaxis='freq', yaxis='amp', subplot=22,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(47),debug=False)
+        plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', xaxis='freq', yaxis='amp', subplot=22,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(47),debug=False)
 
-#     # 48
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression48(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression48'''
-#         plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='antenna', xaxis='freq', yaxis='amp', subplot=22,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(48),debug=False)
+    # 48
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression48(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression48'''
+        plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='antenna', xaxis='freq', yaxis='amp', subplot=22,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(48),debug=False)
 
-#     # 49
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression49(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression49'''
-#         plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', timeranges='0,1', interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(49),debug=False)
+    # 49
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression49(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression49'''
+        plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', timeranges='0,1', interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(49),debug=False)
 
-#     # 50   # plot did not complete in au, but did in task on Apr02, sever error on Apr05
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression50(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression50'''
-#         plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', scans='3,6', interactive=False, buildpdf=True,figfile=figdir+'regression%02d'%(50),antenna='0,1',debug=False)
+    # 50   # plot did not complete in au, but did in task on Apr02, sever error on Apr05
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression50(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression50'''
+        plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='time', scans='3,6', interactive=False, buildpdf=True,figfile=figdir+'regression%02d'%(50),antenna='0,1',debug=False)
 
-#     # 82
-#     @unittest.skip("N/A")
-#     def test_multi_field_bandpass_regression82(self):
-#         '''test_plotbandpass: test_multi_field_bandpass_regression82'''
-#         plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='antenna', scans='3,6', interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(82),antenna='0,1',debug=False)
+    # 82
+    @unittest.skip("N/A")
+    def test_multi_field_bandpass_regression82(self):
+        '''test_plotbandpass: test_multi_field_bandpass_regression82'''
+        plotbandpass('uid___A002_X54d35d_X761.ms.tsys', overlay='antenna', scans='3,6', interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(82),antenna='0,1',debug=False)
   #
 # TODO
 
@@ -710,30 +710,30 @@ class plotbandpass_1_test(unittest.TestCase):
     #                  overlay='antenna,time',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(55),debug=False)
     #
 
-# class plotbandpass_ALMA_1_pol_test(unittest.TestCase):
+class plotbandpass_ALMA_1_pol_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'singlePol/uid___A002_X494155_X23a.ms.split.bandpass', os.getcwd() + '/uid___A002_X494155_X23a.ms.split.bandpass')
-#         os.symlink(datapath+'singlePol/uid___A002_X494155_X23a.ms.tsys', os.getcwd() + '/uid___A002_X494155_X23a.ms.tsys')
+    def setUp(self):
+        os.symlink(datapath+'singlePol/uid___A002_X494155_X23a.ms.split.bandpass', os.getcwd() + '/uid___A002_X494155_X23a.ms.split.bandpass')
+        os.symlink(datapath+'singlePol/uid___A002_X494155_X23a.ms.tsys', os.getcwd() + '/uid___A002_X494155_X23a.ms.tsys')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_X494155_X23a.ms.tsys')
-#         os.unlink(os.getcwd() + '/uid___A002_X494155_X23a.ms.split.bandpass')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_X494155_X23a.ms.tsys')
+        os.unlink(os.getcwd() + '/uid___A002_X494155_X23a.ms.split.bandpass')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     # 56
-#     @unittest.skip("N/A")
-#     def test_ALMA_1_pol_regression56(self):
-#         '''test_plotbandpass: test_ALMA_1_pol_regression56'''
-#         plotbandpass('uid___A002_X494155_X23a.ms.split.bandpass',xaxis='freq',interactive=False, buildpdf=True,figfile=figdir+'regression%02d'%(56),debug=False)
+    # 56
+    @unittest.skip("N/A")
+    def test_ALMA_1_pol_regression56(self):
+        '''test_plotbandpass: test_ALMA_1_pol_regression56'''
+        plotbandpass('uid___A002_X494155_X23a.ms.split.bandpass',xaxis='freq',interactive=False, buildpdf=True,figfile=figdir+'regression%02d'%(56),debug=False)
 
     #
     # ALMA 4-pol data:  (scan numbers not correct)  This dataset got deleted.
@@ -746,336 +746,336 @@ class plotbandpass_1_test(unittest.TestCase):
     #                  basebands='1,4',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(58),debug=False)
     
 
-# class plotbandpass_ALMA_multi_regions_test(unittest.TestCase):
+class plotbandpass_ALMA_multi_regions_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'diah/uid___A002_X50bcb3_X3b.ms', os.getcwd() + '/uid___A002_X50bcb3_X3b.ms')
-#         os.symlink(datapath+'diah/uid___A002_X50bcb3_X3b.ms.tsys', os.getcwd() + '/uid___A002_X50bcb3_X3b.ms.tsys')
+    def setUp(self):
+        os.symlink(datapath+'diah/uid___A002_X50bcb3_X3b.ms', os.getcwd() + '/uid___A002_X50bcb3_X3b.ms')
+        os.symlink(datapath+'diah/uid___A002_X50bcb3_X3b.ms.tsys', os.getcwd() + '/uid___A002_X50bcb3_X3b.ms.tsys')
             
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_X50bcb3_X3b.ms.tsys')
-#         os.unlink(os.getcwd() + '/uid___A002_X50bcb3_X3b.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_X50bcb3_X3b.ms.tsys')
+        os.unlink(os.getcwd() + '/uid___A002_X50bcb3_X3b.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     # ALMA multi-regions per baseband  OUS = uid://A002/X50bb1c/X6  scan numbers=2,7,14,23
+    # ALMA multi-regions per baseband  OUS = uid://A002/X50bb1c/X6  scan numbers=2,7,14,23
 
-#     # 59
-#     @unittest.skip("N/A")
-#     def test_ALMA_multi_regions_regression59(self):
-#         '''test_plotbandpass: test_ALMA_multi_regions_regression59'''
-#         plotbandpass('uid___A002_X50bcb3_X3b.ms.tsys',xaxis='freq',showfdm=True,showBasebandNumber=False,
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(59),debug=False)
+    # 59
+    @unittest.skip("N/A")
+    def test_ALMA_multi_regions_regression59(self):
+        '''test_plotbandpass: test_ALMA_multi_regions_regression59'''
+        plotbandpass('uid___A002_X50bcb3_X3b.ms.tsys',xaxis='freq',showfdm=True,showBasebandNumber=False,
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(59),debug=False)
   
-#     # 60
-#     @unittest.skip("N/A")
-#     def test_ALMA_multi_regions_regression60(self):
-#         '''test_plotbandpass: test_ALMA_multi_regions_regression60'''
-#         plotbandpass('uid___A002_X50bcb3_X3b.ms.tsys',xaxis='freq',showfdm=True,showBasebandNumber=True,
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(60),debug=False)
+    # 60
+    @unittest.skip("N/A")
+    def test_ALMA_multi_regions_regression60(self):
+        '''test_plotbandpass: test_ALMA_multi_regions_regression60'''
+        plotbandpass('uid___A002_X50bcb3_X3b.ms.tsys',xaxis='freq',showfdm=True,showBasebandNumber=True,
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(60),debug=False)
 
-# class plotbandpass_EVLA_dual_pol_test(unittest.TestCase):
+class plotbandpass_EVLA_dual_pol_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'evla/10C-186/K_BnA_cont/bandpass_4.1.0.bcal', os.getcwd() + '/bandpass_4.1.0.bcal')
-#         os.symlink(datapath+'evla/10C-186/K_BnA_cont/bandpasspcal.bcal', os.getcwd() + '/bandpasspcal.bcal')
-#         os.symlink(datapath+'evla/10C-186/K_BnA_cont/K_BnA_cont_multi.ms', os.getcwd() + '/K_BnA_cont_multi.ms')
+    def setUp(self):
+        os.symlink(datapath+'evla/10C-186/K_BnA_cont/bandpass_4.1.0.bcal', os.getcwd() + '/bandpass_4.1.0.bcal')
+        os.symlink(datapath+'evla/10C-186/K_BnA_cont/bandpasspcal.bcal', os.getcwd() + '/bandpasspcal.bcal')
+        os.symlink(datapath+'evla/10C-186/K_BnA_cont/K_BnA_cont_multi.ms', os.getcwd() + '/K_BnA_cont_multi.ms')
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/bandpass_4.1.0.bcal')
-#         os.unlink(os.getcwd() + '/bandpasspcal.bcal')
-#         os.unlink(os.getcwd() + '/K_BnA_cont_multi.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/bandpass_4.1.0.bcal')
+        os.unlink(os.getcwd() + '/bandpasspcal.bcal')
+        os.unlink(os.getcwd() + '/K_BnA_cont_multi.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     # EVLA dual-pol data:
-#     # 61
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression61(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression61'''
-#     # new style table from 4.1.0
-#         plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',interactive=False,
-#              buildpdf=True,figfile=figdir+'regression%02d'%(61),debug=False,showBasebandNumber=True)
+    # EVLA dual-pol data:
+    # 61
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression61(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression61'''
+    # new style table from 4.1.0
+        plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',interactive=False,
+             buildpdf=True,figfile=figdir+'regression%02d'%(61),debug=False,showBasebandNumber=True)
   
 
-#     # 62
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression62(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression62'''
-#         plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(62),debug=False)
+    # 62
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression62(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression62'''
+        plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(62),debug=False)
 
-#     # 63
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression63(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression63'''
-#         plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',spw='0,1,14,15',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(63),debug=False)
+    # 63
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression63(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression63'''
+        plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',spw='0,1,14,15',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(63),debug=False)
 
-#     # 64
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression64(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression64'''
-#         plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',basebands=12,
-#                   showBasebandNumber=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(64),debug=False)
+    # 64
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression64(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression64'''
+        plotbandpass('bandpass_4.1.0.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',basebands=12,
+                  showBasebandNumber=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(64),debug=False)
 
-#     # old style 3.3 tables
-#     # 65  different antennas have solutions at different times
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression65(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression65'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(65),debug=False)
+    # old style 3.3 tables
+    # 65  different antennas have solutions at different times
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression65(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression65'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='spw',xaxis='freq',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(65),debug=False)
 
-#     # 66
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression66(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression66'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(66),debug=False)
+    # 66
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression66(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression66'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='baseband',xaxis='freq',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(66),debug=False)
 
-#     # 67 
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression67(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression67'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='time',xaxis='freq',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(67),debug=False)
+    # 67 
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression67(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression67'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='time',xaxis='freq',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(67),debug=False)
 
-#     # 68
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression68(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression68'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(68),debug=False)
+    # 68
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression68(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression68'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(68),debug=False)
   
-#     # 69
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression69(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression69'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',showatm=True,interactive=False,buildpdf=True,
-#                   figfile=figdir+'regression%02d'%(69),debug=False)
+    # 69
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression69(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression69'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',showatm=True,interactive=False,buildpdf=True,
+                  figfile=figdir+'regression%02d'%(69),debug=False)
 
-#     # 70
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression70(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression70'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='phase',overlay='antenna',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(70),debug=False)
+    # 70
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression70(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression70'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='phase',overlay='antenna',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(70),debug=False)
 
-#     # 71
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression71(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression71'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='antenna',chanrange='0~30',
-#              xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(71),
-#              debug=False, chanrangeSetXrange=True)
+    # 71
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression71(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression71'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='amp',overlay='antenna',chanrange='0~30',
+             xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(71),
+             debug=False, chanrangeSetXrange=True)
   
-#     # 72
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression72(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression72'''
-#         plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',showatm=True,interactive=False,buildpdf=True,
-#                   figfile=figdir+'regression%02d'%(72),debug=False)
+    # 72
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression72(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression72'''
+        plotbandpass('bandpasspcal.bcal',poln='',yaxis='both',showatm=True,interactive=False,buildpdf=True,
+                  figfile=figdir+'regression%02d'%(72),debug=False)
   
-#     # 73
-#     @unittest.skip("N/A")
-#     def test_EVLA_dual_pol_regression73(self):
-#         '''test_plotbandpass: test_EVLA_dual_pol_regression73'''
-#         plotbandpass('bandpasspcal.bcal',poln='LL',yaxis='both',interactive=False,buildpdf=True,
-#                   figfile=figdir+'regression%02d'%(73),debug=False)
+    # 73
+    @unittest.skip("N/A")
+    def test_EVLA_dual_pol_regression73(self):
+        '''test_plotbandpass: test_EVLA_dual_pol_regression73'''
+        plotbandpass('bandpasspcal.bcal',poln='LL',yaxis='both',interactive=False,buildpdf=True,
+                  figfile=figdir+'regression%02d'%(73),debug=False)
 
-# class plotbandpass_EVLA_single_pol_test(unittest.TestCase):
+class plotbandpass_EVLA_single_pol_test(unittest.TestCase):
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     def setUp(self):
-#         os.symlink(datapath+'evla/AB1346/g19.36/bandpass.bcal', os.getcwd() + '/bandpass.bcal')
-#         os.symlink(datapath+'evla/AB1346/g19.36/g19.36_I_3sD_multi.ms', os.getcwd() + '/g19.36_I_3sD_multi.ms')
-
-
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/bandpass.bcal')
-#         os.unlink(os.getcwd() + '/g19.36_I_3sD_multi.ms')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
-
-#     # EVLA single-pol data:
-#     # new style table from 4.1.0
-#     # old style 3.3 tables
-#     # 74
-#     @unittest.skip("N/A")
-#     def test_EVLA_single_pol_regression74(self):
-#         '''test_plotbandpass: test_EVLA_single_pol_regression74'''
-#         plotbandpass('bandpass.bcal',yaxis='amp',xaxis='freq',overlay='spw',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(74),debug=False)
+    def setUp(self):
+        os.symlink(datapath+'evla/AB1346/g19.36/bandpass.bcal', os.getcwd() + '/bandpass.bcal')
+        os.symlink(datapath+'evla/AB1346/g19.36/g19.36_I_3sD_multi.ms', os.getcwd() + '/g19.36_I_3sD_multi.ms')
 
 
-#     # 75
-#     @unittest.skip("N/A")
-#     def test_EVLA_single_pol_regression75(self):
-#         '''test_plotbandpass: test_EVLA_single_pol_regression75'''
-#         plotbandpass('bandpass.bcal',yaxis='phase',xaxis='freq',overlay='baseband',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(75),debug=False)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/bandpass.bcal')
+        os.unlink(os.getcwd() + '/g19.36_I_3sD_multi.ms')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
+
+    # EVLA single-pol data:
+    # new style table from 4.1.0
+    # old style 3.3 tables
+    # 74
+    @unittest.skip("N/A")
+    def test_EVLA_single_pol_regression74(self):
+        '''test_plotbandpass: test_EVLA_single_pol_regression74'''
+        plotbandpass('bandpass.bcal',yaxis='amp',xaxis='freq',overlay='spw',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(74),debug=False)
 
 
-#     # 76
-#     @unittest.skip("N/A")
-#     def test_EVLA_single_pol_regression76(self):
-#         '''test_plotbandpass: test_EVLA_single_pol_regression76'''
-#         plotbandpass('bandpass.bcal',caltable2='bandpass_bpoly.bcal',yaxis='both',xaxis='freq',
-#                   interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(76),debug=False)
-
-#     # 77
-#     @unittest.skip("N/A")
-#     def test_EVLA_single_pol_regression77(self):
-#         '''test_plotbandpass: test_EVLA_single_pol_regression77'''
-#         plotbandpass('bandpass.bcal',caltable2='bandpass_bpoly.bcal',yaxis='both',xaxis='freq',
-#                   showatm=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(77),debug=False)
-
-#     # 114
-#     @unittest.skip("N/A")
-#     def test_EVLA_single_pol_regression114(self):
-#         '''test_plotbandpass: test_EVLA_single_pol_regression114'''
-#         plotbandpass('bandpass.bcal',overlay='baseband',yaxis='both',xaxis='freq',
-#              interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(114),debug=False)
-
-# class plotbandpass_SMA_ngc6334_SM2_filler_test(unittest.TestCase):
-
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
-
-#     def setUp(self):
-#         os.symlink(datapath+'sma/ngc6334_SM2_filler/sm2_rx0.usb.if2.tsys.ms', os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms')
-#         os.symlink(datapath+'sma/ngc6334_SM2_filler/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal', os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal')
+    # 75
+    @unittest.skip("N/A")
+    def test_EVLA_single_pol_regression75(self):
+        '''test_plotbandpass: test_EVLA_single_pol_regression75'''
+        plotbandpass('bandpass.bcal',yaxis='phase',xaxis='freq',overlay='baseband',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(75),debug=False)
 
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms')
-#         os.unlink(os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    # 76
+    @unittest.skip("N/A")
+    def test_EVLA_single_pol_regression76(self):
+        '''test_plotbandpass: test_EVLA_single_pol_regression76'''
+        plotbandpass('bandpass.bcal',caltable2='bandpass_bpoly.bcal',yaxis='both',xaxis='freq',
+                  interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(76),debug=False)
 
-#     # 78
-#     @unittest.skip("N/A")
-#     def test_SMA_ngc6334_SM2_filler_regression78(self):
-#         '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression78'''
-#     # SMA data
-#         plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',interactive=False,
-#                   buildpdf=True,figfile=figdir+'regression%02d'%(78),debug=False)
+    # 77
+    @unittest.skip("N/A")
+    def test_EVLA_single_pol_regression77(self):
+        '''test_plotbandpass: test_EVLA_single_pol_regression77'''
+        plotbandpass('bandpass.bcal',caltable2='bandpass_bpoly.bcal',yaxis='both',xaxis='freq',
+                  showatm=True,interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(77),debug=False)
 
-#     # 79
-#     @unittest.skip("N/A")
-#     def test_SMA_ngc6334_SM2_filler_regression79(self):
-#         '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression79'''
-#         plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',overlay='baseband',
-#                   xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(79),debug=False)
+    # 114
+    @unittest.skip("N/A")
+    def test_EVLA_single_pol_regression114(self):
+        '''test_plotbandpass: test_EVLA_single_pol_regression114'''
+        plotbandpass('bandpass.bcal',overlay='baseband',yaxis='both',xaxis='freq',
+             interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(114),debug=False)
 
-#     # 80
-#     @unittest.skip("N/A")
-#     def test_SMA_ngc6334_SM2_filler_regression80(self):
-#         '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression80'''
-#         plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',overlay='baseband',figfileSequential=True,
-#                   xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(80),debug=False)
+class plotbandpass_SMA_ngc6334_SM2_filler_test(unittest.TestCase):
 
-# class plotbandpass_3_test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     @classmethod
-#     def setUpClass(cls):
-#         pass
-
-#     def setUp(self):
-#         os.symlink(datapath+'uid___A002_X61d35c_X4f.ms', os.getcwd() + '/uid___A002_X61d35c_X4f.ms')
-#         os.symlink(datapath+'uid___A002_X61d35c_X4f.ms.tsys', os.getcwd() + '/uid___A002_X61d35c_X4f.ms.tsys')
+    def setUp(self):
+        os.symlink(datapath+'sma/ngc6334_SM2_filler/sm2_rx0.usb.if2.tsys.ms', os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms')
+        os.symlink(datapath+'sma/ngc6334_SM2_filler/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal', os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal')
 
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_X61d35c_X4f.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_X61d35c_X4f.ms.tsys')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms')
+        os.unlink(os.getcwd() + '/sm2_rx0.usb.if2.tsys.ms.bandpass.bcal')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     # 83
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression83(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression83'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
-#                     groupByBaseband=True,xaxis='freq',interactive=False,buildpdf=True,
-#                     figfile=figdir+'regression%02d'%(83),debug=False, chanrangeSetXrange=True)
+    # 78
+    @unittest.skip("N/A")
+    def test_SMA_ngc6334_SM2_filler_regression78(self):
+        '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression78'''
+    # SMA data
+        plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',interactive=False,
+                  buildpdf=True,figfile=figdir+'regression%02d'%(78),debug=False)
 
-#     # 84
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression84(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression84'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',showBasebandNumber=True,
-#         #      chanrange='5~122',
-#                chanrange='92.1875%',
-#                xaxis='freq',interactive=False,buildpdf=True,
-#                figfile=figdir+'regression%02d'%(84), antenna=0,debug=False, chanrangeSetXrange=True)
+    # 79
+    @unittest.skip("N/A")
+    def test_SMA_ngc6334_SM2_filler_regression79(self):
+        '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression79'''
+        plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',overlay='baseband',
+                  xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(79),debug=False)
 
-#     # 85
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression85(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression85'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
-#                xaxis='freq',interactive=False,buildpdf=True, chanrangeSetXrange=True,
-#                figfile=figdir+'regression%02d'%(85),basebands='1,3',antenna='0,1',debug=False)
+    # 80
+    @unittest.skip("N/A")
+    def test_SMA_ngc6334_SM2_filler_regression80(self):
+        '''test_plotbandpass: test_SMA_ngc6334_SM2_filler_regression80'''
+        plotbandpass('sm2_rx0.usb.if2.tsys.ms.bandpass.bcal',overlay='baseband',figfileSequential=True,
+                  xaxis='freq',interactive=False,buildpdf=True,figfile=figdir+'regression%02d'%(80),debug=False)
 
-#     # 86 
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression86(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression86'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='',showBasebandNumber=True,
-#                     xaxis='freq',interactive=False,buildpdf=True,
-#                     figfile=figdir+'regression%02d'%(86),overlay='spw',antenna='0,1',debug=False)
+class plotbandpass_3_test(unittest.TestCase):
 
-#     # 87
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression87(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression87'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='',showBasebandNumber=True,
-#                     xaxis='freq',interactive=False,buildpdf=True,
-#                     figfile=figdir+'regression%02d'%(87),overlay='baseband',antenna='0,1',debug=False)
+    @classmethod
+    def setUpClass(cls):
+        pass
 
-#     # 88 
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression88(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression88'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
-#                xaxis='freq',interactive=False,buildpdf=True, chanrangeSetXrange=True,
-#                figfile=figdir+'regression%02d'%(88),overlay='time',showatm=True,showfdm=True,debug=False)
+    def setUp(self):
+        os.symlink(datapath+'uid___A002_X61d35c_X4f.ms', os.getcwd() + '/uid___A002_X61d35c_X4f.ms')
+        os.symlink(datapath+'uid___A002_X61d35c_X4f.ms.tsys', os.getcwd() + '/uid___A002_X61d35c_X4f.ms.tsys')
 
-#     # 89
-#     @unittest.skip("N/A")
-#     def test_uid___A002_X61d35c_X4f_regression89(self):
-#         '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression89'''
-#         plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
-#                xaxis='freq',interactive=False,buildpdf=True,showfdm=True, chanrangeSetXrange=True,
-#                figfile=figdir+'regression%02d'%(89),overlay='antenna',antenna='!DV17',showatm=True,debug=False)
+
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_X61d35c_X4f.ms')
+        os.unlink(os.getcwd() + '/uid___A002_X61d35c_X4f.ms.tsys')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
+
+    # 83
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression83(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression83'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
+                    groupByBaseband=True,xaxis='freq',interactive=False,buildpdf=True,
+                    figfile=figdir+'regression%02d'%(83),debug=False, chanrangeSetXrange=True)
+
+    # 84
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression84(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression84'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',showBasebandNumber=True,
+        #      chanrange='5~122',
+               chanrange='92.1875%',
+               xaxis='freq',interactive=False,buildpdf=True,
+               figfile=figdir+'regression%02d'%(84), antenna=0,debug=False, chanrangeSetXrange=True)
+
+    # 85
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression85(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression85'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
+               xaxis='freq',interactive=False,buildpdf=True, chanrangeSetXrange=True,
+               figfile=figdir+'regression%02d'%(85),basebands='1,3',antenna='0,1',debug=False)
+
+    # 86 
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression86(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression86'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='',showBasebandNumber=True,
+                    xaxis='freq',interactive=False,buildpdf=True,
+                    figfile=figdir+'regression%02d'%(86),overlay='spw',antenna='0,1',debug=False)
+
+    # 87
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression87(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression87'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='',showBasebandNumber=True,
+                    xaxis='freq',interactive=False,buildpdf=True,
+                    figfile=figdir+'regression%02d'%(87),overlay='baseband',antenna='0,1',debug=False)
+
+    # 88 
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression88(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression88'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
+               xaxis='freq',interactive=False,buildpdf=True, chanrangeSetXrange=True,
+               figfile=figdir+'regression%02d'%(88),overlay='time',showatm=True,showfdm=True,debug=False)
+
+    # 89
+    @unittest.skip("N/A")
+    def test_uid___A002_X61d35c_X4f_regression89(self):
+        '''test_plotbandpass: test_uid___A002_X61d35c_X4f_regression89'''
+        plotbandpass('uid___A002_X61d35c_X4f.ms.tsys',chanrange='5~122',showBasebandNumber=True,
+               xaxis='freq',interactive=False,buildpdf=True,showfdm=True, chanrangeSetXrange=True,
+               figfile=figdir+'regression%02d'%(89),overlay='antenna',antenna='!DV17',showatm=True,debug=False)
 
     #TODO
     # ALMA multi-regions per baseband  OUS = uid://A002/X50bb1c/X6  scan numbers=2,7,14,23
@@ -1395,92 +1395,92 @@ class plotbandpass_CAS_14119_test(unittest.TestCase):
             showfdm=True, showatm=True, vis='uid___A002_X5e971a_X124.ms', spw='8', subplot=11, figfile=figdir+'regression126',
             chanrange='90%', xaxis='freq', yaxis='tsys', interactive=False, showBasebandNumber=True)
 
-# class plotbandpass_tsysFlagged_test(unittest.TestCase):
-#     def setUp(self):
-#         os.symlink(datapath+'tsysFlagged/uid___A002_Xa018c4_X2537.ms', os.getcwd() + '/uid___A002_Xa018c4_X2537.ms')
-#         os.symlink(datapath+'tsysFlagged/uid___A002_Xa018c4_X2537.ms.tsys', os.getcwd() + '/uid___A002_Xa018c4_X2537.ms.tsys')
+class plotbandpass_tsysFlagged_test(unittest.TestCase):
+    def setUp(self):
+        os.symlink(datapath+'tsysFlagged/uid___A002_Xa018c4_X2537.ms', os.getcwd() + '/uid___A002_Xa018c4_X2537.ms')
+        os.symlink(datapath+'tsysFlagged/uid___A002_Xa018c4_X2537.ms.tsys', os.getcwd() + '/uid___A002_Xa018c4_X2537.ms.tsys')
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_Xa018c4_X2537.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_Xa018c4_X2537.ms.tsys')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_Xa018c4_X2537.ms')
+        os.unlink(os.getcwd() + '/uid___A002_Xa018c4_X2537.ms.tsys')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     # 110   4-polarization dataset, where all Tsys timeranges flagged on one spw for DV21
-#     @unittest.skip("N/A")
-#     def test_tsysFlagged_regression107(self):
-#         '''test_plotbandpass: test_tsysFlagged_regression107'''
-#         plotbandpass(subplot=22, overlay='time',showfdm=True, showatm=True,
-#                caltable='uid___A002_Xa018c4_X2537.ms.tsys', figfile=figdir+'regression110', 
-#                xaxis='freq', interactive=False, buildpdf=True, showBasebandNumber=True) 
+    # 110   4-polarization dataset, where all Tsys timeranges flagged on one spw for DV21
+    @unittest.skip("N/A")
+    def test_tsysFlagged_regression107(self):
+        '''test_plotbandpass: test_tsysFlagged_regression107'''
+        plotbandpass(subplot=22, overlay='time',showfdm=True, showatm=True,
+               caltable='uid___A002_Xa018c4_X2537.ms.tsys', figfile=figdir+'regression110', 
+               xaxis='freq', interactive=False, buildpdf=True, showBasebandNumber=True) 
 
-# class plotbandpass_mislabeling_test(unittest.TestCase):
-#     def setUp(self):
-#         os.symlink(datapath+'mislabeling/uid___A002_Xa6a120_X1d3d.ms', os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms')
-#         os.symlink(datapath+'mislabeling/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl', os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl')
+class plotbandpass_mislabeling_test(unittest.TestCase):
+    def setUp(self):
+        os.symlink(datapath+'mislabeling/uid___A002_Xa6a120_X1d3d.ms', os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms')
+        os.symlink(datapath+'mislabeling/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl', os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl')
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms')
+        os.unlink(os.getcwd() + '/uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     @unittest.skip("N/A")
-#     def test_mislabeling_regression111(self):
-#         '''test_plotbandpass: test_mislabeling_regression111'''
-#     # 111   lots of flags
-#         plotbandpass(subplot=11, overlay='time,antenna',showfdm=True, showatm=True,
-#                caltable='uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl', 
-#                figfile=figdir+'regression111', 
-#                xaxis='freq', interactive=False, buildpdf=True, showBasebandNumber=True) 
+    @unittest.skip("N/A")
+    def test_mislabeling_regression111(self):
+        '''test_plotbandpass: test_mislabeling_regression111'''
+    # 111   lots of flags
+        plotbandpass(subplot=11, overlay='time,antenna',showfdm=True, showatm=True,
+               caltable='uid___A002_Xa6a120_X1d3d.ms.hifa_tsyscal.s6_1.tsyscal.tbl', 
+               figfile=figdir+'regression111', 
+               xaxis='freq', interactive=False, buildpdf=True, showBasebandNumber=True) 
 
-# class plotbandpass_badAntennaFilename_test(unittest.TestCase):
-#     def setUp(self):
-#         os.symlink(datapath+'badAntennaFilename/uid___A002_Xabe765_X5bd.ms', os.getcwd() + '/uid___A002_Xabe765_X5bd.ms')
-#         os.symlink(datapath+'badAntennaFilename/uid___A002_Xabe765_X5bd.ms.bcal', os.getcwd() + '/uid___A002_Xabe765_X5bd.ms.bcal')
+class plotbandpass_badAntennaFilename_test(unittest.TestCase):
+    def setUp(self):
+        os.symlink(datapath+'badAntennaFilename/uid___A002_Xabe765_X5bd.ms', os.getcwd() + '/uid___A002_Xabe765_X5bd.ms')
+        os.symlink(datapath+'badAntennaFilename/uid___A002_Xabe765_X5bd.ms.bcal', os.getcwd() + '/uid___A002_Xabe765_X5bd.ms.bcal')
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_Xabe765_X5bd.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_Xabe765_X5bd.ms.bcal')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_Xabe765_X5bd.ms')
+        os.unlink(os.getcwd() + '/uid___A002_Xabe765_X5bd.ms.bcal')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     @unittest.skip("N/A")
-#     def test_badAntennaFilename_regression112(self):
-#         '''test_plotbandpass: test_badAntennaFilename_regression112'''
-#         plotbandpass(subplot=11, antenna='3,4', overlay='baseband', caltable='uid___A002_Xabe765_X5bd.ms.bcal', 
-#                figfile=figdir+'regression112', buildpdf=True,
-#                showatm=True, yaxis='amp', xaxis='freq', interactive=False)
+    @unittest.skip("N/A")
+    def test_badAntennaFilename_regression112(self):
+        '''test_plotbandpass: test_badAntennaFilename_regression112'''
+        plotbandpass(subplot=11, antenna='3,4', overlay='baseband', caltable='uid___A002_Xabe765_X5bd.ms.bcal', 
+               figfile=figdir+'regression112', buildpdf=True,
+               showatm=True, yaxis='amp', xaxis='freq', interactive=False)
 
-# class plotbandpass_badSpwFilename_test(unittest.TestCase):
-#     def setUp(self):
-#         os.symlink(datapath+'badSpwFilename/uid___A002_Xa2ce2e_X7bd.ms', os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms')
-#         os.symlink(datapath+'badSpwFilename/uid___A002_Xa2ce2e_X7bd.ms.tsys', os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms.tsys')
+class plotbandpass_badSpwFilename_test(unittest.TestCase):
+    def setUp(self):
+        os.symlink(datapath+'badSpwFilename/uid___A002_Xa2ce2e_X7bd.ms', os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms')
+        os.symlink(datapath+'badSpwFilename/uid___A002_Xa2ce2e_X7bd.ms.tsys', os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms.tsys')
 
-#     def tearDown(self):
-#         os.unlink(os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms')
-#         os.unlink(os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms.tsys')
-#         if delete_artifacts:
-#             artifacts = os.listdir(figdir)
-#             for artifact in artifacts:
-#                 if artifact.endswith(".pdf") or artifact.endswith(".png"):
-#                     os.remove(artifact)
+    def tearDown(self):
+        os.unlink(os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms')
+        os.unlink(os.getcwd() + '/uid___A002_Xa2ce2e_X7bd.ms.tsys')
+        if delete_artifacts:
+            artifacts = os.listdir(figdir)
+            for artifact in artifacts:
+                if artifact.endswith(".pdf") or artifact.endswith(".png"):
+                    os.remove(artifact)
 
-#     @unittest.skip("N/A")
-#     def test_badSpwFilename_regression113(self):
-#         '''test_plotbandpass: test_badSpwFilename_regression113'''
-#         plotbandpass(subplot=11, antenna='DA58', overlay='time', caltable='uid___A002_Xa2ce2e_X7bd.ms.tsys',
-#                figfile=figdir+'regression113', buildpdf=True,
-#                showatm=True, yaxis='amp', xaxis='freq', interactive=False)
+    @unittest.skip("N/A")
+    def test_badSpwFilename_regression113(self):
+        '''test_plotbandpass: test_badSpwFilename_regression113'''
+        plotbandpass(subplot=11, antenna='DA58', overlay='time', caltable='uid___A002_Xa2ce2e_X7bd.ms.tsys',
+               figfile=figdir+'regression113', buildpdf=True,
+               showatm=True, yaxis='amp', xaxis='freq', interactive=False)
 
 
 class plotbandpass_private_test(unittest.TestCase):

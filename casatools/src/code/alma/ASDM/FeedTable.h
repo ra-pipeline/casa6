@@ -53,10 +53,6 @@
 	
 
 	
-#include <alma/ASDM/Frequency.h>
-	
-
-	
 #include <alma/ASDM/Tag.h>
 	
 
@@ -79,10 +75,6 @@
 
 	
 #include <alma/Enumerations/CPolarizationType.h>
-	
-
-	
-
 	
 
 	
@@ -274,20 +266,6 @@ class FeedRow;
  * <TD> std::vector<float > </TD>
  * <TD>  numChan  </TD>
  * <TD>&nbsp; the sky coupling is the coupling efficiency to the sky of the WVR radiometer's. This column differs from the skyCoupling column because it contains one value for each of the individual channels of that spectralWindow. See the documentation of numChan for the size and the presence of this attribute. Note that in general one expects to see whether \b no sky coupling efficiency recorded or \b only \b one of the two forms  scalar (skyCoupling) or array (skyCouplingSpectrum, numChan). </TD>
- * </TR>
-	
- * <TR>
- * <TD> receiverGeneration</TD> 
- * <TD> int </TD>
- * <TD>  &nbsp; </TD>
- * <TD>&nbsp; the receiver generation. </TD>
- * </TR>
-	
- * <TR>
- * <TD> digitizerOffset</TD> 
- * <TD> Frequency </TD>
- * <TD>  &nbsp; </TD>
- * <TD>&nbsp; frequency offset in the digitizer clock. </TD>
  * </TR>
 	
 

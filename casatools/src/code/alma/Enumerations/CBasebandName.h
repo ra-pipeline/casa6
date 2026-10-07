@@ -92,10 +92,6 @@ namespace BasebandNameMod
     B2D2_3BIT /*!<  */
      ,
     BD_8BIT /*!<  */
-     ,
-    BB_LSB /*!< one baseband per sideband and the sideband is the lower sideband */
-     ,
-    BB_USB /*!< one baseband per sideband and the sideband is the upper sideband */
      
   };
   typedef BasebandName &BasebandName_out;
@@ -149,10 +145,6 @@ class CBasebandName {
 	static const std::string& sB2D2_3BIT; /*!< A const string equal to "B2D2_3BIT".*/
 	
 	static const std::string& sBD_8BIT; /*!< A const string equal to "BD_8BIT".*/
-	
-	static const std::string& sBB_LSB; /*!< A const string equal to "BB_LSB".*/
-	
-	static const std::string& sBB_USB; /*!< A const string equal to "BB_USB".*/
 	
 
 	/**

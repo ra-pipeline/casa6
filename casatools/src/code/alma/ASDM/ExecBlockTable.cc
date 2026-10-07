@@ -136,8 +136,6 @@ namespace asdm {
 		
 			, "observingScriptUID"
 		
-			, "arrayName"
-		
 			, "scaleId"
 				
 	};
@@ -154,7 +152,7 @@ namespace asdm {
     
     	 "execBlockId" , "startTime" , "endTime" , "execBlockNum" , "execBlockUID" , "projectUID" , "configName" , "telescopeName" , "observerName" , "numObservingLog" , "observingLog" , "sessionReference" , "baseRangeMin" , "baseRangeMax" , "baseRmsMinor" , "baseRmsMajor" , "basePa" , "aborted" , "numAntenna" , "antennaId" , "sBSummaryId" 
     	,
-    	 "releaseDate" , "schedulerMode" , "siteAltitude" , "siteLongitude" , "siteLatitude" , "observingScript" , "observingScriptUID" , "arrayName" , "scaleId" 
+    	 "releaseDate" , "schedulerMode" , "siteAltitude" , "siteLongitude" , "siteLatitude" , "observingScript" , "observingScriptUID" , "scaleId" 
     
 	};
 	        			
@@ -876,7 +874,6 @@ ExecBlockRow* ExecBlockTable::lookup(ArrayTime startTime, ArrayTime endTime, int
 		oss << "<siteLatitude/>\n"; 
 		oss << "<observingScript/>\n"; 
 		oss << "<observingScriptUID/>\n"; 
-		oss << "<arrayName/>\n"; 
 		oss << "<scaleId/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</ExecBlockTable>\n";
@@ -1049,8 +1046,6 @@ ExecBlockRow* ExecBlockTable::lookup(ArrayTime startTime, ArrayTime endTime, int
     attributesSeq.push_back("observingScript") ; 
     	 
     attributesSeq.push_back("observingScriptUID") ; 
-    	 
-    attributesSeq.push_back("arrayName") ; 
     	 
     attributesSeq.push_back("scaleId") ; 
     	

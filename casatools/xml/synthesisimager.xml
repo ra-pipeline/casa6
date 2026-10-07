@@ -473,11 +473,7 @@ Define the image coordinate systems and shapes.
      <description>NPixels</description>
      <value>0</value>
      </param>
-     <param name="fracbw" type="double">
-     <description>fractional bw to use with briggsbwtaper</description>
-     <value>0.0</value>
-     </param>
-     
+
      <param name="multifield" type="bool">
      <description>Multifield</description>
      <value>false</value>

@@ -1,9 +1,3 @@
-"""
-CASA Table and File Comparison Utilities
-
-This script provides functions for comparing CASA tables, calibration tables, files, directories, and pixel values.
-It is intended for use in regression and unit tests to validate the correctness of CASA task outputs.
-"""
 import logging
 import sys
 import filecmp

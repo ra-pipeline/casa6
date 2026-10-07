@@ -141,12 +141,6 @@ namespace asdm {
 			, "LODelay"
 		
 			, "crossPolarizationDelay"
-		
-			, "centerOfArray"
-		
-			, "delayModelVersion"
-		
-			, "ionosphericDelay"
 				
 	};
 	
@@ -162,7 +156,7 @@ namespace asdm {
     
     	 "antennaId" , "spectralWindowId" , "timeInterval" , "numPoly" , "phaseDelay" , "phaseDelayRate" , "groupDelay" , "groupDelayRate" , "fieldId" 
     	,
-    	 "timeOrigin" , "atmosphericGroupDelay" , "atmosphericGroupDelayRate" , "geometricDelay" , "geometricDelayRate" , "numLO" , "LOOffset" , "LOOffsetRate" , "dispersiveDelay" , "dispersiveDelayRate" , "atmosphericDryDelay" , "atmosphericWetDelay" , "padDelay" , "antennaDelay" , "numReceptor" , "polarizationType" , "electronicDelay" , "electronicDelayRate" , "receiverDelay" , "IFDelay" , "LODelay" , "crossPolarizationDelay" , "centerOfArray" , "delayModelVersion" , "ionosphericDelay" 
+    	 "timeOrigin" , "atmosphericGroupDelay" , "atmosphericGroupDelayRate" , "geometricDelay" , "geometricDelayRate" , "numLO" , "LOOffset" , "LOOffsetRate" , "dispersiveDelay" , "dispersiveDelayRate" , "atmosphericDryDelay" , "atmosphericWetDelay" , "padDelay" , "antennaDelay" , "numReceptor" , "polarizationType" , "electronicDelay" , "electronicDelayRate" , "receiverDelay" , "IFDelay" , "LODelay" , "crossPolarizationDelay" 
     
 	};
 	        			
@@ -782,9 +776,6 @@ DelayModelRow* DelayModelTable::newRow(DelayModelRow* row) {
 		oss << "<IFDelay/>\n"; 
 		oss << "<LODelay/>\n"; 
 		oss << "<crossPolarizationDelay/>\n"; 
-		oss << "<centerOfArray/>\n"; 
-		oss << "<delayModelVersion/>\n"; 
-		oss << "<ionosphericDelay/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</DelayModelTable>\n";
 
@@ -962,12 +953,6 @@ DelayModelRow* DelayModelTable::newRow(DelayModelRow* row) {
     attributesSeq.push_back("LODelay") ; 
     	 
     attributesSeq.push_back("crossPolarizationDelay") ; 
-    	 
-    attributesSeq.push_back("centerOfArray") ; 
-    	 
-    attributesSeq.push_back("delayModelVersion") ; 
-    	 
-    attributesSeq.push_back("ionosphericDelay") ; 
     	
      
     

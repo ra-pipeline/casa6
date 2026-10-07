@@ -538,49 +538,6 @@ namespace asdm {
 	
 
 	
-  		
-		
-		x->centerOfArrayExists = centerOfArrayExists;
-		
-		
-			
-		x->centerOfArray.length(centerOfArray.size());
-		for (unsigned int i = 0; i < centerOfArray.size(); ++i) {
-			
-			x->centerOfArray[i] = centerOfArray.at(i).toIDLLength();
-			
-	 	}
-			
-		
-	
-
-	
-  		
-		
-		x->delayModelVersionExists = delayModelVersionExists;
-		
-		
-			
-				
-		x->delayModelVersion = CORBA::string_dup(delayModelVersion.c_str());
-				
- 			
-		
-	
-
-	
-  		
-		
-		x->ionosphericDelayExists = ionosphericDelayExists;
-		
-		
-			
-		x->ionosphericDelay = ionosphericDelay.toIDLInterval();
-			
-		
-	
-
-	
 	
 		
 	
@@ -1062,49 +1019,6 @@ namespace asdm {
 		x.crossPolarizationDelay = crossPolarizationDelay;
  				
  			
-		
-	
-
-	
-  		
-		
-		x.centerOfArrayExists = centerOfArrayExists;
-		
-		
-			
-		x.centerOfArray.length(centerOfArray.size());
-		for (unsigned int i = 0; i < centerOfArray.size(); ++i) {
-			
-			x.centerOfArray[i] = centerOfArray.at(i).toIDLLength();
-			
-	 	}
-			
-		
-	
-
-	
-  		
-		
-		x.delayModelVersionExists = delayModelVersionExists;
-		
-		
-			
-				
-		x.delayModelVersion = CORBA::string_dup(delayModelVersion.c_str());
-				
- 			
-		
-	
-
-	
-  		
-		
-		x.ionosphericDelayExists = ionosphericDelayExists;
-		
-		
-			
-		x.ionosphericDelay = ionosphericDelay.toIDLInterval();
-			
 		
 	
 
@@ -1618,56 +1532,6 @@ namespace asdm {
 	
 
 	
-		
-		centerOfArrayExists = x.centerOfArrayExists;
-		if (x.centerOfArrayExists) {
-		
-		
-			
-		centerOfArray .clear();
-		for (unsigned int i = 0; i <x.centerOfArray.length(); ++i) {
-			
-			centerOfArray.push_back(Length (x.centerOfArray[i]));
-			
-		}
-			
-  		
-		
-		}
-		
-	
-
-	
-		
-		delayModelVersionExists = x.delayModelVersionExists;
-		if (x.delayModelVersionExists) {
-		
-		
-			
-		setDelayModelVersion(string (x.delayModelVersion));
-			
- 		
-		
-		}
-		
-	
-
-	
-		
-		ionosphericDelayExists = x.ionosphericDelayExists;
-		if (x.ionosphericDelayExists) {
-		
-		
-			
-		setIonosphericDelay(Interval (x.ionosphericDelay));
-			
- 		
-		
-		}
-		
-	
-
-	
 	
 		
 	
@@ -2036,42 +1900,6 @@ namespace asdm {
 		
 	
 
-  	
- 		
-		if (centerOfArrayExists) {
-		
-		
-		Parser::toXML(centerOfArray, "centerOfArray", buf);
-		
-		
-		}
-		
-	
-
-  	
- 		
-		if (delayModelVersionExists) {
-		
-		
-		Parser::toXML(delayModelVersion, "delayModelVersion", buf);
-		
-		
-		}
-		
-	
-
-  	
- 		
-		if (ionosphericDelayExists) {
-		
-		
-		Parser::toXML(ionosphericDelay, "ionosphericDelay", buf);
-		
-		
-		}
-		
-	
-
 	
 	
 		
@@ -2413,38 +2241,6 @@ namespace asdm {
         if (row.isStr("<crossPolarizationDelay>")) {
 			
 	  		setCrossPolarizationDelay(Parser::getDouble("crossPolarizationDelay","DelayModel",rowDoc));
-			
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<centerOfArray>")) {
-			
-								
-	  		setCenterOfArray(Parser::get1DLength("centerOfArray","DelayModel",rowDoc));
-	  			
-	  		
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<delayModelVersion>")) {
-			
-	  		setDelayModelVersion(Parser::getString("delayModelVersion","DelayModel",rowDoc));
-			
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<ionosphericDelay>")) {
-			
-	  		setIonosphericDelay(Parser::getInterval("ionosphericDelay","DelayModel",rowDoc));
 			
 		}
  		
@@ -2927,44 +2723,6 @@ namespace asdm {
 						
 			eoss.writeDouble(crossPolarizationDelay);
 				
-		
-	
-
-	}
-
-	eoss.writeBoolean(centerOfArrayExists);
-	if (centerOfArrayExists) {
-	
-	
-	
-		
-	Length::toBin(centerOfArray, eoss);
-		
-	
-
-	}
-
-	eoss.writeBoolean(delayModelVersionExists);
-	if (delayModelVersionExists) {
-	
-	
-	
-		
-						
-			eoss.writeString(delayModelVersion);
-				
-		
-	
-
-	}
-
-	eoss.writeBoolean(ionosphericDelayExists);
-	if (ionosphericDelayExists) {
-	
-	
-	
-		
-	ionosphericDelay.toBin(eoss);
 		
 	
 
@@ -3529,57 +3287,6 @@ void DelayModelRow::crossPolarizationDelayFromBin(EndianIStream& eis) {
 	}
 	
 }
-void DelayModelRow::centerOfArrayFromBin(EndianIStream& eis) {
-		
-	centerOfArrayExists = eis.readBoolean();
-	if (centerOfArrayExists) {
-		
-	
-		
-		
-			
-	
-	centerOfArray = Length::from1DBin(eis);	
-	
-
-		
-	
-
-	}
-	
-}
-void DelayModelRow::delayModelVersionFromBin(EndianIStream& eis) {
-		
-	delayModelVersionExists = eis.readBoolean();
-	if (delayModelVersionExists) {
-		
-	
-	
-		
-			
-		delayModelVersion =  eis.readString();
-			
-		
-	
-
-	}
-	
-}
-void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
-		
-	ionosphericDelayExists = eis.readBoolean();
-	if (ionosphericDelayExists) {
-		
-	
-		
-		
-		ionosphericDelay =  Interval::fromBin(eis);
-		
-	
-
-	}
-	
-}
 	
 	
 	DelayModelRow* DelayModelRow::fromBin(EndianIStream& eis, DelayModelTable& table, const vector<string>& attributesSeq) {
@@ -3936,39 +3643,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 		 
           
 		crossPolarizationDelay = ASDMValuesParser::parse<double>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an Length 
-	void DelayModelRow::centerOfArrayFromText(const string & s) {
-		centerOfArrayExists = true;
-		 
-          
-		centerOfArray = ASDMValuesParser::parse1D<Length>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an String 
-	void DelayModelRow::delayModelVersionFromText(const string & s) {
-		delayModelVersionExists = true;
-		 
-          
-		delayModelVersion = ASDMValuesParser::parse<string>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an Interval 
-	void DelayModelRow::ionosphericDelayFromText(const string & s) {
-		ionosphericDelayExists = true;
-		 
-          
-		ionosphericDelay = ASDMValuesParser::parse<Interval>(s);
           
 		
 	}
@@ -5217,147 +4891,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 	
 
 	
-	/**
-	 * The attribute centerOfArray is optional. Return true if this attribute exists.
-	 * @return true if and only if the centerOfArray attribute exists. 
-	 */
-	bool DelayModelRow::isCenterOfArrayExists() const {
-		return centerOfArrayExists;
-	}
-	
-
-	
- 	/**
- 	 * Get centerOfArray, which is optional.
- 	 * @return centerOfArray as std::vector<Length >
- 	 * @throw IllegalAccessException If centerOfArray does not exist.
- 	 */
- 	std::vector<Length > DelayModelRow::getCenterOfArray() const  {
-		if (!centerOfArrayExists) {
-			throw IllegalAccessException("centerOfArray", "DelayModel");
-		}
-	
-  		return centerOfArray;
- 	}
-
- 	/**
- 	 * Set centerOfArray with the specified std::vector<Length >.
- 	 * @param centerOfArray The std::vector<Length > value to which centerOfArray is to be set.
- 	 
- 	
- 	 */
- 	void DelayModelRow::setCenterOfArray (std::vector<Length > centerOfArray) {
-	
- 		this->centerOfArray = centerOfArray;
-	
-		centerOfArrayExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark centerOfArray, which is an optional field, as non-existent.
-	 */
-	void DelayModelRow::clearCenterOfArray () {
-		centerOfArrayExists = false;
-	}
-	
-
-	
-	/**
-	 * The attribute delayModelVersion is optional. Return true if this attribute exists.
-	 * @return true if and only if the delayModelVersion attribute exists. 
-	 */
-	bool DelayModelRow::isDelayModelVersionExists() const {
-		return delayModelVersionExists;
-	}
-	
-
-	
- 	/**
- 	 * Get delayModelVersion, which is optional.
- 	 * @return delayModelVersion as std::string
- 	 * @throw IllegalAccessException If delayModelVersion does not exist.
- 	 */
- 	std::string DelayModelRow::getDelayModelVersion() const  {
-		if (!delayModelVersionExists) {
-			throw IllegalAccessException("delayModelVersion", "DelayModel");
-		}
-	
-  		return delayModelVersion;
- 	}
-
- 	/**
- 	 * Set delayModelVersion with the specified std::string.
- 	 * @param delayModelVersion The std::string value to which delayModelVersion is to be set.
- 	 
- 	
- 	 */
- 	void DelayModelRow::setDelayModelVersion (std::string delayModelVersion) {
-	
- 		this->delayModelVersion = delayModelVersion;
-	
-		delayModelVersionExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark delayModelVersion, which is an optional field, as non-existent.
-	 */
-	void DelayModelRow::clearDelayModelVersion () {
-		delayModelVersionExists = false;
-	}
-	
-
-	
-	/**
-	 * The attribute ionosphericDelay is optional. Return true if this attribute exists.
-	 * @return true if and only if the ionosphericDelay attribute exists. 
-	 */
-	bool DelayModelRow::isIonosphericDelayExists() const {
-		return ionosphericDelayExists;
-	}
-	
-
-	
- 	/**
- 	 * Get ionosphericDelay, which is optional.
- 	 * @return ionosphericDelay as Interval
- 	 * @throw IllegalAccessException If ionosphericDelay does not exist.
- 	 */
- 	Interval DelayModelRow::getIonosphericDelay() const  {
-		if (!ionosphericDelayExists) {
-			throw IllegalAccessException("ionosphericDelay", "DelayModel");
-		}
-	
-  		return ionosphericDelay;
- 	}
-
- 	/**
- 	 * Set ionosphericDelay with the specified Interval.
- 	 * @param ionosphericDelay The Interval value to which ionosphericDelay is to be set.
- 	 
- 	
- 	 */
- 	void DelayModelRow::setIonosphericDelay (Interval ionosphericDelay) {
-	
- 		this->ionosphericDelay = ionosphericDelay;
-	
-		ionosphericDelayExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark ionosphericDelay, which is an optional field, as non-existent.
-	 */
-	void DelayModelRow::clearIonosphericDelay () {
-		ionosphericDelayExists = false;
-	}
-	
-
-	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -5642,18 +5175,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 	
 
 	
-		centerOfArrayExists = false;
-	
-
-	
-		delayModelVersionExists = false;
-	
-
-	
-		ionosphericDelayExists = false;
-	
-
-	
 	
 
 	
@@ -5663,12 +5184,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 	
 	
 	
-	
-
-	
-
-	
-
 	
 
 	
@@ -5760,9 +5275,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 	 fromBinMethods["IFDelay"] = &DelayModelRow::IFDelayFromBin; 
 	 fromBinMethods["LODelay"] = &DelayModelRow::LODelayFromBin; 
 	 fromBinMethods["crossPolarizationDelay"] = &DelayModelRow::crossPolarizationDelayFromBin; 
-	 fromBinMethods["centerOfArray"] = &DelayModelRow::centerOfArrayFromBin; 
-	 fromBinMethods["delayModelVersion"] = &DelayModelRow::delayModelVersionFromBin; 
-	 fromBinMethods["ionosphericDelay"] = &DelayModelRow::ionosphericDelayFromBin; 
 	
 	
 	
@@ -5892,18 +5404,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 				
 	fromTextMethods["crossPolarizationDelay"] = &DelayModelRow::crossPolarizationDelayFromText;
 		 	
-	 
-				
-	fromTextMethods["centerOfArray"] = &DelayModelRow::centerOfArrayFromText;
-		 	
-	 
-				
-	fromTextMethods["delayModelVersion"] = &DelayModelRow::delayModelVersionFromText;
-		 	
-	 
-				
-	fromTextMethods["ionosphericDelay"] = &DelayModelRow::ionosphericDelayFromText;
-		 	
 		
 	}
 	
@@ -6011,18 +5511,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 
 	
 		crossPolarizationDelayExists = false;
-	
-
-	
-		centerOfArrayExists = false;
-	
-
-	
-		delayModelVersionExists = false;
-	
-
-	
-		ionosphericDelayExists = false;
 	
 
 	
@@ -6214,27 +5702,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 		else
 			crossPolarizationDelayExists = false;
 		
-		if (row->centerOfArrayExists) {
-			centerOfArray = row->centerOfArray;		
-			centerOfArrayExists = true;
-		}
-		else
-			centerOfArrayExists = false;
-		
-		if (row->delayModelVersionExists) {
-			delayModelVersion = row->delayModelVersion;		
-			delayModelVersionExists = true;
-		}
-		else
-			delayModelVersionExists = false;
-		
-		if (row->ionosphericDelayExists) {
-			ionosphericDelay = row->ionosphericDelay;		
-			ionosphericDelayExists = true;
-		}
-		else
-			ionosphericDelayExists = false;
-		
 		}
 		
 		 fromBinMethods["antennaId"] = &DelayModelRow::antennaIdFromBin; 
@@ -6270,9 +5737,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 		 fromBinMethods["IFDelay"] = &DelayModelRow::IFDelayFromBin; 
 		 fromBinMethods["LODelay"] = &DelayModelRow::LODelayFromBin; 
 		 fromBinMethods["crossPolarizationDelay"] = &DelayModelRow::crossPolarizationDelayFromBin; 
-		 fromBinMethods["centerOfArray"] = &DelayModelRow::centerOfArrayFromBin; 
-		 fromBinMethods["delayModelVersion"] = &DelayModelRow::delayModelVersionFromBin; 
-		 fromBinMethods["ionosphericDelay"] = &DelayModelRow::ionosphericDelayFromBin; 
 			
 	}
 
@@ -6447,9 +5911,6 @@ void DelayModelRow::ionosphericDelayFromBin(EndianIStream& eis) {
 		result["IFDelay"] = &DelayModelRow::IFDelayFromBin;
 		result["LODelay"] = &DelayModelRow::LODelayFromBin;
 		result["crossPolarizationDelay"] = &DelayModelRow::crossPolarizationDelayFromBin;
-		result["centerOfArray"] = &DelayModelRow::centerOfArrayFromBin;
-		result["delayModelVersion"] = &DelayModelRow::delayModelVersionFromBin;
-		result["ionosphericDelay"] = &DelayModelRow::ionosphericDelayFromBin;
 			
 		
 		return result;	

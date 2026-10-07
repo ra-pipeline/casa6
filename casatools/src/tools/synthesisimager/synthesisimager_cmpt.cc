@@ -460,7 +460,6 @@ bool synthesisimager::setweighting(const std::string& type,
 				   const double robust,
 				   const ::casac::variant& fieldofview,
 				   const long npixels,
-                                   const double fracbw, 
 				   const bool multifield,
 				   const bool usecubebriggs,
 				   const std::vector<std::string>& uvtaper
@@ -491,7 +490,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
       if(uvtaperpars.nelements()>0 && uvtaperpars[0].length()>0) filtertype=String("gaussian");
 
-      itsImager->weight( type, rmode, cnoise, robust, cfov, npixels, multifield, usecubebriggs, filtertype, bmaj, bmin, bpa, fracbw  );
+      itsImager->weight( type, rmode, cnoise, robust, cfov, npixels, multifield, usecubebriggs, filtertype, bmaj, bmin, bpa  );
 
     } 
   catch  (AipsError x) 

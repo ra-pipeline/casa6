@@ -46,7 +46,7 @@ string CCorrelatorType::revision () {
 }
 
 unsigned int CCorrelatorType::size() {
-	return 4;
+	return 3;
 	}
 	
 	
@@ -56,8 +56,6 @@ const std::string& CCorrelatorType::sXF = "XF";
 	
 const std::string& CCorrelatorType::sFXF = "FXF";
 	
-const std::string& CCorrelatorType::sFFX = "FFX";
-	
 const std::vector<std::string> CCorrelatorType::names() {
     std::vector<std::string> enumSet;
     
@@ -66,8 +64,6 @@ const std::vector<std::string> CCorrelatorType::names() {
     enumSet.insert(enumSet.end(), CCorrelatorType::sXF);
     
     enumSet.insert(enumSet.end(), CCorrelatorType::sFXF);
-    
-    enumSet.insert(enumSet.end(), CCorrelatorType::sFFX);
         
     return enumSet;
 }
@@ -83,9 +79,6 @@ std::string CCorrelatorType::name(const CorrelatorTypeMod::CorrelatorType& f) {
     
     case CorrelatorTypeMod::FXF:
       return CCorrelatorType::sFXF;
-    
-    case CorrelatorTypeMod::FFX:
-      return CCorrelatorType::sFFX;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -105,10 +98,6 @@ CorrelatorTypeMod::CorrelatorType CCorrelatorType::newCorrelatorType(const std::
     if (name == CCorrelatorType::sFXF) {
         return CorrelatorTypeMod::FXF;
     }
-    	
-    if (name == CCorrelatorType::sFFX) {
-        return CorrelatorTypeMod::FFX;
-    }
     
     throw badString(name);
 }
@@ -125,10 +114,6 @@ CorrelatorTypeMod::CorrelatorType CCorrelatorType::literal(const std::string& na
     	
     if (name == CCorrelatorType::sFXF) {
         return CorrelatorTypeMod::FXF;
-    }
-    	
-    if (name == CCorrelatorType::sFFX) {
-        return CorrelatorTypeMod::FFX;
     }
     
     throw badString(name);

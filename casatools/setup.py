@@ -116,7 +116,7 @@ class XmlCMakeBuildExt(build_ext):
 
         # XML parsing and binding generation
         # The code is in a jar file with a given version in a well-known URL
-        xml_jar_file = 'xml-casa-assembly-1.89.jar'
+        xml_jar_file = 'xml-casa-assembly-1.88.jar'
         xml_jar_url = 'http://casa.nrao.edu/download/devel/xml-casa/java/%s' % xml_jar_file
         xml_jar_path = os.path.abspath(os.path.join( 'scripts', 'java', xml_jar_file))
 
@@ -313,11 +313,7 @@ def setup_package():
         META_DATA["version"] = compute_version()
         META_DATA["cmdclass"] = cmd_class
         META_DATA["ext_modules"] = extensions
-        # the following to be used only during casaconfig development
-        # set the branch name as appropriate for this development
-        # comment this line out when development has finished and the
-        # new casaconfig version in build.conf is available on pypi.org
-        # META_DATA["install_requires"] = "casaconfig@git+https://github.com/casangi/casaconfig@1.5.2.dev"
+        #  META_DATA["install_requires"] = "casaconfig@git+https://github.com/casangi/casaconfig@CAS-14576"
 
     setup(**META_DATA)
     if os.path.exists("version.txt") and "sdist" in sys.argv:

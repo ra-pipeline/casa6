@@ -46,7 +46,7 @@ string CCorrelationBit::revision () {
 }
 
 unsigned int CCorrelationBit::size() {
-	return 5;
+	return 3;
 	}
 	
 	
@@ -56,10 +56,6 @@ const std::string& CCorrelationBit::sBITS_3x3 = "BITS_3x3";
 	
 const std::string& CCorrelationBit::sBITS_4x4 = "BITS_4x4";
 	
-const std::string& CCorrelationBit::sBITS_6x6 = "BITS_6x6";
-	
-const std::string& CCorrelationBit::sBITS_32x32 = "BITS_32x32";
-	
 const std::vector<std::string> CCorrelationBit::names() {
     std::vector<std::string> enumSet;
     
@@ -68,10 +64,6 @@ const std::vector<std::string> CCorrelationBit::names() {
     enumSet.insert(enumSet.end(), CCorrelationBit::sBITS_3x3);
     
     enumSet.insert(enumSet.end(), CCorrelationBit::sBITS_4x4);
-    
-    enumSet.insert(enumSet.end(), CCorrelationBit::sBITS_6x6);
-    
-    enumSet.insert(enumSet.end(), CCorrelationBit::sBITS_32x32);
         
     return enumSet;
 }
@@ -87,12 +79,6 @@ std::string CCorrelationBit::name(const CorrelationBitMod::CorrelationBit& f) {
     
     case CorrelationBitMod::BITS_4x4:
       return CCorrelationBit::sBITS_4x4;
-    
-    case CorrelationBitMod::BITS_6x6:
-      return CCorrelationBit::sBITS_6x6;
-    
-    case CorrelationBitMod::BITS_32x32:
-      return CCorrelationBit::sBITS_32x32;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -112,14 +98,6 @@ CorrelationBitMod::CorrelationBit CCorrelationBit::newCorrelationBit(const std::
     if (name == CCorrelationBit::sBITS_4x4) {
         return CorrelationBitMod::BITS_4x4;
     }
-    	
-    if (name == CCorrelationBit::sBITS_6x6) {
-        return CorrelationBitMod::BITS_6x6;
-    }
-    	
-    if (name == CCorrelationBit::sBITS_32x32) {
-        return CorrelationBitMod::BITS_32x32;
-    }
     
     throw badString(name);
 }
@@ -136,14 +114,6 @@ CorrelationBitMod::CorrelationBit CCorrelationBit::literal(const std::string& na
     	
     if (name == CCorrelationBit::sBITS_4x4) {
         return CorrelationBitMod::BITS_4x4;
-    }
-    	
-    if (name == CCorrelationBit::sBITS_6x6) {
-        return CorrelationBitMod::BITS_6x6;
-    }
-    	
-    if (name == CCorrelationBit::sBITS_32x32) {
-        return CorrelationBitMod::BITS_32x32;
     }
     
     throw badString(name);

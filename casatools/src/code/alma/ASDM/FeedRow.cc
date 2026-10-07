@@ -329,32 +329,6 @@ namespace asdm {
 	
 
 	
-  		
-		
-		x->receiverGenerationExists = receiverGenerationExists;
-		
-		
-			
-				
-		x->receiverGeneration = receiverGeneration;
- 				
- 			
-		
-	
-
-	
-  		
-		
-		x->digitizerOffsetExists = digitizerOffsetExists;
-		
-		
-			
-		x->digitizerOffset = digitizerOffset.toIDLFrequency();
-			
-		
-	
-
-	
 	
 		
 	
@@ -631,32 +605,6 @@ namespace asdm {
 	 			
 	 		
 	 	}
-			
-		
-	
-
-	
-  		
-		
-		x.receiverGenerationExists = receiverGenerationExists;
-		
-		
-			
-				
-		x.receiverGeneration = receiverGeneration;
- 				
- 			
-		
-	
-
-	
-  		
-		
-		x.digitizerOffsetExists = digitizerOffsetExists;
-		
-		
-			
-		x.digitizerOffset = digitizerOffset.toIDLFrequency();
 			
 		
 	
@@ -957,36 +905,6 @@ namespace asdm {
 	
 
 	
-		
-		receiverGenerationExists = x.receiverGenerationExists;
-		if (x.receiverGenerationExists) {
-		
-		
-			
-		setReceiverGeneration(x.receiverGeneration);
-  			
- 		
-		
-		}
-		
-	
-
-	
-		
-		digitizerOffsetExists = x.digitizerOffsetExists;
-		if (x.digitizerOffsetExists) {
-		
-		
-			
-		setDigitizerOffset(Frequency (x.digitizerOffset));
-			
- 		
-		
-		}
-		
-	
-
-	
 	
 		
 	
@@ -1180,30 +1098,6 @@ namespace asdm {
 		
 	
 
-  	
- 		
-		if (receiverGenerationExists) {
-		
-		
-		Parser::toXML(receiverGeneration, "receiverGeneration", buf);
-		
-		
-		}
-		
-	
-
-  	
- 		
-		if (digitizerOffsetExists) {
-		
-		
-		Parser::toXML(digitizerOffset, "digitizerOffset", buf);
-		
-		
-		}
-		
-	
-
 	
 	
 		
@@ -1391,26 +1285,6 @@ namespace asdm {
 	  		setSkyCouplingSpectrum(Parser::get1DFloat("skyCouplingSpectrum","Feed",rowDoc));
 	  			
 	  		
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<receiverGeneration>")) {
-			
-	  		setReceiverGeneration(Parser::getInteger("receiverGeneration","Feed",rowDoc));
-			
-		}
- 		
-	
-
-	
-  		
-        if (row.isStr("<digitizerOffset>")) {
-			
-	  		setDigitizerOffset(Parser::getFrequency("digitizerOffset","Feed",rowDoc));
-			
 		}
  		
 	
@@ -1648,32 +1522,6 @@ namespace asdm {
 				
 				
 						
-		
-	
-
-	}
-
-	eoss.writeBoolean(receiverGenerationExists);
-	if (receiverGenerationExists) {
-	
-	
-	
-		
-						
-			eoss.writeInt(receiverGeneration);
-				
-		
-	
-
-	}
-
-	eoss.writeBoolean(digitizerOffsetExists);
-	if (digitizerOffsetExists) {
-	
-	
-	
-		
-	digitizerOffset.toBin(eoss);
 		
 	
 
@@ -1961,38 +1809,6 @@ void FeedRow::skyCouplingSpectrumFromBin(EndianIStream& eis) {
 	}
 	
 }
-void FeedRow::receiverGenerationFromBin(EndianIStream& eis) {
-		
-	receiverGenerationExists = eis.readBoolean();
-	if (receiverGenerationExists) {
-		
-	
-	
-		
-			
-		receiverGeneration =  eis.readInt();
-			
-		
-	
-
-	}
-	
-}
-void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
-		
-	digitizerOffsetExists = eis.readBoolean();
-	if (digitizerOffsetExists) {
-		
-	
-		
-		
-		digitizerOffset =  Frequency::fromBin(eis);
-		
-	
-
-	}
-	
-}
 	
 	
 	FeedRow* FeedRow::fromBin(EndianIStream& eis, FeedTable& table, const vector<string>& attributesSeq) {
@@ -2193,28 +2009,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 		 
           
 		skyCouplingSpectrum = ASDMValuesParser::parse1D<float>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an int 
-	void FeedRow::receiverGenerationFromText(const string & s) {
-		receiverGenerationExists = true;
-		 
-          
-		receiverGeneration = ASDMValuesParser::parse<int>(s);
-          
-		
-	}
-	
-	
-	// Convert a string into an Frequency 
-	void FeedRow::digitizerOffsetFromText(const string & s) {
-		digitizerOffsetExists = true;
-		 
-          
-		digitizerOffset = ASDMValuesParser::parse<Frequency>(s);
           
 		
 	}
@@ -2779,100 +2573,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 	
 
 	
-	/**
-	 * The attribute receiverGeneration is optional. Return true if this attribute exists.
-	 * @return true if and only if the receiverGeneration attribute exists. 
-	 */
-	bool FeedRow::isReceiverGenerationExists() const {
-		return receiverGenerationExists;
-	}
-	
-
-	
- 	/**
- 	 * Get receiverGeneration, which is optional.
- 	 * @return receiverGeneration as int
- 	 * @throw IllegalAccessException If receiverGeneration does not exist.
- 	 */
- 	int FeedRow::getReceiverGeneration() const  {
-		if (!receiverGenerationExists) {
-			throw IllegalAccessException("receiverGeneration", "Feed");
-		}
-	
-  		return receiverGeneration;
- 	}
-
- 	/**
- 	 * Set receiverGeneration with the specified int.
- 	 * @param receiverGeneration The int value to which receiverGeneration is to be set.
- 	 
- 	
- 	 */
- 	void FeedRow::setReceiverGeneration (int receiverGeneration) {
-	
- 		this->receiverGeneration = receiverGeneration;
-	
-		receiverGenerationExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark receiverGeneration, which is an optional field, as non-existent.
-	 */
-	void FeedRow::clearReceiverGeneration () {
-		receiverGenerationExists = false;
-	}
-	
-
-	
-	/**
-	 * The attribute digitizerOffset is optional. Return true if this attribute exists.
-	 * @return true if and only if the digitizerOffset attribute exists. 
-	 */
-	bool FeedRow::isDigitizerOffsetExists() const {
-		return digitizerOffsetExists;
-	}
-	
-
-	
- 	/**
- 	 * Get digitizerOffset, which is optional.
- 	 * @return digitizerOffset as Frequency
- 	 * @throw IllegalAccessException If digitizerOffset does not exist.
- 	 */
- 	Frequency FeedRow::getDigitizerOffset() const  {
-		if (!digitizerOffsetExists) {
-			throw IllegalAccessException("digitizerOffset", "Feed");
-		}
-	
-  		return digitizerOffset;
- 	}
-
- 	/**
- 	 * Set digitizerOffset with the specified Frequency.
- 	 * @param digitizerOffset The Frequency value to which digitizerOffset is to be set.
- 	 
- 	
- 	 */
- 	void FeedRow::setDigitizerOffset (Frequency digitizerOffset) {
-	
- 		this->digitizerOffset = digitizerOffset;
-	
-		digitizerOffsetExists = true;
-	
- 	}
-	
-	
-	/**
-	 * Mark digitizerOffset, which is an optional field, as non-existent.
-	 */
-	void FeedRow::clearDigitizerOffset () {
-		digitizerOffsetExists = false;
-	}
-	
-
-	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -3150,14 +2850,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 	
 
 	
-		receiverGenerationExists = false;
-	
-
-	
-		digitizerOffsetExists = false;
-	
-
-	
 	
 
 	
@@ -3167,10 +2859,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 	
 	
 	
-	
-
-	
-
 	
 
 	
@@ -3220,8 +2908,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 	 fromBinMethods["skyCoupling"] = &FeedRow::skyCouplingFromBin; 
 	 fromBinMethods["numChan"] = &FeedRow::numChanFromBin; 
 	 fromBinMethods["skyCouplingSpectrum"] = &FeedRow::skyCouplingSpectrumFromBin; 
-	 fromBinMethods["receiverGeneration"] = &FeedRow::receiverGenerationFromBin; 
-	 fromBinMethods["digitizerOffset"] = &FeedRow::digitizerOffsetFromBin; 
 	
 	
 	
@@ -3295,14 +2981,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 				
 	fromTextMethods["skyCouplingSpectrum"] = &FeedRow::skyCouplingSpectrumFromText;
 		 	
-	 
-				
-	fromTextMethods["receiverGeneration"] = &FeedRow::receiverGenerationFromText;
-		 	
-	 
-				
-	fromTextMethods["digitizerOffset"] = &FeedRow::digitizerOffsetFromText;
-		 	
 		
 	}
 	
@@ -3350,14 +3028,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 
 	
 		skyCouplingSpectrumExists = false;
-	
-
-	
-		receiverGenerationExists = false;
-	
-
-	
-		digitizerOffsetExists = false;
 	
 
 	
@@ -3441,20 +3111,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 		else
 			skyCouplingSpectrumExists = false;
 		
-		if (row->receiverGenerationExists) {
-			receiverGeneration = row->receiverGeneration;		
-			receiverGenerationExists = true;
-		}
-		else
-			receiverGenerationExists = false;
-		
-		if (row->digitizerOffsetExists) {
-			digitizerOffset = row->digitizerOffset;		
-			digitizerOffsetExists = true;
-		}
-		else
-			digitizerOffsetExists = false;
-		
 		}
 		
 		 fromBinMethods["antennaId"] = &FeedRow::antennaIdFromBin; 
@@ -3476,8 +3132,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 		 fromBinMethods["skyCoupling"] = &FeedRow::skyCouplingFromBin; 
 		 fromBinMethods["numChan"] = &FeedRow::numChanFromBin; 
 		 fromBinMethods["skyCouplingSpectrum"] = &FeedRow::skyCouplingSpectrumFromBin; 
-		 fromBinMethods["receiverGeneration"] = &FeedRow::receiverGenerationFromBin; 
-		 fromBinMethods["digitizerOffset"] = &FeedRow::digitizerOffsetFromBin; 
 			
 	}
 
@@ -3651,8 +3305,6 @@ void FeedRow::digitizerOffsetFromBin(EndianIStream& eis) {
 		result["skyCoupling"] = &FeedRow::skyCouplingFromBin;
 		result["numChan"] = &FeedRow::numChanFromBin;
 		result["skyCouplingSpectrum"] = &FeedRow::skyCouplingSpectrumFromBin;
-		result["receiverGeneration"] = &FeedRow::receiverGenerationFromBin;
-		result["digitizerOffset"] = &FeedRow::digitizerOffsetFromBin;
 			
 		
 		return result;	

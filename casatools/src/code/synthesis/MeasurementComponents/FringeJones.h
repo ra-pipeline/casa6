@@ -206,7 +206,6 @@ private:
   casacore::Array<casacore::Bool> paramActive_;
   casacore::Int maxits_;
   casacore::Bool concatspws_;
-  casacore::Double fftAggTime_p, srchAggTime_p, glsAggTime_p, totalAggTime_p;
 };
 
 void smoothCTFringe(NewCalTable ct,

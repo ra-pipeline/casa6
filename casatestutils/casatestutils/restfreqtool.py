@@ -1,10 +1,3 @@
-"""
-restfreqtool.py
----------------
-Tools for extracting, inspecting, and comparing rest frequency and ephemeris metadata from CASA Measurement Sets and images.
-Includes utilities for working with MS metadata, ephemeris tables, Doppler corrections, frequency ranges, and Lorentz factors.
-"""
-
 import collections
 import glob
 import itertools
@@ -19,48 +12,38 @@ from casatools import quanta
 from casatools import ms as mstool
 from casatools import image
 
-MetaDataSet = collections.namedtuple("MetaDataSet", ["msmeta", "ephemmeta"])
-
-MsMeta = collections.namedtuple("MsMeta", ["positions", "times", "freqmin", "freqmax"])
-
-EphemMeta = collections.namedtuple(
-    "EphemMeta",
-    ["table", "times", "unit_time", "velocities", "unit_vel", "frame_vel"],
+MetaDataSet = collections.namedtuple(
+    'MetaDataSet',
+    ['msmeta', 'ephemmeta']
 )
 
-FrequencyRange = collections.namedtuple("FrequencyRange", ["min", "max", "ref"])
+MsMeta = collections.namedtuple(
+    'MsMeta',
+    ['positions', 'times', 'freqmin', 'freqmax']
+)
 
-COMMON_VELOCITY_UNIT = "km/s"
+EphemMeta = collections.namedtuple(
+    'EphemMeta',
+    ['table', 'times', 'unit_time', 'velocities', 'unit_vel', 'frame_vel']
+)
+
+FrequencyRange = collections.namedtuple(
+    'FrequencyRange',
+    ['min', 'max', 'ref']
+)
+
+COMMON_VELOCITY_UNIT = 'km/s'
 
 DEBUG = False
 
 
 def debug_print(msg):
-    """
-    Print debug messages to the CASA logger if DEBUG is enabled.
-
-    Args:
-        msg (str): Message to print.
-    """
     if DEBUG:
-        for m in msg.split("\n"):
-            casalog.post("DEBUG: {}".format(m))
+        for m in msg.split('\n'):
+            casalog.post('DEBUG: {}'.format(m))
 
 
 def inspect_ms(vis, fieldid, spwid, chanstart=0, nchan=-1):
-    """
-    Inspect a Measurement Set (MS) and extract metadata for a given field and spectral window.
-
-    Args:
-        vis (str): Name of the MS.
-        fieldid (int): FIELD_ID for the target.
-        spwid (int): SPW_ID for the target spectral window.
-        chanstart (int, optional): Start channel. Default is 0.
-        nchan (int, optional): Number of channels. Default is -1 (to end).
-
-    Returns:
-        MsMeta: Named tuple with antenna positions, times, min/max frequencies.
-    """
     """Inspect MS
 
     Arguments:
@@ -90,39 +73,33 @@ def inspect_ms(vis, fieldid, spwid, chanstart=0, nchan=-1):
     cw = chanwidths.mean()
     start = chanstart
     end = min(chanstart + nchan, len(chanfreqs)) if nchan >= 0 else len(chanfreqs)
-    debug_print("start {}, end {}".format(start, end))
+    debug_print('start {}, end {}'.format(start, end))
     assert 0 <= start
     assert 0 < end
     assert start < end
     freqmin = chanfreqs[start:end].min() - cw / 2
     freqmax = chanfreqs[start:end].max() + cw / 2
-    debug_print("freqmin {}, freqmax {}".format(freqmin, freqmax))
+    debug_print('freqmin {}, freqmax {}'.format(freqmin, freqmax))
 
     ms = mstool()
     ms.open(vis)
     try:
-        ms.msselect(
-            {
-                "spw": str(spwid),
-                "field": str(fieldid),
-                "scanintent": "OBSERVE_TARGET#ON_SOURCE",
-            }
-        )
-        data = ms.getdata(["time"])
-        times = data["time"]
+        ms.msselect({'spw': str(spwid), 'field': str(fieldid), 'scanintent': 'OBSERVE_TARGET#ON_SOURCE'})
+        data = ms.getdata(['time'])
+        times = data['time']
     finally:
         ms.close()
 
     tb = table()
     try:
-        tb.open(os.path.join(vis, "SPECTRAL_WINDOW"))
-        freq_ref_id = tb.getcell("MEAS_FREQ_REF", spwid)
+        tb.open(os.path.join(vis, 'SPECTRAL_WINDOW'))
+        freq_ref_id = tb.getcell('MEAS_FREQ_REF', spwid)
     finally:
         tb.close()
 
     me = measures()
     codes = me.listcodes(me.frequency())
-    refmap = codes["normal"]
+    refmap = codes['normal']
     assert 0 <= freq_ref_id and freq_ref_id < len(refmap)
     freq_ref_str = refmap[freq_ref_id]
 
@@ -131,8 +108,8 @@ def inspect_ms(vis, fieldid, spwid, chanstart=0, nchan=-1):
     metadata = MsMeta(
         positions,
         times,
-        me.frequency(rf=freq_ref_str, v0=qa.quantity(freqmin, "Hz")),
-        me.frequency(rf=freq_ref_str, v0=qa.quantity(freqmax, "Hz")),
+        me.frequency(rf=freq_ref_str, v0=qa.quantity(freqmin, 'Hz')),
+        me.frequency(rf=freq_ref_str, v0=qa.quantity(freqmax, 'Hz'))
     )
 
     me.done()
@@ -141,16 +118,6 @@ def inspect_ms(vis, fieldid, spwid, chanstart=0, nchan=-1):
 
 
 def get_ephem_table(vis, fieldid):
-    """
-    Return the name of the Ephemeris table corresponding to a given FIELD_ID.
-
-    Args:
-        vis (str): Name of the MS.
-        fieldid (int): FIELD_ID.
-
-    Returns:
-        str: Name of the Ephemeris table.
-    """
     """Return a name of the Ephemeris table corresponding to given FIELD_ID
 
     Arguments:
@@ -161,14 +128,14 @@ def get_ephem_table(vis, fieldid):
         str -- name of the Ephemeris table
     """
     tb = table()
-    field_table = os.path.join(vis, "FIELD")
+    field_table = os.path.join(vis, 'FIELD')
     tb.open(field_table)
     try:
-        ephem_id = tb.getcell("EPHEMERIS_ID", fieldid)
+        ephem_id = tb.getcell('EPHEMERIS_ID', fieldid)
     finally:
         tb.close()
 
-    pattern = os.path.join(field_table, "EPHEM{}*".format(ephem_id))
+    pattern = os.path.join(field_table, 'EPHEM{}*'.format(ephem_id))
     candidates = glob.glob(pattern)
     assert len(candidates) == 1
     ephem_table = candidates[0]
@@ -177,15 +144,6 @@ def get_ephem_table(vis, fieldid):
 
 
 def inspect_ephem(name):
-    """
-    Inspect an Ephemeris table and extract metadata.
-
-    Args:
-        name (str): Name of the Ephemeris table.
-
-    Returns:
-        EphemMeta: Named tuple with time, unit_time, velocities, unit_vel, frame_vel.
-    """
     """inspect Ephemeris table
 
     Arguments:
@@ -202,11 +160,11 @@ def inspect_ephem(name):
     tb = table()
     tb.open(name)
     try:
-        eph_time = tb.getcol("MJD")
-        eph_time_unit = tb.getcolkeyword("MJD", "UNIT")
-        eph_radvel = tb.getcol("RadVel")
-        eph_radvel_unit = tb.getcolkeyword("RadVel", "UNIT")
-        eph_geo_dist = tb.getkeyword("GeoDist")
+        eph_time = tb.getcol('MJD')
+        eph_time_unit = tb.getcolkeyword('MJD', 'UNIT')
+        eph_radvel = tb.getcol('RadVel')
+        eph_radvel_unit = tb.getcolkeyword('RadVel', 'UNIT')
+        eph_geo_dist = tb.getkeyword('GeoDist')
     finally:
         tb.close()
 
@@ -216,12 +174,12 @@ def inspect_ephem(name):
     # frame is regarded as TOPO (TOPOCENTRIC).
     # Otherwise, the frame should be GEO (GEOCENTRIC).
     qa = quanta()
-    eph_geo_dist = qa.quantity(eph_geo_dist, "km")
-    eph_geo_threshold = qa.quantity(1.0e-3, "km")
+    eph_geo_dist = qa.quantity(eph_geo_dist, 'km')
+    eph_geo_threshold = qa.quantity(1.0e-3, 'km')
     if qa.gt(eph_geo_dist, eph_geo_threshold):
-        eph_vel_frame = "TOPO"
+        eph_vel_frame = 'TOPO'
     else:
-        eph_vel_frame = "GEO"
+        eph_vel_frame = 'GEO'
 
     data = EphemMeta(
         table=name,
@@ -229,32 +187,13 @@ def inspect_ephem(name):
         unit_time=eph_time_unit,
         velocities=eph_radvel,
         unit_vel=eph_radvel_unit,
-        frame_vel=eph_vel_frame,
+        frame_vel=eph_vel_frame
     )
 
     return data
 
 
-def update_measure(
-    measures_instance,
-    position=None,
-    epoch=None,
-    direction=None,
-    comet_table=None,
-):
-    """
-    Update a CASA measures tool instance with new frame information.
-
-    Args:
-        measures_instance: CASA measures tool instance.
-        position: Position measure (optional).
-        epoch: Epoch measure (optional).
-        direction: Direction measure (optional).
-        comet_table (str, optional): Path to comet ephemeris table.
-
-    Returns:
-        measures_instance: Updated measures tool instance.
-    """
+def update_measure(measures_instance, position=None, epoch=None, direction=None, comet_table=None):
     if position is not None:
         measures_instance.doframe(position)
 
@@ -268,55 +207,29 @@ def update_measure(
         assert isinstance(comet_table, str)
         assert os.path.exists(comet_table)
         measures_instance.framecomet(comet_table)
-        measures_instance.doframe(measures_instance.direction("COMET"))
+        measures_instance.doframe(measures_instance.direction('COMET'))
 
     return measures_instance
 
 
 def get_doppler(measure_instance, radial_velocity, velocity_unit, velocity_frame):
-    """
-    Compute the Doppler measure for a given radial velocity and frame.
-
-    Args:
-        measure_instance: CASA measures tool instance.
-        radial_velocity: Radial velocity value.
-        velocity_unit: Unit of the velocity.
-        velocity_frame: Reference frame for the velocity.
-
-    Returns:
-        dict: Doppler measure dictionary.
-    """
     qa = quanta()
     vel = qa.convert(qa.quantity(radial_velocity, velocity_unit), COMMON_VELOCITY_UNIT)
-    if velocity_frame == "GEO":
+    if velocity_frame == 'GEO':
         # relative velocity between GEO and TOPO must be subtracted
-        radvel_zero = measure_instance.measure(
-            v=measure_instance.radialvelocity(
-                rf="TOPO", v0=qa.quantity(0, COMMON_VELOCITY_UNIT)
-            ),
-            rf="GEO",
-        )
-        qzero = qa.convert(radvel_zero["m0"], COMMON_VELOCITY_UNIT)
-        debug_print("velocity in GEO frame. Require conversion to TOPO.")
-        debug_print("Original Velocity: {value} {unit}".format(**vel))
-        debug_print("Delta Velocity: {value} {unit}".format(**qzero))
-        vel = qa.sub(vel, radvel_zero["m0"])
-    debug_print("TOPO velocity: {value} {unit}".format(**vel))
-    doppler = measure_instance.doppler(rf="RELATIVISTIC", v0=vel)
+        radvel_zero = measure_instance.measure(v=measure_instance.radialvelocity(rf='TOPO', v0=qa.quantity(0, COMMON_VELOCITY_UNIT)), rf='GEO')
+        qzero = qa.convert(radvel_zero['m0'], COMMON_VELOCITY_UNIT)
+        debug_print('velocity in GEO frame. Require conversion to TOPO.')
+        debug_print('Original Velocity: {value} {unit}'.format(**vel))
+        debug_print('Delta Velocity: {value} {unit}'.format(**qzero))
+        vel = qa.sub(vel, radvel_zero['m0'])
+    debug_print('TOPO velocity: {value} {unit}'.format(**vel))
+    doppler = measure_instance.doppler(rf='RELATIVISTIC', v0=vel)
 
     return doppler
 
 
 def ms_freq_range(metadataset):
-    """
-    Get the frequency range (min, max, reference) from a Measurement Set metadata set.
-
-    Args:
-        metadataset (MetaDataSet): Metadata set containing MS and ephemeris info.
-
-    Returns:
-        FrequencyRange: Named tuple with min, max, and reference frequency.
-    """
     msmeta = metadataset.msmeta
     ephem_data = metadataset.ephemmeta
     ephem_table = ephem_data.table
@@ -324,48 +237,32 @@ def ms_freq_range(metadataset):
     qa = quanta()
     min_frequency = None
     max_frequency = None
-    eph_time = qa.convert(qa.quantity(ephem_data.times, ephem_data.unit_time), "s")[
-        "value"
-    ]
+    eph_time = qa.convert(qa.quantity(ephem_data.times, ephem_data.unit_time), 's')['value']
     eph_vel = ephem_data.velocities
     interpolated_velocities = numpy.interp(msmeta.times, eph_time, eph_vel)
-    for item in itertools.product(
-        msmeta.positions, zip(msmeta.times, interpolated_velocities)
-    ):
+    for item in itertools.product(msmeta.positions, zip(msmeta.times, interpolated_velocities)):
         position = item[0]
         timestamp = item[1][0]
         velocity = item[1][1]
         me = measures()
         me.done()
-        epoch = me.epoch("UTC", qa.quantity(timestamp, "s"))
+        epoch = me.epoch('UTC', qa.quantity(timestamp, 's'))
         me = update_measure(me, epoch=epoch, position=position, comet_table=ephem_table)
         doppler = get_doppler(me, velocity, ephem_data.unit_vel, ephem_data.frame_vel)
-        fmin, fmax = map(
-            lambda x: me.torestfrequency(x, doppler),
-            [msmeta.freqmin, msmeta.freqmax],
-        )
-        assert fmin["refer"] == "REST"
-        assert fmax["refer"] == "REST"
-        if min_frequency is None or qa.lt(fmin["m0"], min_frequency) is True:
-            min_frequency = fmin["m0"]
-        if max_frequency is None or qa.gt(fmax["m0"], max_frequency) is True:
-            max_frequency = fmax["m0"]
-        debug_print("min freq: {}".format(qa.tos(min_frequency)))
-        debug_print("max freq: {}".format(qa.tos(max_frequency)))
+        fmin, fmax = map(lambda x: me.torestfrequency(x, doppler), [msmeta.freqmin, msmeta.freqmax])
+        assert fmin['refer'] == 'REST'
+        assert fmax['refer'] == 'REST'
+        if min_frequency is None or qa.lt(fmin['m0'], min_frequency) is True:
+            min_frequency = fmin['m0']
+        if max_frequency is None or qa.gt(fmax['m0'], max_frequency) is True:
+            max_frequency = fmax['m0']
+        debug_print('min freq: {}'.format(qa.tos(min_frequency)))
+        debug_print('max freq: {}'.format(qa.tos(max_frequency)))
 
-    return FrequencyRange(min_frequency, max_frequency, "REST")
+    return FrequencyRange(min_frequency, max_frequency, 'REST')
 
 
 def image_freq_range(imagename):
-    """
-    Get the frequency range (min, max, reference) from a CASA image.
-
-    Args:
-        imagename (str): Path to the CASA image.
-
-    Returns:
-        FrequencyRange: Named tuple with min, max, and reference frequency.
-    """
     ia = image()
     ia.open(imagename)
     csys = ia.coordsys()
@@ -374,32 +271,23 @@ def image_freq_range(imagename):
         chmin = -0.5
         chmax = imshape[3] - 1 + 0.5
         refpix = [0, 0, 0, chmin]
-        wmin = csys.toworld(refpix, format="m")
+        wmin = csys.toworld(refpix, format='m')
         refpix[3] = chmax
-        wmax = csys.toworld(refpix, format="m")
+        wmax = csys.toworld(refpix, format='m')
     finally:
         csys.done()
         ia.close()
 
-    refmin = wmin["measure"]["spectral"]["frequency"]["refer"]
-    refmax = wmax["measure"]["spectral"]["frequency"]["refer"]
+    refmin = wmin['measure']['spectral']['frequency']['refer']
+    refmax = wmax['measure']['spectral']['frequency']['refer']
     assert refmin == refmax
-    fmin = wmin["measure"]["spectral"]["frequency"]["m0"]
-    fmax = wmax["measure"]["spectral"]["frequency"]["m0"]
+    fmin = wmin['measure']['spectral']['frequency']['m0']
+    fmax = wmax['measure']['spectral']['frequency']['m0']
 
     return FrequencyRange(fmin, fmax, refmax)
 
 
 def get_lorentz_factor(metadataset):
-    """
-    Compute the Lorentz factor for a given metadata set.
-
-    Args:
-        metadataset (MetaDataSet): Metadata set containing MS and ephemeris info.
-
-    Returns:
-        float: Lorentz factor value.
-    """
     msmeta = metadataset.msmeta
     ephem_data = metadataset.ephemmeta
     ephem_table = ephem_data.table
@@ -407,32 +295,23 @@ def get_lorentz_factor(metadataset):
     me = measures()
     me.done()
     qa = quanta()
-    epoch = me.epoch("UTC", qa.quantity(msmeta.times[0], "s"))
-    position = me.observatory("ALMA")
+    epoch = me.epoch('UTC', qa.quantity(msmeta.times[0], 's'))
+    position = me.observatory('ALMA')
     me = update_measure(me, epoch=epoch, position=position, comet_table=ephem_table)
     velocity = ephem_data.velocities[0]
     unit = ephem_data.unit_vel
     frame = ephem_data.frame_vel
     doppler = get_doppler(me, velocity, unit, frame)
-    refvel = qa.convert(doppler["m0"], COMMON_VELOCITY_UNIT)
-    speed_of_light = qa.convert(qa.constants("c"), COMMON_VELOCITY_UNIT)
-    return qa.div(refvel, speed_of_light)["value"]
+    refvel = qa.convert(doppler['m0'], COMMON_VELOCITY_UNIT)
+    speed_of_light = qa.convert(qa.constants('c'), COMMON_VELOCITY_UNIT)
+    return qa.div(refvel, speed_of_light)['value']
 
 
 def frequency_value(freq):
-    """
-    Extract the numeric value from a frequency, which may be a number or a dict.
-
-    Args:
-        freq (int, float, or dict): Frequency value or dictionary with 'value' key.
-
-    Returns:
-        float or None: Numeric frequency value, or None if not found.
-    """
     if isinstance(freq, (int, float)):
         val = freq
-    elif isinstance(freq, dict) and "value" in freq:
-        val = freq["value"]
+    elif isinstance(freq, dict) and 'value' in freq:
+        val = freq['value']
     else:
         val = None
 
@@ -440,41 +319,17 @@ def frequency_value(freq):
 
 
 def is_frequency_close(freq1, freq2, lorentz_factor, rtol=1e-1):
-    """
-    Determine if two frequencies are close within a relative tolerance scaled by the Lorentz factor.
-
-    Args:
-        freq1, freq2: Frequency values to compare.
-        lorentz_factor (float): Lorentz factor for scaling tolerance.
-        rtol (float, optional): Relative tolerance. Default is 1e-1.
-
-    Returns:
-        bool: True if frequencies are close, False otherwise.
-    """
     val1 = frequency_value(freq1)
     val2 = frequency_value(freq2)
     tolerance = abs(lorentz_factor * rtol)
     reldiff = abs((val2 - val1) / val1)
-    debug_print("values: {} {}".format(val1, val2))
-    debug_print("tolerance: {} (factor {})".format(tolerance, lorentz_factor))
-    debug_print("relative diff: {}".format(reldiff))
+    debug_print('values: {} {}'.format(val1, val2))
+    debug_print('tolerance: {} (factor {})'.format(tolerance, lorentz_factor))
+    debug_print('relative diff: {}'.format(reldiff))
     return reldiff <= tolerance
 
 
 def get_metadataset(vis, fieldid, spwid, chanstart=0, nchan=-1):
-    """
-    Gather all relevant metadata for a Measurement Set and its ephemeris table.
-
-    Args:
-        vis (str): Name of the MS.
-        fieldid (int): FIELD_ID.
-        spwid (int): SPW_ID.
-        chanstart (int, optional): Start channel. Default is 0.
-        nchan (int, optional): Number of channels. Default is -1.
-
-    Returns:
-        MetaDataSet: Named tuple with MS and ephemeris metadata.
-    """
     msmeta = inspect_ms(vis, fieldid, spwid)
 
     ephem_table = get_ephem_table(vis, fieldid)

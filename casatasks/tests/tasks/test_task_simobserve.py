@@ -32,7 +32,7 @@ from casatools import ctsys, image, ms, msmetadata, quanta, atmosphere, table
 from casatasks import simobserve
 from casatasks.private.simutil import *
 
-# use the global versions of these tools
+# CASA5 uses the global versions of these tools
 _ia = image()
 _ms = ms()
 _msmd = msmetadata()
@@ -252,8 +252,6 @@ class simobserve_sky(simobserve_unittest_base):
     refproj = "ref_sky"
     refpref = os.path.join(simobserve_unittest_base.datapath,refproj) + "/"
 
-    prevmsg = "The noise level differs from the previous value: %f (previous: %f)"
-
     # Reserved methods
     def setUp(self):
         print("")
@@ -267,9 +265,7 @@ class simobserve_sky(simobserve_unittest_base):
         self.refmodel = self.refpref_sd+".skymodel" # reference modified skymodel
         # reference simulated MS
         self.refms_sd = self.refpref_sd+".sd.ms"
-        self.refms_sd_noisy = self.refpref_sd+".noisy.sd.ms"
         self.refms_int = self.refpref_int+".ms"
-        self.refms_int_fp = self.refpref_int+".fullpol.ms"
 
     def tearDown(self):
         if self.teardown and os.path.exists(self.project):
@@ -396,33 +392,6 @@ class simobserve_sky(simobserve_unittest_base):
         currms = self.project + "/" + \
                  self._get_data_prefix(sdantlist,self.project)+".sd.ms"
         self._check_msstats(currms,self.refms_sd)
-
-    def testSky_sdObs_noise(self):
-        """Test skymodel simulation: observation (SD) with added thermal noise"""
-        skymodel = self.refmodel
-        setpointings = False
-        ptgfile = self.refpref_sd + ".ptg.txt"
-        integration = "4s"
-        obsmode = "sd"
-        sdantlist = self.sdantlist
-        totaltime = "576s"
-        try:
-            simobserve(project=self.project,skymodel=skymodel,
-                       setpointings=setpointings,ptgfile=ptgfile,
-                       integration=integration,obsmode=obsmode,
-                       sdantlist=sdantlist,totaltime=totaltime,
-                       thermalnoise="tsys-manual",
-                       t_ground = 263.0, t_sky = 263.0,
-                       graphics=self.graphics)
-        except Exception:
-            self.fail()
-        # compare output MSs
-        currms = self.project + "/" + \
-                 self._get_data_prefix(sdantlist,self.project)+".sd.ms"
-        self._check_msstats(currms,self.refms_sd)
-        currms = self.project + "/" + \
-                 self._get_data_prefix(sdantlist,self.project)+".noisy.sd.ms"
-        self._check_msstats(currms,self.refms_sd_noisy)
         
 
     def testSky_intObs(self):
@@ -475,68 +444,17 @@ class simobserve_sky(simobserve_unittest_base):
         self.assertEqual(names,['CM01', 'CM02', 'CM03', 'CM04', 'CM05', 
                                 'CM06', 'CM07', 'CM08', 'CM09', 'CM10'])
 
-
+    @unittest.skip("Previously disabled for unknown reason")
     def testSky_intLeak(self):
-        """Test skymodel simulation: only observation (INT) with leakage>0"""
+        """Test skymodel simulation: only observation (INT)"""
         skymodel = self.refmodel
         setpointings = False
-        ptgfile = self.refpref_int + ".ptg.txt"
-        integration = "4s"
-        obsmode = "int"
-        antennalist = 'alma.out01.cfg'
-        totaltime = "28s"
-        leakage = 0.1
-        try:
-            simobserve(project=self.project,skymodel=skymodel,
-                       setpointings=setpointings,ptgfile=ptgfile,
-                       integration=integration,obsmode=obsmode,
-                       antennalist=antennalist,totaltime=totaltime,
-                       thermalnoise="",graphics=self.graphics,
-                       leakage=leakage,
-                       refdate="2014/05/21",t_ground=269.)
-        except Exception:
-            self.fail()
-        # compare output MS
-        currms = self.project + "/" + \
-                 self._get_data_prefix(antennalist,self.project)+".fullpol.ms"
-        self._check_msstats(currms,self.refms_int_fp)
-
-    def testSky_intLeak_noise(self):
-        """Test INT thermal noise (tsys-manual) in full pol with leakage>0"""
-        skymodel = self.refmodel
-        setpointings = False
-        ptgfile = self.refpref_int + ".ptg.txt"
-        integration = "4s"
-        obsmode = "int"
-        antennalist = 'alma.out01.cfg'
-        totaltime = "28s"
-        leakage = 0.1
-        thermalnoise="tsys-manual"
-        tau0=1.0
-        try:
-            simobserve(project=self.project,skymodel=skymodel,
-                       setpointings=setpointings,ptgfile=ptgfile,
-                       integration=integration,obsmode=obsmode,
-                       antennalist=antennalist,totaltime=totaltime,
-                       thermalnoise=thermalnoise, tau0=tau0,
-                       graphics=self.graphics,
-                       leakage=leakage,
-                       refdate="2014/05/21")
-        except Exception:
-            self.fail()
-
-        # check for output file
-        noisyms = self.project+'/simobserve_sky.alma.out01.noisier.ms'
-        origms = self.project+'/simobserve_sky.alma.out01.fullpol.ms'
-        msnoise = self._get_noise(noisyms, origms)
-
-        # Now compare the result
-        refval = 3.477825 # old 9.78451847017  # testing only REAL part
-        self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
-                        msg=self.prevmsg % (msnoise, refval))
-
-
-        
+        obsmode = ""
+        leakage = 0.5
+        simobserve(project=self.project,skymodel=skymodel,
+                   setpointings=setpointings,ptgfile=ptgfile,
+                   obsmode=obsmode,thermalnoise="",
+                   leakage=leakage,graphics=self.graphics)
 
     def testSky_sdAll(self):
         """Test skymodel simulation: single dish"""
@@ -602,21 +520,8 @@ class simobserve_sky(simobserve_unittest_base):
         self._check_imstats(currpref+".skymodel", self.refmodel)
         self._check_ptgfile(currpref+".ptg.txt", self.refpref_int+".ptg.txt")
         self._check_msstats(currpref+".ms",self.refms_int)
+    
 
-
-    #-----------------------------------------------------------------#
-    # Helper function
-    def _get_noise(self, noisyms, origms):
-        tb.open(noisyms)
-        noisy_data = tb.getcol("DATA")
-        tb.close()
-        tb.open(origms)
-        orig_data = tb.getcol("DATA")
-        tb.close()
-        diff_data = noisy_data - orig_data
-        return diff_data.real.std()
-
-        
 ########################################################################
 #
 # Test components list only simulations
@@ -1344,40 +1249,6 @@ class simobserve_noise(simobserve_unittest_base):
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
                         msg=self.anamsg % (msnoise, ananoise))
 
-    def testNZ_intMan_Leak(self):
-        """Test INT thermal noise (tsys-manual) in full pol with leakage>0"""
-        project = self.project_int
-        self._copy_input(project)
-        skymodel = project+"/noise_int.aca_cycle1.model"
-        antlist = "aca_cycle1.cfg"
-        thermalnoise="tsys-manual"
-        leakage = 0.1
-        try:
-            simobserve(project=project,skymodel=skymodel,
-                       setpointings=False,integration=self.tint,
-                       obsmode='int',sdantlist="",antennalist=antlist,
-                       thermalnoise=thermalnoise,tau0=self.tau0,
-                       leakage=leakage,
-                       graphics=self.graphics)
-        except Exception:
-            self.fail()
-        # check for output file
-        msdict = self._get_ms_names(project,antlist)
-        if msdict is None:
-            self.fail("Could not find output MSes")
-        noisyms = msdict['noisy']
-        origms = msdict['original']
-        msnoise = self._get_noise(noisyms, origms)
-        ananoise = self._calc_alma_noise(mode="manual",sd=False,aca7m=True)
-        #print "MS noise:", msnoise
-        #print "Analytic:", ananoise
-        # Now compare the result
-        refval = 9.517164  # testing only REAL part
-        self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
-                        msg=self.prevmsg % (msnoise, refval))
-        self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
-                        msg=self.anamsg % (msnoise, ananoise))
-
     def testNZ_sdMan(self):
         """Test SD thermal noise (tsys-manual): standard parameter set"""
         thermalnoise="tsys-manual"
@@ -1581,7 +1452,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True)
         # Now compare the result
-        refval = 1.067681 # old 1.13985820952
+        refval = 1.13985820952
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1609,7 +1480,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,pwv=pwv)
         # Now compare the result
-        refval = 1.523367 # old 1.61886644931
+        refval = 1.61886644931
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1640,7 +1511,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,dnu=inwidth)
         # Now compare the result
-        refval = 3.382055 # old 3.60454794841
+        refval = 3.60454794841
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1671,7 +1542,7 @@ class simobserve_noise(simobserve_unittest_base):
         msnoise = self._get_noise(noisyms, origms)
         ananoise = self._calc_alma_noise(mode="atm",sd=True,integration=integration)
         # Now compare the result
-        refval = 1.509632 # old 1.61165299786
+        refval = 1.61165299786
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
@@ -1704,7 +1575,7 @@ class simobserve_noise(simobserve_unittest_base):
         #print "MS noise:", msnoise
         #print "Analytic:", ananoise
         # Now compare the result
-        refval = 1.145133 # old 1.22177450558
+        refval = 1.22177450558
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \

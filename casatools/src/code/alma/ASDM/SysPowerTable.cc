@@ -95,20 +95,6 @@ namespace asdm {
 			, "switchedPowerSum"
 		
 			, "requantizerGain"
-		
-			, "numChannels"
-		
-			, "numPolarizationType"
-		
-			, "chanFreqStart"
-		
-			, "chanFreqStep"
-		
-			, "switchedPowerDifferenceSpectrum"
-		
-			, "switchedPowerSumSpectrum"
-		
-			, "requantizerGainSpectrum"
 				
 	};
 	
@@ -124,7 +110,7 @@ namespace asdm {
     
     	 "antennaId" , "spectralWindowId" , "feedId" , "timeInterval" , "numReceptor" 
     	,
-    	 "switchedPowerDifference" , "switchedPowerSum" , "requantizerGain" , "numChannels" , "numPolarizationType" , "chanFreqStart" , "chanFreqStep" , "switchedPowerDifferenceSpectrum" , "switchedPowerSumSpectrum" , "requantizerGainSpectrum" 
+    	 "switchedPowerDifference" , "switchedPowerSum" , "requantizerGain" 
     
 	};
 	        			
@@ -713,13 +699,6 @@ SysPowerRow* SysPowerTable::newRow(SysPowerRow* row) {
 		oss << "<switchedPowerDifference/>\n"; 
 		oss << "<switchedPowerSum/>\n"; 
 		oss << "<requantizerGain/>\n"; 
-		oss << "<numChannels/>\n"; 
-		oss << "<numPolarizationType/>\n"; 
-		oss << "<chanFreqStart/>\n"; 
-		oss << "<chanFreqStep/>\n"; 
-		oss << "<switchedPowerDifferenceSpectrum/>\n"; 
-		oss << "<switchedPowerSumSpectrum/>\n"; 
-		oss << "<requantizerGainSpectrum/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</SysPowerTable>\n";
 
@@ -851,20 +830,6 @@ SysPowerRow* SysPowerTable::newRow(SysPowerRow* row) {
     attributesSeq.push_back("switchedPowerSum") ; 
     	 
     attributesSeq.push_back("requantizerGain") ; 
-    	 
-    attributesSeq.push_back("numChannels") ; 
-    	 
-    attributesSeq.push_back("numPolarizationType") ; 
-    	 
-    attributesSeq.push_back("chanFreqStart") ; 
-    	 
-    attributesSeq.push_back("chanFreqStep") ; 
-    	 
-    attributesSeq.push_back("switchedPowerDifferenceSpectrum") ; 
-    	 
-    attributesSeq.push_back("switchedPowerSumSpectrum") ; 
-    	 
-    attributesSeq.push_back("requantizerGainSpectrum") ; 
     	
      
     

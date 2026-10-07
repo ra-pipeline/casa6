@@ -19,16 +19,9 @@ from casatasks import casalog
 
 from casatasks.private.imagerhelpers.imager_base import PySynthesisImager
 from casatasks.private.imagerhelpers.input_parameters import saveparams2last
-
-from casatasks.private.imagerhelpers.imager_parallel_continuum import (
-    PyParallelContSynthesisImager,
-)
-from casatasks.private.imagerhelpers.imager_parallel_cube import (
-    PyParallelCubeSynthesisImager,
-)
-from casatasks.private.imagerhelpers.imager_mtmfs_via_cube import (
-    PyMtmfsViaCubeSynthesisImager,
-)
+from casatasks.private.imagerhelpers.imager_parallel_continuum import PyParallelContSynthesisImager
+from casatasks.private.imagerhelpers.imager_parallel_cube import PyParallelCubeSynthesisImager
+from casatasks.private.imagerhelpers.imager_mtmfs_via_cube import  PyMtmfsViaCubeSynthesisImager
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
 from .cleanhelper import write_tclean_history, get_func_params
@@ -47,7 +40,7 @@ except ImportError:
 
 
 # if you want to save tclean.last.* from python call of tclean uncomment the decorator
-# @saveparams2last(multibackup=True)
+#@saveparams2last(multibackup=True)
 def tclean(
     ####### Data Selection
     vis,  # ='',
@@ -120,21 +113,21 @@ def tclean(
     robust,  # =0.5,
     noise,  # 0.0Jy
     npixels,  # =0,
-    fracbw,  # =-1,
     #    uvtaper,#=False,
     uvtaper,  # =[],
     ##### Iteration control
-    niter,  # =0,
-    gain,  # =0.1,
-    threshold,  # =0.0,
-    nsigma,  # =0.0
-    cycleniter,  # =0,
-    cyclefactor,  # =1.0,
-    minpsffraction,  # =0.1,
-    maxpsffraction,  # =0.8,
-    interactive,  # =False,
-    nmajor,  # =-1,
-    fullsummary,  # =False,
+    niter,#=0,
+    gain,#=0.1,
+    threshold,#=0.0,
+    nsigma,#=0.0
+    cycleniter,#=0,
+    cyclefactor,#=1.0,
+    minpsffraction,#=0.1,
+    maxpsffraction,#=0.8,
+    interactive,#=False,
+    nmajor,#=-1,
+    fullsummary,#=False,
+
     ##### (new) Mask parameters
     usemask,  # ='user',
     mask,  # ='',
@@ -174,12 +167,12 @@ def tclean(
     # deal with parameters that are not the same name
     inpparams, defparm = sanitize_tclean_inputs(inpparams)
 
-    if specmode == "cont":
-        specmode = "mfs"
-        inpparams["specmode"] = "mfs"
-    #    if specmode=='mfs' and nterms==1 and deconvolver == "mtmfs":
-    #        casalog.post( "The MTMFS deconvolution algorithm (deconvolver='mtmfs') needs nterms>1.Please set nterms=2 (or more). ", "WARN", "task_tclean" )
-    #        return
+    if specmode=='cont':
+        specmode='mfs'
+        inpparams['specmode']='mfs'
+#    if specmode=='mfs' and nterms==1 and deconvolver == "mtmfs":
+#        casalog.post( "The MTMFS deconvolution algorithm (deconvolver='mtmfs') needs nterms>1.Please set nterms=2 (or more). ", "WARN", "task_tclean" )
+#        return
 
     # Force chanchunks=1 always now (CAS-13400)
     inpparams["chanchunks"] = 1
@@ -191,9 +184,7 @@ def tclean(
     #        casalog.post( "The MTMFS deconvolution algorithm (deconvolver='mtmfs') needs nterms>1.Please set nterms=2 (or more). ", "WARN", "task_tclean" )
     #        return
 
-    if deconvolver == "mtmfs" and (
-        specmode == "cube" or specmode == "cubedata"
-    ):
+    if deconvolver == "mtmfs" and (specmode == "cube" or specmode == "cubedata"):
         casalog.post(
             "The MSMFS algorithm (deconvolver='mtmfs') with specmode='cube' is not supported",
             "WARN",
@@ -202,14 +193,8 @@ def tclean(
         return
 
     if (
-        (
-            specmode == "cube"
-            or specmode == "cubedata"
-            or specmode == "cubesource"
-        )
-    ) and (
-        parallel == False and mpi_available and MPIEnvironment.is_mpi_enabled
-    ):
+        (specmode == "cube" or specmode == "cubedata" or specmode == "cubesource")
+    ) and (parallel == False and mpi_available and MPIEnvironment.is_mpi_enabled):
         casalog.post(
             "When CASA is launched with mpi, the parallel=False option has no effect for 'cube' imaging for gridder='mosaic','wproject','standard' and major cycles are always executed in parallel.\n",
             "WARN",
@@ -217,38 +202,27 @@ def tclean(
         )
         # casalog.post( "Setting parameter parallel=False with specmode='cube' when launching CASA with mpi has no effect except for awproject.", "WARN", "task_tclean" )
 
-    ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.
-    if specmode == "mvc":
-        if deconvolver != "mtmfs" or nterms <= 1:
-            casalog.post(
-                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and 'nterms>1.",
-                "WARN",
-                "task_tclean",
-            )
+    ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.  
+    if specmode=="mvc": 
+        if deconvolver != 'mtmfs' or nterms<=1 :           
+            casalog.post("The specmode='mvc' option requires the deconvolver to be 'mtmfs' and 'nterms>1.",
+                         "WARN",
+                         "task_tclean")
             return
 
     ## Part of CAS-13814, moving warnings about pbcor and widebandpbcor from the C++ code to here, for better access to user-settings.
-    if (
-        specmode == "mfs"
-        and deconvolver == "mtmfs"
-        and gridder in ["standard", "mosaic"]
-        and pbcor == True
-    ):
-        casalog.post(
-            "For specmode='mfs' and deconvolver='mtmfs', the option of pbcor=True divides each restored Taylor coefficient image by the pb.tt0 image. This correction ignores the frequency-dependence of the primary beam and does not correct for PB spectral index. It is scientifically valid only for small fractional bandwidths. For more accurate wideband primary beam correction (if needed), please use one of the following options : (1) specmode='mvc' with gridder='standard' or 'mosaic' with pbcor=True,  (2) conjbeams=True and wbawp=True with gridder='awproject' and pbcor=True.",
-            "WARN",
-            "task_tclean",
-        )
+    if specmode=='mfs' and deconvolver=='mtmfs' and gridder in ['standard','mosaic'] and pbcor==True:
+        casalog.post("For specmode='mfs' and deconvolver='mtmfs', the option of pbcor=True divides each restored Taylor coefficient image by the pb.tt0 image. This correction ignores the frequency-dependence of the primary beam and does not correct for PB spectral index. It is scientifically valid only for small fractional bandwidths. For more accurate wideband primary beam correction (if needed), please use one of the following options : (1) specmode='mvc' with gridder='standard' or 'mosaic' with pbcor=True,  (2) conjbeams=True and wbawp=True with gridder='awproject' and pbcor=True.",
+                     "WARN",
+                     "task_tclean")
     if perchanweightdensity == False and weighting == "briggsbwtaper":
         casalog.post(
             "The briggsbwtaper weighting scheme is not compatable with perchanweightdensity=False.",
             "WARN",
             "task_tclean",
         )
-
-    if (
-        specmode == "mfs" or specmode == "cont"
-    ) and weighting == "briggsbwtaper":
+        
+    if (specmode == "mfs" or specmode == "cont") and weighting == "briggsbwtaper":
         casalog.post(
             "The briggsbwtaper weighting scheme is not compatable with specmode='mfs' or 'cont'.",
             "WARN",
@@ -280,11 +254,7 @@ def tclean(
         return
 
     ## CAS-13814
-    if (
-        specmode == "mvc"
-        and gridder == "awproject"
-        and (conjbeams == True or wbawp == False)
-    ):
+    if (specmode == "mvc" and gridder == 'awproject' and (conjbeams==True or wbawp==False) ):
         casalog.post(
             "specmode='mvc' requires frequency-dependent primary beams to be used during cube gridding. Please set conjbeams=False and wbawp=True for the awproject gridder.",
             "WARN",
@@ -292,8 +262,8 @@ def tclean(
         )
         return
 
-        # CAS-13814
-    if specmode == "mvc" and gridder == "mosaic" and conjbeams == True:
+        #CAS-13814
+    if (specmode == "mvc" and gridder == 'mosaic' and conjbeams==True):
         casalog.post(
             "specmode='mvc' requires frequency-dependent primary beams to be used during cube gridding. Please set conjbeams=False with the mosaic gridder.",
             "WARN",
@@ -302,11 +272,7 @@ def tclean(
         return
 
     # CAS-14146
-    if (
-        specmode == "mfs"
-        and deconvolver == "mtmfs"
-        and (gridder == "mosaic" or gridder == "awp2")
-    ):
+    if (specmode == "mfs" and deconvolver == 'mtmfs' and (gridder == 'mosaic' or gridder == 'awp2')):
         casalog.post(
             "Please consider using specmode=mvc with " + gridder + " gridder"
             " as this gridder does not implement conjbeams \n thus it needs a few major cycles to converge towards the correct answer",
@@ -316,13 +282,13 @@ def tclean(
 
     # CAS-13581
     # XXX : Remove this once awp-hpg is released for general use
-    if gridder == "awphpg":
+    if gridder == 'awphpg':
         casalog.post(
             "The awphpg gridder is not available for general use in the CASA 6.7.0 release. It will be made available in a future release.",
             "WARN",
             "task_tclean",
         )
-
+ 
     #####################################################
     #### Construct ImagerParameters object
     #####################################################
@@ -332,16 +298,11 @@ def tclean(
 
     ###assign values to the ones passed to tclean and if not defined yet in tclean...
     ###assign them the default value of the constructor
-    bparm = {
-        k: inpparams[k] if k in inpparams else defparm[k]
-        for k in defparm.keys()
-    }
+    bparm = {k: inpparams[k] if k in inpparams else defparm[k] for k in defparm.keys()}
 
     ###default mosweight=True is tripping other gridders as they are not
     ###expecting it to be true
-    if bparm["mosweight"] == True and (
-        not bparm["gridder"] in ["mosaic", "awp2"]
-    ):
+    if bparm["mosweight"] == True and (not bparm["gridder"] in ['mosaic', 'awp2']):
         bparm["mosweight"] = False
 
     if specmode == "mfs":
@@ -355,20 +316,14 @@ def tclean(
             "WARN",
         )
 
-    # paramList.printParameters()
 
-    if (
-        len(pointingoffsetsigdev) > 0
-        and pointingoffsetsigdev[0] != 0.0
-        and usepointing == True
-        and gridder.count("awproj") > 1
-    ):
-        casalog.post(
-            "pointingoffsetsigdev will be used for pointing corrections with AWProjection",
-            "WARN",
-        )
-    #    elif usepointing==True and pointingoffsetsigdev[0] == 0:
-    #        casalog.post("pointingoffsetsigdev is set to zero which is an unphysical value, will proceed with the native sky pixel resolution instead". "WARN")
+    #paramList.printParameters()
+    
+
+    if len(pointingoffsetsigdev)>0 and pointingoffsetsigdev[0]!=0.0 and usepointing==True and gridder.count('awproj')>1:
+        casalog.post("pointingoffsetsigdev will be used for pointing corrections with AWProjection", "WARN") 
+#    elif usepointing==True and pointingoffsetsigdev[0] == 0:
+#        casalog.post("pointingoffsetsigdev is set to zero which is an unphysical value, will proceed with the native sky pixel resolution instead". "WARN")
 
     if (
         len(pointingoffsetsigdev) > 0
@@ -410,10 +365,10 @@ def tclean(
         cl._cluster.pgc("si.initmpi()", False)
         cppparallel = True
         ###ignore chanchunk
-        bparm["chanchunks"] = 1
+        bparm['chanchunks']=1
     ######awphpg case
-    if gridder == "awphpg":
-        localsi = synthesisimager()
+    if(gridder=='awphpg'):
+        localsi=synthesisimager()
         localsi.inithpg()
     # catch non operational case (parallel cube tclean with interative=T)
     if pcube and interactive:
@@ -423,6 +378,7 @@ def tclean(
             "task_tclean",
         )
         return False
+
 
     if interactive:
         # catch non operational case (parallel cube tclean with interative=T)
@@ -444,18 +400,17 @@ def tclean(
         try:
             import casaviewer as __test_casaviewer
         except:
-            if platform.system() == "Darwin":
+            if platform.system( ) == "Darwin":
                 casalog.post(
                     "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol Please restart by setting interactive=F",
                     "WARN",
                     "task_tclean",
                 )
-                raise RuntimeError(
-                    "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol"
-                )
+                raise RuntimeError( "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol" )
 
-    # casalog.post('parameters {}'.format(bparm))
-    paramList = ImagerParameters(**bparm)
+
+    #casalog.post('parameters {}'.format(bparm))    
+    paramList=ImagerParameters(**bparm)
 
     ## Setup Imager objects, for different parallelization schemes.
     imagerInst = PySynthesisImager
@@ -534,12 +489,12 @@ def tclean(
 
         ## Make PSF
 
-        if calcpsf == True:
-            t0 = time.time()
+        if calcpsf==True:
+            t0=time.time();
             #####TESTOO
-            if gridder == "awphpg" and specmode == "mfs":
+            if(gridder=="awphpg" and specmode=="mfs"):
                 imager.makePB()
-            #####TESTOO
+            #####TESTOO 
             imager.makePSF()
             if (psfphasecenter != "") and ("mosaic" in gridder):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
@@ -569,12 +524,10 @@ def tclean(
                 mytb.putkeyword("imageinfo", iminf)
                 mytb.putkeyword("miscinfo", miscinf)
                 mytb.done()
-                mysu = synthesisutils()
-                mysu.fitPsfBeam(
-                    imagename=bparm["imagename"],
-                    nterms=(bparm["nterms"] if deconvolver == "mtmfs" else 1),
-                    psfcutoff=bparm["psfcutoff"],
-                )
+                mysu=synthesisutils()
+                mysu.fitPsfBeam(imagename=bparm['imagename'],
+                                nterms=(bparm['nterms']  if deconvolver=="mtmfs" else 1),
+                                psfcutoff=bparm['psfcutoff'])
                 imager = PySynthesisImager(params=paramList)
                 imager.initializeImagers()
                 imager.initializeNormalizers()
@@ -589,9 +542,7 @@ def tclean(
             t1 = time.time()
             if specmode != "mfs" and ("stand" in gridder):
                 casalog.post(
-                    "***Time for making PSF and PB: "
-                    + "%.2f" % (t1 - t0)
-                    + " sec",
+                    "***Time for making PSF and PB: " + "%.2f" % (t1 - t0) + " sec",
                     "INFO3",
                     "task_tclean",
                 )
@@ -638,13 +589,14 @@ def tclean(
             # CAS-13960 : Construct return dict for niter=0 case
             # If residual image does not exist, summaryminor will not be
             # populated.
-            if niter == 0:
+            if niter==0:
                 id = ImagingDict()
                 retrec = id.construct_residual_dict(paramList)
 
             ## Do deconvolution and iterations
             if niter > 0:
                 t0 = time.time()
+
 
                 isit = imager.hasConverged()
                 imager.updateMask()
@@ -663,9 +615,7 @@ def tclean(
                     doneMinor = imager.runMinorCycle()
                     t1 = time.time()
                     casalog.post(
-                        "***Time for minor cycle: "
-                        + "%.2f" % (t1 - t0)
-                        + " sec",
+                        "***Time for minor cycle: " + "%.2f" % (t1 - t0) + " sec",
                         "INFO3",
                         "task_tclean",
                     )
@@ -675,9 +625,7 @@ def tclean(
                         imager.runMajorCycle()
                     t1 = time.time()
                     casalog.post(
-                        "***Time for major cycle: "
-                        + "%.2f" % (t1 - t0)
-                        + " sec",
+                        "***Time for major cycle: " + "%.2f" % (t1 - t0) + " sec",
                         "INFO3",
                         "task_tclean",
                     )
@@ -685,23 +633,17 @@ def tclean(
                     imager.updateMask()
                     t2 = time.time()
                     casalog.post(
-                        "***Time to update mask: "
-                        + "%.2f" % (t2 - t1)
-                        + " sec",
+                        "***Time to update mask: " + "%.2f" % (t2 - t1) + " sec",
                         "INFO3",
                         "task_tclean",
                     )
                     isit = imager.hasConverged() or (not doneMinor)
 
                 ## Get summary from iterbot
-                # if type(interactive) != bool:
-                retrec = imager.getSummary(fullsummary)
+                #if type(interactive) != bool:
+                retrec=imager.getSummary(fullsummary);
 
-                if savemodel != "none" and (
-                    interactive == True
-                    or usemask == "auto-multithresh"
-                    or nsigma > 0.0
-                ):
+                if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
                     paramList.resetParameters()
                     if parallel and specmode == "mfs":
                         # For parallel mfs, also needs to reset the parameters for each node
@@ -715,9 +657,7 @@ def tclean(
                 imager.restoreImages()
                 t1 = time.time()
                 casalog.post(
-                    "***Time for restoring images: "
-                    + "%.2f" % (t1 - t0)
-                    + " sec",
+                    "***Time for restoring images: " + "%.2f" % (t1 - t0) + " sec",
                     "INFO3",
                     "task_tclean",
                 )
@@ -761,9 +701,7 @@ def tclean(
         params = get_func_params(tclean, locals())
         write_tclean_history(imagename, "tclean", params, casalog)
     except Exception as exc:
-        casalog.post(
-            "Error updating history (logtable): {} ".format(exc), "WARN"
-        )
+        casalog.post("Error updating history (logtable): {} ".format(exc), "WARN")
 
     return retrec
 

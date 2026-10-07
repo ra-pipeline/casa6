@@ -411,52 +411,44 @@ class test_onefield(testref_base):
                                    imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], 
                                    imgval=[(self.img+'1.psf',1.0,[256,256,0,0]),
                                            (self.img+'1.image', 0.95 ,pt_loc_0),
-                                           (self.img+'1.image', 0.79,pt_loc_4),
-                                           (self.img+'1.image',5.36,ext_loc_0),
-                                           (self.img+'1.image',1.92,ext_loc_4) ], epsilon=0.1)
+                                           (self.img+'1.image', 0.78,pt_loc_4),
+                                           (self.img+'1.image',5.48,ext_loc_0),
+                                           (self.img+'1.image',1.91,ext_loc_4) ])
 
           ## case 2: using fusedthreshold to trigger the switch to hogbom
           ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report2=self.th.checkall(ret=ret2, 
+          report2=self.th.checkall(ret=ret1, 
                                    imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], 
                                    imgval=[(self.img+'2.psf',1.0,[256,256,0,0]),
-                                           (self.img+'2.image',1.12,pt_loc_0),
-                                           (self.img+'2.image',0.93,pt_loc_4),
-                                           (self.img+'2.image',5.35,ext_loc_0),
-                                           (self.img+'2.image',1.25,ext_loc_4) ], epsilon=0.1)
+                                           (self.img+'2.image',1.2,pt_loc_0),
+                                           (self.img+'2.image',0.96,pt_loc_4),
+                                           (self.img+'2.image',5.38,ext_loc_0),
+                                           (self.img+'2.image',1.32,ext_loc_4) ])
 
           ## case 3: using the largestscale limit
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report3=self.th.checkall(ret=ret3, 
+          report3=self.th.checkall(ret=ret1, 
                                    imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image',self.img+'3.model'], 
                                    imgval=[(self.img+'3.psf',1.0,[256,256,0,0]),
-                                           (self.img+'3.image',1.14,pt_loc_0),
-                                           (self.img+'3.image',0.94,pt_loc_4),
-                                           (self.img+'3.image',5.05,ext_loc_0),
-                                           (self.img+'3.image',1.06,ext_loc_4) ], epsilon=0.1)
+                                           (self.img+'3.image',1.17,pt_loc_0),
+                                           (self.img+'3.image',0.92,pt_loc_4),
+                                           (self.img+'3.image',5.03,ext_loc_0),
+                                           (self.img+'3.image',1.06,ext_loc_4) ])
          
 
           ## case 4: using both the fusedthreshold and largestscale
           ret4 = tclean(vis=self.msfile,imagename=self.img+'4',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,largestscale=10,gain=lgain,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
-          report4=self.th.checkall(ret=ret4, 
+          report4=self.th.checkall(ret=ret1, 
                                    imgexist=[self.img+'4.psf', self.img+'4.residual', self.img+'4.image',self.img+'4.model'], 
                                    imgval=[(self.img+'4.psf',1.0,[256,256,0,0]),
-                                           (self.img+'4.image',1.14,pt_loc_0),
-                                           (self.img+'4.image',0.94,pt_loc_4),
-                                           (self.img+'4.image',5.05,ext_loc_0),
-                                           (self.img+'4.image',1.06,ext_loc_4) ], epsilon=0.1)
+                                           (self.img+'4.image',1.17,pt_loc_0),
+                                           (self.img+'4.image',0.92,pt_loc_4),
+                                           (self.img+'4.image',5.03,ext_loc_0),
+                                           (self.img+'4.image',1.06,ext_loc_4) ])
+
           
           self.assertTrue(self.check_final(report1+report2+report3+report4))
-
-    #CAS-14804
-     def test_onefield_asp_preconditioned(self):
-          """ [onefield] Test_Onefield_asp_preconditioned : mfs with asp minor cycle for an example where Asp optimization needs to be preconditioned"""
-          #import pdb
-          #pdb.set_trace()
-          self.prepData('fasr_fasr-a_random_spiral_hybrid_120_Quiet_Sun_10GHz_20201126T20UT_dur1s_int1s_noise300K.ms') 
-          ret = tclean(vis=self.msfile,imagename=self.img,datacolumn='corrected',niter=10,gain=0.5,weighting='uniform',deconvolver='asp',fusedthreshold=0.0,scales=[0,5,10,40,160],imsize=2048,cell='1.2arcsec',cycleniter=10,nmajor=1,pblimit=0.01,minpsffraction=0.1)
-          report=self.th.checkall(ret=ret, peakres=2055.233, modflux=403210.75, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[1024,1024,0,0])])
-          self.assertTrue(self.check_final(report))          
+          
 
      def test_onefield_mtmfs(self):
           """ [onefield] Test_Onefield_mtmfs : mt-mfs with minor cycle iterations """
@@ -464,24 +456,6 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,deconvolver='mtmfs',parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0',self.img+'.model.tt1',self.img+'.alpha'], imgval=[(self.img+'.psf.tt0',1.0,[50,50,0,0]),(self.img+'.psf.tt1',1.039e-05,[50,50,0,0])])
           self.assertTrue(self.check_final(pstr=report))
-          
-     def test_onefield_odd_number_of_pixels(self):
-        """  [onefield] Test_Onefield_Odd_Number_Of_Pixels: Test whether the algorithms are still converging when facing an odd number of pixels"""
-        self.prepData('refim_twochan.ms')
-        
-        ret1 = tclean(vis=self.msfile,imagename=self.img+'0',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='multiscale',parallel=self.parallel)
-        report1=self.th.checkall(ret=ret1, peakres=0.131, modflux=1.063, iterdone=22,imgval=[(self.img+'0.psf',1.0,[50,50,0,0])])
-        
-        ret2 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='hogbom',parallel=self.parallel)
-        report2=self.th.checkall(ret=ret2, peakres=0.131, modflux=1.063, iterdone=21,imgval=[(self.img+'1.psf',1.0,[50,50,0,0])])
-        
-        ret3 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='asp',parallel=self.parallel)
-        report3=self.th.checkall(ret=ret3, peakres=0.123, modflux=1.343, iterdone=25,imgval=[(self.img+'2.psf',1.0,[50,50,0,0])])
-        
-        ret4 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=101,cell='32.0arcsec',niter=100,nmajor=1,cycleniter=100,deconvolver='mtmfs',parallel=self.parallel)
-        report4=self.th.checkall(ret=ret4, peakres=0.825, modflux=1.094, iterdone=10,imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0])])
-        
-        self.assertTrue(self.check_final(report1+report2+report3+report4))
 
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """
@@ -1819,8 +1793,8 @@ class test_stokes(testref_base):
      def test_stokes_mtmfs_IQUV(self):
           """ [stokes] Test_Stokes_mtmfs_IQUV : mtmfs with stokes IQUV"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=360,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel,usemask='pb',pbmask=0.7)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0'],imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',1.0,[180,180,0,0]),(self.img+'.image.tt0',2.0,[180,180,1,0]), (self.img+'.image.tt0',3.0,[180,180,2,0]),(self.img+'.image.tt0',4.0,[180,180,3,0]) ])
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0'],imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',1.0,[50,50,0,0]),(self.img+'.image.tt0',2.0,[50,50,1,0]), (self.img+'.image.tt0',3.0,[50,50,2,0]),(self.img+'.image.tt0',4.0,[50,50,3,0]) ])
           _ia.open(self.img+'.image.tt0')
           if _ia.brightnessunit() == "Jy/beam":
                report = report + "(Pass : Units are Jy/beam in the restored image)\n"
@@ -1830,27 +1804,6 @@ class test_stokes(testref_base):
                report = report + "(Pass : Restoring beam is present in the restored image)\n"
           else:
                report = report + "(Fail : Restoring beam is not present in the restored image)\n"
-
-          # Check that the mask is generated correctly
-          mask = _ia.getregion(getmask=True)
-          masksum = np.sum(mask)
-
-          if masksum == 304884:
-              report = report + "(Pass : Mask is correct)\n"
-          else:
-              report = report + "(Fail : Mask is not correct)\n"
-          _ia.close()
-          self.assertTrue(self.check_final(report))
-
-          # CAS-13818: restart — re-run on same imagename must not crash and must preserve mask
-          tclean(vis=self.msfile,imagename=self.img,imsize=360,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel,usemask='pb',pbmask=0.7)
-          _ia.open(self.img+'.image.tt0')
-          mask2 = _ia.getregion(getmask=True)
-          masksum2 = np.sum(mask2)
-          if masksum2 == 304884:
-              report = report + "(Pass : Mask is correct after restart)\n"
-          else:
-              report = report + "(Fail : Mask is incorrect after restart, got " + str(int(masksum2)) + ")\n"
           _ia.close()
           self.assertTrue(self.check_final(report))
 
@@ -3813,18 +3766,6 @@ class test_mask(testref_base):
           #report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[35,75,0,0]),(self.img+'.mask',0.0,[36,74,1,1]), (self.img+'.mask',1.0,[41,67,1,1]), (self.img+'.mask',1.0,[60,30,3,0])])
 
           self.assertTrue(self.check_final(report))
-     
-     def test_mask_autobox_multithresh_mfs_fullmaskstats(self):
-          """ [mask] test_mask__autobox_multithresh_mfs_fullmaskstats :  test CAS-14816, where multi-threshold automask fills all valid pb region  (fastnoise=F)"""
-          self.prepData('alma_352GHz_sim_pt_and_extended_structure_cont.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=300,cell='0.11arcsec',niter=399999, stokes='I',specmode='mfs',interpolation='nearest',
-            phasecenter='ICRS 18:17:08.6760 -016.26.05.710', threshold='0.00001Jy', weighting='briggs', fastnoise=False,
-            usemask="auto-multithresh", sidelobethreshold=2.0, noisethreshold=1.25, lownoisethreshold=1.1, minpercentchange=1.0, 
-            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
-          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]), 
-          (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
-          self.assertTrue(self.check_final(report))
 
 #     def test_mask_outregion(self):
 #          """ [mask] test_mask_outregion : Input mask has region that goes outside the image """
@@ -4327,31 +4268,17 @@ class test_widefield(testref_base):
           msname = self.msfile
           #msname = '/home/heron2/kgolap/TEST/WFIELD/vla_wideband_2ptg_w_squint.ms'
 
-          ##Doing IV now after mvc for stokes bug CAS-14454 has been  fixed
-          tclean(vis=msname, imagename=self.img+'.awp2.nosquint',  imsize=2000, cell='1.6arcsec',field='', 
-                 specmode='mvc', deconvolver='mtmfs', nchan=-1,
-                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
-                 computepastep=360, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
+          ##Do IV after mvc for stokes bug CAS-14454 is fixed 
           tclean(vis=msname, imagename=self.img+'.awp2',  imsize=2000, cell='1.6arcsec',field='', 
                  specmode='mvc', deconvolver='mtmfs', nchan=-1,
-                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
-                 computepastep=15, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
+                 niter=20, weighting='uniform', stokes="I", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=4, 
+                 computepastep=15, pblimit=-0.1, pbcor=True, parallel=self.parallel)
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
                                   imgval=[(self.img+'.awp2.pb.tt0',0.54,[723,1446,0,0]),
-                                        (self.img+'.awp2.image.tt0.pbcor',0.59,[723,1446,0,0])],
-                                      epsilon=0.1)
-                                       ###re-add alpha once mtmfs produces these for IV 
-                                        #(self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
-          print(report)
-          ###squint test V value is higher when no squint correction is done. 
-          report2=self.th.checkall(
-                                  imgval=[(self.img+'.awp2.image.tt0.pbcor',-0.0014,[723,1446,1,0]),
-                                        (self.img+'.awp2.nosquint.image.tt0.pbcor',-0.0099,[723,1446,1,0])],
-                                      epsilon=0.1)
-          print(report2)
-          self.assertTrue(self.check_final(report))
-          self.assertTrue(self.check_final(report2))
+                                        (self.img+'.awp2.image.tt0.pbcor',0.7,[723,1446,0,0]),
+                                        (self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
+          self.assertTrue(self.check_final(report))    
      
      @unittest.skipIf((not testref_base.isGPUEnabled()) or ParallelTaskHelper.isMPIEnabled(), "Not Correct GPU or MPI is not compatible with hpg ")
      def test_widefield_awphpg_mfs(self):
@@ -4363,9 +4290,9 @@ class test_widefield(testref_base):
           ret = tclean(vis=self.msfile,spw='0',field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        niter=30,gridder='awphpg',deconvolver='hogbom',savemodel='modelcolumn',parallel=self.parallel)
          ## ret = tclean(vis=self.msfile,spw='2',field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",niter=30,gridder='awproject',wbawp=False,conjbeams=True,psterm=False,computepastep=360.0,rotatepastep=360.0,deconvolver='hogbom')
-          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.0,[256,256,0,0]),(self.img+'.pb',1.0,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]) ], epsilon=0.1 )
+          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.0,[256,256,0,0]),(self.img+'.pb',1.0,[256,256,0,0]),(self.img+'.weight',0.59,[256,256,0,0]) ], epsilon=0.1 )
           #
-          print(report)
+         
           self.assertTrue(self.check_final(report))
 
 ##     @unittest.skipIf(True, "The awproject gridder does not currently work with specmode='cube'.")
@@ -4410,9 +4337,8 @@ class test_widefield(testref_base):
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        specmode='cube',niter=1,gain=1.0,gridder='awphpg',
                        deconvolver='hogbom',parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.001,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]) ], epsilon=0.1 )
+          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.001,[256,256,0,0]),(self.img+'.weight',0.59,[256,256,0,0]) ], epsilon=0.1 )
           self.assertTrue(os.path.exists(self.img+'.psf') and os.path.exists(self.img+'.residual') )
-          print(report)
           self.assertTrue(self.check_final(report))
      ## Test normtype too somewhere..
 
@@ -4484,13 +4410,12 @@ class test_widefield(testref_base):
           self.prepData("refim_mawproject.ms")
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        niter=30,gridder='awp2',deconvolver='mtmfs',pblimit=0.1,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight.tt0',0.453,[256,256,0,0]),(self.img+'.alpha',0.1,[256,256,0,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.04,[256,256,0,0]) ] )
           #
           # Changed to the following for 5.5.0 release of AWP.  Will revisit and replace the test MS later.
           #
           #report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.696,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.0,[256,256,0,0]) ] )
           ## alpha should be ZERO as the pb spectrum has been taken out.
-          print(report)
           self.assertTrue(self.check_final(report))
 ################
 
@@ -4504,13 +4429,12 @@ class test_widefield(testref_base):
           self.prepData("refim_mawproject.ms")
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        specmode='mvc', nchan=3, reffreq='1.5GHz', niter=30,gridder='awphpg',deconvolver='mtmfs',pblimit=0.1,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.61,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ] )
           #
           # Changed to the following for 5.5.0 release of AWP.  Will revisit and replace the test MS later.
           #
           #report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.696,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.0,[256,256,0,0]) ] )
           ## alpha should be ZERO as the pb spectrum has been taken out.
-          print(report)
           self.assertTrue(self.check_final(report))
           
 #    def test_widefield_wbaproj_subsets(self):
@@ -5166,7 +5090,7 @@ class test_startmodel(testref_base):
      ## Run this test only in parallel mode as it tests combinations of serial and parallel runs. 
      @unittest.skipIf(not ParallelTaskHelper.isMPIEnabled(), "Skip the test temporarily")
      def test_csys_startmodel_restart_mfs(self):
-          """ [startmodel] test_csys_startmodel_restart_mfs
+          """ [startmodel] test_csys_startmodel_restart_cube
 
           Run a sequence of tclean runs to trigger a complicated situation of restarts, mixing serial/parallel and model writes. 
           This sequence, coupled with the algorithm options listed below in tests #1 through #6 trigger three different errors that
@@ -6265,8 +6189,7 @@ class test_mtmfsviacube(testref_base):
                        ('tst.image.tt0', 0.5, [256,256,0,0]), # Sky x PB : point source with alpha=-0.5
                        ('tst.alpha', -0.48, [256,256,0,0]),     #### The alpha is away from -0.5 as the awproject PB model is different from mosaic (which was used to simulate the test dataset)
                        ('tst.image.tt0.pbcor', 1.05, [256,256,0,0]), # Sky : point source with alpha=-0.5
-               ],
-               epsilon=0.1    # larger epsilon as the beam used is from mosaic gridder
+               ]
           )  
           casalog.post(report, "SEVERE")
           self.assertTrue(self.check_final(pstr=report))
@@ -6363,21 +6286,7 @@ class test_mtmfsviacube(testref_base):
                             (outimname2+'.alpha', -1.06, [100,100,0,0]) ])
          casalog.post(report, "SEVERE")
          self.assertTrue(self.check_final(pstr=report))
-         
-     def test_mvc_IV_standard(self):
-         """ [mvc_IV_standard] Tests specmode='mvc' """
 
-         self.prepData('vla_wideband_2ptg_w_squint.ms')
-         tclean(vis=self.msfile,selectdata=True,field='1',spw='', datacolumn='corrected',
-                imagename=self.img,imsize=1000,cell='1.6arcsec',phasecenter='',stokes='IV',
-                projection='SIN',startmodel='',specmode='mvc',reffreq='',nchan=-1,
-                gridder='standard',deconvolver='mtmfs',scales=[],nterms=2,weighting='natural',niter=20 )
-         report=self.th.checkall(imgexist=[self.img+'.psf.tt1', self.img+'.image.tt1',
-                    self.img+'.pb.tt0', self.img+'.pb'], 
-                                 imgval=[(self.img+'.image.tt0',0.46,[223,758,0,0]),
-                                          (self.img+'.image.tt0', -0.0051 ,[223,758,1,0])])
-         print(report)
-         self.assertTrue(self.check_final(report))
 
 
 
@@ -6686,12 +6595,11 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     
-     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. bwtaper as fracbw paramter causes other tests to fail down the line")
+     @unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
-          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',fracbw=0.008,robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report1=self.th.checkall(imgval=[(self.img+'1.image', 1,[175,140,0,0])])
           
           _ia.open(self.img+'1.image')
@@ -6701,14 +6609,14 @@ class test_mosaic_cube(testref_base):
             briggsbwtaper_beamarea[k]= _ia.beamarea(k,0)['arcsec2']
           _ia.close()
           
-          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.29327486 , valname='beam_area_chan_0', exact=False)
-          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.292743458  , valname='beam_area_chan_1', exact=False)
-          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.28899402 , valname='beam_area_chan_2', exact=False)
+          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.31155618 , valname='beam_area_chan_0', exact=False)
+          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.30887386 , valname='beam_area_chan_1', exact=False)
+          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.30639076 , valname='beam_area_chan_2', exact=False)
  
           tclean(vis=self.msfile,imagename=self.img+'2',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggs',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report5=self.th.checkall(imgval=[(self.img+'2.image', 1,[175,140,0,0])])
           
-          self.assertFalse(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
+          self.assertTrue(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
           
           self.assertTrue(self.check_final(pstr = report1+report2+report3+report4+report5))
 

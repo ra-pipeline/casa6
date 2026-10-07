@@ -84,8 +84,6 @@
 #include <alma/Enumerations/CCorrelatorName.h>
 	
 
-	
-
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -429,47 +427,6 @@ public:
 	
 
 
-	
-	// ===> Attribute correlatorSoftwareVersion, which is optional
-	
-	
-	
-	/**
-	 * The attribute correlatorSoftwareVersion is optional. Return true if this attribute exists.
-	 * @return true if and only if the correlatorSoftwareVersion attribute exists. 
-	 */
-	bool isCorrelatorSoftwareVersionExists() const;
-	
-
-	
- 	/**
- 	 * Get correlatorSoftwareVersion, which is optional.
- 	 * @return correlatorSoftwareVersion as std::string
- 	 * @throws IllegalAccessException If correlatorSoftwareVersion does not exist.
- 	 */
- 	std::string getCorrelatorSoftwareVersion() const;
-	
- 
- 	
- 	
- 	/**
- 	 * Set correlatorSoftwareVersion with the specified std::string.
- 	 * @param correlatorSoftwareVersion The std::string value to which correlatorSoftwareVersion is to be set.
- 	 
- 		
- 	 */
- 	void setCorrelatorSoftwareVersion (std::string correlatorSoftwareVersion);
-		
-	
-	
-	
-	/**
-	 * Mark correlatorSoftwareVersion, which is an optional field, as non-existent.
-	 */
-	void clearCorrelatorSoftwareVersion ();
-	
-
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -602,8 +559,7 @@ void axesOrderArrayFromBin( EndianIStream& eis);
 void filterModeFromBin( EndianIStream& eis);
 void correlatorNameFromBin( EndianIStream& eis);
 
-void correlatorSoftwareVersionFromBin( EndianIStream& eis);
-
+	
 
 	 /**
 	  * Deserialize a stream of bytes read from an EndianIStream to build a PointingRow.
@@ -792,19 +748,6 @@ private:
 	
  	
 
-	
-	// ===> Attribute correlatorSoftwareVersion, which is optional
-	
-	
-	bool correlatorSoftwareVersionExists;
-	
-
-	std::string correlatorSoftwareVersion;
-
-	
-	
- 	
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -830,8 +773,7 @@ void axesOrderArrayFromBin( EndianIStream& eis);
 void filterModeFromBin( EndianIStream& eis);
 void correlatorNameFromBin( EndianIStream& eis);
 
-void correlatorSoftwareVersionFromBin( EndianIStream& eis);
-
+	
 */
 	
 	///////////////////////////////////
@@ -869,10 +811,7 @@ void filterModeFromText (const std::string & s);
 void correlatorNameFromText (const std::string & s);
 	
 
-	
-void correlatorSoftwareVersionFromText (const std::string & s);
-	
-	
+		
 	
 	/**
 	 * Serialize this into a stream of bytes written to an EndianOSStream.

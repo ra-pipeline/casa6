@@ -190,7 +190,6 @@ namespace casac {
                                   const string& telname_,
                                   int           maxNumCorr,
                                   int           maxNumChan,
-                                  const asdm::SpectralWindowTable &spwT,
                                   bool          withCorrectedData,
                                   bool          useAsdmStMan4DATA ):
         itsMSMainRow(0),
@@ -216,7 +215,6 @@ namespace casac {
                   telname_,
                   maxNumCorr,
                   maxNumChan,
-                  spwT,
                   withCorrectedData,
                   useAsdmStMan4DATA );
         //cout << "Back from call createMS" << endl;
@@ -234,7 +232,6 @@ namespace casac {
                                  const string& telescopeName,
                                  int maxNumCorr,
                                  int maxNumChan,
-                                 const asdm::SpectralWindowTable& spwT,
                                  bool withCorrectedData,
                                  bool useAsdmStMan4DATA) {
         String aName(msName);
@@ -284,22 +281,11 @@ namespace casac {
   
         itsMSCol = new casacore::MSMainColumns(*itsMS);
 
-        // Feed
+        // Feed (just missing column
         {
-            // missing standard column
-            
             TableDesc td;
             StandardStMan feedStMan("feed standard manager");
             MSFeed::addColumnToDesc(td, MSFeed::FOCUS_LENGTH);
-
-            // add the non-standard SDM_RECEIVER_GENERATION and SDM_FREQUENCY_BAND columns
-            ScalarColumnDesc<Int> sdmRcvrGenDesc("SDM_RECEIVER_GENERATION", "receiverGeneration value found in SDM");
-            sdmRcvrGenDesc.setDefault(-1);
-            td.addColumn(sdmRcvrGenDesc);
-
-            ArrayColumnDesc<String> sdmFreqBandDesc("SDM_FREQUENCY_BAND", "frequencyBand value found in SMP for each receptor");
-            td.addColumn(sdmFreqBandDesc);
-
             itsMS->feed().addColumn(td, feedStMan);
         }
 
@@ -390,12 +376,6 @@ namespace casac {
         }
         // Spectral Window
         // need to update to add extra columns (TT)
-        
-        // these non-standard columns are only added if the associated values are present, these bool values
-        // are also used later in this method so they are declared outside the following bracket of code
-        bool hasOrigFreqSlices, hasNumBinFactors, hasQuantization, hasQuantizationBits, hasRequantization, hasRequantizationBits;
-        hasOrigFreqSlices = hasNumBinFactors = hasQuantization = hasQuantizationBits = hasRequantization = hasRequantizationBits = false;
-
         {
             //TableDesc td = MSSpectralWindow::requiredTableDesc();
             TableDesc td;
@@ -416,53 +396,6 @@ namespace casac {
 	    ScalarColumnDesc<String> sdmCorrBitDesc("SDM_CORR_BIT","correlationBit value found in SDM");
 	    sdmCorrBitDesc.setDefault("UNKNOWN");
 	    td.addColumn(sdmCorrBitDesc);
-
-            // determine which of these are found in this SpectralWindowTable
-            // it's necessary to loop through all rows since they're optional in each row
-
-            for (unsigned int i=0; i<spwT.size(); i++) {
-                if (hasOrigFreqSlices && hasNumBinFactors && hasQuantization && hasQuantizationBits && hasRequantization && hasRequantizationBits) {
-                    // everything is known, no need to continue
-                    break;
-                }
-                asdm::SpectralWindowRow *thisRow = spwT.get()[i];
-                hasOrigFreqSlices = hasOrigFreqSlices || thisRow->isOriginatingFrequencySlicesExists();
-                hasNumBinFactors = hasNumBinFactors || thisRow->isNumBinFactorsExists();
-                hasQuantization = hasQuantization || thisRow->isQuantizationExists();
-                hasQuantizationBits = hasQuantizationBits || thisRow->isQuantizationBitsExists();
-                hasRequantization = hasRequantization || thisRow->isRequantizationExists();
-                hasRequantizationBits = hasRequantizationBits || thisRow->isRequantizationBitsExists();
-            }
-
-            if (hasOrigFreqSlices) {
-                ArrayColumnDesc<Int> sdmOrigFreqSlicesDesc("SDM_ORIGINATING_FREQUENCY_SLICES", "originatingFrequencySlices value found in SDM");
-                td.addColumn(sdmOrigFreqSlicesDesc);
-            }
-            
-
-            if (hasNumBinFactors) {
-                ArrayColumnDesc<Int> sdmNumBinFactorsDesc("SDM_NUM_BIN_FACTORS", "numBinFactors value found in SDM");
-                td.addColumn(sdmNumBinFactorsDesc);
-            }
-            
-            if (hasQuantization) {
-                ScalarColumnDesc<Bool> sdmQuantizationDesc("SDM_QUANTIZATION", "quantization value found in SDM");
-                td.addColumn(sdmQuantizationDesc);
-            }
-            
-            if (hasQuantizationBits) {
-                ScalarColumnDesc<Int> sdmQuantizationBitsDesc("SDM_QUANTIZATION_BITS", "quantizationBits value found in SDM");
-                td.addColumn(sdmQuantizationBitsDesc);
-            }
-            if (hasRequantization) {
-                ArrayColumnDesc<Bool> sdmRequantizationDesc("SDM_REQUANTIZATION", "requantization value found in SDM");
-                td.addColumn(sdmRequantizationDesc);
-            }
-            
-            if (hasRequantizationBits) {
-                ArrayColumnDesc<Int> sdmRequantizationBitsDesc("SDM_REQUANTIZATION_BITS", "requantizationBits value found in SDM");
-                td.addColumn(sdmRequantizationBitsDesc);
-            }
 
             itsMS->spectralWindow().addColumn(td,spwStMan);
             //SetupNewTable tabSetup(itsMS->spectralWindowTableName(),
@@ -610,52 +543,6 @@ namespace casac {
 	// get the SPECTRAL_WINDOW::SDM_CORR_BIT column here so it doesn't need to be
 	// constructed each time a value is written to it
 	itsCorrBitCol = new ScalarColumn<String>(itsMS->spectralWindow(), "SDM_CORR_BIT");
-
-        // these SPW non-standard columns are only added when found in the ASDM
-        // make sure these pointers are null if they aren't needed
-        if (hasOrigFreqSlices) {
-            itsOrigFreqSlicesCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_ORIGINATING_FREQUENCY_SLICES");
-        } else {
-            itsOrigFreqSlicesCol = 0;
-        }
-        
-        if (hasNumBinFactors) {
-            itsNumBinFactorsCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_NUM_BIN_FACTORS");
-        } else {
-            itsNumBinFactorsCol = 0;
-        }
-
-        if (hasQuantization) {
-            itsQuantizationCol = new ScalarColumn<Bool>(itsMS->spectralWindow(), "SDM_QUANTIZATION");
-        } else {
-            itsQuantizationCol = 0;
-        }
-
-        if (hasQuantizationBits) {
-            itsQuantizationBitsCol = new ScalarColumn<Int>(itsMS->spectralWindow(), "SDM_QUANTIZATION_BITS");
-        } else {
-            itsQuantizationBitsCol = 0;
-        }
-
-        if (hasRequantization) {
-            itsRequantizationCol = new ArrayColumn<Bool>(itsMS->spectralWindow(), "SDM_REQUANTIZATION");
-        } else {
-            itsRequantizationCol = 0;
-        }
-
-        if (hasRequantizationBits) {
-            itsRequantizationBitsCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_REQUANTIZATION_BITS");
-        } else {
-            itsRequantizationBitsCol = 0;
-        }
-
-        // get the FEED::SDM_RECEIVER_GENERATION column here so it doesn't need to be
-        // constructed each time a value is written to it
-        itsRcvrGenCol = new ScalarColumn<Int>(itsMS->feed(), "SDM_RECEIVER_GENERATION");
-
-        // get the FEED:SDM_FREQUENCY_BAND column here so it doesn't need to be
-        // constructed each time a value is written to it
-        itsFreqBandCol = new ArrayColumn<String>(itsMS->feed(), "SDM_FREQUENCY_BAND");
 
         //cout << "\n";
         {
@@ -1278,9 +1165,7 @@ namespace casac {
                                  vector<string>& pol_type_,
                                  vector<std::complex<float> >& polarization_response_,
                                  vector<double>&   position_,
-                                 vector<double>&   feed_angle_,
-                                 int       receiver_generation_,
-                                 vector<std::string> & frequency_band_) {
+                                 vector<double>&   feed_angle_ ) {
   
         rownr_t crow;
         MSFeed msfeed = itsMS -> feed();
@@ -1338,18 +1223,7 @@ namespace casac {
         msfeedCol.polarizationType().put(crow, polarizationType);
         msfeedCol.polResponse().put(crow, polResponse);
         msfeedCol.position().put(crow, position);
-        msfeedCol.receptorAngle().put(crow, receptorAngle);
-
-        // non-standard SDM_RECEIVER_GENERATION
-        itsRcvrGenCol->put(crow, receiver_generation_);
-
-        // non-standard SDM_FREQUENCY_BAND
-        // need to convert frp, vector<string> to Vector<String>
-        Vector<String> freqBandVec(frequency_band_.size());
-        for (vector<string>::size_type iFreqBand = 0; iFreqBand < frequency_band_.size(); iFreqBand++) {
-            freqBandVec(iFreqBand) = frequency_band_[iFreqBand];
-        }
-        itsFreqBandCol->put(crow, freqBandVec);
+        msfeedCol.receptorAngle().put(crow, receptorAngle); 
 
         //msfeed.flush();
         // cout << "\n Exiting addFeed";
@@ -1887,8 +1761,7 @@ namespace casac {
                                               const vector<string>&      assoc_nature_,
                                               const string & windowFunction_,
                                               int numBin_,
-                                              const string & corrBit_,
-                                              const asdm::SpectralWindowRow * spwRow_ ) {
+                                              const string & corrBit_ ) {
  
         MSSpectralWindow msspwin = itsMS -> spectralWindow();
         MSSpWindowColumns msspwinCol(msspwin);
@@ -1944,59 +1817,6 @@ namespace casac {
 
 	// non-standard SDM_CORR_BIT column
 	itsCorrBitCol->put(crow, corrBit_);
-
-        // non-standard columns that are only added to the MS when that field exists in the table
-        // the column pointer will be set if at last one spw row has that field
-        
-        if (itsOrigFreqSlicesCol) {
-            // default, empty Vector<Int>
-            Vector<Int> origFreqSlices_out;
-            if (spwRow_->isOriginatingFrequencySlicesExists()) {
-                origFreqSlices_out = Vector<Int>(spwRow_->getOriginatingFrequencySlices());
-            }
-            itsOrigFreqSlicesCol->put(crow, origFreqSlices_out);
-        }
-        if (itsNumBinFactorsCol) {
-            // default, empty Vector<Int>
-            Vector<Int> numBinFactors_out;
-            if (spwRow_->isNumBinFactorsExists()) {
-                numBinFactors_out = Vector<Int>(spwRow_->getNumBinFactors());
-            }
-            itsNumBinFactorsCol->put(crow,numBinFactors_out);
-        }
-        if (itsQuantizationCol) {
-            // default, false
-            Bool quantization_out = false;
-            if (spwRow_->isQuantizationExists()) {
-                quantization_out = spwRow_->getQuantization();
-            }
-            itsQuantizationCol->put(crow,quantization_out);
-        }
-        if (itsQuantizationBitsCol) {
-            // default, -1
-            Int quantizationBits_out = -1;
-            if (spwRow_->isQuantizationBitsExists()) {
-                quantizationBits_out = spwRow_->getQuantizationBits();
-            }
-            itsQuantizationBitsCol->put(crow,quantizationBits_out);
-        }
-        if (itsRequantizationCol) {
-            // default, empty vector
-            Vector<Bool> requantization_out;
-            if (spwRow_->isRequantizationExists()) {
-                requantization_out = Vector<Bool>(spwRow_->getRequantization());
-            }
-            itsRequantizationCol->put(crow,requantization_out);
-        }
-
-        if (itsRequantizationBitsCol) {
-            // default, empty vector
-            Vector<Int> requantizationBits_out;
-            if (spwRow_->isRequantizationBitsExists()) {
-                requantizationBits_out = Vector<Int>(spwRow_->getRequantizationBits());
-            }
-            itsRequantizationBitsCol->put(crow,requantizationBits_out);
-        }
 
         //msspwin.flush();
         // cout << "\n";

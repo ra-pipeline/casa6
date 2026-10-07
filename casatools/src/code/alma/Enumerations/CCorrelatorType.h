@@ -66,8 +66,6 @@ namespace CorrelatorTypeMod
     XF /*!< identifies a digital correlator of type XF. */
      ,
     FXF /*!< identifies a correlator of type FXF. */
-     ,
-    FFX /*!< two stages of channelization followed by a correlation */
      
   };
   typedef CorrelatorType &CorrelatorType_out;
@@ -95,8 +93,6 @@ class CCorrelatorType {
 	static const std::string& sXF; /*!< A const string equal to "XF".*/
 	
 	static const std::string& sFXF; /*!< A const string equal to "FXF".*/
-	
-	static const std::string& sFFX; /*!< A const string equal to "FFX".*/
 	
 
 	/**

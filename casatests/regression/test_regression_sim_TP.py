@@ -99,17 +99,11 @@ class regression_sim_TP_test(unittest.TestCase):
         #              'sigma': 0.51274,
         #              'sum':  59485}
         #2016/07/08 after fixing minweight bug in sdimaging
-        #refstats = {'max': 5.2856,
-        #            'min': -0.79999,
-        #            'rms': 0.56827,
-        #            'sigma': 0.5176,
-        #            'sum':  59391}
-        #2026/07/07 after fixing AMueller in the context of CAS-14694
-        refstats = {'max': 5.0089,
-                    'min': -0.83058,
-                    'rms': 0.56420,
-                    'sigma': 0.51296,
-                    'sum':  59664}
+        refstats = {'max': 5.2856,
+                    'min': -0.79999,
+                    'rms': 0.56827,
+                    'sigma': 0.5176,
+                    'sum':  59391}
 
         m51sd_diff_im = _ia.open(projname+"/"+projname + '.sd.diff')
         m51sd_diffstats = _ia.statistics(verbose=False,list=False)
@@ -134,23 +128,17 @@ class regression_sim_TP_test(unittest.TestCase):
         #             'sigma': 0.19572,
         #             'sum': 1640.8}
         # CAS-13086 : 5.8 values - results are identical in 6.2
-        #diffstats = {'max': 0.88841,
-        #             'min': -0.8805,
-        #             'rms': 0.191,
-        #             'sigma': 0.19088,
-        #             'sum': 1702.3}
-        #2026/07/07 after fixing AMueller in the context of CAS-14694
-        diffstats = {'max': 0.83793,
-                     'min': -0.86182,
-                     'rms': 0.1951,
-                     'sigma': 0.19503,
-                     'sum': 1367.6}
+        diffstats = {'max': 0.88841,
+                     'min': -0.8805,
+                     'rms': 0.191,
+                     'sigma': 0.19088,
+                     'sum': 1702.3}
         # relative tolerances to reference values
-        reftol   = {'sum':  3e-2,
-                    'max':  3e-2,
-                    'min':  3e-2,
-                    'rms':  2e-2,
-                    'sigma': 2e-2}
+        reftol   = {'sum':  1e-2,
+                    'max':  1e-2,
+                    'min':  5e-2,
+                    'rms':  1e-2,
+                    'sigma': 1e-2}
 
         logprint('')
         logprint('********** Regression *****************')

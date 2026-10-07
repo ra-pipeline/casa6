@@ -96,8 +96,6 @@
 
 	
 
-	
-
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -578,47 +576,6 @@ public:
 	
 
 
-	
-	// ===> Attribute delayModelVersion, which is optional
-	
-	
-	
-	/**
-	 * The attribute delayModelVersion is optional. Return true if this attribute exists.
-	 * @return true if and only if the delayModelVersion attribute exists. 
-	 */
-	bool isDelayModelVersionExists() const;
-	
-
-	
- 	/**
- 	 * Get delayModelVersion, which is optional.
- 	 * @return delayModelVersion as std::string
- 	 * @throws IllegalAccessException If delayModelVersion does not exist.
- 	 */
- 	std::string getDelayModelVersion() const;
-	
- 
- 	
- 	
- 	/**
- 	 * Set delayModelVersion with the specified std::string.
- 	 * @param delayModelVersion The std::string value to which delayModelVersion is to be set.
- 	 
- 		
- 	 */
- 	void setDelayModelVersion (std::string delayModelVersion);
-		
-	
-	
-	
-	/**
-	 * Mark delayModelVersion, which is an optional field, as non-existent.
-	 */
-	void clearDelayModelVersion ();
-	
-
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -800,7 +757,6 @@ void nutationInLongitudeFromBin( EndianIStream& eis);
 void nutationInLongitudeRateFromBin( EndianIStream& eis);
 void nutationInObliquityFromBin( EndianIStream& eis);
 void nutationInObliquityRateFromBin( EndianIStream& eis);
-void delayModelVersionFromBin( EndianIStream& eis);
 
 
 	 /**
@@ -1031,19 +987,6 @@ private:
 	
  	
 
-	
-	// ===> Attribute delayModelVersion, which is optional
-	
-	
-	bool delayModelVersionExists;
-	
-
-	std::string delayModelVersion;
-
-	
-	
- 	
-
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1091,7 +1034,6 @@ void nutationInLongitudeFromBin( EndianIStream& eis);
 void nutationInLongitudeRateFromBin( EndianIStream& eis);
 void nutationInObliquityFromBin( EndianIStream& eis);
 void nutationInObliquityRateFromBin( EndianIStream& eis);
-void delayModelVersionFromBin( EndianIStream& eis);
 
 */
 	
@@ -1141,9 +1083,6 @@ void nutationInObliquityFromText (const std::string & s);
 	
 	
 void nutationInObliquityRateFromText (const std::string & s);
-	
-	
-void delayModelVersionFromText (const std::string & s);
 	
 	
 	

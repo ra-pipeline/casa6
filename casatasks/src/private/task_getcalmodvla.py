@@ -41,7 +41,7 @@ def __getMJD(date_or_mjd, varname):
         is_number = True
         mjd = date_or_mjd
     elif isinstance(date_or_mjd, str):
-        pattern = r"^\d{4}-\d{2}-\d{2}$"
+        pattern = "^\d{4}-\d{2}-\d{2}$"
         if re.match(pattern, date_or_mjd):
             is_number = False
             qa = quanta()

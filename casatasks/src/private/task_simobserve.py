@@ -65,7 +65,6 @@ def simobserve(
         # it was requested to make the user interface "observe" for what 
         # is sm.observe and sm.predict.
         # interally the code is clearer if we stick with predict so
-        casalog.post('Requested obsmode is "'+str(obsmode)+'"')
         predict = obsmode.startswith('i') or obsmode.startswith('s')
         if predict:
             uvmode = obsmode.startswith('i')
@@ -75,7 +74,9 @@ def simobserve(
                 uvmode = False
                 antennalist = sdantlist
             else:
-                emsg = "Both antennalist and sdantlist are defined. Define only one of them."
+                #uvmode = True
+                #msg("Both antennalist and sdantlist are defined. sdantlist will be ignored",priority="warn")
+                emsg = "Both antennalist and sdantlist are defined. Define one of them."
                 raise ValueError(emsg)
         else:
             uvmode = True
@@ -587,7 +588,7 @@ def simobserve(
                     pointingspacing = "%fPB" % (gridratio_tp/pbcoeff) 
             if str.upper(pointingspacing)=="NYQUIST":
                 pointingspacing="%fPB" % nyquist
-            q = re.compile(r'(\d+.?\d+)\s*PB')
+            q = re.compile('(\d+.?\d+)\s*PB')
             qq = q.match(pointingspacing.upper())
             if qq:
                 z = qq.groups()
@@ -833,7 +834,7 @@ def simobserve(
             # predict observation
 
             # if someone has the old style refdate with the included, discard
-            q = re.compile(r'(\d*/\d+/\d+)([/:\d]*)')
+            q = re.compile('(\d*/\d+/\d+)([/:\d]*)')
             qq = q.match(refdate)
             if not qq:
                 emsg = "Invalid reference date "+refdate
@@ -917,50 +918,25 @@ def simobserve(
                          dishdiameter=diam.tolist(),
                          mount=[mounttype], antname=antnames, padname=padnames, 
                          coordsystem='global', referencelocation=posobs)
-
             if str.upper(telescopename).find('VLA') >= 0:
-
-                thepol = ['RR', 'RL', 'LR', 'LL']
-                perfect = 'perfect R L'
-
+                sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
+                               deltafreq=qa.tos(model_width),
+                               freqresolution=qa.tos(model_width),
+                               nchannels=model_nchan, refcode=outframe,
+                               stokes='RR LL')
+                sm.setfeed(mode='perfect R L',pol=[''])
             else:
-
-                thepol = ['XX', 'XY', 'YX', 'YY']
-                perfect = 'perfect X Y'
-
-            if leakage > 0. and uvmode:
-                msg("Parameter 'leakage' is "+str(leakage)+". Simulating FULL-STOKES.",
-                    origin='simobserve')
-                thestokes = ' '.join(thepol)
-            elif model_stokes == 'IQUV' and uvmode:
-                msg("Model Stokes is "+model_stokes+". Simulating FULL-STOKES.",
-                    origin='simobserve')
-                thestokes = ' '.join(thepol)
-            else:
-                thestokes = thepol[0]+' '+thepol[3]
-                if leakage > 0.:
-                    msg("Parameter 'leakage' is "+str(leakage)+" but we are not in interferometric mode. Will ignore.",
-                        origin='simobserve')
-
-            msg(" Simulated correlation products: "+thestokes, origin="simobserve")     
-                
-            sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
-                           deltafreq=qa.tos(model_width),
-                           freqresolution=qa.tos(model_width),
-                           nchannels=model_nchan, refcode=outframe,
-                           stokes=thestokes)
-
-            sm.setfeed(mode=perfect) # the mode needs to be "perfect" even if leakage>0
+                sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
+                               deltafreq=qa.tos(model_width),
+                               freqresolution=qa.tos(model_width), 
+                               nchannels=model_nchan, refcode=outframe,
+                               stokes='XX YY')
+                sm.setfeed(mode='perfect X Y',pol=[''])
 
             if verbose: 
                 msg(" spectral window set at %s" % qa.tos(model_specrefval),
                     origin='simobserve')
-
                 sm.setlimits(shadowlimit=0.01, elevationlimit='10deg')
-                msg(" Setting shadowlimit to 0.01 and elevationlimit to 10 deg", origin="simobserve")     
-            else:
-                msg(" shadowlimit and elevationlimit left at their default values", origin="simobserve")     
-                
             if uvmode:
                 sm.setauto(0.0)
             else: #Single-dish
@@ -1278,67 +1254,36 @@ def simobserve(
         noise_any = False
         msroot = fileroot + "/" + project  # if leakage, can just copy from this project
 
-        # simluate leakage first, if at all
-        if not uvmode and leakage>0: #Single-dish
-            msg("Can't corrupt SD data with polarization leakage",
-                priority="warn", origin='leak')
-            
-        fullpolmsroot=None
-        if leakage > 0 and uvmode and predict: 
-            noise_any = True
-            fullpolmsroot = fileroot + "/" + project + ".fullpol"
-            if os.path.exists(msfile):
-                msg('Copying '+msfile+' to ' + 
-                    fullpolmsroot+'.ms and adding polarization leakage ...',
-                    origin="leak",priority="warn")
-                if os.path.exists(fullpolmsroot+".ms"):
-                    shutil.rmtree(fullpolmsroot+".ms")
-                shutil.copytree(msfile,fullpolmsroot+".ms")
-                if sm.name() != '':
-                    emsg = "table persistence error on %s" % sm.name()
-                    raise RuntimeError(emsg)
-
-                sm.openfromms(fullpolmsroot+".ms")    # an existing MS
-                sm.setdata(fieldid=[]) # force to get all fields
-                sm.setleakage(amplitude=leakage,table=fullpolmsroot+".cal")
-                sm.corrupt();
-                sm.done();
-
-            msg('Created '+msroot+'.ms',origin="leak")
-
-            
         if thermalnoise != "":
-            msg('Applying thermal noise ...',origin="noise", priority="warn")
-            
-            # Cosmic background radiation temperature in K.
-            t_cmb = 2.725
-
             knowntelescopes = ["ALMASD", "ALMA", "ACA", "SMA", "EVLA", "VLA"]
 
             noise_any = True
 
             noisymsroot = msroot + ".noisy"
-
-            if not uvmode: # Single-dish
+            if not uvmode: #Single-dish
                 msroot += ".sd"
                 noisymsroot += ".sd"
-                mstocopy = msroot+".ms"
-            elif fullpolmsroot!=None: # interferometric in full pol
-                noisymsroot = msroot + ".noisier"
-                mstocopy = fullpolmsroot+".ms"
-            else: # interferometric in standard pol
-                mstocopy = msroot+".ms"
-                
-                
-            if not os.path.exists(mstocopy):
-                msg("Couldn't find "+mstocopy, priority="error", origin="noise")
+ 
+            # Cosmic background radiation temperature in K.
+            t_cmb = 2.725
+
+
+            # check for interferometric ms:
+            if not os.path.exists(msroot+".ms"):
+                msg("Couldn't find "+msroot+".ms",priority="error")
 
             # MS exists
-            msg('Copying '+mstocopy+' to '+noisymsroot+'.ms and adding thermal noise ...',origin="noise",priority="warn")
+            message = 'copying '+msroot+'.ms to ' + \
+                      noisymsroot+'.ms and adding thermal noise'
+            if verbose:
+                msg(" ",priority="info")
+                msg(message,origin="noise",priority="warn")
+            else:
+                msg(message,origin="noise")
 
             if os.path.exists(noisymsroot+".ms"):
                 shutil.rmtree(noisymsroot+".ms")
-            shutil.copytree(mstocopy, noisymsroot+".ms")
+            shutil.copytree(msfile,noisymsroot+".ms")
             if sm.name() != '':
                 emsg = "table persistence error on %s" % sm.name()
                 raise RuntimeError(emsg)
@@ -1414,7 +1359,37 @@ def simobserve(
             sm.done();
 
 
+            msroot = noisymsroot
             if verbose: msg("done corrupting with thermal noise",origin="noise")
+
+
+        if leakage > 0:
+            noise_any = True
+            # TODO: need to handle SD name when leakage is available
+            if msroot == fileroot+"/"+project:
+                noisymsroot = fileroot + "/" + project + ".noisy"
+            else:
+                noisymsroot = fileroot + "/" + project + ".noisier"
+            if not uvmode: #Single-dish
+                msg("Can't corrupt SD data with polarization leakage",
+                    priority="warn")
+            if os.path.exists(msfile):
+                msg('copying '+msfile+' to ' + 
+                    noisymsroot+'.ms and adding polarization leakage',
+                    origin="noise",priority="warn")
+                if os.path.exists(noisymsroot+".ms"):
+                    shutil.rmtree(noisymsroot+".ms")
+                shutil.copytree(msfile,noisymsroot+".ms")
+                if sm.name() != '':
+                    emsg = "table persistence error on %s" % sm.name()
+                    raise RuntimeError(emsg)
+
+                sm.openfromms(noisymsroot+".ms")    # an existing MS
+                sm.setdata(fieldid=[]) # force to get all fields
+                sm.setleakage(amplitude=leakage,table=noisymsroot+".cal")
+                sm.corrupt();
+                sm.done();
+
 
 
         # cleanup - delete newmodel, newmodel.flat etc

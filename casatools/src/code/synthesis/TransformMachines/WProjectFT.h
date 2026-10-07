@@ -51,6 +51,7 @@
 namespace casacore{
 
 template <class K, class V> class SimpleOrderedMap;
+template <class T> class PtrBlock;
 template <class T> class CountedPtr;
 }
 

@@ -595,7 +595,7 @@ def _immath_translate_imagemd(imagename, imagemd):
     if os.path.exists(imagemd):
         return imagemd
     # match IM0, IM1, ... etc
-    m = re.match(r"^IM(\d+)$", imagemd)
+    m = re.match("^IM(\d+)$", imagemd)
     if not m:
         return imagemd
     idx = int(m.groups()[0])

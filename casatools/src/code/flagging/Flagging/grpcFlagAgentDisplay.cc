@@ -326,20 +326,6 @@ bool FlagAgentDisplay::plotter_t::launch(std::string plotserver_path) {
     pid_t newpid = fork( );
 
     if ( newpid == 0 ) {
-
-        // CASA_APPIMAGE_CACHE_DIR can be used to:
-        //
-        //    (1) use some non-TMP directory for AppImage extraction
-        //    (2) direct AppImage startup to a pre-unpacked cache of AppImages
-        //
-        // This must be set here because the path to the casaplotserver AppImage is retrieved
-        // and then that path is used to launch the AppImage...
-        const char* cache_env = getenv("CASA_APPIMAGE_CACHE_DIR");
-        if (cache_env && cache_env[0] != '\0') {
-            std::string cache_dir(cache_env);
-            setenv("TMPDIR", cache_dir.c_str(), 1);
-        }
-
         if ( debug ) {
             std::cerr << "execing plotserver process: ";
             for (int i=0; i < argc; ++i) std::cerr << arguments[i] << " ";

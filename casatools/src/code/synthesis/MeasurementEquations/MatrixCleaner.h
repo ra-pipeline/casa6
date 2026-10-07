@@ -120,10 +120,6 @@ public:
   void makeDirtyScales();
   // Update the dirty image only (equiv of setDirty + makeDirtyScales)
   void update(const casacore::Matrix<casacore::Float> & dirty);
-  
-  //helpers for adding and combining images
-  void addScaledBox(casacore::Matrix<casacore::Float> &target, const casacore::Matrix<casacore::Float> &source, casacore::IPosition blcTarget, casacore::IPosition trcTarget, casacore::IPosition blcSource, casacore::IPosition trcSource, casacore::Float factor);
-  void linearCombination(casacore::Matrix<casacore::Float> &out, const casacore::Matrix<casacore::Float> &a, casacore::Float alpha, const casacore::Matrix<casacore::Float> &b, casacore::Float beta);
 
   //change the psf
   //don't forget to redo the setscales or run makePsfScales,
@@ -285,9 +281,6 @@ protected:
   // Find the Peak of the lattice, applying a mask
   casacore::Bool findMaxAbsMask(const casacore::Matrix<casacore::Float>& lattice, const casacore::Matrix<casacore::Float>& mask,
                              casacore::Float& maxAbs, casacore::IPosition& posMax);
-                             
-  casacore::Bool findMaxAbsBox(const casacore::Matrix<casacore::Float>& lattice, const casacore::IPosition& blc, const casacore::IPosition& trc, casacore::Float& maxAbs, casacore::IPosition& posMaxAbs);
-  casacore::Bool findMaxAbsMaskBox(const casacore::Matrix<casacore::Float>& lattice, const casacore::Matrix<casacore::Float>& mask, const casacore::IPosition& blc, const casacore::IPosition& trc, casacore::Float& maxAbs, casacore::IPosition& posMaxAbs);
 
   // Helper function to reduce the box sizes until the have the same
   // size keeping the centers intact
@@ -307,10 +300,6 @@ protected:
   casacore::Bool itsScalesValid;
   casacore::Int itsNscales;
   casacore::Float itsMaskThreshold;
-  // Per-axis correction for images with an odd number of pixels: 1 on an axis
-  // of odd length, 0 on an axis of even length.  Set at the start of each
-  // clean() / aspclean() / mtclean() call.  See CAS-14778.
-  casacore::IPosition itsOddShift;
 
   //# The following functions are used in various places in the code and are
   //# documented in the .cc file. Static functions are used when the functions

@@ -85,7 +85,6 @@ MatrixCleaner::MatrixCleaner():
   itsMask( ),
   itsSmallScaleBias(0.0),
   itsMaskThreshold(0.9),
-  itsOddShift(2, 0),
   itsDirty( ),
   itsXfr( ),
   itsScaleSizes(0),
@@ -119,7 +118,6 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
 				  const Matrix<Float> &dirty):
   itsMask( ),
   itsSmallScaleBias(0.0),
-  itsOddShift(2, 0),
   itsScaleSizes(0),
   itsMaximumResidual(0.0),
   itsStrengthOptimum(0.),
@@ -203,7 +201,6 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
     itsStrengthOptimum = other.itsStrengthOptimum;
     itsTotalFlux=other.itsTotalFlux;
     itsMaskThreshold = other.itsMaskThreshold;
-    itsOddShift = other.itsOddShift;
     psfShape_p.resize(0, false);
     psfShape_p=other.psfShape_p;
     noClean_p=other.noClean_p;
@@ -326,9 +323,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
                          Bool /*showProgress*/)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
-  // Odd-length axes need the peak box shifted by one pixel; each axis is
-  // treated independently, so mixed even/odd images are handled.  CAS-14778.
-  itsOddShift = IPosition(2, model.shape()(0) % 2, model.shape()(1) % 2);
+
   LogIO os(LogOrigin("MatrixCleaner", "clean()", WHERE));
 
   Float tmpMaximumResidual=0.0;
@@ -516,7 +511,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       for (scale=0; scale<nScalesToClean; ++scale) {
 	// Find absolute maximum for the dirty image
 	//	cout << "in omp loop for scale : " << scale << " : " << blcDirty << " : " << trcDirty << " :: " << itsDirtyConvScales.nelements() << endl;
-    /*    Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
+        Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);   
 	work = 0.0;
 	work = work + (itsDirtyConvScales[scale])(blcDirty,trcDirty);
 	maxima(scale)=0;
@@ -527,13 +522,6 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 				maxima(scale), posMaximum[scale]);
 	} else {
 	  findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
-	}*/
-	maxima(scale)=0;
-	posMaximum[scale]=IPosition(model.shape().nelements(), 0);
-	if (!itsMask.null()) {
-		findMaxAbsMaskBox(itsDirtyConvScales[scale], itsScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
-	} else {
-		findMaxAbsBox(itsDirtyConvScales[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
 	}
 	
 	// Remember to adjust the position for the window and for 
@@ -674,46 +662,38 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //support(1)=min(Int(support(1)), (trcDirty(1)-blcDirty(1)+
     //				Int(2*abs(positionOptimum(1)-blcDirty(1)/2.0-trcDirty(1)/2.0))));
 
-    // itsOddShift is zero on an even-length axis, so this reduces to the
-    // original even-image boxes.  On an odd-length axis the extra pixel at the
-    // start of the model box, and the two pixels removed from the end of the
-    // psf box, make makeBoxesSameSize() re-centre both boxes one pixel over,
-    // which is the correction this ticket is about.  CAS-14778.
-    IPosition blc(positionOptimum-support/2+itsOddShift);
+    IPosition blc(positionOptimum-support/2);
     IPosition trc(positionOptimum+support/2-1);
     LCBox::verify(blc, trc, inc, model.shape());
-
+    
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
 
     IPosition blcPsf(blc+itsPositionPeakPsf-positionOptimum);
-    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum-itsOddShift*2);
+    IPosition trcPsf(trc+itsPositionPeakPsf-positionOptimum);
     LCBox::verify(blcPsf, trcPsf, inc, model.shape());
     makeBoxesSameSize(blc,trc,blcPsf,trcPsf);
     // cout << "blcPsf " << blcPsf.asVector() << " trcPsf " << trcPsf.asVector() << endl;
     //cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
-
-    //Matrix<Float> modelSub=model(blc, trc);
-    //Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
-
+    
+    Matrix<Float> modelSub=model(blc, trc);
+    Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
+    
+ 
     // Now do the addition of this scale to the model image....
-    //modelSub += scaleFactor*scaleSub;
-
-    addScaledBox(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor);
+    modelSub += scaleFactor*scaleSub;
 
     #pragma omp parallel default(shared) private(scale) num_threads(nth)
     {
-      #pragma omp  for
+      #pragma omp  for 			
       for (scale=0;scale<nScalesToClean; ++scale) {
-
-	//Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
+      
+	Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
 	//AlwaysAssert(itsPsfConvScales[index(scale,optimumScale)], AipsError);
-	//Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
-	//dirtySub -= scaleFactor*psfSub;
-
-	addScaledBox(itsDirtyConvScales[scale], itsPsfConvScales[index(scale,optimumScale)], blc, trc, blcPsf, trcPsf, -scaleFactor);
-
+	Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
+	dirtySub -= scaleFactor*psfSub;
+	    
       }
     }//End parallel
     
@@ -796,40 +776,7 @@ Bool MatrixCleaner::findMaxAbs(const Matrix<Float>& lattice,
 }
 
 
-Bool MatrixCleaner::findMaxAbsBox(const Matrix<Float>& lattice,
-                                const IPosition& blc,
-                                const IPosition& trc,
-                                Float& maxAbs,
-                                IPosition& posMaxAbs)
-{
-  posMaxAbs = IPosition(2, 0);
-  maxAbs = 0.0;
 
-  Float bestAbs = 0.0;
-  Float bestVal = 0.0;
-  Int bestX = blc(0);
-  Int bestY = blc(1);
-
-  for (Int y = blc(1); y <= trc(1); ++y) {
-    for (Int x = blc(0); x <= trc(0); ++x) {
-      const Float val = lattice(x, y);
-      const Float absVal = abs(val);
-
-      if (absVal > bestAbs) {
-        bestAbs = absVal;
-        bestVal = val;
-        bestX = x;
-        bestY = y;
-      }
-    }
-  }
-
-  maxAbs = bestVal;
-  posMaxAbs(0) = bestX;
-  posMaxAbs(1) = bestY;
-
-  return true;
-}
 
 
 Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
@@ -851,108 +798,6 @@ Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
   return true;
 }
 
-
-Bool MatrixCleaner::findMaxAbsMaskBox(const Matrix<Float>& lattice,
-                                    const Matrix<Float>& mask,
-                                    const IPosition& blc,
-                                    const IPosition& trc,
-                                    Float& maxAbs,
-                                    IPosition& posMaxAbs)
-{
-  posMaxAbs = IPosition(2, 0);
-  maxAbs = 0.0;
-
-  Float bestAbs = 0.0;
-  Float bestVal = 0.0;
-  Int bestX = blc(0);
-  Int bestY = blc(1);
-
-  for (Int y = blc(1); y <= trc(1); ++y) {
-    for (Int x = blc(0); x <= trc(0); ++x) {
-      if (mask(x, y) > 0.0f) {
-        const Float val = lattice(x, y);
-        const Float absVal = abs(val);
-
-        if (absVal > bestAbs) {
-          bestAbs = absVal;
-          bestVal = val;
-          bestX = x;
-          bestY = y;
-        }
-      }
-    }
-  }
-
-  maxAbs = bestVal;
-  posMaxAbs(0) = bestX;
-  posMaxAbs(1) = bestY;
-
-  return true;
-}
-
-void MatrixCleaner::addScaledBox(Matrix<Float>& target,const Matrix<Float>& source,IPosition blcTarget,IPosition trcTarget,IPosition blcSource,IPosition trcSource,Float factor)
-{
-#ifndef NDEBUG
-  AlwaysAssert(
-      (trcTarget(0) - blcTarget(0)) ==
-      (trcSource(0) - blcSource(0)),
-      AipsError);
-
-  AlwaysAssert(
-      (trcTarget(1) - blcTarget(1)) ==
-      (trcSource(1) - blcSource(1)),
-      AipsError);
-#endif
-
-  const Int nxTarget = target.shape()(0);
-  const Int nxSource = source.shape()(0);
-
-  Float* targetData = target.data();
-  const Float* sourceData = source.data();
-
-  const Int x0 = blcTarget(0);
-  const Int y0 = blcTarget(1);
-  const Int x1 = trcTarget(0);
-  const Int y1 = trcTarget(1);
-
-  const Int sx0 = blcSource(0);
-  const Int sy0 = blcSource(1);
-
-  for (Int y = y0; y <= y1; ++y) {
-    const Int dy = y - y0;
-
-    const Int targetOffset = y * nxTarget;
-    const Int sourceOffset = (sy0 + dy) * nxSource;
-
-    for (Int x = x0; x <= x1; ++x) {
-      const Int dx = x - x0;
-
-      targetData[targetOffset + x] +=
-          factor * sourceData[sourceOffset + sx0 + dx];
-    }
-  }
-}
-
-void MatrixCleaner::linearCombination(Matrix<Float>& out,
-                                      const Matrix<Float>& a,
-                                      Float alpha,
-                                      const Matrix<Float>& b,
-                                      Float beta)
-{
-  AlwaysAssert(a.shape() == b.shape(), AipsError);
-
-  out.resize(a.shape());
-
-  const Int n = a.nelements();
-
-  Float* outData = out.data();
-  const Float* aData = a.data();
-  const Float* bData = b.data();
-
-  for (Int k = 0; k < n; ++k) {
-    outData[k] = alpha * aData[k] + beta * bData[k];
-  }
-}
 
 
 Bool MatrixCleaner::setscales(const Int nscales, const Float scaleInc)
@@ -1447,19 +1292,6 @@ Bool MatrixCleaner::makeScaleMasks()
     Matrix<Float> newResidual(itsDirty->shape());
     fft.fft0(newResidual, modelFT, false);
     fft.flip(newResidual, false, false);
-    
-    // Shift the convolved model by one pixel on each odd-length axis, to match
-    // the box shift applied in clean().  CAS-14778.
-    if (itsOddShift != IPosition(2, 0)) {
-      const IPosition shape(newResidual.shape());
-      const IPosition origin(2, 0);
-      Matrix<Float> unshifted(shape);
-      unshifted.assign_conforming(newResidual);
-      Matrix<Float> sub = newResidual(itsOddShift, shape-1);
-      sub.assign_conforming(unshifted(origin, shape-1-itsOddShift));
-    }
-
-
     newResidual=(*itsDirty)-newResidual;
     return newResidual;
   }

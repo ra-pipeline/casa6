@@ -119,8 +119,6 @@
 
 #include <alma/ASDM/HolographyRow.h>
 
-#include <alma/ASDM/ModulationRow.h>
-
 #include <alma/ASDM/ObservationRow.h>
 
 #include <alma/ASDM/PointingRow.h>
@@ -128,8 +126,6 @@
 #include <alma/ASDM/PointingModelRow.h>
 
 #include <alma/ASDM/PolarizationRow.h>
-
-#include <alma/ASDM/PostProcessingRow.h>
 
 #include <alma/ASDM/ProcessorRow.h>
 
@@ -263,8 +259,6 @@
 
 #include <alma/ASDM/HolographyTable.h>
 
-#include <alma/ASDM/ModulationTable.h>
-
 #include <alma/ASDM/ObservationTable.h>
 
 #include <alma/ASDM/PointingTable.h>
@@ -272,8 +266,6 @@
 #include <alma/ASDM/PointingModelTable.h>
 
 #include <alma/ASDM/PolarizationTable.h>
-
-#include <alma/ASDM/PostProcessingTable.h>
 
 #include <alma/ASDM/ProcessorTable.h>
 

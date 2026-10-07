@@ -104,23 +104,17 @@ class regression_components_skymodel_test(unittest.TestCase):
         #            'rms': 0.0001925,
         #            'sigma': 0.00013576 }
         # CAS-13086 : 5.8
-        #refstats = { 'flux': 0.037245,
-        #             'max': 0.00063979,
-        #             'min': -0.00019047,
-        #             'rms': 0.00019654,
-        #             'sigma': 0.00014007 }
-        # CAS-14694 : modification of AMueller modifies noise generation
-        refstats = { 'flux': 0.038721,
-                     'max': 0.00064508,
-                     'min': -0.00017836,
+        refstats = { 'flux': 0.037245,
+                     'max': 0.00063979,
+                     'min': -0.00019047,
                      'rms': 0.00019654,
                      'sigma': 0.00014007 }
 
-        reftol   = {'flux':  0.05,
-                    'max':   0.05,
-                    'min':   0.05,
-                    'rms':   0.03,
-                    'sigma': 0.03}
+        reftol   = {'flux':  0.01,
+                    'max':   0.02,
+                    'min':   0.02,
+                    'rms':   0.01,
+                    'sigma': 0.01}
 
         import datetime
         datestring = datetime.datetime.isoformat(datetime.datetime.today())        

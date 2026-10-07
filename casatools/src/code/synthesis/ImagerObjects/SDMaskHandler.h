@@ -36,7 +36,6 @@
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/casa/Logging/LogMessage.h>
 #include <casacore/casa/Logging/LogSink.h>
-#include <synthesis/Utilities/AppRC.h>
 
 #include<synthesis/ImagerObjects/SIImageStore.h>
 #include<synthesis/ImagerObjects/SIImageStoreMultiTerm.h>
@@ -203,8 +202,7 @@ public:
                                           const casacore::Int growIterations=100,
                                           const casacore::Bool dogrowprune=true,
                                           const casacore::Bool verbose=false,
-                                          const casacore::Bool isthresholdreached=false,
-                                          casacore::Double perImageBudgetMB=-1.0);
+                                          const casacore::Bool isthresholdreached=false);
                            
 
   std::shared_ptr<casacore::ImageInterface<float> > makeMaskFromBinnedImage (
@@ -253,7 +251,7 @@ public:
                                  casacore::Vector<casacore::Float>& masksizes); 
 
   // A core method for binary dilation of the input lattice   
-  casacore::Bool binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
+  void binaryDilationCore(casacore::Lattice<casacore::Float>& inlattice,
                       casacore::Array<casacore::Float>& structure,
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
@@ -266,9 +264,6 @@ public:
                       casacore::Lattice<casacore::Bool>& mask,
                       casacore::Array<casacore::Bool>& chanmask,
                       casacore::ImageInterface<casacore::Float>& outImage);
-   
-  //labeling, blob-size counting, and pruning in memory                    
-  void pruneSmallRegionsInArray(casacore::Array<casacore::Float>& maskarr,const casacore::Double prunesize,casacore::uInt& nreg,casacore::uInt& npruned);
 
   // return beam area in pixel unit
   casacore::Float pixelBeamArea(const casacore::GaussianBeam& beam, const casacore::CoordinateSystem& csys); 
@@ -305,6 +300,34 @@ public:
                         const casacore::Bool fastnoise=false,
                         const casacore::Bool isthresholdreached=false,
                         casacore::Float pblimit=0.1);
+
+  
+  // depth-first-search algorithm for 2D 
+  void depthFirstSearch(casacore::Int x,
+                        casacore::Int y,
+                        casacore::Int cur_label,
+                        casacore::Array<casacore::Float>& inlatarr,
+                        casacore::Array<casacore::Float>& lablatarr);
+
+  // non-recursive depth-first-search algorithm for 2D
+  void depthFirstSearch2(casacore::Int x,
+                        casacore::Int y,
+                        casacore::Int cur_label,
+                        casacore::Array<casacore::Float>& inlatarr,
+                        casacore::Array<casacore::Float>& lablatarr);
+
+  // returns a Vector of neighboring pixels in IPosition (4-direction connectivity) 
+  casacore::Vector<casacore::IPosition> defineNeighbors(casacore::IPosition& pos, 
+                                             casacore::Int nrow, 
+                                             casacore::Int ncol);
+
+  // label connected regions using depth-first-search algorithm
+  void labelRegions(casacore::Lattice<casacore::Float>& inlat, casacore::Lattice<casacore::Float>& lablat); 
+   
+ 
+ 
+  // find sizes of bolbs (regions) found by labelRegions 
+  casacore::Vector<casacore::Float>  findBlobSize(casacore::Lattice<casacore::Float>& lablat);
 
   // check if mask image is empty (all zeros ) =True or not
   casacore::Bool isEmptyMask(casacore::ImageInterface<casacore::Float>& maskiamge);
@@ -356,11 +379,7 @@ public:
                                     const casacore::ImageInterface<casacore::Float>& outImage);
   static casacore::Bool cloneImShape(const casacore::ImageInterface<casacore::Float>& inImage, const casacore::String& outImageName);
   // max MB of memory to use in TempImage
-  // Respects system.resources.memory (casarc), system.resources.memfrac, and
-  // CASA_MAX_MEMORY env var via AppRC::getMemoryAvailable() (returns bytes).
-  static casacore::Double memoryToUse() {
-    return AppRC::getMemoryAvailable() / 1e6;
-  };
+  static inline casacore::Double memoryToUse() {return -1.0;};
 
   // Calculate statistics on a residual image with additional region and LEL mask specifications
   // using classical method
