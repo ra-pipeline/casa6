@@ -46,8 +46,8 @@ selectiondata = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01
 #datapath = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01_small.ms/')
 mms_select = casatools.ctsys.resolve('unittest/visstat/uid___X02_X3d737_X1_01_small.mms')
 singledish = casatools.ctsys.resolve('unittest/visstat/analytic_spectra_tsys.ms')
-weight_sigma_path = casatools.ctsys.resolve('unittest/accor/ba123a.ms')
-sigma_spec_path = casatools.ctsys.resolve('unittest/accor/n08c1.ms')
+weight_sigma_path = casatools.ctsys.resolve('unittest/visstat/ba123a.ms')
+sigma_spec_path = casatools.ctsys.resolve('unittest/visstat/n08c1.ms')
 # Data for merged test
 merged_data_path = casatools.ctsys.resolve('unittest/visstat/')
     
