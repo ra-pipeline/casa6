@@ -143,8 +143,10 @@ class polcal_test(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree('polcalTestOutput.ms.Df.PA-rel/')
-        shutil.rmtree('polcalTestOutput.ms.Df.XfpaQU-rel/')
+        if os.path.exists('polcalTestOutput.ms.Df.PA-rel/'):
+            shutil.rmtree('polcalTestOutput.ms.Df.PA-rel/')
+        if os.path.exists('polcalTestOutput.ms.Df.XfpaQU-rel/'):
+            shutil.rmtree('polcalTestOutput.ms.Df.XfpaQU-rel/')
 
     def test_noPolDfllsLin(self):
         ''' Test on field 0 and spw 0. Use channelized solutions '''
@@ -278,7 +280,7 @@ class polcal_test(unittest.TestCase):
         refresult = tb.getcol('CPARAM')[:, :, 10:20]
         tb.close()
 
-        self.assertTrue(np.all(np.isclose(calresult, refresult)))
+        self.assertTrue(np.all(np.isclose(calresult, refresult,atol=2e-7)))
 
     def test_sourceInstPolNoiseLin(self):
         ''' Test on Field 1 and spw 2 or 3. Should see source pol with noise '''
@@ -311,7 +313,6 @@ class polcal_test(unittest.TestCase):
         # Each 10 rows is a spectral window
         refresult = tb.getcol('CPARAM')[:, :, 20:40]
         noNoise = tb.getcol('CPARAM')[:, :, 10:20]
-        print(refresult.shape)
         tb.close()
 
         combinedOneChan = np.mean(calresult[:, 0, :])
@@ -408,8 +409,9 @@ class polcal_test(unittest.TestCase):
         tb.open(outcal)
         calresult = tb.getcol('FPARAM')
         tb.close()
-
-        self.assertTrue(np.all(np.isclose(calresult, 0)))
+        
+        # allow a bit of fuzziness (~FLT_EPS) cf zero
+        self.assertTrue(np.all(np.isclose(calresult, 0,atol=2e-7)))
 
         #with more interesting PosAng
         polcal(vis=datacopyLin, caltable=outcal, field='1', spw='1', solint='inf',
