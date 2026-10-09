@@ -69,7 +69,7 @@
 
 // DEVDEBUG gates the development debugging information to standard
 // error; it should be set to 0 for production.
-#define DEVDEBUG false
+#define DEVDEBUG true
 #define KDISPSCALE 1e6
 
 using namespace casa::vi;
@@ -79,6 +79,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Start of GSL compliant solver
 
+void my_gsl_error_handler (const char * reason,
+                           const char * file,
+                           int line,
+                           int gsl_errno) {
+    throw(AipsError(reason));
+} 
+
+  
 class AuxParamBundle {
 public:
     SDBList &sdbs;    
@@ -139,7 +147,7 @@ public:
             // Figure out fmin and fmax here for use in dispersions.
             // I am not thrilled about doing the loop here but where else?
 
-            SolveDataBuffer s(sdbs(0));
+            SolveDataBuffer& s(sdbs(0));
             fmin = min(s.freqs());
             fmax = max(s.freqs());
             for (Int i = 1; i != sdbs.nSDB(); i++) {
@@ -738,6 +746,8 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Float freq = freqs(ichan);
+                // Here frequencies are still in GHz so effectively we are multiplying by 1e-9
+                // And k_disp scales that back up by 10e6
                 Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
@@ -1063,7 +1073,9 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
     // n below is number of variables,
     // p is number of parameters
 
-    for (size_t icor=0; icor != (size_t)bundle.get_num_corrs(); icor++) {
+    gsl_error_handler_t *old_handler = gsl_set_error_handler (&my_gsl_error_handler);
+
+    for (size_t icor=0; icor != bundle.get_num_corrs(); icor++) {
         bundle.set_active_corr(icor);
         if (bundle.get_num_antennas() == 0) {
             logSink << "No antennas for correlation " << icor << "; not running least-squares solver." << LogIO::POST;
@@ -1093,7 +1105,9 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         // it should be the best choice to accommodate dispersive terms of O(f)
         params.scale = gsl_multilarge_nlinear_scale_more;
         params.trs = gsl_multilarge_nlinear_trs_lm;
-        params.solver = gsl_multilarge_nlinear_solver_cholesky;
+	// REVERT REVERT!
+	params.solver = gsl_multilarge_nlinear_solver_cholesky;
+        //params.solver = gsl_multilarge_nlinear_solver_mcholesky;
         gsl_multilarge_nlinear_workspace *w = gsl_multilarge_nlinear_alloc(T, &params, n, p);
         gsl_multilarge_nlinear_fdf f;
 
@@ -1220,6 +1234,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             }
             logSink << LogIO::POST;
         }
+	gsl_set_error_handler(old_handler);
         gsl_vector_free(gp);
         gsl_vector_free(gp_orig);
         gsl_vector_free(snr_vector);
@@ -1532,14 +1547,26 @@ void FringeJones::specify(const Record& specify) {
 }
 
 void FringeJones::calcAllJones() {
-  String version=ct_->keywordSet().asString("CalTableVersion");
-  if (version==String("2.0")) {
-    cout << "New style table " << version << endl;
-    calcAllJonesNew();
+  try {
+      // FIXME:
+      // This fails if the keyword isn't defined and I don't have a way
+      // to check if it is defined so I just catch the exception (which
+      // is presumably that) to identify old tables.
+      //
+      // This should presumably be re-written in a less disastrous way by
+      // someone who understands casacore's table system.
+      
+      String version= ct_->keywordSet().asString("CalTableVersion");
+      
+      if (version==String("2.0")) {
+          // cout << "New style table " << version << endl;
+          calcAllJonesNew();
+      }
   }
-  else {
-    cout << "Old style table " << version << endl;    
-    calcAllJonesOld();
+  catch (AipsError x) {
+      String version = String("1.0");
+      // cout << "Old style table " << version << endl;    
+      calcAllJonesOld();
   }
 }
 
@@ -1567,8 +1594,13 @@ void FringeJones::calcAllJonesNew() {
     onePar.reference(Piter.array());
     onePOK.reference(POKiter.array());
 
-    Float fmin = min(currFreq());
-    Float fmax = max(currFreq());
+    Double fmin = min(currFreqHz());
+    Double fmax = max(currFreqHz());
+    if (DEVDEBUG && 0) {
+        cerr << "fmin " << fmin << " fmax " << fmax
+             << " KrefFreqs_(currSpw) " << KrefFreqs_(currSpw()) << endl;
+        
+    }
     for (Int ich=0; ich<nChanMat(); ich++) {
       
       oneJones.reference(Jiter.array());
@@ -1576,22 +1608,29 @@ void FringeJones::calcAllJonesNew() {
 
       for (Int ipar=0;ipar<nPar();ipar+=4) {
 	if (onePOK(ipar)) {
-          Float freq = currFreq()(ich);
-          Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq);
-          // We rehouse the other term (below) to the delay component,
-          // where it belongs
-          //  + 1e-9*KDISPSCALE*(2.0*M_PI)*(freq-fmin-fmax)/(fmin*fmax));
-                          
+          Double freq = currFreqHz()(ich);
+          Double ref_freq = KrefFreqs_(currSpw());
+          // The frequencies are now in Hz.
+          // We move the 2pi out of here, because we're going to do a cheeky mod 1
+          // on rotations first
+          Double k_disp = KDISPSCALE*(1.0/freq);
 	  phase = onePar(ipar);
-          // FIXME: KrefFreqs_ now in Hz but delays still (for now) in nanoseconds
-	  phase += 2.0*M_PI*onePar(ipar+1)*1e9* 
-              (currFreq()(ich)-KrefFreqs_(currSpw()));
-	  phase += 2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*
-              (currTime() - refTime());
-          Float dph_d = onePar(ipar+3) * k_disp;
-          if (DEVDEBUG && 0) {
-              cerr << "fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
-                   << " param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
+          // FIXME: KrefFreqs_ now in Hz 
+	  phase += 2.0*M_PI*onePar(ipar+1)*(freq-ref_freq);
+          // KrefFreqs_ is now in Hz
+	  phase += 2.0*M_PI*onePar(ipar+2)*ref_freq*(currTime() - refTime());
+          Double dph_d = fmod(onePar(ipar+3) * k_disp, 1.0) *2.0*M_PI ;
+          if (DEVDEBUG) {
+              cerr << "New! fmin " << fmin << " fmax " << fmax
+                   << " freq - ref_freq " << (freq-ref_freq)
+                   << " k_disp " << k_disp
+                   << " k_param " << onePar(ipar+3)
+                   << " unmodulo rotations " << onePar(ipar+3)*k_disp
+                   << " dph_d " << dph_d << endl;
+              cerr << "Effective disp delay " << onePar(ipar+3)*KDISPSCALE/freq/freq
+                   << " regular delay " << onePar(ipar+1) 
+                   << " of which " << KDISPSCALE*(1/fmax/fmin) * onePar(ipar+3)
+                   << endl;
           }
           phase+=dph_d;
 	  oneJones(ipar/4)=Complex(cos(phase),sin(phase));
@@ -1641,17 +1680,21 @@ void FringeJones::calcAllJonesOld() {
       for (Int ipar=0;ipar<nPar();ipar+=4) {
 	if (onePOK(ipar)) {
           Float freq = currFreq()(ich);
+          // Note: These frequencies are in GHz, hence the 1e-9
           Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
-                          
+          Float k_huh = (1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
 	  phase = onePar(ipar);
+          // In the old table delays were in nanoseconds, and KrefFreqs was in GHz.
+          // We changed KrefFreqs_ to Hz to match the new table, but 
+          // and currFreq() is still in GHz; we use the new currFreqHz() method now for the new tables
 	  phase += 2.0*M_PI*onePar(ipar+1)*
-              (currFreq()(ich)-KrefFreqs_(currSpw()));
-	  phase += 2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
-              (currTime() - refTime());
+              (currFreq()(ich)-1e-9*KrefFreqs_(currSpw()));
+	  phase += 2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*(currTime() - refTime());
           Float dph_d = onePar(ipar+3) * k_disp;
-          if (DEVDEBUG && 0) {
-              cerr << "fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
-                   << " param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
+          if (DEVDEBUG) {
+              cerr << "Old! fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
+                   << " k_huh " << k_huh << " freq " << freq 
+                   << " disp_param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
           }
           phase+=dph_d;
 	  oneJones(ipar/4)=Complex(cos(phase),sin(phase));
@@ -1749,13 +1792,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         for (auto it=aggregateTime.begin(); it!=aggregateTime.end(); ++it)
             std::cerr << it->first << " => " << it->second - t0 << std::endl;
     }
-
+ 
     // We arrange that we can use either the DelayRateFFT based on concatenation
     // or the new one that combines spectral windows after the FFT
-    if (DEVDEBUG) {
-        std::cerr << "Making a DelayRateFFT" << endl;
-    }
-
     Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
 
     time0=timer_p.real();
@@ -1763,14 +1802,13 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     logSink() << "Starting FFT stage." << LogIO::POST;
     
     const std::vector<Bool>& paramFlags = paramActive().tovector();
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow());
 
-    if (DEVDEBUG) {
-        cerr << "Made a DelayRateFFT of some kind!" << endl;
-    }
-
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
     drfp->FFT();
 
+    cerr << "Placeholder post FFT " << &sdbs << endl;
+
+    
     fftsolvetime=timer_p.real();
 
     drfp->searchPeak();
@@ -1800,19 +1838,25 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         if (nrow > 3)
             sPok(IPosition(2, 7, i)) = true;
     }
+    cerr << "Placeholder SNR check: " << &sdbs << endl;
+
+    
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
     calculateSNR(nCorr, *drfp);
     set<Int> belowThreshold;
     Float threshold = minSNR();
+
+    cerr << "Placeholder SNR check 2L " << &sdbs << endl;
+
     
     for (size_t icor=0; icor != (size_t)nCorr; icor++) {
         const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
         for (size_t iant=0; iant != (size_t)nAnt(); iant++) {
             if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
                 Float s = sSNR(4*icor + 0, iant);
-		// Start the log message; finished below
-		logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
+                // Start the log message; finished below
+                logSink() << " Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
                 if (s < threshold) {
                     belowThreshold.insert(iant);
                     logSink() << " below threshold (" << threshold << ")";
@@ -1823,24 +1867,33 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                     sPok(4*icor + 2, iant) = false;
                     sPok(4*icor + 3, iant) = false;
                 }
-		// Finish the log message
-		logSink() << "." << LogIO::POST;
+                // Finish the log message
+                logSink() << "." << LogIO::POST;
             }
         }
         // We currently remove the antennas below SNR threshold from
         // the object used to handle the FFT fringe search.
+        // FIXME! 
         drfp->removeAntennasCorrelation(icor, belowThreshold);
         if (DEVDEBUG) {
             drfp->printActive();
         }
     }
 
+    cerr << "Placeholder Prebundle 1:" << &sdbs << endl;
+
     fftsearchtime=timer_p.real();
 
     const std::map<casacore::Int, std::set<casacore::Int> >& activeAntennas = drfp->getActiveAntennas();
+    
+    cerr << "Placeholder Prebundle 2:" << &sdbs << endl;
+    
     AuxParamBundle bundle(sdbs, refant(), activeAntennas, paramActive());
+
+    cerr << "Placeholder Postbundle 1:" << &sdbs << endl;
+
+
     if (globalSolve()) {
-      
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of
         // FringeJones so we pass everything in, including the logSink
@@ -1867,7 +1920,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 continue;
             }
             Double phi0 = sRP(4*icor + 0, iant);
-            Double delay = sRP(4*icor + 1, iant);
+            Double delay = sRP(4*icor + 1, iant); // ns
             Double rate = sRP(4*icor + 2, iant);
             Double k_param = sRP(4*icor + 3, iant);
             // We assume the reference frequency for fringe fitting
@@ -1875,13 +1928,16 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             // table) is the left-hand edge of the frequency grid.
             Double delta1 = df0*delay/1e9;
             Double delta2 = reffreq*dt0*rate;
-            // Correction for constant term in radians: 
+            // Correction for constant term in radians;
+            // fmin and fmax are in Hz here
             Double fmin = bundle.fmin;
             Double fmax = bundle.fmax;
             Double delta3 = (2.0*M_PI)*(delta1+delta2);
             // Correction for constant term from dispersion
-            Double delta4 = +2*M_PI*1e-9*KDISPSCALE*(1/fmax + 1/fmin) * k_param;
-            Double delta_delay = -2*M_PI*1e-9*KDISPSCALE*(fmin+fmax)/(fmax * fmin) * k_param;
+            // recalling that we do not fold the 2pi term into these!
+            Double delta_disp_delay = +KDISPSCALE*(1/fmax/fmin) * k_param;
+            Double delta_disp_const1 = -KDISPSCALE*(fmin+fmax)/(fmax * fmin) * k_param;
+            Double delta_disp_const2 = +KDISPSCALE*(1/fmax/fmin)*k_param*reffreq;
             Double dt;
             auto p = aggregateTime.find(iant);
             if (zeroRates() && p != aggregateTime.end()) {
@@ -1890,17 +1946,24 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
+                cerr << "Antenna " << iant << ": phi0 " << phi0
+                     << " delay " << delay << " rate " << rate
+                     << " dt " << dt << endl
                      << "k_param " << k_param << endl
                      << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
                      << " and time (" << 360*delta2 << ") degrees." << endl;
+                cerr << "fmin " << fmin << " fmax " << fmax << endl;
+                cerr << "Delay correction for dispersion: " << delta_disp_delay << " s" << endl;
+                cerr << "Phase correction for dispersion 1: " << delta_disp_const1 << endl;
+                cerr << "Phase correction for dispersion 2: " << delta_disp_const2 << endl;
             }
-            sRP(4*icor + 0, iant) += (delta3 + delta4);
-            sRP(4*icor + 1, iant) += delta_delay;
-
+            Double delta_disp_const = delta_disp_const1 + delta_disp_const2;
+            sRP(4*icor + 0, iant) += (delta3 + 2.0*M_PI*delta_disp_const);
             // And now we rescale.
-            sRP(4*icor + 1, iant) /= 1e9; // From nanoseconds to seconds
-            sRP(4*icor + 12, iant) /= 1; // I am thinking we were doing From dimensionless s*GHz to dimensionless s*Hz
+            sRP(4*icor + 1, iant) /= 1e9; // From nanoseconds to seconds  
+            sRP(4*icor + 1, iant) += delta_disp_delay;
+            // From dimensionless ns*GHz to dimensionless s*Hz
+            sRP(4*icor + 2, iant) /= 1; 
             
         }
     }
@@ -1917,7 +1980,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
     // Copy the results to the second polarisation for combined pols
     if (corrcomb().contains("stokes") ||
-	corrcomb().contains("parallel")) {
+        corrcomb().contains("parallel")) {
         logSink() << "Correlations combined: Copying results to other correlation" << LogIO::POST;
         for (Int iant=0; iant != nAnt(); iant++) {
             for (Int i=0; i !=4; i++) {
@@ -1948,17 +2011,17 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     totalAggTime_p+=totalsolvetime;
 
     logSink() << "Solve times (s):           "
-	      << " FFT: " << fftsolvetime
-	      << " Search: " << fftsearchtime
-	      << " Global: " << globsolvetime
-	      << " Total: " << totalsolvetime
-	      << LogIO::POST;
+              << " FFT: " << fftsolvetime
+              << " Search: " << fftsearchtime
+              << " Global: " << globsolvetime
+              << " Total: " << totalsolvetime
+              << LogIO::POST;
     logSink() << "Aggregate Solve times (s): "
-	      << " FFT: " << fftAggTime_p
-	      << " Search: " << srchAggTime_p
-	      << " Global: " << glsAggTime_p
-	      << " Total: " << totalAggTime_p
-	      << LogIO::POST;
+              << " FFT: " << fftAggTime_p
+              << " Search: " << srchAggTime_p
+              << " Global: " << glsAggTime_p
+              << " Total: " << totalAggTime_p
+              << LogIO::POST;
 
 }
 

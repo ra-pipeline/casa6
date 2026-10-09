@@ -131,23 +131,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           std::map< casacore::Int, std::set<casacore::Int> > activeAntennas_;
           std::set<casacore::Int> allActiveAntennas_;
           casacore::Matrix<casacore::Float> param_;
-          casacore::Matrix<casacore::Bool> flag_; 
+          casacore::Matrix<casacore::Bool> flag_;
+          casacore::LogIO& logSink_;
      public:
           DelayRateFFT(SDBList& sdbs,
                        casacore::Int refant,
                        const std::vector<casacore::Bool>& paramFlags_,
                        casacore::Array<casacore::Double>& delayWindow_,
-                       casacore::Array<casacore::Double>& rateWindow_
+                       casacore::Array<casacore::Double>& rateWindow_,
+                       casacore::LogIO& logSink
                );
           virtual ~DelayRateFFT() {};
-          // Declaring makeAChild static seems to upset the package builder
-          // Meanwhile *not* making it static means that calling it without an object
-          // (which we do) is an error.
           static DelayRateFFT *makeAChild(int concat, SDBList& sdbs,
                                           casacore::Int refant,
                                           const std::vector<casacore::Bool>& paramFlags,
                                           casacore::Array<casacore::Double>& delayWindow_,
-                                          casacore::Array<casacore::Double>& rateWindow_
+                                          casacore::Array<casacore::Double>& rateWindow_,
+                                          casacore::LogIO& logSink
                );
           const casacore::Matrix<casacore::Float>& param() { return param_; }
           casacore::Int refant() const { return refant_; }
@@ -187,15 +187,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      public:
           
           DelayRateFFTCombo(SDBList& sdbs, casacore::Int refant,
-			    const std::vector<casacore::Bool>& paramFlags_,
+                            const std::vector<casacore::Bool>& paramFlags_,
                             casacore::Array<casacore::Double>& delayWindow_,
-                            casacore::Array<casacore::Double>& rateWindow_
+                            casacore::Array<casacore::Double>& rateWindow_,
+                            casacore::LogIO& logSink
                );
           DelayRateFFTCombo(casacore::Array<casacore::Complex>& data, 
                             casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
-			    const std::vector<casacore::Bool>& paramFlags_,
+                            const std::vector<casacore::Bool>& paramFlags_,
                             casacore::Array<casacore::Double>& delayWindow_,
-                            casacore::Array<casacore::Double>& rateWindow_
+                            casacore::Array<casacore::Double>& rateWindow_,
+                            casacore::LogIO& logSink
                );
           ~DelayRateFFTCombo() {};
           void FFT() override;
@@ -225,13 +227,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           DelayRateFFTConcat(SDBList& sdbs, casacore::Int refant,
 			     const std::vector<casacore::Bool>& paramFlags_,
                              casacore::Array<casacore::Double>& delayWindow_,
-                             casacore::Array<casacore::Double>& rateWindow_
+                             casacore::Array<casacore::Double>& rateWindow_,
+                             casacore::LogIO& logSink
                );
           DelayRateFFTConcat(casacore::Array<casacore::Complex>& data, casacore::Int nPadFactor,
                              casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
 			     const std::vector<casacore::Bool>& paramFlags_,
                              casacore::Array<casacore::Double>& delayWindow_,
-                             casacore::Array<casacore::Double>& rateWindow_
+                             casacore::Array<casacore::Double>& rateWindow_,
+                             casacore::LogIO& logSink
                );
           ~DelayRateFFTConcat() {};
           casacore::Double get_df_all() { return df_all_; }
