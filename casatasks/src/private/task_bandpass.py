@@ -27,6 +27,8 @@ def bandpass(
     solnorm=None,
     bandtype=None,
     smodel=None,
+    solmode=None,
+    rmsthresh=None 
     corrdepflags=None,
     append=None,
     fillgaps=None,
@@ -182,6 +184,8 @@ def bandpass(
                 table=caltable,
                 append=append,
                 fillgaps=fillgaps,
+                solmode=solmode,
+                rmsthresh=rmsthresh
             )
         elif bandtype == "BPOLY":
             mycb.setsolvebandpoly(
