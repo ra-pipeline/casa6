@@ -5,135 +5,202 @@ from .callibrary import *
 from casatasks import casalog
 from casatools import calibrater
 
-def bandpass(vis=None,caltable=None,
-             field=None,spw=None,intent=None,
-             selectdata=None,timerange=None,uvrange=None,antenna=None,scan=None,
-             observation=None,msselect=None,
-             solint=None,combine=None,refant=None,minblperant=None,
-             minsnr=None,solnorm=None,
-             bandtype=None,smodel=None,corrdepflags=None,
-             append=None,fillgaps=None,
-             degamp=None,degphase=None,visnorm=None,
-             maskcenter=None,maskedge=None,
-             docallib=None,callib=None,
-             gaintable=None,gainfield=None,interp=None,spwmap=None,
-             parang=None):
 
-        #Python script
-        casalog.origin('bandpass')
+def bandpass(
+    vis=None,
+    caltable=None,
+    field=None,
+    spw=None,
+    intent=None,
+    selectdata=None,
+    timerange=None,
+    uvrange=None,
+    antenna=None,
+    scan=None,
+    observation=None,
+    msselect=None,
+    solint=None,
+    combine=None,
+    refant=None,
+    minblperant=None,
+    minsnr=None,
+    solnorm=None,
+    bandtype=None,
+    smodel=None,
+    corrdepflags=None,
+    append=None,
+    fillgaps=None,
+    degamp=None,
+    degphase=None,
+    visnorm=None,
+    maskcenter=None,
+    maskedge=None,
+    docallib=None,
+    callib=None,
+    gaintable=None,
+    gainfield=None,
+    interp=None,
+    spwmap=None,
+    parang=None,
+):
 
-        try:
-                mycb=calibrater()
-                
-                # Revert to old VI for BPOLY
-                if (bandtype=='BPOLY'):
-                        mycb.setvi(old=True,quiet=False);
+    # Python script
+    casalog.origin("bandpass")
 
-                if ((type(vis)==str) & (os.path.exists(vis))):    
-                        mycb.open(filename=vis,compress=False,addcorr=False,addmodel=False)
-                else:
-                        raise ValueError('Visibility data set not found - please verify the name')
-                mycb.reset()
+    try:
+        mycb = calibrater()
 
-                # Do data selection according to selectdata
-                casalog.post("NB: bandpass automatically excludes auto-correlations.")
-                if (selectdata):
-                        # insist no ACs
-                        if len(msselect)>0:
-                                msselect='('+msselect+') && ANTENNA1!=ANTENNA2'
-                        else:
-                                msselect='ANTENNA1!=ANTENNA2'
-                        # pass all data selection parameters in as specified
-                        mycb.selectvis(time=timerange,spw=spw,scan=scan,field=field,
-                                       intent=intent, observation=str(observation),
-                                       baseline=antenna,uvrange=uvrange,chanmode='none',
-                                       msselect=msselect);
-                else:
-                        # selectdata=F, so time,scan,baseline,uvrange,msselect=''
-                        # using spw and field specifications only
-                        # also insist no ACs
-                        mycb.selectvis(time='',spw=spw,scan='',field=field,intent=intent,
-                                       observation='', baseline='',uvrange='',chanmode='none',
-                                       msselect='ANTENNA1!=ANTENNA2');
+        # Revert to old VI for BPOLY
+        if bandtype == "BPOLY":
+            mycb.setvi(old=True, quiet=False)
 
-                # signal use of correlation-dependent flags, if requested
-                if corrdepflags:
-                        mycb.setcorrdepflags(True)
+        if (type(vis) == str) & (os.path.exists(vis)):
+            mycb.open(filename=vis, compress=False, addcorr=False, addmodel=False)
+        else:
+            raise ValueError("Visibility data set not found - please verify the name")
+        mycb.reset()
 
-                # set the model, if specified
-                if (len(smodel)>0):
-                        mycb.setptmodel(smodel);
-                
+        # Do data selection according to selectdata
+        casalog.post("NB: bandpass automatically excludes auto-correlations.")
+        if selectdata:
+            # insist no ACs
+            if len(msselect) > 0:
+                msselect = "(" + msselect + ") && ANTENNA1!=ANTENNA2"
+            else:
+                msselect = "ANTENNA1!=ANTENNA2"
+            # pass all data selection parameters in as specified
+            mycb.selectvis(
+                time=timerange,
+                spw=spw,
+                scan=scan,
+                field=field,
+                intent=intent,
+                observation=str(observation),
+                baseline=antenna,
+                uvrange=uvrange,
+                chanmode="none",
+                msselect=msselect,
+            )
+        else:
+            # selectdata=F, so time,scan,baseline,uvrange,msselect=''
+            # using spw and field specifications only
+            # also insist no ACs
+            mycb.selectvis(
+                time="",
+                spw=spw,
+                scan="",
+                field=field,
+                intent=intent,
+                observation="",
+                baseline="",
+                uvrange="",
+                chanmode="none",
+                msselect="ANTENNA1!=ANTENNA2",
+            )
 
-                # Arrange applies....
-                if docallib:
-                        # by cal library from file
-                        mycallib=callibrary()
-                        mycallib.read(callib)
-                        mycb.setcallib(mycallib.cld)
+        # signal use of correlation-dependent flags, if requested
+        if corrdepflags:
+            mycb.setcorrdepflags(True)
 
-                else:
+        # set the model, if specified
+        if len(smodel) > 0:
+            mycb.setptmodel(smodel)
 
-                        # by traditional parameters
+        # Arrange applies....
+        if docallib:
+            # by cal library from file
+            mycallib = callibrary()
+            mycallib.read(callib)
+            mycb.setcallib(mycallib.cld)
 
-                        ngaintab = 0;
-                        if (gaintable!=['']):
-                                ngaintab=len(gaintable)
+        else:
 
-                        ngainfld = len(gainfield)
-                        nspwmap = len(spwmap)
-                        ninterp = len(interp)
+            # by traditional parameters
 
-                        # handle list of list issues with spwmap
-                        if (nspwmap>0):
-                                if (type(spwmap[0])!=list):
-                                        # first element not a list, only one spwmap specified
-                                        # make it a list of list
-                                        spwmap=[spwmap];
-                                        nspwmap=1;
+            ngaintab = 0
+            if gaintable != [""]:
+                ngaintab = len(gaintable)
 
-                        for igt in range(ngaintab):
-                                if (gaintable[igt]!=''):
+            ngainfld = len(gainfield)
+            nspwmap = len(spwmap)
+            ninterp = len(interp)
 
-                                        # field selection is null unless specified
-                                        thisgainfield=''
-                                        if (igt<ngainfld):
-                                                thisgainfield=gainfield[igt]
-                                        
-                                        # spwmap is null unless specifed
-                                        thisspwmap=[-1]
-                                        if (igt<nspwmap):
-                                                thisspwmap=spwmap[igt];
+            # handle list of list issues with spwmap
+            if nspwmap > 0:
+                if type(spwmap[0]) != list:
+                    # first element not a list, only one spwmap specified
+                    # make it a list of list
+                    spwmap = [spwmap]
+                    nspwmap = 1
 
-                                        # interp is 'linear' unless specified
-                                        thisinterp='linear'
-                                        if (igt<ninterp):
-                                                if (interp[igt]==''):
-                                                        interp[igt]=thisinterp;
-                                                thisinterp=interp[igt];
-                                        
-                                        mycb.setapply(t=0.0,table=gaintable[igt],field=thisgainfield,
-                                                      calwt=True,spwmap=thisspwmap,interp=thisinterp)
+            for igt in range(ngaintab):
+                if gaintable[igt] != "":
 
-                # ...and now the specialized terms
-                # (BTW, interp irrelevant for these, since they are evaluated)
+                    # field selection is null unless specified
+                    thisgainfield = ""
+                    if igt < ngainfld:
+                        thisgainfield = gainfield[igt]
 
-                # Apply parallactic angle, if requested
-                if parang: mycb.setapply(type='P')
+                    # spwmap is null unless specifed
+                    thisspwmap = [-1]
+                    if igt < nspwmap:
+                        thisspwmap = spwmap[igt]
 
-                # set up for solving (
-                if (bandtype=='B'):
-                        mycb.setsolve(type='B',t=solint,combine=combine,refant=refant,minblperant=minblperant,
-                                    solnorm=solnorm,minsnr=minsnr,table=caltable,append=append,fillgaps=fillgaps)
-                elif (bandtype=='BPOLY'):
-                        mycb.setsolvebandpoly(refant=refant,table=caltable,append=append,
-                                            t=solint,combine=combine,
-                                            degamp=degamp,degphase=degphase,visnorm=visnorm,
-                                            solnorm=solnorm,maskcenter=maskcenter,maskedge=maskedge)
+                    # interp is 'linear' unless specified
+                    thisinterp = "linear"
+                    if igt < ninterp:
+                        if interp[igt] == "":
+                            interp[igt] = thisinterp
+                        thisinterp = interp[igt]
 
-                mycb.solve()
+                    mycb.setapply(
+                        t=0.0,
+                        table=gaintable[igt],
+                        field=thisgainfield,
+                        calwt=True,
+                        spwmap=thisspwmap,
+                        interp=thisinterp,
+                    )
 
-        finally:
-                results_dict = mycb.returndict()
-                mycb.close()
-                return results_dict
+        # ...and now the specialized terms
+        # (BTW, interp irrelevant for these, since they are evaluated)
+
+        # Apply parallactic angle, if requested
+        if parang:
+            mycb.setapply(type="P")
+
+        # set up for solving (
+        if bandtype == "B":
+            mycb.setsolve(
+                type="B",
+                t=solint,
+                combine=combine,
+                refant=refant,
+                minblperant=minblperant,
+                solnorm=solnorm,
+                minsnr=minsnr,
+                table=caltable,
+                append=append,
+                fillgaps=fillgaps,
+            )
+        elif bandtype == "BPOLY":
+            mycb.setsolvebandpoly(
+                refant=refant,
+                table=caltable,
+                append=append,
+                t=solint,
+                combine=combine,
+                degamp=degamp,
+                degphase=degphase,
+                visnorm=visnorm,
+                solnorm=solnorm,
+                maskcenter=maskcenter,
+                maskedge=maskedge,
+            )
+
+        mycb.solve()
+
+    finally:
+        results_dict = mycb.returndict()
+        mycb.close()
+        return results_dict
