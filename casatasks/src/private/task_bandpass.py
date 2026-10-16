@@ -28,7 +28,7 @@ def bandpass(
     bandtype=None,
     smodel=None,
     solmode=None,
-    rmsthresh=None 
+    rmsthresh=None,
     corrdepflags=None,
     append=None,
     fillgaps=None,
