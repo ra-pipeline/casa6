@@ -45,6 +45,20 @@ protected:
       casacore::Matrix<casacore::Float>& model,
       const casacore::Matrix<casacore::Float>& modelAtStart);
 
+  // Component images are sparse.  For sufficiently few occupied pixels it is
+  // cheaper to shift and accumulate the point response than to transform a
+  // complete image.  These helpers keep that choice internal to the cleaner.
+  casacore::Matrix<casacore::Float> relaxationPointResponse(
+      const casacore::IPosition& shape);
+  casacore::Matrix<casacore::Float> convolveComponents(
+      const casacore::Matrix<casacore::Float>& components,
+      const casacore::Matrix<casacore::Float>& pointResponse);
+  static casacore::Matrix<casacore::Float> convolveComponentsDirect(
+      const casacore::Matrix<casacore::Float>& components,
+      const casacore::Matrix<casacore::Float>& pointResponse);
+  static casacore::Bool preferDirectConvolution(
+      casacore::uInt64 imagePixels, casacore::uInt64 occupiedPixels);
+
 private:
   struct Component {
     casacore::Double flux;

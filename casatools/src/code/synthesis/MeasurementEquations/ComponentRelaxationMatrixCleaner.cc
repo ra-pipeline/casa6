@@ -112,6 +112,93 @@ Matrix<Float> ComponentRelaxationMatrixCleaner::correlate(
   return result;
 }
 
+Bool ComponentRelaxationMatrixCleaner::preferDirectConvolution(
+    uInt64 imagePixels, uInt64 occupiedPixels)
+{
+  if (occupiedPixels == 0)
+    return true;
+  // A direct shifted-point-response sum costs O(N_image N_taps), whereas the
+  // cached-PSF FFT path costs O(N_image log N_image).  CASA FFTServer
+  // benchmarks put their crossover at about 20 occupied taps through 256^2
+  // and about 10 taps for larger images.  Keep the boundary conservative so
+  // small timing variations select FFT near a tie.  Count rendered pixels
+  // rather than source components: a bilinear component can occupy four.
+  const uInt64 maximumDirectTaps = imagePixels <= 256u * 256u ? 20u : 10u;
+  return occupiedPixels <= maximumDirectTaps;
+}
+
+Matrix<Float> ComponentRelaxationMatrixCleaner::relaxationPointResponse(
+    const IPosition& shape)
+{
+  // runHogbomMinorCycle() has already constructed the point-scale PSF.  It is
+  // exactly the response required here and avoids an otherwise redundant
+  // convolution of the PSF with a centred delta.
+  if (itsPsfConvScales.nelements() > 0
+      && itsPsfConvScales[0].shape() == shape
+      && itsPsfConvScales[0].nelements() != 0)
+    return itsPsfConvScales[0].copy();
+
+  // Retain support for focused users of relaxMinorCycleComponents() that did
+  // not first initialize MatrixCleaner's point scale.
+  Matrix<Float> centeredPoint(shape, 0.0f);
+  centeredPoint(shape(0) / 2, shape(1) / 2) = 1.0f;
+  return convolveWithPsf(centeredPoint);
+}
+
+Matrix<Float> ComponentRelaxationMatrixCleaner::convolveComponentsDirect(
+    const Matrix<Float>& components, const Matrix<Float>& pointResponse)
+{
+  AlwaysAssert(components.shape() == pointResponse.shape(), AipsError);
+  const Int nx = components.shape()(0);
+  const Int ny = components.shape()(1);
+  const Int centerX = nx / 2;
+  const Int centerY = ny / 2;
+  Matrix<Float> result(components.shape(), 0.0f);
+
+  // This is circular convolution, matching convolveWithPsf() and its FFT
+  // boundary convention exactly.  The source image is sparse, while the
+  // point response is generally dense.
+  for (Int componentY = 0; componentY < ny; ++componentY) {
+    for (Int componentX = 0; componentX < nx; ++componentX) {
+      const Float amplitude = components(componentX, componentY);
+      if (amplitude == 0.0f)
+        continue;
+      const Int shiftX = componentX - centerX;
+      const Int shiftY = componentY - centerY;
+      for (Int responseY = 0; responseY < ny; ++responseY) {
+        Int outputY = responseY + shiftY;
+        if (outputY < 0)
+          outputY += ny;
+        else if (outputY >= ny)
+          outputY -= ny;
+        for (Int responseX = 0; responseX < nx; ++responseX) {
+          Int outputX = responseX + shiftX;
+          if (outputX < 0)
+            outputX += nx;
+          else if (outputX >= nx)
+            outputX -= nx;
+          result(outputX, outputY) +=
+              amplitude * pointResponse(responseX, responseY);
+        }
+      }
+    }
+  }
+  return result;
+}
+
+Matrix<Float> ComponentRelaxationMatrixCleaner::convolveComponents(
+    const Matrix<Float>& components, const Matrix<Float>& pointResponse)
+{
+  uInt64 occupiedPixels = 0;
+  for (auto value = components.begin(); value != components.end(); ++value) {
+    if (*value != 0.0f)
+      ++occupiedPixels;
+  }
+  if (preferDirectConvolution(components.nelements(), occupiedPixels))
+    return convolveComponentsDirect(components, pointResponse);
+  return convolveWithPsf(components);
+}
+
 void ComponentRelaxationMatrixCleaner::renderComponents(
     const alglib::real_1d_array& x, Matrix<Float>& image) const
 {
@@ -281,13 +368,13 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
     selected(Int(components[i].x), Int(components[i].y)) += Float(components[i].flux);
   }
 
-  Matrix<Float> baseResidual = residualMatrix() + convolveWithPsf(selected);
-  Matrix<Float> centeredPoint(model.shape(), 0.0f);
-  centeredPoint(nx / 2, ny / 2) = 1.0f;
+  const Matrix<Float> pointResponse = relaxationPointResponse(model.shape());
+  Matrix<Float> baseResidual =
+      residualMatrix() + convolveComponents(selected, pointResponse);
   // These are the only FFT-based preparations needed by the optimizer.  The
-  // final accepted residual is still formed with convolveWithPsf() below so it
-  // remains identical to the normal CASA residual convention.
-  const Matrix<Float> pointResponse = convolveWithPsf(centeredPoint);
+  // final accepted residual uses either the same FFT convention or its exact
+  // direct circular-convolution equivalent, whichever is expected to be
+  // faster for the rendered number of component taps.
   Double baseResidualNorm = 0.0;
   for (auto it = baseResidual.begin(); it != baseResidual.end(); ++it)
     baseResidualNorm += Double(*it) * Double(*it);
@@ -322,7 +409,7 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
   Matrix<Float> relaxed(model.shape(), 0.0f);
   renderComponents(result, relaxed);
   Matrix<Float> candidateResidual =
-      baseResidual - convolveWithPsf(relaxed);
+      baseResidual - convolveComponents(relaxed, pointResponse);
   Double finalResidualNorm = 0.0;
   for (auto it = candidateResidual.begin(); it != candidateResidual.end(); ++it)
     finalResidualNorm += Double(*it) * Double(*it);
