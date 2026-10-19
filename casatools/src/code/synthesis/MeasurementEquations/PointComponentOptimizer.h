@@ -45,10 +45,24 @@ public:
       casacore::Double constraintRadiusPixels,
       casacore::Double minimumImprovement,
       const Convolver& convolve,
-      casacore::Int maximumIterations = 10000) const;
+      casacore::Int maximumIterations = 10000,
+      const casacore::Matrix<casacore::Float>* pointResponse = nullptr) const;
 
   static void render(const std::vector<Component>& components,
       casacore::Matrix<casacore::Float>& image);
+
+  // Component images are sparse. Choose between accumulating shifted point
+  // responses and the supplied full-image convolution independently for each
+  // rendered model.
+  static casacore::Bool preferDirectConvolution(
+      casacore::uInt64 imagePixels, casacore::uInt64 occupiedPixels);
+  static casacore::Matrix<casacore::Float> convolveComponentsDirect(
+      const casacore::Matrix<casacore::Float>& components,
+      const casacore::Matrix<casacore::Float>& pointResponse);
+  static casacore::Matrix<casacore::Float> convolveComponents(
+      const casacore::Matrix<casacore::Float>& components,
+      const casacore::Matrix<casacore::Float>& pointResponse,
+      const Convolver& convolve);
 
 private:
   struct ObjectiveContext {

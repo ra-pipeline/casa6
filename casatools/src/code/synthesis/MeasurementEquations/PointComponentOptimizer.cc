@@ -36,6 +36,63 @@ Matrix<Float> PointComponentOptimizer::correlate(
   return result;
 }
 
+Bool PointComponentOptimizer::preferDirectConvolution(
+    uInt64 imagePixels, uInt64 occupiedPixels)
+{
+  if (occupiedPixels == 0) return true;
+  // CASA FFTServer benchmarks put the crossover at about 20 occupied taps
+  // through 256^2 and about 10 taps for larger images. Keep the boundary
+  // conservative so small timing variations select FFT near a tie.
+  const uInt64 maximumDirectTaps = imagePixels <= 256u * 256u ? 20u : 10u;
+  return occupiedPixels <= maximumDirectTaps;
+}
+
+Matrix<Float> PointComponentOptimizer::convolveComponentsDirect(
+    const Matrix<Float>& components, const Matrix<Float>& pointResponse)
+{
+  AlwaysAssert(components.shape() == pointResponse.shape(), AipsError);
+  const Int nx = components.shape()(0);
+  const Int ny = components.shape()(1);
+  const Int centerX = nx / 2;
+  const Int centerY = ny / 2;
+  Matrix<Float> result(components.shape(), 0.0f);
+
+  // Circular convolution preserves the boundary convention of the FFT path.
+  for (Int componentY = 0; componentY < ny; ++componentY) {
+    for (Int componentX = 0; componentX < nx; ++componentX) {
+      const Float amplitude = components(componentX, componentY);
+      if (amplitude == 0.0f) continue;
+      const Int shiftX = componentX - centerX;
+      const Int shiftY = componentY - centerY;
+      for (Int responseY = 0; responseY < ny; ++responseY) {
+        Int outputY = responseY + shiftY;
+        if (outputY < 0) outputY += ny;
+        else if (outputY >= ny) outputY -= ny;
+        for (Int responseX = 0; responseX < nx; ++responseX) {
+          Int outputX = responseX + shiftX;
+          if (outputX < 0) outputX += nx;
+          else if (outputX >= nx) outputX -= nx;
+          result(outputX, outputY) +=
+              amplitude * pointResponse(responseX, responseY);
+        }
+      }
+    }
+  }
+  return result;
+}
+
+Matrix<Float> PointComponentOptimizer::convolveComponents(
+    const Matrix<Float>& components, const Matrix<Float>& pointResponse,
+    const Convolver& convolve)
+{
+  uInt64 occupiedPixels = 0;
+  for (auto value = components.begin(); value != components.end(); ++value)
+    if (*value != 0.0f) ++occupiedPixels;
+  if (preferDirectConvolution(components.nelements(), occupiedPixels))
+    return convolveComponentsDirect(components, pointResponse);
+  return convolve(components);
+}
+
 void PointComponentOptimizer::render(
     const std::vector<Component>& components, Matrix<Float>& image)
 {
@@ -157,7 +214,8 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
     const Matrix<Float>& currentResidual,
     const std::vector<Component>& components,
     Double constraintRadiusPixels, Double minimumImprovement,
-    const Convolver& convolve, Int maximumIterations) const
+    const Convolver& convolve, Int maximumIterations,
+    const Matrix<Float>* suppliedPointResponse) const
 {
   Result output;
   output.components = components;
@@ -167,13 +225,20 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
   if (components.empty()) return output;
 
   render(components, output.selectedModel);
-  const Matrix<Float> baseResidual =
-      currentResidual + convolve(output.selectedModel);
   const Int nx = currentResidual.shape()(0);
   const Int ny = currentResidual.shape()(1);
-  Matrix<Float> centeredPoint(currentResidual.shape(), 0.0f);
-  centeredPoint(nx / 2, ny / 2) = 1.0f;
-  const Matrix<Float> pointResponse = convolve(centeredPoint);
+  Matrix<Float> computedPointResponse;
+  if (suppliedPointResponse == nullptr) {
+    Matrix<Float> centeredPoint(currentResidual.shape(), 0.0f);
+    centeredPoint(nx / 2, ny / 2) = 1.0f;
+    computedPointResponse = convolve(centeredPoint);
+    suppliedPointResponse = &computedPointResponse;
+  }
+  AlwaysAssert(suppliedPointResponse->shape() == currentResidual.shape(),
+      AipsError);
+  const Matrix<Float>& pointResponse = *suppliedPointResponse;
+  const Matrix<Float> baseResidual = currentResidual
+      + convolveComponents(output.selectedModel, pointResponse, convolve);
   ObjectiveContext context{correlate(baseResidual, pointResponse),
       correlate(pointResponse, pointResponse), squaredNorm(baseResidual), nx, ny};
 
@@ -227,7 +292,8 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
     output.components[i] = {result[j], result[j + 1], result[j + 2]};
   }
   render(output.components, output.fittedModel);
-  output.residual = baseResidual - convolve(output.fittedModel);
+  output.residual = baseResidual
+      - convolveComponents(output.fittedModel, pointResponse, convolve);
   output.initialResidualNorm = squaredNorm(currentResidual);
   output.finalResidualNorm = squaredNorm(output.residual);
   const Double epsilon = std::numeric_limits<Double>::epsilon();

@@ -72,6 +72,22 @@ void ComponentRelaxationMatrixCleaner::setRelaxationControl(
   itsMinimumImprovement = std::max(0.0f, minimumImprovement);
 }
 
+Matrix<Float> ComponentRelaxationMatrixCleaner::relaxationPointResponse(
+    const IPosition& shape)
+{
+  // runHogbomMinorCycle() has already constructed the point-scale PSF. Reuse
+  // it instead of convolving the PSF with another centred delta.
+  if (itsPsfConvScales.nelements() > 0
+      && itsPsfConvScales[0].shape() == shape
+      && itsPsfConvScales[0].nelements() != 0)
+    return itsPsfConvScales[0].copy();
+
+  // Focused callers may invoke relaxation before initializing the point scale.
+  Matrix<Float> centeredPoint(shape, 0.0f);
+  centeredPoint(shape(0) / 2, shape(1) / 2) = 1.0f;
+  return convolveWithPsf(centeredPoint);
+}
+
 bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
     Matrix<Float>& model, const Matrix<Float>& modelAtStart)
 {
@@ -95,10 +111,12 @@ bool ComponentRelaxationMatrixCleaner::relaxMinorCycleComponents(
 
   const Double trust = itsConstraintRadiusBeams
       * std::max<Double>(1.0, getterPsfWidth());
+  const Matrix<Float> pointResponse = relaxationPointResponse(model.shape());
   PointComponentOptimizer optimizer;
   const auto result = optimizer.optimize(residualMatrix(), components, trust,
       itsMinimumImprovement,
-      [this](const Matrix<Float>& image) { return convolveWithPsf(image); });
+      [this](const Matrix<Float>& image) { return convolveWithPsf(image); },
+      10000, &pointResponse);
 
   os << LogIO::NORMAL << "RELAX_RMS_TRIAL initial_residual_norm="
      << result.initialResidualNorm

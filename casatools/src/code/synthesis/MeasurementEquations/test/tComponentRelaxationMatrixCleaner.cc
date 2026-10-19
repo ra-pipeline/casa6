@@ -33,6 +33,31 @@ public:
     return runHogbomMinorCycle(model);
   }
 
+  Matrix<Float> pointResponse(const IPosition& shape)
+  {
+    return relaxationPointResponse(shape);
+  }
+
+  Matrix<Float> directConvolve(const Matrix<Float>& image,
+                               const Matrix<Float>& response)
+  {
+    return PointComponentOptimizer::convolveComponentsDirect(image, response);
+  }
+
+  Matrix<Float> adaptiveConvolve(const Matrix<Float>& image,
+                                 const Matrix<Float>& response)
+  {
+    return PointComponentOptimizer::convolveComponents(
+        image, response,
+        [this](const Matrix<Float>& input) { return convolve(input); });
+  }
+
+  Bool useDirect(uInt64 imagePixels, uInt64 occupiedPixels)
+  {
+    return PointComponentOptimizer::preferDirectConvolution(
+        imagePixels, occupiedPixels);
+  }
+
 };
 
 void addBilinearPoint(Matrix<Float>& image, Double flux, Double x, Double y)
@@ -77,6 +102,30 @@ int main()
     Matrix<Float> truth(shape, 0.0f);
     addBilinearPoint(truth, 1.0, 16.30, 15.65);
     const Matrix<Float> dirty = cleaner.convolve(truth);
+
+    // Direct shifted-PSF accumulation must retain the FFT convolution's
+    // circular centering and edge behavior.
+    const Matrix<Float> response = cleaner.pointResponse(shape);
+    Matrix<Float> sparse(shape, 0.0f);
+    sparse(16, 16) = 0.75f;
+    sparse(2, 30) = 0.25f;
+    const Matrix<Float> fftSparse = cleaner.convolve(sparse);
+    AlwaysAssertExit(max(abs(cleaner.directConvolve(sparse, response)
+                             - fftSparse)) < 1.0e-5f);
+    AlwaysAssertExit(max(abs(cleaner.adaptiveConvolve(sparse, response)
+                             - fftSparse)) < 1.0e-5f);
+    AlwaysAssertExit(cleaner.useDirect(shape.product(), 2));
+    AlwaysAssertExit(cleaner.useDirect(shape.product(), 20));
+    AlwaysAssertExit(!cleaner.useDirect(shape.product(), 21));
+    AlwaysAssertExit(!cleaner.useDirect(shape.product(), 100));
+    AlwaysAssertExit(cleaner.useDirect(512u * 512u, 10));
+    AlwaysAssertExit(!cleaner.useDirect(512u * 512u, 11));
+    Matrix<Float> denseComponents(shape, 0.0f);
+    for (Int pixel = 0; pixel < 100; ++pixel)
+      denseComponents(pixel % shape(0), pixel / shape(0)) = 0.01f;
+    AlwaysAssertExit(max(abs(cleaner.adaptiveConvolve(
+        denseComponents, response) - cleaner.convolve(denseComponents)))
+        < 1.0e-5f);
 
     Matrix<Float> modelAtStart(shape, 0.0f);
     Matrix<Float> model(shape, 0.0f);
@@ -185,6 +234,11 @@ int main()
     AlwaysAssertExit(sum(storedHogbomModel) > 0.0f);
     AlwaysAssertExit(squaredNorm(hogbomCleaner.getterResidual())
                      < hogbomInitialNorm);
+    Matrix<Float> centeredPoint(shape, 0.0f);
+    centeredPoint(shape(0) / 2, shape(1) / 2) = 1.0f;
+    AlwaysAssertExit(max(abs(hogbomCleaner.pointResponse(shape)
+                             - hogbomCleaner.convolve(centeredPoint)))
+                     < 1.0e-6f);
 
     std::cout << "Component relaxation test passed: "
               << initialObjective << " -> " << finalResidualNorm << std::endl;

@@ -44,6 +44,10 @@ protected:
       casacore::Matrix<casacore::Float>& model,
       const casacore::Matrix<casacore::Float>& modelAtStart);
 
+  // Reuse the point-scale PSF already prepared by the Högbom setup.
+  casacore::Matrix<casacore::Float> relaxationPointResponse(
+      const casacore::IPosition& shape);
+
 private:
   casacore::Float itsConstraintRadiusBeams;
   casacore::Int itsMaxActiveComponents;
