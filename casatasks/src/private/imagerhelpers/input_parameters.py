@@ -162,6 +162,15 @@ class ImagerParameters:
         convertfirst="never",
         minweight=0.0,
         clipminmax=False,
+        autothreshold=0.01,
+        automaxiter=100,
+        autogain=0.1,
+        hogbomgain=0.1,
+        autohogbom=False,
+        autotrigger=1.0,
+        autopower=1.0,
+        autoxmask=0,
+        autoymask=0,
     ):
 
         self.allparameters = dict(locals())
@@ -331,6 +340,16 @@ class ImagerParameters:
                 "negativethreshold": negativethreshold,
                 "smoothfactor": smoothfactor,
                 "fusedthreshold": fusedthreshold,
+                "autothreshold": autothreshold,
+                "automaxiter": automaxiter,
+                "autogain": autogain,
+                "hogbomgain": hogbomgain,
+                "autohogbom": autohogbom,
+                "autotrigger": autotrigger,
+                "autopower": autopower,
+                "autoxmask": autoxmask,
+                "autoymask": autoymask,
+
                 "specmode": specmode,
                 "largestscale": largestscale,
                 "minbeamfrac": minbeamfrac,

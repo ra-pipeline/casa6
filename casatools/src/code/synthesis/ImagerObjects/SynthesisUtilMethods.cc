@@ -27,6 +27,7 @@
 
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
+#include <cmath>
 #include <sstream>
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -4428,6 +4429,70 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 err+= "autoadjust must be a bool\n";
               }
           }
+        // Autocorrelation CLEAN controls.
+        if (inrec.isDefined("autothreshold"))
+          {
+            if (inrec.dataType("autothreshold") == TpFloat || inrec.dataType("autothreshold") == TpDouble)
+              err += readVal(inrec, String("autothreshold"), autoThreshold);
+            else
+              err += "autothreshold must be a float or double\n";
+          }
+        if (inrec.isDefined("automaxiter"))
+          {
+            if (inrec.dataType("automaxiter") == TpInt)
+              err += readVal(inrec, String("automaxiter"), autoMaxiter);
+            else
+              err += "automaxiter must be a integer\n";
+          }
+        if (inrec.isDefined("autogain"))
+          {
+            if (inrec.dataType("autogain") == TpFloat || inrec.dataType("autogain") == TpDouble)
+              err += readVal(inrec, String("autogain"), autoGain);
+            else
+              err += "autogain must be a float or double\n";
+          }
+        if (inrec.isDefined("hogbomgain"))
+          {
+            if (inrec.dataType("hogbomgain") == TpFloat || inrec.dataType("hogbomgain") == TpDouble)
+              err += readVal(inrec, String("hogbomgain"), hogbomGain);
+            else
+              err += "hogbomgain must be a float or double\n";
+          }
+        if (inrec.isDefined("autohogbom"))
+          {
+            if (inrec.dataType("autohogbom") == TpBool)
+              err += readVal(inrec, String("autohogbom"), autoHogbom);
+            else
+              err += "autohogbom must be a bool\n";
+          }
+        if (inrec.isDefined("autotrigger"))
+          {
+            if (inrec.dataType("autotrigger") == TpFloat || inrec.dataType("autotrigger") == TpDouble)
+              err += readVal(inrec, String("autotrigger"), autoTrigger);
+            else
+              err += "autotrigger must be a float or double\n";
+          }
+        if (inrec.isDefined("autopower"))
+          {
+            if (inrec.dataType("autopower") == TpFloat || inrec.dataType("autopower") == TpDouble)
+              err += readVal(inrec, String("autopower"), autoPower);
+            else
+              err += "autopower must be a float or double\n";
+          }
+        if (inrec.isDefined("autoxmask"))
+          {
+            if (inrec.dataType("autoxmask") == TpInt)
+              err += readVal(inrec, String("autoxmask"), autoXMask);
+            else
+              err += "autoxmask must be a integer\n";
+          }
+        if (inrec.isDefined("autoymask"))
+          {
+            if (inrec.dataType("autoymask") == TpInt)
+              err += readVal(inrec, String("autoymask"), autoYMask);
+            else
+              err += "autoymask must be a integer\n";
+          }
         //param for the Asp-Clean to trigger Hogbom Clean
         if (inrec.isDefined("fusedthreshold"))
         {
@@ -4721,6 +4786,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if ( fracOfPeak < 0.0) 
       {err += "fracofpeak must be a positive value \n"; }
   
+    if (algorithm == "autocorrelation") {
+      if (!std::isfinite(autoThreshold) || autoThreshold < 0 || autoThreshold >= 1)
+        err += "autothreshold must be finite and in [0,1)\n";
+      if (!std::isfinite(autoGain) || autoGain <= 0 || autoGain > 1)
+        err += "autogain must be finite and in (0,1]\n";
+      if (!std::isfinite(hogbomGain) || hogbomGain <= 0 || hogbomGain > 1)
+        err += "hogbomgain must be finite and in (0,1]\n";
+      if (autoMaxiter <= 0 && !autoHogbom)
+        err += "automaxiter must be positive for autocorrelation basis construction\n";
+      if (!std::isfinite(autoPower) || autoPower <= 0)
+        err += "autopower must be finite and positive\n";
+      if (!std::isfinite(autoTrigger) || autoTrigger < 0)
+        err += "autotrigger must be finite and nonnegative\n";
+      if (autoXMask < 0 || autoYMask < 0)
+        err += "autoxmask and autoymask must be nonnegative\n";
+    }
+
     return err;
   }
 
@@ -4745,6 +4827,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     interactive=false;
     autoAdjust=False;
     fusedThreshold = 0.0;
+    autoThreshold = 0.01;
+    autoMaxiter = 100;
+    autoGain = 0.1;
+    hogbomGain = 0.1;
+    autoHogbom = false;
+    autoTrigger = 1.0;
+    autoPower = 1.0;
+    autoXMask = 0;
+    autoYMask = 0;
+
     specmode="mfs";
     largestscale = -1;
   }
@@ -4762,6 +4854,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("scalebias",scalebias);
     decpar.define("usemask",maskType);
     decpar.define("fusedthreshold", fusedThreshold);
+    decpar.define("autothreshold", autoThreshold);
+    decpar.define("automaxiter", autoMaxiter);
+    decpar.define("autogain", autoGain);
+    decpar.define("hogbomgain", hogbomGain);
+    decpar.define("autohogbom", autoHogbom);
+    decpar.define("autotrigger", autoTrigger);
+    decpar.define("autopower", autoPower);
+    decpar.define("autoxmask", autoXMask);
+    decpar.define("autoymask", autoYMask);
+
     decpar.define("specmode", specmode);
     decpar.define("largestscale", largestscale);
     if( maskList.nelements()==1 && maskList[0]=="") 

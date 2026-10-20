@@ -1299,8 +1299,12 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
     <param type="string" name="deconvolver">
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-<description>Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,autocorrelation)</shortdescription>
+<description>Autocorrelation CLEAN learns a basis function from the residual autocorrelation.
+Both spatial image dimensions must be odd unless autohogbom=True.
+Correlation products are saved alongside the image for reuse between minor cycles.
+
+Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,autocorrelation)
 
                        Each of the following algorithms operate on residual images and PSFs
                        from the gridder and produce output model and restored images.
@@ -1389,6 +1393,7 @@ to use the correct direction in which the antenna is pointing with respect to th
               <value>mtmfs</value>
               <value>mem</value>
               <value>asp</value>
+        <value>autocorrelation</value>
 
       </allowed>
     </param>
@@ -2657,7 +2662,55 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
 
-   <constraints>
+    <!-- LibRA autocorrelation CLEAN controls. Both spatial image dimensions
+         must be odd unless autohogbom is true. -->
+    <param type="double" name="autothreshold" subparam="true">
+      <shortdescription>Fraction of the peak autocorrelation at which basis-function cleaning stops.</shortdescription>
+      <description>Fraction of the peak autocorrelation at which basis-function cleaning stops. Used with deconvolver='autocorrelation'.</description>
+      <value>0.01</value>
+    </param>
+    <param type="int" name="automaxiter" subparam="true">
+      <shortdescription>Maximum iterations used to construct or update the autocorrelation basis function.</shortdescription>
+      <description>Maximum iterations used to construct or update the autocorrelation basis function. Used with deconvolver='autocorrelation'.</description>
+      <value>100</value>
+    </param>
+    <param type="double" name="autogain" subparam="true">
+      <shortdescription>Loop gain for cleaning the autocorrelation to construct the basis function.</shortdescription>
+      <description>Loop gain for cleaning the autocorrelation to construct the basis function. Used with deconvolver='autocorrelation'.</description>
+      <value>0.1</value>
+    </param>
+    <param type="double" name="hogbomgain" subparam="true">
+      <shortdescription>Loop gain for point-source steps within autocorrelation CLEAN.</shortdescription>
+      <description>Loop gain for point-source steps within autocorrelation CLEAN. Used with deconvolver='autocorrelation'.</description>
+      <value>0.1</value>
+    </param>
+    <param type="bool" name="autohogbom" subparam="true">
+      <shortdescription>Use only Hogbom steps, bypassing autocorrelation basis construction.</shortdescription>
+      <description>Use only Hogbom steps, bypassing autocorrelation basis construction. Used with deconvolver='autocorrelation'.</description>
+      <value>false</value>
+    </param>
+    <param type="double" name="autotrigger" subparam="true">
+      <shortdescription>Accumulated Hogbom gain above which cleaning switches permanently to Hogbom steps.</shortdescription>
+      <description>Accumulated Hogbom gain above which cleaning switches permanently to Hogbom steps. Used with deconvolver='autocorrelation'.</description>
+      <value>1.0</value>
+    </param>
+    <param type="double" name="autopower" subparam="true">
+      <shortdescription>Positive exponent applied to components used to construct the basis function.</shortdescription>
+      <description>Positive exponent applied to components used to construct the basis function. Used with deconvolver='autocorrelation'.</description>
+      <value>1.0</value>
+    </param>
+    <param type="int" name="autoxmask" subparam="true">
+      <shortdescription>Autocorrelation window half-width in x pixels; zero with autoymask=0 selects automatically.</shortdescription>
+      <description>Autocorrelation window half-width in x pixels; zero with autoymask=0 selects automatically. Used with deconvolver='autocorrelation'.</description>
+      <value>0</value>
+    </param>
+    <param type="int" name="autoymask" subparam="true">
+      <shortdescription>Autocorrelation window half-width in y pixels; zero with autoxmask=0 selects automatically.</shortdescription>
+      <description>Autocorrelation window half-width in y pixels; zero with autoxmask=0 selects automatically. Used with deconvolver='autocorrelation'.</description>
+      <value>0</value>
+    </param>
+
+    <constraints>
 
      <when param="calcpsf">
            <equals type="bool" value="True">
@@ -2851,6 +2904,18 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
      <when param="deconvolver">
+       <equals type="string" value="autocorrelation">
+         <default param="autothreshold"><value>0.01</value></default>
+         <default param="automaxiter"><value>100</value></default>
+         <default param="autogain"><value>0.1</value></default>
+         <default param="hogbomgain"><value>0.1</value></default>
+         <default param="autohogbom"><value>false</value></default>
+         <default param="autotrigger"><value>1.0</value></default>
+         <default param="autopower"><value>1.0</value></default>
+         <default param="autoxmask"><value>0</value></default>
+         <default param="autoymask"><value>0</value></default>
+       </equals>
+
        <equals type="string" value="hogbom">
        </equals>
        <equals type="string" value="clark">

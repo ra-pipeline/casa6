@@ -61,3 +61,18 @@ target_include_directories(casacpp_synthesis PRIVATE ${CMAKE_BINARY_DIR}/protobu
 target_include_directories(casacpp_synthesis PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 # the top level source directory, so that we can find all the includes
 target_include_directories(casacpp_synthesis PUBLIC ${CMAKE_SOURCE_DIR})
+
+# Autocorrelation CLEAN port regressions use synthetic images only.
+if(BUILD_TESTING)
+  set(autoclean_tests_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/tools-cxx/synthesisimager")
+  add_executable(tAutoCleaner "${autoclean_tests_dir}/MeasurementEquations/tAutoCleaner.cc")
+  target_link_libraries(tAutoCleaner PRIVATE casacpp_synthesis)
+  add_test(NAME tAutoCleaner COMMAND tAutoCleaner)
+
+  add_executable(tAutoCleanIntegration "${autoclean_tests_dir}/ImagerObjects/tAutoCleanIntegration.cc")
+  target_link_libraries(tAutoCleanIntegration PRIVATE casacpp_synthesis)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/autoclean-test")
+  add_test(NAME tAutoCleanIntegration COMMAND tAutoCleanIntegration)
+  set_tests_properties(tAutoCleanIntegration PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/autoclean-test")
+endif()

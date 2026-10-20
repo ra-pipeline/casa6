@@ -161,6 +161,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             bool isSingle = false;
             itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
+        else if (decpars.algorithm == "autocorrelation")
+          {
+            itsDeconvolver.reset(new SDAlgorithmAutoClean(
+                decpars.autoThreshold, decpars.autoMaxiter, decpars.autoGain,
+                decpars.hogbomGain, decpars.autoHogbom, decpars.autoTrigger,
+                decpars.autoPower, decpars.autoXMask, decpars.autoYMask));
+          }
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );

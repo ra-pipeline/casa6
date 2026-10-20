@@ -102,6 +102,10 @@ class SIImageStore
   );
 
 
+  // Persist a two-dimensional autocorrelation product for this image plane.
+  virtual void savematrix(const casacore::Matrix<casacore::Float>& mat, const casacore::String& name);
+  virtual void loadmatrix(casacore::Matrix<casacore::Float>& mat, const casacore::String& name);
+
   virtual void init();
 
   virtual ~SIImageStore();

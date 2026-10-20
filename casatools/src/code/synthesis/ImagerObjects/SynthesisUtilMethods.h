@@ -469,6 +469,17 @@ public:
   int nMask;
   bool autoAdjust;
   casacore::Float fusedThreshold;
+  // Autocorrelation CLEAN controls (ported from LibRA).
+  casacore::Float autoThreshold;
+  casacore::Int autoMaxiter;
+  casacore::Float autoGain;
+  casacore::Float hogbomGain;
+  casacore::Bool autoHogbom;
+  casacore::Float autoTrigger;
+  casacore::Float autoPower;
+  casacore::Int autoXMask;
+  casacore::Int autoYMask;
+
   casacore::String specmode;
   casacore::Int largestscale;
   // task deconvolve needs to tell siimagestore that we don't need to check for the sumwt image

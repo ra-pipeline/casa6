@@ -3605,5 +3605,34 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
+  void SIImageStore::savematrix(const Matrix<Float>& mat, const String& name)
+  {
+    std::shared_ptr<ImageInterface<Float> > parent;
+    if (doesImageExist(name))
+      buildImage(parent, name);
+    else
+      buildImage(parent, itsParentImageShape, itsParentCoordSys, name);
+    auto plane = makeSubImage(itsFacetId, itsNFacets*itsNFacets,
+                             itsChanId, itsNChanChunks,
+                             itsPolId, itsNPolChunks, *parent);
+    AlwaysAssert(plane->shape().product() == mat.nelements(), AipsError);
+    LatticeLocker lock(*plane, FileLocker::Write);
+    plane->put(mat.reform(plane->shape()));
+    plane->flush();
+  }
+
+  void SIImageStore::loadmatrix(Matrix<Float>& mat, const String& name)
+  {
+    std::shared_ptr<ImageInterface<Float> > parent;
+    buildImage(parent, name);
+    auto plane = makeSubImage(itsFacetId, itsNFacets*itsNFacets,
+                             itsChanId, itsNChanChunks,
+                             itsPolId, itsNPolChunks, *parent);
+    LatticeLocker lock(*plane, FileLocker::Read);
+    Array<Float> values = plane->get(true);
+    AlwaysAssert(values.shape() == mat.shape(), AipsError);
+    mat.assign_conforming(values);
+  }
+
 } //# NAMESPACE CASA - END
 

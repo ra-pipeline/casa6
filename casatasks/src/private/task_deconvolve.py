@@ -150,7 +150,17 @@ def deconvolve(
     cutthreshold,#=0.01,
     growiterations,#=100
     dogrowprune,#=True
-    verbose): #=False
+    verbose,
+    autothreshold=0.01,
+    automaxiter=100,
+    autogain=0.1,
+    hogbomgain=0.1,
+    autohogbom=False,
+    autotrigger=1.0,
+    autopower=1.0,
+    autoxmask=0,
+    autoymask=0,
+): #=False
     """
     Runs the minor cycle only of tclean.
     Most of this code is copied directly from tclean.

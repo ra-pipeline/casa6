@@ -41,6 +41,7 @@
 #include<synthesis/ImagerObjects/SDAlgorithmClarkClean2.h>
 #include<synthesis/ImagerObjects/SDAlgorithmMSMFS.h>
 #include<synthesis/ImagerObjects/SDAlgorithmMSClean.h>
+#include<synthesis/ImagerObjects/SDAlgorithmAutoClean.h>
 #include<synthesis/ImagerObjects/SDAlgorithmMEM.h>
 #include<synthesis/ImagerObjects/SDAlgorithmAAspClean.h>
 

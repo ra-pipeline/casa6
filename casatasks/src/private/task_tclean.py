@@ -164,6 +164,15 @@ def tclean(
     psfcutoff,  # =0.35
     ####### State parameters
     parallel,
+    autothreshold=0.01,
+    automaxiter=100,
+    autogain=0.1,
+    hogbomgain=0.1,
+    autohogbom=False,
+    autotrigger=1.0,
+    autopower=1.0,
+    autoxmask=0,
+    autoymask=0,
 ):  # =False):
 
     #####################################################
