@@ -199,6 +199,7 @@ protected:
   casacore::Int itsGrowIterations;
   casacore::Bool itsDoGrowPrune;
   casacore::Float  itsMinPercentChange;
+  casacore::Bool itsUseStokesIMask;
   casacore::Bool itsVerbose;  
   casacore::Bool itsFastNoise;  
   casacore::Vector<casacore::Bool> itsChanFlag;

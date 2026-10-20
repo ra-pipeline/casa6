@@ -152,6 +152,7 @@ public:
                 const casacore::Int growiterations=0,
                 const casacore::Bool dogrowprune=true,
                 const casacore::Float& minpercentchange=0.0,
+                const casacore::Bool usestokesimask=false,
                 const casacore::Bool verbose=false,
                 const casacore::Bool fastnoise=false,
                 const casacore::Bool isthresholdreached=false,
@@ -204,7 +205,8 @@ public:
                                           const casacore::Bool dogrowprune=true,
                                           const casacore::Bool verbose=false,
                                           const casacore::Bool isthresholdreached=false,
-                                          casacore::Double perImageBudgetMB=-1.0);
+                                          casacore::Double perImageBudgetMB=-1.0,
+                                          const casacore::Bool copyMaskToAllPols=false);
                            
 
   std::shared_ptr<casacore::ImageInterface<float> > makeMaskFromBinnedImage (
@@ -301,6 +303,7 @@ public:
                         const casacore::Int growiterations=0,
                         const casacore::Bool dogrowprune=true,
                         const casacore::Float& minpercentchange=0.0,
+                        const casacore::Bool usestokesimask=false,
                         const casacore::Bool verbose=false,
                         const casacore::Bool fastnoise=false,
                         const casacore::Bool isthresholdreached=false,

@@ -1016,6 +1016,7 @@ itsTooLongForFname = false;
                                const Int growiterations,
                                const Bool dogrowprune,
                                const Float& minpercentchange,
+                               const Bool usestokesimask,
                                const Bool verbose, 
                                const Bool fastnoise,
                                const Bool isthresholdreached,
@@ -1046,6 +1047,7 @@ itsTooLongForFname = false;
     os << LogIO::NORMAL << "auto-multithresh per-image memory budget: " << perImageBudgetMB
        << " MB (configured=" << amtConfiguredMB << " MB, gridding est="
        << amtGriddingMB << " MB)" << LogIO::POST;
+
 
     TempImage<Float>* tempres = new TempImage<Float>(imstore->residual()->shape(), imstore->residual()->coordinates(), memoryToUse()); 
     //Array<Float> maskdata;
@@ -1281,7 +1283,7 @@ itsTooLongForFname = false;
       autoMaskByThreshold2(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, thestats, sigma, nmask);
     }
     else if (alg==String("multithresh")) {
-      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB);
+      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB, usestokesimask);
     }
 
     // this did not work (it won't physically remove the mask from the image 
@@ -2261,9 +2263,11 @@ itsTooLongForFname = false;
                                           const Bool doGrowPrune,
                                           const Bool verbose,
                                           const Bool isthresholdreached,
-                                          Double perImageBudgetMB)
+                                          Double perImageBudgetMB,
+                                          const Bool copyMaskToAllPols)
   {
     LogIO os( LogOrigin("SDMaskHandler","autoMaskByMultiThreshold",WHERE) );
+    os << LogIO::NORMAL <<"copyMaskToAllPols="<<copyMaskToAllPols<<LogIO::POST;
     // Use caller-supplied per-image budget when available; fall back to memoryToUse().
     Double budgetMB = (perImageBudgetMB > 0.0) ? perImageBudgetMB : memoryToUse();
     Array<Double> rmss, maxs, mins, mads, mdns;
@@ -2504,11 +2508,33 @@ itsTooLongForFname = false;
 
     Bool perplanetiming(True);
 
+    //  share the mask from the first pol plane (currently assume Stokes I)
+    os << LogIO::DEBUG1 << "copyMaskToAllPols="<<copyMaskToAllPols<<", npol="<<npol<<LogIO::POST;
+    Bool useFirstPolPlaneMask = copyMaskToAllPols && npol > 1;
+    if (useFirstPolPlaneMask) {
+      os << LogIO::NORMAL << "Will use the mask from the first Stokes plane (Stokes I) for all Stokes planes." << LogIO::POST;
+    }
+    os << LogIO::DEBUG1 << "useFirstPolPlaneMask="<<useFirstPolPlaneMask<<LogIO::POST;
+    // skip automask for the other planes if useFirstPolPlaneMask = True
+    const uInt maxNpol = useFirstPolPlaneMask ? 1 : (uInt)npol;
+    os << LogIO::DEBUG1 << "maxNpol="<<maxNpol<<LogIO::POST;
+    // define plane copying function
+    auto copyPlane = [](ImageInterface<Float>& image,
+                        const IPosition& fromStart,
+                        const IPosition& toStart,
+                        const IPosition& planeLength,
+                        const IPosition& stride) {
+      Array<Float> planeData;
+      Slicer sourceSlice(fromStart, planeLength);
+      image.doGetSlice(planeData, sourceSlice);
+      image.putSlice(planeData, toStart, stride);
+    };
+
     for (uInt ich=0; ich < (uInt)nchan; ich++) {
       if (npol==1) {
         os << LogIO::NORMAL<< "*** Start auto-multithresh processing for Channel "<<ich<<"***"<<LogIO::POST;
       }
-      for (uInt ipol=0; ipol < (uInt)npol; ipol++ ) {  
+      for (uInt ipol=0; ipol < maxNpol; ipol++ ) {  
         if (npol!=1) {
           os << LogIO::NORMAL<< "*** Start auto-multithresh processing for Channel "<<ich<<", Polarization "<<ipol<<"***"<<LogIO::POST;
         }
@@ -2987,6 +3013,28 @@ itsTooLongForFname = false;
             }
         } // if not chanFlag=True
       } // ipol iter
+      
+      //Copying first pol plane mask to the other plane.
+      if (useFirstPolPlaneMask && !chanFlag(ich)) {
+        os << LogIO::DEBUG1 << "Using first polarization plane mask for channel " << ich << LogIO::POST;
+        IPosition pol0Start(imshp.nelements(), 0);
+        if (specAxis != -1) {
+          pol0Start(specAxis) = ich;
+        }
+        IPosition planeLength(imshp.nelements(), 1);
+        planeLength(0) = imshp(0);
+        planeLength(1) = imshp(1);
+        IPosition stride(imshp.nelements(), 1);
+
+        for (uInt ipol=1; ipol < (uInt)npol; ipol++) {
+          os << LogIO::DEBUG1 << "Copying first polarization plane mask to polarization " << ipol << " for channel " << ich << LogIO::POST;
+          IPosition toStart = pol0Start;
+          toStart(polAxis) = ipol;
+          copyPlane(mask, pol0Start, toStart, planeLength, stride); 
+          copyPlane(posmask, pol0Start, toStart, planeLength, stride); 
+          copyPlane(thenegmask, pol0Start, toStart, planeLength, stride); 
+        }
+      }
     } // the main per plane for-loop end  for-ich
 
     //print tot. timing for each step
@@ -4713,6 +4761,7 @@ void SDMaskHandler::binaryDilation(
                                        const Int growiterations,
                                        const Bool dogrowprune,
                                        const Float& minpercentchange,
+                                       const Bool usestokesimask,
                                        const Bool verbose,
                                        const Bool fastnoise,
                                        const Bool isthresholdreached,
@@ -4722,10 +4771,12 @@ void SDMaskHandler::binaryDilation(
     //Bool debug(False);
 
     os <<LogIO::DEBUG1<<"Calling autoMaskWithinPB .."<<LogIO::POST;
+    os <<LogIO::DEBUG1<<"usestokesimask="<<usestokesimask<<LogIO::POST;
+
     // changed to do automask ater pb mask is generated so automask do stats within pb mask
     autoMask( imstore, posmask, iterdone, chanflag, robuststatsrec, alg, threshold, fracofpeak, resolution, resbybeam, nmask, autoadjust, 
               sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, 
-              minbeamfrac, growiterations, dogrowprune, minpercentchange, verbose, fastnoise, isthresholdreached, pblimit);
+              minbeamfrac, growiterations, dogrowprune, minpercentchange, usestokesimask, verbose, fastnoise, isthresholdreached, pblimit);
 
     if( imstore->hasPB() )
       {
