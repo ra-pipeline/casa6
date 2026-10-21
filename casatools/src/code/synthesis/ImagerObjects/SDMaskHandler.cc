@@ -1016,7 +1016,7 @@ itsTooLongForFname = false;
                                const Int growiterations,
                                const Bool dogrowprune,
                                const Float& minpercentchange,
-                               const Bool usestokesimask,
+                               const Bool copystokesimask,
                                const Bool verbose, 
                                const Bool fastnoise,
                                const Bool isthresholdreached,
@@ -1269,6 +1269,8 @@ itsTooLongForFname = false;
     
 
     os<<LogIO::NORMAL <<"SidelobeLevel = "<<imstore->getPSFSidelobeLevel()<<LogIO::POST;
+    os<<LogIO::NORMAL <<"copystokesimask = "<<copystokesimask<<LogIO::POST;
+    os<<LogIO::NORMAL <<"verbose  = "<<verbose<<LogIO::POST;
     itsSidelobeLevel = imstore->getPSFSidelobeLevel();
     //os<< "mask algortihm ="<<alg<< LogIO::POST;
     if (alg==String("") || alg==String("onebox")) {
@@ -1283,7 +1285,7 @@ itsTooLongForFname = false;
       autoMaskByThreshold2(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, thestats, sigma, nmask);
     }
     else if (alg==String("multithresh")) {
-      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB, usestokesimask);
+      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB, copystokesimask);
     }
 
     // this did not work (it won't physically remove the mask from the image 
@@ -2509,8 +2511,8 @@ itsTooLongForFname = false;
     Bool perplanetiming(True);
 
     //  share the mask from the first pol plane (currently assume Stokes I)
-    os << LogIO::DEBUG1 << "copyMaskToAllPols="<<copyMaskToAllPols<<", npol="<<npol<<LogIO::POST;
     Bool useFirstPolPlaneMask = copyMaskToAllPols && npol > 1;
+    os << LogIO::DEBUG1 << "INAUTOMASK :: copyMaskToAllPols="<<copyMaskToAllPols<<", npol="<<npol<<LogIO::POST;
     if (useFirstPolPlaneMask) {
       os << LogIO::NORMAL << "Will use the mask from the first Stokes plane (Stokes I) for all Stokes planes." << LogIO::POST;
     }

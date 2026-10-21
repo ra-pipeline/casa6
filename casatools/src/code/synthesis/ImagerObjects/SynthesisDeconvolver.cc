@@ -224,14 +224,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsGrowIterations = decpars.growIterations;
         itsDoGrowPrune = decpars.doGrowPrune;
         itsMinPercentChange = decpars.minPercentChange;
-        itsUseStokesIMask = decpars.useStokesIMask;
+        itsCopyStokesIMask = decpars.copyStokesIMask;
         itsVerbose = decpars.verbose;
         itsFastNoise = decpars.fastnoise;
 	      itsIsInteractive = decpars.interactive;
         itsNsigma = decpars.nsigma;
         itsNoRequireSumwt = true; //decpars.noRequireSumwt;
         itsFullSummary = decpars.fullsummary;
-      }
+        os<<LogIO::DEBUG1 << "itsCopyStokesIMask: " << itsCopyStokesIMask << LogIO::POST;
+        os<<LogIO::DEBUG1 << "itsVerbose: " << itsVerbose << LogIO::POST;
+      } 
     catch(AipsError &x)
       {
 	throw( AipsError("Error in constructing a Deconvolver : "+x.getMesg()) );
@@ -1133,13 +1135,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        if ( itsPBMask > 0.0 ) {
          //itsMaskHandler->autoMaskWithinPB( itsImages, itsPosMask, itsIterDone, itsChanFlag, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust,  itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold,itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsVerbose, itsFastNoise, isThresholdReached, itsPBMask);
          //pass robust stats
-         itsMaskHandler->autoMaskWithinPB( itsImages, *itsPosMask, itsIterDone, itsChanFlag, itsRobustStats, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust,  itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold,itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsUseStokesIMask, itsVerbose, itsFastNoise, isThresholdReached, itsPBMask);
+         itsMaskHandler->autoMaskWithinPB( itsImages, *itsPosMask, itsIterDone, itsChanFlag, itsRobustStats, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust,  itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold,itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsCopyStokesIMask, itsVerbose, itsFastNoise, isThresholdReached, itsPBMask);
        }
        else {
          //itsMaskHandler->autoMask( itsImages, itsPosMask, itsIterDone, itsChanFlag,itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust, itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold, itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsVerbose, itsFastNoise, isThresholdReached );
 
         // pass robust stats
-        itsMaskHandler->autoMask( itsImages, *itsPosMask, itsIterDone, itsChanFlag, itsRobustStats, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust, itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold, itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsUseStokesIMask, itsVerbose, itsFastNoise, isThresholdReached );
+        itsMaskHandler->autoMask( itsImages, *itsPosMask, itsIterDone, itsChanFlag, itsRobustStats, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust, itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold, itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsCopyStokesIMask, itsVerbose, itsFastNoise, isThresholdReached );
        }
        //cerr <<this << " SETAutoMask " << itsRobustStats << endl;
        //cerr << "SUM of chanFlag AFTER " << ntrue(itsChanFlag) << endl;
