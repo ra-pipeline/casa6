@@ -4562,7 +4562,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 err+= "minpercentchange must be a float or double";
             }
           }
-        if( inrec.isDefined("coystokesimask"))
+        if( inrec.isDefined("copystokesimask"))
           {
             if (inrec.dataType("copystokesimask")==TpBool) {
                 err+= readVal(inrec, String("copystokesimask"), copyStokesIMask );
