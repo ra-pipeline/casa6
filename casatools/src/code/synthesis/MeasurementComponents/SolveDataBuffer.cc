@@ -320,6 +320,73 @@ void SolveDataBuffer::finalizeResiduals()
 
 }
 
+void SolveDataBuffer::computeRMS()
+{
+  
+  // Start from scratch every time this is called.
+  rms_p = 0.0;
+  Double _sxx=0.0;
+  Double _swt=0.0; // Sum of weights.
+  // Iterate over residuals adding them to the rms.
+  Int _nCorr,_nChan,_nBase;
+  residuals_p.shape(_nCorr, _nChan, _nBase);
+  const Cube<Bool>& wFC(this->const_workingFlagCube());
+  for (Int nco=0; nco<_nCorr; ++nco) {
+    for (Int nch=0; nch<_nChan; ++nch) {
+      for (Int nba=0; nba<_nBase; ++nba) {
+        // Use only points with weights greater than 0.
+        if (infocusWtSpec_p(nco, nch, nba) > 0) {
+          // Use only unflagged points.
+          if (!wFC(nco, nch, nba)) {
+            Float _wt=infocusWtSpec_p(nco, nch, nba);
+            Complex _r=residuals_p(nco, nch, nba);
+            _sxx += Double(_wt*real(_r*conj(_r)));
+            _swt += Double(_wt);
+          } // flags
+        } // weights
+      } // baseline
+    } // channel
+  } // correlation
+  rms_p = Double(sqrt(_sxx/_swt));
+
+}
+
+void SolveDataBuffer::countFracAboveRMS(const casacore::Float& threshold)
+{
+
+  // rms_p must have been filled 
+  // using SolveDataBuffer::computeRMS()
+  // before calling this function.
+  frac_p=0.0;
+  Int above=0.0;
+  Int total=0.0;
+  Int total_=0.0;
+  Int _nCorr,_nChan,_nBase;
+  residuals_p.shape(_nCorr, _nChan, _nBase);
+  const Cube<Bool>& wFC(this->const_workingFlagCube());
+  for (Int nco=0; nco<_nCorr; ++nco) {
+    for (Int nch=0; nch<_nChan; ++nch) {
+      for (Int nba=0; nba<_nBase; ++nba) {
+        total_ += 1;
+        // Use only points with weights greater than 0.
+        if (infocusWtSpec_p(nco, nch, nba) > 0) {
+          // Use only unflagged points.
+          if (!wFC(nco, nch, nba)) {
+            total += 1;
+            Complex _r=residuals_p(nco, nch, nba);
+            if (real(_r)/rms_p > threshold || imag(_r)/rms_p > threshold) {
+              above += 1;
+            } // above
+          } // flags
+        } // weights
+      } // baseline
+    } // channel
+  } // correlation
+  
+  frac_p = Float(above)/Float(total);
+
+}
+
 // Manage working weights
 void SolveDataBuffer::updateWorkingFlags()
 {

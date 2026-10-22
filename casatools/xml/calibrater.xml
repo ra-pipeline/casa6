@@ -771,7 +771,20 @@ supported values are "none" and "all")
      <value/>
      </param>
 
+    <param name="reportclosure" direction="in" type="bool">
+    <description>Report closure statistics.</description>
+    <value>false</value>
+    </param>
 
+    <param name="numbins" direction="in" type="int">
+    <description>Number of bins for the closure statistics.</description>
+    <value>20</value>
+    </param>
+
+    <param name="closurethreshold" direction="in" type="float">
+    <description>Threshold for the closure statistics, times rms.</description>
+    <value>2.5</value>
+    </param>
      
 </input>
 <returns type="bool"/>
