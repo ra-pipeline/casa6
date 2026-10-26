@@ -3826,6 +3826,32 @@ class test_mask(testref_base):
           (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
           self.assertTrue(self.check_final(report))
 
+     def test_mask_autobox_multithresh_mfs_copystokesimask(self):
+          """ [mask] test_mask__autobox_multithresh_mfs_copystokesimask :  test CAS-14817 copystokesimask=True for mfs"""
+          self.prepData('vla_LBand_fullstokes_cube_sim.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='mfs',interpolation='nearest',
+            usemask="auto-multithresh", copystokesimask=True,
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.mask'], 
+          imgval=[(self.img+'.mask',1.0,[128,128,0,0]),(self.img+'.mask',1.0,[128,109,0,0]),(self.img+'.mask',0.0,[128,107,0,0]),
+          (self.img+'.mask', 1.0,[128,109,1,0]),(self.img+'.mask', 0.0,[128,107,1,0]),
+          (self.img+'.mask', 1.0,[128,109,2,0]),(self.img+'.mask', 0.0,[128,107,2,0]),
+          (self.img+'.mask', 1.0,[128,109,3,0]),(self.img+'.mask', 0.0,[128,107,3,0])])
+          self.assertTrue(self.check_final(report))
+
+     def test_mask_autobox_multithresh_cube_copystokesimask(self):
+          """ [mask] test_mask__autobox_multithresh_cube_copystokesimask :  test CAS-14817 copystokesimask=True for cube"""
+          self.prepData('vla_LBand_fullstokes_cube_sim.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='cube',interpolation='nearest',
+            usemask="auto-multithresh", copystokesimask=True,
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.mask'], 
+          imgval=[(self.img+'.mask',1.0,[128,128,0,4]),(self.img+'.mask',1.0,[128,119,0,0]),(self.img+'.mask',0.0,[128,116,0,0]),
+          (self.img+'.mask', 1.0,[128,119,1,4]),(self.img+'.mask', 0.0,[128,116,1,4]),
+          (self.img+'.mask', 1.0,[128,119,2,4]),(self.img+'.mask', 0.0,[128,116,2,4]),
+          (self.img+'.mask', 1.0,[128,119,3,4]),(self.img+'.mask', 0.0,[128,116,3,4])])
+          self.assertTrue(self.check_final(report))
+
 #     def test_mask_outregion(self):
 #          """ [mask] test_mask_outregion : Input mask has region that goes outside the image """
 #          self.prepData('refim_twochan.ms')
