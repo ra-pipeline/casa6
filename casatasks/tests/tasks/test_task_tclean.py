@@ -3828,7 +3828,7 @@ class test_mask(testref_base):
 
      def test_mask_autobox_multithresh_mfs_copystokesimask(self):
           """ [mask] test_mask__autobox_multithresh_mfs_copystokesimask :  test CAS-14817 copystokesimask=True for mfs"""
-          self.prepData('vla_LBand_fullstokes_cube_sim.ms')
+          self.prepData('vla_LBand_twocomps_fullstokes_cube.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='mfs',interpolation='nearest',
             usemask="auto-multithresh", copystokesimask=True,
             calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
@@ -3841,7 +3841,7 @@ class test_mask(testref_base):
 
      def test_mask_autobox_multithresh_cube_copystokesimask(self):
           """ [mask] test_mask__autobox_multithresh_cube_copystokesimask :  test CAS-14817 copystokesimask=True for cube"""
-          self.prepData('vla_LBand_fullstokes_cube_sim.ms')
+          self.prepData('vla_LBand_twocomps_fullstokes_cube.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='cube',interpolation='nearest',
             usemask="auto-multithresh", copystokesimask=True,
             calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
