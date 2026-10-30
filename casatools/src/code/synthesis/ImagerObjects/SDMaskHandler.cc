@@ -1269,8 +1269,6 @@ itsTooLongForFname = false;
     
 
     os<<LogIO::NORMAL <<"SidelobeLevel = "<<imstore->getPSFSidelobeLevel()<<LogIO::POST;
-    os<<LogIO::NORMAL <<"copystokesimask = "<<copystokesimask<<LogIO::POST;
-    os<<LogIO::NORMAL <<"verbose  = "<<verbose<<LogIO::POST;
     itsSidelobeLevel = imstore->getPSFSidelobeLevel();
     //os<< "mask algortihm ="<<alg<< LogIO::POST;
     if (alg==String("") || alg==String("onebox")) {
@@ -2269,7 +2267,6 @@ itsTooLongForFname = false;
                                           const Bool copyMaskToAllPols)
   {
     LogIO os( LogOrigin("SDMaskHandler","autoMaskByMultiThreshold",WHERE) );
-    os << LogIO::NORMAL <<"copyMaskToAllPols="<<copyMaskToAllPols<<LogIO::POST;
     // Use caller-supplied per-image budget when available; fall back to memoryToUse().
     Double budgetMB = (perImageBudgetMB > 0.0) ? perImageBudgetMB : memoryToUse();
     Array<Double> rmss, maxs, mins, mads, mdns;
@@ -2512,14 +2509,11 @@ itsTooLongForFname = false;
 
     //  share the mask from the first pol plane (currently assume Stokes I)
     Bool useFirstPolPlaneMask = copyMaskToAllPols && npol > 1;
-    os << LogIO::DEBUG1 << "INAUTOMASK :: copyMaskToAllPols="<<copyMaskToAllPols<<", npol="<<npol<<LogIO::POST;
     if (useFirstPolPlaneMask) {
       os << LogIO::NORMAL << "Will use the mask from the first Stokes plane (Stokes I) for all Stokes planes." << LogIO::POST;
     }
-    os << LogIO::DEBUG1 << "useFirstPolPlaneMask="<<useFirstPolPlaneMask<<LogIO::POST;
     // skip automask for the other planes if useFirstPolPlaneMask = True
     const uInt maxNpol = useFirstPolPlaneMask ? 1 : (uInt)npol;
-    os << LogIO::DEBUG1 << "maxNpol="<<maxNpol<<LogIO::POST;
     // define plane copying function
     auto copyPlane = [](ImageInterface<Float>& image,
                         const IPosition& fromStart,
@@ -4773,7 +4767,6 @@ void SDMaskHandler::binaryDilation(
     //Bool debug(False);
 
     os <<LogIO::DEBUG1<<"Calling autoMaskWithinPB .."<<LogIO::POST;
-    os <<LogIO::DEBUG1<<"usestokesimask="<<usestokesimask<<LogIO::POST;
 
     // changed to do automask ater pb mask is generated so automask do stats within pb mask
     autoMask( imstore, posmask, iterdone, chanflag, robuststatsrec, alg, threshold, fracofpeak, resolution, resbybeam, nmask, autoadjust, 

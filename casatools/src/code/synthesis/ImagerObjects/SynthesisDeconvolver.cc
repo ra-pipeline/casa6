@@ -231,8 +231,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsNsigma = decpars.nsigma;
         itsNoRequireSumwt = true; //decpars.noRequireSumwt;
         itsFullSummary = decpars.fullsummary;
-        os<<LogIO::DEBUG1 << "itsCopyStokesIMask: " << itsCopyStokesIMask << LogIO::POST;
-        os<<LogIO::DEBUG1 << "itsVerbose: " << itsVerbose << LogIO::POST;
       } 
     catch(AipsError &x)
       {
