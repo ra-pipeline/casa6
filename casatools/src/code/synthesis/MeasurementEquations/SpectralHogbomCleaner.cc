@@ -117,16 +117,25 @@ Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
   // Fit a total point model. Restore any existing model into the data, then
   // construct the residual corresponding to the coarse point seeds so the
   // shared optimizer can replace those seeds exactly as in CAS-14844.
-  const Matrix<Float> data = residual_ + convolve(model);
+  Bool modelIsZero = true;
+  for (auto value=model.begin(); value!=model.end(); ++value) {
+    if (*value!=0.0f) { modelIsZero=false; break; }
+  }
+  const Matrix<Float> data = modelIsZero
+      ? residual_.copy() : residual_ + convolve(model);
   Matrix<Float> seedModel(model.shape(),0.0f);
   PointComponentOptimizer::render(components_,seedModel);
-  const Matrix<Float> seedResidual = data - convolve(seedModel);
+  const Matrix<Float> seedResponse = convolve(seedModel);
+  const Matrix<Float> seedResidual = data - seedResponse;
+  // Reuse the response already evaluated above. The optimizer formerly
+  // convolved this same rendered seed model again to recover the base residual.
+  const Matrix<Float> baseResidual = seedResidual + seedResponse;
   PointComponentOptimizer optimizer;
   auto result=optimizer.optimize(seedResidual,components_,
       fitPositions_ ? constraintRadiusPixels_ : 0.0,
       -std::numeric_limits<Double>::infinity(),
       [this](const Matrix<Float>& image) { return convolve(image); },
-      maxIterations);
+      maxIterations, nullptr, &baseResidual);
   Double currentNorm=0.0;
   for (auto value=residual_.begin(); value!=residual_.end(); ++value)
     currentNorm+=Double(*value)*Double(*value);

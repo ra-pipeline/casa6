@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 using namespace casacore;
 
@@ -19,21 +20,6 @@ Double PointComponentOptimizer::squaredNorm(const Matrix<Float>& image)
   for (auto it = image.begin(); it != image.end(); ++it)
     value += Double(*it) * Double(*it);
   return value;
-}
-
-Matrix<Float> PointComponentOptimizer::correlate(
-    const Matrix<Float>& left, const Matrix<Float>& right)
-{
-  AlwaysAssert(left.shape() == right.shape(), AipsError);
-  FFTServer<Float, Complex> fft(left.shape());
-  Matrix<Complex> leftTransform;
-  Matrix<Complex> rightTransform;
-  fft.fft0(leftTransform, left);
-  fft.fft0(rightTransform, right);
-  Matrix<Complex> product = leftTransform * conj(rightTransform);
-  Matrix<Float> result(left.shape());
-  fft.fft0(result, product, false);
-  return result;
 }
 
 Bool PointComponentOptimizer::preferDirectConvolution(
@@ -215,7 +201,8 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
     const std::vector<Component>& components,
     Double constraintRadiusPixels, Double minimumImprovement,
     const Convolver& convolve, Int maximumIterations,
-    const Matrix<Float>* suppliedPointResponse) const
+    const Matrix<Float>* suppliedPointResponse,
+    const Matrix<Float>* suppliedBaseResidual) const
 {
   Result output;
   output.components = components;
@@ -237,10 +224,30 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
   AlwaysAssert(suppliedPointResponse->shape() == currentResidual.shape(),
       AipsError);
   const Matrix<Float>& pointResponse = *suppliedPointResponse;
-  const Matrix<Float> baseResidual = currentResidual
-      + convolveComponents(output.selectedModel, pointResponse, convolve);
-  ObjectiveContext context{correlate(baseResidual, pointResponse),
-      correlate(pointResponse, pointResponse), squaredNorm(baseResidual), nx, ny};
+  if (suppliedBaseResidual != nullptr)
+    AlwaysAssert(suppliedBaseResidual->shape() == currentResidual.shape(),
+        AipsError);
+  const Matrix<Float> baseResidual = suppliedBaseResidual != nullptr
+      ? suppliedBaseResidual->copy()
+      : currentResidual
+          + convolveComponents(output.selectedModel, pointResponse, convolve);
+
+  // Both correlations use the same point response. Transform it once rather
+  // than three times through two independent correlation calculations.
+  FFTServer<Float, Complex> correlationFft(currentResidual.shape());
+  Matrix<Complex> baseTransform, responseTransform;
+  correlationFft.fft0(baseTransform, baseResidual);
+  correlationFft.fft0(responseTransform, pointResponse);
+  Matrix<Complex> residualProduct =
+      baseTransform * conj(responseTransform);
+  Matrix<Float> residualPsfCorrelation(currentResidual.shape());
+  correlationFft.fft0(residualPsfCorrelation, residualProduct, false);
+  Matrix<Complex> responseProduct =
+      responseTransform * conj(responseTransform);
+  Matrix<Float> psfAutocorrelation(currentResidual.shape());
+  correlationFft.fft0(psfAutocorrelation, responseProduct, false);
+  ObjectiveContext context{std::move(residualPsfCorrelation),
+      std::move(psfAutocorrelation), squaredNorm(baseResidual), nx, ny};
 
   alglib::real_1d_array initial, lower, upper;
   const alglib::ae_int_t n = alglib::ae_int_t(3 * components.size());

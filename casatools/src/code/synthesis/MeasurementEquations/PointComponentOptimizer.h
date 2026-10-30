@@ -46,7 +46,8 @@ public:
       casacore::Double minimumImprovement,
       const Convolver& convolve,
       casacore::Int maximumIterations = 10000,
-      const casacore::Matrix<casacore::Float>* pointResponse = nullptr) const;
+      const casacore::Matrix<casacore::Float>* pointResponse = nullptr,
+      const casacore::Matrix<casacore::Float>* baseResidual = nullptr) const;
 
   static void render(const std::vector<Component>& components,
       casacore::Matrix<casacore::Float>& image);
@@ -78,9 +79,6 @@ private:
   static double evaluate(const alglib::real_1d_array& x,
       const ObjectiveContext& context,
       alglib::real_1d_array* gradient = nullptr);
-  static casacore::Matrix<casacore::Float> correlate(
-      const casacore::Matrix<casacore::Float>& left,
-      const casacore::Matrix<casacore::Float>& right);
   static casacore::Double squaredNorm(
       const casacore::Matrix<casacore::Float>& image);
 };

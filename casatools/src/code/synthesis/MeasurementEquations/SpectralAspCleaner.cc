@@ -242,7 +242,8 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
         // same finite-image Gaussian basis (up to float/FFT rounding).
         // Interior atoms have no excess. Only nonzero Float support is checked;
         // there is no arbitrary tail cutoff or width rounding here.
-        std::vector<double> correction;
+        struct ExcessPixel { Int x, y; double value; };
+        std::vector<ExcessPixel> excessPixels;
         for (const auto& pixel:support) {
           const Int x=(pixel[0]+cx-origin[0]+nx)%nx;
           const Int y=(pixel[1]+cy-origin[1]+ny)%ny;
@@ -251,25 +252,38 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
           const Float actual=norm*std::exp(-0.5*(dx*dx+dy*dy));
           const double excess=double(k(pixel[0],pixel[1]))-actual;
           if (excess==0) continue;
-          if (correction.empty()) {
-            correction.resize(fitPixels_.size(),0.0);
-            ++correctedComponents;
-          }
-          if (periodicPsf.nelements()==0) {
-            periodicPsf.resize(model.shape());
-            FFTServer<Float,Complex> fft(model.shape());
-            auto transfer=psfFT_.copy();
-            fft.fft0(periodicPsf,transfer,false);
-          }
-          // This direct boundary correction uses no additional Gaussian FFTs.
-          // Very broad, heavily clipped atoms can make it expensive; the usual
-          // compact MS-CLEAN components well inside the image avoid this path.
-          for (size_t i=0;i<fitPixels_.size();++i) {
-            const Int ox=fitPixels_[i]%nx, oy=fitPixels_[i]/nx;
-            correction[i]+=excess*periodicPsf((ox-x+nx)%nx,(oy-y+ny)%ny);
+          excessPixels.push_back({x,y,excess});
+        }
+        if (!excessPixels.empty()) {
+          ++correctedComponents;
+          // A few wrapped taps are cheapest as shifted PSFs. For broad atoms
+          // near an edge, one sparse-image FFT avoids the former
+          // O(excess_pixels * mask_pixels) correction.
+          const size_t directLimit = model.nelements()<=256u*256u ? 20u : 10u;
+          if (excessPixels.size()<=directLimit) {
+            if (periodicPsf.nelements()==0) {
+              periodicPsf.resize(model.shape());
+              FFTServer<Float,Complex> fft(model.shape());
+              auto transfer=psfFT_.copy();
+              fft.fft0(periodicPsf,transfer,false);
+            }
+            for (size_t i=0;i<fitPixels_.size();++i) {
+              const Int ox=fitPixels_[i]%nx, oy=fitPixels_[i]/nx;
+              double correction=0.0;
+              for (const auto& excess:excessPixels)
+                correction+=excess.value*periodicPsf(
+                    (ox-excess.x+nx)%nx,(oy-excess.y+ny)%ny);
+              column[i]-=correction;
+            }
+          } else {
+            Matrix<Float> wrappedExcess(model.shape(),0.0f);
+            for (const auto& excess:excessPixels)
+              wrappedExcess(excess.x,excess.y)+=Float(excess.value);
+            const auto correction=convolve(wrappedExcess,psfFT_);
+            for (size_t i=0;i<fitPixels_.size();++i)
+              column[i]-=correction.data()[fitPixels_[i]];
           }
         }
-        for (size_t i=0;i<correction.size();++i) column[i]-=correction[i];
       }
     }
     LogIO os;
