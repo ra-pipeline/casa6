@@ -36,6 +36,7 @@ private:
   casacore::Matrix<casacore::Float> residual_, mask_;
   casacore::Matrix<casacore::Complex> psfFT_;
   std::vector<PointComponentOptimizer::Component> components_;
+  std::vector<PointComponentOptimizer::Component> fixedComponents_;
   casacore::Int channel_ = 0, polarization_ = 0, maxComponents_ = 100;
   casacore::Double constraintRadiusPixels_ = 0.0;
   casacore::Bool fitPositions_ = true;

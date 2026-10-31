@@ -66,12 +66,33 @@ public:
       const Convolver& convolve);
 
 private:
+  struct Tap {
+    casacore::Int component;
+    casacore::Int x;
+    casacore::Int y;
+    casacore::Double amplitude;
+    casacore::Double weight;
+    casacore::Double dWeightDx;
+    casacore::Double dWeightDy;
+  };
+
   struct ObjectiveContext {
     casacore::Matrix<casacore::Float> residualPsfCorrelation;
     casacore::Matrix<casacore::Float> psfAutocorrelation;
     casacore::Double baseResidualNorm;
     casacore::Int nx;
     casacore::Int ny;
+    // Bilinear weights change continuously, but their four integer tap
+    // locations change only when a component crosses a pixel boundary. Cache
+    // the expensive correlation lookups for all evaluations within a cell.
+    mutable std::vector<casacore::Int> cachedTapX;
+    mutable std::vector<casacore::Int> cachedTapY;
+    mutable std::vector<casacore::Double> cachedResidualCorrelation;
+    mutable std::vector<casacore::Double> cachedGramUpper;
+    mutable std::vector<Tap> taps;
+    mutable std::vector<casacore::Double> tapAmplitudes;
+    mutable std::vector<casacore::Double> gramTimesAmplitude;
+    mutable std::vector<casacore::Double> amplitudeGradient;
   };
 
   static void objectiveGradient(const alglib::real_1d_array& x,

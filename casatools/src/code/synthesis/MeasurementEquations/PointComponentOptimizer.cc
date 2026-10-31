@@ -115,19 +115,9 @@ double PointComponentOptimizer::evaluate(
     const alglib::real_1d_array& x, const ObjectiveContext& context,
     alglib::real_1d_array* gradient)
 {
-  struct Tap {
-    Int component;
-    Int x;
-    Int y;
-    Double amplitude;
-    Double weight;
-    Double dWeightDx;
-    Double dWeightDy;
-  };
-
   const Int componentCount = Int(x.length() / 3);
-  std::vector<Tap> taps;
-  taps.reserve(4 * componentCount);
+  context.taps.clear();
+  context.taps.reserve(4 * componentCount);
   for (Int component = 0; component < componentCount; ++component) {
     const Int j = 3 * component;
     const Double flux = x[j];
@@ -148,10 +138,11 @@ double PointComponentOptimizer::evaluate(
     const Int tapX[4] = {x0, x1, x0, x1};
     const Int tapY[4] = {y0, y0, y1, y1};
     for (Int tap = 0; tap < 4; ++tap)
-      taps.push_back({component, tapX[tap], tapY[tap],
+      context.taps.push_back({component, tapX[tap], tapY[tap],
           flux * weights[tap], weights[tap], derivativesX[tap],
           derivativesY[tap]});
   }
+  const auto& taps = context.taps;
 
   const Int centerX = context.nx / 2;
   const Int centerY = context.ny / 2;
@@ -160,23 +151,78 @@ double PointComponentOptimizer::evaluate(
     return value < 0 ? value + size : value;
   };
 
-  Double value = context.baseResidualNorm;
-  std::vector<Double> amplitudeGradient(taps.size(), 0.0);
-  for (size_t a = 0; a < taps.size(); ++a) {
-    const Int lagX = wrap(taps[a].x - centerX, context.nx);
-    const Int lagY = wrap(taps[a].y - centerY, context.ny);
-    const Double cross = context.residualPsfCorrelation(lagX, lagY);
-    value -= 2.0 * taps[a].amplitude * cross;
-    amplitudeGradient[a] = -2.0 * cross;
+  const size_t tapCount = taps.size();
+  const Bool cacheShapeIsValid = context.cachedTapX.size() == tapCount;
+  std::vector<unsigned char> changed(tapCount, !cacheShapeIsValid);
+  if (!cacheShapeIsValid) {
+    context.cachedTapX.resize(tapCount);
+    context.cachedTapY.resize(tapCount);
+    context.cachedResidualCorrelation.resize(tapCount);
+    context.cachedGramUpper.assign(tapCount * tapCount, 0.0);
   }
-  for (size_t a = 0; a < taps.size(); ++a) {
-    for (size_t b = 0; b < taps.size(); ++b) {
-      const Int correlationX = wrap(taps[b].x - taps[a].x, context.nx);
-      const Int correlationY = wrap(taps[b].y - taps[a].y, context.ny);
-      const Double gram = context.psfAutocorrelation(correlationX, correlationY);
-      value += taps[a].amplitude * taps[b].amplitude * gram;
-      amplitudeGradient[a] += 2.0 * taps[b].amplitude * gram;
+  for (size_t tap = 0; tap < tapCount; ++tap) {
+    if (cacheShapeIsValid
+        && (context.cachedTapX[tap] != taps[tap].x
+            || context.cachedTapY[tap] != taps[tap].y))
+      changed[tap] = true;
+    if (changed[tap]) {
+      context.cachedTapX[tap] = taps[tap].x;
+      context.cachedTapY[tap] = taps[tap].y;
+      const Int lagX = wrap(taps[tap].x - centerX, context.nx);
+      const Int lagY = wrap(taps[tap].y - centerY, context.ny);
+      context.cachedResidualCorrelation[tap] =
+          context.residualPsfCorrelation(lagX, lagY);
     }
+  }
+  for (size_t a = 0; a < tapCount; ++a) {
+    for (size_t b = a; b < tapCount; ++b) {
+      if (changed[a] || changed[b]) {
+        const Int forwardX = wrap(taps[b].x - taps[a].x, context.nx);
+        const Int forwardY = wrap(taps[b].y - taps[a].y, context.ny);
+        Double gram = context.psfAutocorrelation(forwardX, forwardY);
+        if (a != b) {
+          // A real PSF autocorrelation is symmetric. Average both stored
+          // directions so the cached symmetric matrix also absorbs any
+          // floating-point asymmetry introduced by the FFT.
+          const Int reverseX = wrap(taps[a].x - taps[b].x, context.nx);
+          const Int reverseY = wrap(taps[a].y - taps[b].y, context.ny);
+          gram = 0.5 * (gram
+              + context.psfAutocorrelation(reverseX, reverseY));
+        }
+        context.cachedGramUpper[a * tapCount + b] = gram;
+      }
+    }
+  }
+
+  context.tapAmplitudes.resize(tapCount);
+  context.gramTimesAmplitude.assign(tapCount, 0.0);
+  for (size_t a = 0; a < tapCount; ++a)
+    context.tapAmplitudes[a] = taps[a].amplitude;
+
+  // Multiply by the cached symmetric Gram matrix while visiting each
+  // off-diagonal pair only once. This replaces two directional correlation
+  // lookups and two products in the former full double loop.
+  for (size_t a = 0; a < tapCount; ++a) {
+    const Double diagonal = context.cachedGramUpper[a * tapCount + a];
+    context.gramTimesAmplitude[a] +=
+        diagonal * context.tapAmplitudes[a];
+    for (size_t b = a + 1; b < tapCount; ++b) {
+      const Double gram = context.cachedGramUpper[a * tapCount + b];
+      context.gramTimesAmplitude[a] += gram * context.tapAmplitudes[b];
+      context.gramTimesAmplitude[b] += gram * context.tapAmplitudes[a];
+    }
+  }
+
+  Double value = context.baseResidualNorm;
+  if (gradient != nullptr) context.amplitudeGradient.resize(tapCount);
+  for (size_t a = 0; a < tapCount; ++a) {
+    value -= 2.0 * context.tapAmplitudes[a]
+        * context.cachedResidualCorrelation[a];
+    value += context.tapAmplitudes[a] * context.gramTimesAmplitude[a];
+    if (gradient != nullptr)
+      context.amplitudeGradient[a] =
+          -2.0 * context.cachedResidualCorrelation[a]
+          + 2.0 * context.gramTimesAmplitude[a];
   }
 
   if (gradient != nullptr) {
@@ -186,11 +232,12 @@ double PointComponentOptimizer::evaluate(
     for (size_t tap = 0; tap < taps.size(); ++tap) {
       const Int j = 3 * taps[tap].component;
       const Double flux = x[j];
-      (*gradient)[j] += taps[tap].weight * amplitudeGradient[tap];
+      (*gradient)[j] +=
+          taps[tap].weight * context.amplitudeGradient[tap];
       (*gradient)[j + 1] += flux * taps[tap].dWeightDx
-          * amplitudeGradient[tap];
+          * context.amplitudeGradient[tap];
       (*gradient)[j + 2] += flux * taps[tap].dWeightDy
-          * amplitudeGradient[tap];
+          * context.amplitudeGradient[tap];
     }
   }
   return value;
@@ -249,16 +296,29 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
   ObjectiveContext context{std::move(residualPsfCorrelation),
       std::move(psfAutocorrelation), squaredNorm(baseResidual), nx, ny};
 
-  alglib::real_1d_array initial, lower, upper;
+  alglib::real_1d_array initial, lower, upper, scale;
   const alglib::ae_int_t n = alglib::ae_int_t(3 * components.size());
   initial.setlength(n);
   lower.setlength(n);
   upper.setlength(n);
+  scale.setlength(n);
+  Double maximumInitialFlux = 0.0;
+  for (const auto& component : components)
+    maximumInitialFlux = std::max(maximumInitialFlux,
+        std::abs(component.flux));
+  const Double fluxScaleFloor = std::max(
+      maximumInitialFlux * 1.0e-3,
+      std::sqrt(std::numeric_limits<Double>::epsilon()));
+  const Double positionScale = constraintRadiusPixels > 0.0
+      ? constraintRadiusPixels : 1.0;
   for (size_t i = 0; i < components.size(); ++i) {
     const alglib::ae_int_t j = alglib::ae_int_t(3 * i);
     initial[j] = components[i].flux;
     initial[j + 1] = components[i].x;
     initial[j + 2] = components[i].y;
+    scale[j] = std::max(std::abs(components[i].flux), fluxScaleFloor);
+    scale[j + 1] = positionScale;
+    scale[j + 2] = positionScale;
     // Preserve the CLEAN component's sign.  Continuum relaxation supplies
     // positive components, while spectral-line Högbom tables may represent
     // either emission or absorption.
@@ -282,6 +342,8 @@ PointComponentOptimizer::Result PointComponentOptimizer::optimize(
   alglib::minbleicreport report;
   alglib::minbleiccreate(initial, state);
   alglib::minbleicsetbc(state, lower, upper);
+  alglib::minbleicsetscale(state, scale);
+  alglib::minbleicsetprecscale(state);
   alglib::minbleicsetcond(state, 1.0e-6, 1.0e-8, 1.0e-5,
       std::max<Int>(1, maximumIterations));
   alglib::minbleicoptimize(state, objectiveGradient, nullptr, &context);

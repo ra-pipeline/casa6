@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <map>
 #include <limits>
 
@@ -36,6 +37,7 @@ void SpectralHogbomCleaner::configure(const Matrix<Float>& psf,
   maxComponents_ = std::max(1, maxComponents);
   minimumImprovement_ = std::max(0.0, minimumImprovement);
   components_.clear();
+  fixedComponents_.clear();
 
   Matrix<Float> shifted(psf.shape());
   for (Int y=0; y<psf.ncolumn(); ++y) for (Int x=0; x<psf.nrow(); ++x)
@@ -98,12 +100,22 @@ void SpectralHogbomCleaner::loadComponents(const Matrix<Float>& model)
          const PointComponentOptimizer::Component& b) {
         return std::abs(a.flux)>std::abs(b.flux);
       });
-  if (Int(components_.size())>maxComponents_)
+  const char* preserveValue =
+      std::getenv("CASA_SPECTRALHOGBOM_PRESERVE_INACTIVE");
+  const Bool preserveInactive = preserveValue != nullptr
+      && std::atoi(preserveValue) != 0;
+  if (Int(components_.size()) > maxComponents_) {
+    if (preserveInactive)
+      fixedComponents_.assign(components_.begin() + maxComponents_,
+          components_.end());
     components_.resize(maxComponents_);
+  }
   LogIO os;
   os << "SpectralHogbom seed mapping: image channel " << channel_
      << " -> component channel " << seedChannel << "; "
-     << components_.size() << " point components" << LogIO::POST;
+     << components_.size() << " active point components and "
+     << fixedComponents_.size() << " preserved fixed point components"
+     << LogIO::POST;
 }
 
 Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
@@ -123,14 +135,101 @@ Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
   }
   const Matrix<Float> data = modelIsZero
       ? residual_.copy() : residual_ + convolve(model);
-  Matrix<Float> seedModel(model.shape(),0.0f);
-  PointComponentOptimizer::render(components_,seedModel);
+  Matrix<Float> activeSeedModel(model.shape(),0.0f);
+  PointComponentOptimizer::render(components_,activeSeedModel);
+  Matrix<Float> fixedModel(model.shape(),0.0f);
+  PointComponentOptimizer::render(fixedComponents_,fixedModel);
+  const Matrix<Float> seedModel = activeSeedModel + fixedModel;
   const Matrix<Float> seedResponse = convolve(seedModel);
   const Matrix<Float> seedResidual = data - seedResponse;
-  // Reuse the response already evaluated above. The optimizer formerly
-  // convolved this same rendered seed model again to recover the base residual.
-  const Matrix<Float> baseResidual = seedResidual + seedResponse;
+  // The optimizer replaces only the active component response.  Components
+  // beyond the active-set cap remain in the model and in every trial residual.
+  const Matrix<Float> activeSeedResponse = fixedComponents_.empty()
+      ? seedResponse : convolve(activeSeedModel);
+  const Matrix<Float> baseResidual = seedResidual + activeSeedResponse;
   PointComponentOptimizer optimizer;
+
+  // Experimental block-coordinate mode for benchmarking smaller optimizer
+  // systems without adding a public CASA parameter.  Each accepted batch
+  // updates the full residual before the next batch is optimized.
+  const char* batchValue = std::getenv("CASA_SPECTRALHOGBOM_BATCH_SIZE");
+  const char* passValue = std::getenv("CASA_SPECTRALHOGBOM_BATCH_PASSES");
+  const Int batchSize = batchValue == nullptr ? Int(components_.size())
+      : std::max(1, std::atoi(batchValue));
+  const Int batchPasses = passValue == nullptr ? 1
+      : std::max(1, std::atoi(passValue));
+  if (batchSize < Int(components_.size()) || batchPasses > 1) {
+    auto norm = [](const Matrix<Float>& values) {
+      Double total = 0.0;
+      for (auto value = values.begin(); value != values.end(); ++value)
+        total += Double(*value) * Double(*value);
+      return total;
+    };
+    std::vector<PointComponentOptimizer::Component> fitted = components_;
+    Matrix<Float> workingResidual = seedResidual.copy();
+    Matrix<Float> centeredPoint(model.shape(), 0.0f);
+    centeredPoint(model.nrow() / 2, model.ncolumn() / 2) = 1.0f;
+    const Matrix<Float> pointResponse = convolve(centeredPoint);
+    Int totalIterations = 0;
+    Int totalEvaluations = 0;
+    Int acceptedBatches = 0;
+    const Int batchCount =
+        (Int(fitted.size()) + batchSize - 1) / batchSize;
+    const Int iterationsPerBatch = std::max(
+        1, maxIterations / std::max(1, batchCount * batchPasses));
+    for (Int pass = 0; pass < batchPasses; ++pass) {
+      for (Int begin = 0; begin < Int(fitted.size()); begin += batchSize) {
+        const Int end = std::min<Int>(Int(fitted.size()), begin + batchSize);
+        std::vector<PointComponentOptimizer::Component> batch(
+            fitted.begin() + begin, fitted.begin() + end);
+        Matrix<Float> batchModel(model.shape(), 0.0f);
+        PointComponentOptimizer::render(batch, batchModel);
+        const Matrix<Float> batchBaseResidual =
+            workingResidual + PointComponentOptimizer::convolveComponents(
+                batchModel, pointResponse,
+                [this](const Matrix<Float>& image) { return convolve(image); });
+        auto batchResult = optimizer.optimize(workingResidual, batch,
+            fitPositions_ ? constraintRadiusPixels_ : 0.0, 0.0,
+            [this](const Matrix<Float>& image) { return convolve(image); },
+            iterationsPerBatch, &pointResponse, &batchBaseResidual);
+        totalIterations += std::max(1, batchResult.iterations);
+        totalEvaluations += batchResult.evaluations;
+        if (!batchResult.accepted
+            || !std::isfinite(batchResult.finalResidualNorm))
+          continue;
+        std::copy(batchResult.components.begin(), batchResult.components.end(),
+            fitted.begin() + begin);
+        workingResidual = batchResult.residual;
+        ++acceptedBatches;
+      }
+    }
+    Double currentNorm = norm(residual_);
+    const Double finalNorm = norm(workingResidual);
+    const Double improvement = (currentNorm - finalNorm) /
+        std::max(currentNorm, std::numeric_limits<Double>::epsilon());
+    if (!std::isfinite(finalNorm) || improvement < minimumImprovement_) {
+      LogIO os;
+      os << "Rejected batched SpectralHogbom fit: residual improvement "
+         << improvement << " is below minimum " << minimumImprovement_
+         << LogIO::POST;
+      return std::max(1, totalIterations);
+    }
+    Matrix<Float> fittedActiveModel(model.shape(), 0.0f);
+    PointComponentOptimizer::render(fitted, fittedActiveModel);
+    model = fixedModel + fittedActiveModel;
+    residual_ = workingResidual;
+    components_ = std::move(fitted);
+    LogIO os;
+    os << "Accepted batched SpectralHogbom fit of " << components_.size()
+       << " points in batches of " << batchSize << " over " << batchPasses
+       << " pass(es); " << acceptedBatches << " accepted batches; "
+       << "residual improvement " << improvement << ", "
+       << totalIterations << " total MINBLEIC iterations and "
+       << totalEvaluations << " objective/gradient evaluations"
+       << LogIO::POST;
+    return std::max(1, totalIterations);
+  }
+
   auto result=optimizer.optimize(seedResidual,components_,
       fitPositions_ ? constraintRadiusPixels_ : 0.0,
       -std::numeric_limits<Double>::infinity(),
@@ -148,7 +247,7 @@ Int SpectralHogbomCleaner::clean(Matrix<Float>& model, Int maxIterations)
        << " is below minimum " << minimumImprovement_ << LogIO::POST;
     return std::max(1,result.iterations);
   }
-  model=result.fittedModel;
+  model=fixedModel + result.fittedModel;
   residual_=result.residual;
   components_=result.components;
   LogIO os;
