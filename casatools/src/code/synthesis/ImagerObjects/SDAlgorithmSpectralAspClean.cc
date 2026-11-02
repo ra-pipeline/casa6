@@ -31,8 +31,9 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 using namespace casacore;
 namespace casa {
-SDAlgorithmSpectralAspClean::SDAlgorithmSpectralAspClean(const String& componentTable)
-  : cleaner_(componentTable) {
+SDAlgorithmSpectralAspClean::SDAlgorithmSpectralAspClean(
+    const String& componentTable, Int maxComponents)
+  : cleaner_(componentTable,maxComponents) {
   itsAlgorithmName="spectralasp";
 }
 void SDAlgorithmSpectralAspClean::initializeDeconvolver() {

@@ -33,7 +33,8 @@
 namespace casa {
 class SDAlgorithmSpectralAspClean : public SDAlgorithmBase {
 public:
-  explicit SDAlgorithmSpectralAspClean(const casacore::String& componentTable);
+  explicit SDAlgorithmSpectralAspClean(const casacore::String& componentTable,
+                                       casacore::Int maxComponents);
 protected:
   void initializeDeconvolver() override;
   void finalizeDeconvolver() override;

@@ -147,7 +147,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else if (decpars.algorithm==String("spectralasp"))
 	  {
-            itsDeconvolver.reset(new SDAlgorithmSpectralAspClean(decpars.componenttable));
+            itsDeconvolver.reset(new SDAlgorithmSpectralAspClean(
+                decpars.componenttable, decpars.relaxMaxComponents));
 	  }
 	else if (decpars.algorithm==String("spectralhogbom"))
 	  {

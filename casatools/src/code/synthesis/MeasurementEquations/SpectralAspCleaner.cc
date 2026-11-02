@@ -39,6 +39,7 @@
 #include <limits>
 #include <map>
 #include <tuple>
+#include <utility>
 
 using namespace casacore;
 namespace casa {
@@ -66,12 +67,14 @@ void SpectralAspCleaner::configure(const Matrix<Float>& psf,
     // separate fits. Reload the seeds instead of carrying fitted amplitudes
     // from the previous fine channel into the next one.
     amplitudes_.clear(); widths_.clear(); centers_.clear();
+    fixedAmplitudes_.clear(); fixedWidths_.clear(); fixedCenters_.clear();
     channel_=channel; polarization_=polarization;
   }
   // A new plane or major cycle may have a different PSF or mask. Keep the
   // cache within this initialization only; subsequent takeOneStep calls reuse it.
   responseColumns_.clear(); fitPixels_.clear();
   gaussianTemplates_.clear(); componentTemplate_.clear();
+  fixedComponentTemplate_.clear();
   coordinates_=coordinates;
   residual_=residual.copy();
   mask_=mask.copy();
@@ -171,6 +174,38 @@ Int SpectralAspCleaner::MFaspclean(Matrix<Float>& model, Int maxIterations) {
     amplitudes_=amplitudes;
     widths_=seedWidths;
     centers_=centers;
+    if (maximumActive_<Int(amplitudes_.size())) {
+      std::vector<size_t> order(amplitudes_.size());
+      for (size_t j=0;j<order.size();++j) order[j]=j;
+      std::stable_sort(order.begin(),order.end(),[&](size_t a,size_t b) {
+        return std::abs(amplitudes_[a])>std::abs(amplitudes_[b]);
+      });
+      std::vector<double> activeAmplitudes,activeWidths;
+      std::vector<IPosition> activeCenters;
+      activeAmplitudes.reserve(maximumActive_);
+      activeWidths.reserve(maximumActive_);
+      activeCenters.reserve(maximumActive_);
+      for (size_t rank=0;rank<order.size();++rank) {
+        const size_t j=order[rank];
+        if (Int(rank)<maximumActive_) {
+          activeAmplitudes.push_back(amplitudes_[j]);
+          activeWidths.push_back(widths_[j]);
+          activeCenters.push_back(centers_[j]);
+        } else {
+          fixedAmplitudes_.push_back(amplitudes_[j]);
+          fixedWidths_.push_back(widths_[j]);
+          fixedCenters_.push_back(centers_[j]);
+        }
+      }
+      amplitudes_=std::move(activeAmplitudes);
+      widths_=std::move(activeWidths);
+      centers_=std::move(activeCenters);
+      LogIO selectionLog;
+      selectionLog << "SpectralAsp active-set selection: "
+          << Int(amplitudes_.size()) << " fitted Gaussians and "
+          << Int(fixedAmplitudes_.size()) << " preserved fixed Gaussians"
+          << LogIO::POST;
+    }
   }
   if (amplitudes_.empty()) return 0; // No components exported for this plane.
   for (const auto& center:centers_)
@@ -194,12 +229,19 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
     const IPosition origin(2,nx/2,ny/2);
     std::map<double,std::vector<size_t>> byWidth;
     for (size_t j=0;j<n;++j) byWidth[widths_[j]].push_back(j);
+    std::map<double,std::vector<size_t>> fixedByWidth;
+    for (size_t j=0;j<fixedCenters_.size();++j)
+      fixedByWidth[fixedWidths_[j]].push_back(j);
     responseColumns_.resize(n);
     componentTemplate_.resize(n);
+    fixedComponentTemplate_.resize(fixedCenters_.size());
     Matrix<Float> k(model.shape()), periodicPsf;
     size_t correctedComponents=0;
-    for (const auto& group:byWidth) {
-      const double sigma=group.first;
+    std::map<double,Bool> allWidths;
+    for (const auto& group:byWidth) allWidths[group.first]=true;
+    for (const auto& group:fixedByWidth) allWidths[group.first]=true;
+    for (const auto& widthEntry:allWidths) {
+      const double sigma=widthEntry.first;
       const double norm=1/(std::sqrt(2*std::acos(-1.))*sigma);
       // Generate the Gaussian once per width, without width derivatives.
       // Store nonzero Float samples at every possible relative pixel offset.
@@ -219,7 +261,14 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
         const Int tx=x+origin[0], ty=y+origin[1];
         if (tx>=0 && tx<nx && ty>=0 && ty<ny) k(tx,ty)=value;
       }
-      // Exactly ONE Gaussian-PSF convolution per width, not per component.
+      const auto fixedGroup=fixedByWidth.find(sigma);
+      if (fixedGroup!=fixedByWidth.end()) for (const auto j:fixedGroup->second)
+        fixedComponentTemplate_[j]=templateIndex;
+      const auto activeGroup=byWidth.find(sigma);
+      // Fixed-only widths are rendered into one fixed model and convolved once
+      // below. Only fitted widths need individual Gaussian-PSF responses.
+      if (activeGroup==byWidth.end()) continue;
+      // Exactly ONE Gaussian-PSF convolution per active width, not per component.
       // Integer translations of this template supply all component responses.
       const auto response=convolve(k,psfFT_);
       std::vector<IPosition> support;
@@ -227,7 +276,7 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
         if (!std::isfinite(k(x,y))) throw AipsError("spectralasp: nonfinite Gaussian template");
         if (k(x,y)!=0) support.emplace_back(2,x,y);
       }
-      for (const auto j:group.second) {
+      for (const auto j:activeGroup->second) {
         componentTemplate_[j]=templateIndex;
         const Int cx=centers_[j][0], cy=centers_[j][1];
         auto& column=responseColumns_[j];
@@ -296,7 +345,34 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
   }
   // Fit the TOTAL model. Existing model signal
   // is restored to the residual, and the fitted model replaces it at the end.
-  const Matrix<Float> data(residual_+convolve(model,psfFT_));
+  Bool modelIsZero=true;
+  for (auto value=model.begin();value!=model.end();++value) {
+    if (*value!=0.0f) { modelIsZero=false; break; }
+  }
+  const Matrix<Float> data=modelIsZero
+      ? residual_.copy() : residual_+convolve(model,psfFT_);
+  auto stamp=[&](Matrix<Float>& target,
+                 const std::vector<double>& componentAmplitudes,
+                 const std::vector<IPosition>& componentCenters,
+                 const std::vector<size_t>& templates) {
+    const Int nx=target.nrow(),ny=target.ncolumn();
+    for (size_t j=0;j<componentCenters.size();++j) {
+      const Float amplitude=componentAmplitudes[j];
+      if (!std::isfinite(amplitude))
+        throw AipsError("spectralasp: nonfinite component amplitude");
+      if (amplitude==0) continue;
+      const Int cx=componentCenters[j][0],cy=componentCenters[j][1];
+      for (const auto& pixel:gaussianTemplates_[templates[j]]) {
+        const Int x=cx+pixel.dx,y=cy+pixel.dy;
+        if (x>=0 && x<nx && y>=0 && y<ny)
+          target.data()[size_t(y)*nx+x]+=amplitude*pixel.value;
+      }
+    }
+  };
+  Matrix<Float> fixedModel(model.shape(),0.0f);
+  stamp(fixedModel,fixedAmplitudes_,fixedCenters_,fixedComponentTemplate_);
+  const Matrix<Float> fixedResponse=fixedAmplitudes_.empty()
+      ? Matrix<Float>(model.shape(),0.0f) : convolve(fixedModel,psfFT_);
   const size_t m=fitPixels_.size();
   auto multiply=[&](const std::vector<double>& a) {
     std::vector<double> result(m,0.0);
@@ -320,7 +396,9 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
   std::vector<double> amplitudes(amplitudes_);
   auto predicted=multiply(amplitudes);
   std::vector<double> residual(m);
-  for (size_t i=0;i<m;++i) residual[i]=data.data()[fitPixels_[i]]-predicted[i];
+  for (size_t i=0;i<m;++i)
+    residual[i]=data.data()[fitPixels_[i]]
+        -fixedResponse.data()[fitPixels_[i]]-predicted[i];
   auto gradient=transposeMultiply(residual);
   auto direction=gradient;
   double gamma=norm2(gradient);
@@ -349,22 +427,8 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
   // Only amplitudes change. Retain every width and position exactly.
   Matrix<Float> fitted(model.shape());
   fitted=0;
-  const Int nx=model.nrow(), ny=model.ncolumn();
-  for (size_t j=0;j<n;++j) {
-    const Float amplitude=amplitudes[j];
-    if (!std::isfinite(amplitude))
-      throw AipsError("spectralasp: nonfinite fitted amplitude");
-    if (amplitude==0) continue;
-    // Stamp the shared, unconvolved template into the model. There are no
-    // exponentials, width derivatives or full-plane temporary arrays here.
-    // Clip offsets at the image boundary; never wrap the physical Gaussian.
-    const Int cx=centers_[j][0], cy=centers_[j][1];
-    for (const auto& pixel:gaussianTemplates_[componentTemplate_[j]]) {
-      const Int x=cx+pixel.dx, y=cy+pixel.dy;
-      if (x>=0 && x<nx && y>=0 && y<ny)
-        fitted.data()[size_t(y)*nx+x]+=amplitude*pixel.value;
-    }
-  }
+  stamp(fitted,amplitudes,centers_,componentTemplate_);
+  fitted+=fixedModel;
   Matrix<Float> updatedResidual(data-convolve(fitted,psfFT_));
   for (size_t i=0;i<fitted.nelements();++i)
     if (!std::isfinite(fitted.data()[i]) || !std::isfinite(updatedResidual.data()[i]))
@@ -373,7 +437,9 @@ Int SpectralAspCleaner::fitAmplitudes(Matrix<Float>& model, Int maxIterations) {
   residual_=updatedResidual;
   amplitudes_=amplitudes;
   LogIO os;
-  os << "SpectralAsp amplitude fit: " << Int(n) << " fixed-position, fixed-width components, "
+  os << "SpectralAsp amplitude fit: " << Int(n)
+     << " active and " << Int(fixedAmplitudes_.size())
+     << " preserved fixed-position, fixed-width components, "
      << iterations << " CGLS iterations, stop=" << reason << LogIO::POST;
   return std::max(1,iterations);
 }

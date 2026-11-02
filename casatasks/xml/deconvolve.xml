@@ -425,8 +425,8 @@
       <value type="bool">True</value>
     </param>
     <param type="int" name="relaxmaxcomponents" subparam="true">
-      <shortdescription>Maximum components relaxed per minor cycle</shortdescription>
-      <description>Maximum number of strongest components added by the latest minor cycle that participate in the joint relaxation.</description>
+      <shortdescription>Maximum active components in component relaxation</shortdescription>
+      <description>Maximum number of strongest components participating in relaxation. For deconvolver='spectralasp', the amplitudes of this many distinct coarse Gaussian components are fitted jointly; weaker coarse components remain fixed and are preserved in the fine model. For the other component-relaxation deconvolvers, this limits the strongest point components participating in the joint relaxation.</description>
       <value type="int">100</value>
     </param>
     <param type="bool" name="relaxsuperresolve" subparam="true">

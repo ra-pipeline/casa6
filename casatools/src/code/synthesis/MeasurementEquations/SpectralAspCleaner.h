@@ -36,8 +36,10 @@ namespace casa {
 // Components and image-grid metadata are read from a versioned CASA table.
 class SpectralAspCleaner {
 public:
-  explicit SpectralAspCleaner(const casacore::String& componentTable="")
-    : componentTable_(componentTable) {}
+  explicit SpectralAspCleaner(const casacore::String& componentTable="",
+                              casacore::Int maxComponents=150)
+    : componentTable_(componentTable),
+      maximumActive_(maxComponents>0 ? maxComponents : 1) {}
   void configure(const casacore::Matrix<casacore::Float>& psf,
                  const casacore::Matrix<casacore::Float>& residual,
                  const casacore::Matrix<casacore::Float>& mask,
@@ -61,13 +63,17 @@ private:
   };
   std::vector<std::vector<GaussianPixel>> gaussianTemplates_;
   std::vector<size_t> componentTemplate_;
+  std::vector<size_t> fixedComponentTemplate_;
   casacore::Int fitAmplitudes(casacore::Matrix<casacore::Float>& model,
                              casacore::Int maxIterations);
   casacore::CoordinateSystem coordinates_;
   casacore::Matrix<casacore::Float> residual_, mask_;
   casacore::Matrix<casacore::Complex> psfFT_;
+  casacore::Int maximumActive_;
   std::vector<double> amplitudes_, widths_;
   std::vector<casacore::IPosition> centers_;
+  std::vector<double> fixedAmplitudes_, fixedWidths_;
+  std::vector<casacore::IPosition> fixedCenters_;
 };
 }
 #endif
