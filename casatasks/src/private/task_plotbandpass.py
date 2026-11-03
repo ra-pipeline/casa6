@@ -30,7 +30,6 @@ from casatools import (atmosphere, ctsys, measures, ms, msmetadata, quanta,
                        table)
 from matplotlib.ticker import (FormatStrFormatter, MultipleLocator,
                                ScalarFormatter)
-from six.moves import input, range
 
 # CAS-13722, CAS-13385
 import warnings
