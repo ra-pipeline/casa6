@@ -169,7 +169,7 @@ Run as root or as a used with sudo rights the following commands:
 
 Run as root or as a used with sudo rights the following commands:
 ```
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo apt -y install git g++ cmake gfortran libreadline-dev libncurses5-dev libblas-dev liblapack-dev libfftw3-dev libcfitsio-dev wcslib-dev python3-numpy python-is-python3 flex bison tar curl
 
     # Packages needed for libsakura development
