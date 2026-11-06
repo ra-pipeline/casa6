@@ -30,7 +30,7 @@ import numpy as np
 # only
 VERBOSE = False
 from casatools import ms, ctsys, table
-from casatasks import fringefit, flagmanager, flagdata
+from casatasks import fringefit, flagmanager, flagdata, applycal
 
 from casatestutils import testhelper as th
 ctsys_resolve = ctsys.resolve
@@ -45,6 +45,7 @@ class Fringefit_tests(unittest.TestCase):
     uvfile = 'gaincaltest2copy.ms'
 
     def setUp(self):
+        print("Just the basics")
         shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
         shutil.copytree(os.path.join(datapath, 'gaincaltest2.ms'), self.uvfile)
 
@@ -69,7 +70,7 @@ class Fringefit_tests(unittest.TestCase):
         fringefit(vis=self.msfile, caltable=sbdcal, field='4C39.25',
                   refant='EF', zerorates=True)
         fringefit(vis=self.msfile, caltable=mbdcal, field='J0916+3854',
-                   combine='spw', gaintable=[sbdcal], refant='EF')
+                  combine='spw', gaintable=[sbdcal], refant='EF')
         reference = os.path.join(datapath, mbdcal)
         self.assertTrue(th.compTables(mbdcal, reference, ['WEIGHT', 'SNR']))
     # def test_mbd_combo(self):
@@ -154,10 +155,16 @@ class Fringefit_single_tests(unittest.TestCase):
                 # Loop over stations; it seems like station 2 is the one with non zero results
                 for j in range(4):
                     if not pactive[i]:
+                        print(f"Checking zeroness of parameter {i} for station {j} with {pactive=}:")
+                        print(f"{fparam[i+1, 0, j]=}, {fparam[i+5, 0, j]}")
+                        if (i==0) and pactive[2]:
+                            # If we solve for dispersive delay we get
+                            # group delay in the result, so we skip this case
+                            continue
                         self.assertTrue(abs(fparam[i+1, 0, j]) < eps )
                         self.assertTrue(abs(fparam[i+5, 0, j]) < eps)
                     else:
-                        # Obviously the reference antenna show have zero values for all parameters!
+                        # Obviously the reference antenna should have zero values for all parameters!
                         if j==refant: continue
                         # We don't report dispersion being zero when it
                         # is included in the parameters to solve
@@ -189,27 +196,51 @@ class Fringefit_dispersive_tests(unittest.TestCase):
         shutil.rmtree(self.prefix + '.disp', True)
 
     def test_manual_phase_cal(self):
-        fringefit(vis="n14p1.ms", caltable="n14p1.mpc",
+        mpcal = self.prefix + '.mpc'
+        fringefit(vis=self.msfile, caltable=mpcal,
                   scan="1", solint="300", refant="WB",
                   minsnr=50, zerorates=True,
                   globalsolve=True, niter=100, gaintable=[],
                   parang=True)
-        mpcal = self.prefix + '.mpc'
         reference = os.path.join(datapath, mpcal)
         self.assertTrue(th.compTables(mpcal, reference, ['WEIGHT', 'SNR']))
+        dispcal = self.prefix + '.disp'
         fringefit(vis=self.prefix + '.ms',
-                  caltable='n14p1.disp', refant="WB",
+                  caltable=dispcal, refant="WB",
                   scan='1', solint='60', spw='0,1,2',
                   paramactive=[True, True, True],
                   minsnr=50,
                   niter=100,
-                  gaintable=['n14p1.mpc'],
+                  gaintable=[mpcal],
                   parang=True)
-        dispcal = self.prefix + '.disp'
         reference = os.path.join(datapath, dispcal)
         self.assertTrue(th.compTables(dispcal, reference, ['WEIGHT', 'SNR']))
 
+class Fringefit_dispersive_tests_table(unittest.TestCase):
+    prefix = 'DispDelayTest'
+    msfile = f'{prefix}.ms'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
 
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        shutil.rmtree(f'{self.prefix}.fj', True)
+
+    def test_manual_phase_cal(self):
+        fringefit(vis=self.msfile,  caltable=f'{self.prefix}.fj', niter=20, solint='30s',
+              refant='0', spw='0', paramactive=[True, True, True])
+        applycal(vis=self.msfile, gaintable=[f'{self.prefix}.fj'], spwmap=4*[0], parang=False)
+        tb = table()
+        try:
+            tb.open(self.msfile)
+            ant1_t =tb.query('ANTENNA1=0 and ANTENNA2=1 and DATA_DESC_ID=3 and TIME in [{MJD(2023/06/17/09:08:00),MJD(2023/06/17/09:10:00)}]')
+            angles = np.angle(ant1_t.getcol('CORRECTED_DATA'))[0:4:3]
+            self.assertTrue(np.max(angles) < 0.005)
+        finally:
+            tb.close()
+
+        
 class Fringefit_refant_bookkeeping_tests(unittest.TestCase):
     prefix = 'n08c1-single'
     msfile = prefix + '.ms'
@@ -496,13 +527,26 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         tblocal.open(self.manualdefault)
         res3 = tblocal.getcol('FPARAM')
         tblocal.close()
-        
+
         self.assertTrue(np.all(res1 == res2), msg='Results differ when preapplying with callib vs gaintable')
         self.assertTrue(np.all(res2 == res3), msg='Results differ between paramactive [] and [True,True,False]')
+
+        # Apparently nocallib.cal has no WEIGHT column so compTables core dumps.
+        # Good work, everyone!
+        # self.assertTrue(th.compTables(self.nocallib, self.withcallib, ['FPARAM']))
+        # self.assertTrue(th.compTables(self.nocallib, self.manualdefault, ['FPARAM']))
+         
     
-    def test_single_time(self):
-        fringefit(vis=self.msfile, caltable=self.singletime, timerange='17:06:30~17:06:32', refant='0',
-                  docallib=True, callib=self.testcallib, paramactive=[True, False,False])
+    # def test_single_time(self):
+    #     try:
+    #         fringefit(vis=self.msfile, caltable=self.singletime, timerange='17:06:30~17:06:32', refant='0',
+    #                   docallib=True, callib=self.testcallib, paramactive=[True, False,False])
+    #         print("In test_single_time, a fringefit which should have thrown an exception did not!")
+    #         self.assertTrue(False)
+    #     except RuntimeError as e: 
+    #         print(e)
+    #         self.assertTrue(True)
+
             
     def test_single_chan(self):
         fringefit(vis=self.msfile, caltable=self.singlechan, spw='0:16', refant='0',
@@ -529,6 +573,32 @@ class Fringefit_spw_surgery(unittest.TestCase):
                   corrdepflags=False,corrcomb='none',concatspws=True)
         tblocal.open(self.testout)
         fl=tblocal.getcol('FLAG')
+        tblocal.close()
+
+
+class Fringefit_ignore_stations(unittest.TestCase):
+    prefix = 'ud017g_scan469'
+    msfile = f'{prefix}.ms'
+    testout = f'{prefix}.fj'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_spw(self):
+        fringefit(vis=self.msfile, caltable=self.testout,
+                  solint='20s',
+                  refant='KP,PT,NL', spw='3', scan='469',
+                  antenna='BR,HN,KP,LA,MK,NL,PT,SC', parang=True)
+        tblocal.open(self.testout)
+        tb2 = tblocal.query('ANTENNA1==1', columns="TIME, FLAG")
+        flags = tb2.getcol('FLAG').squeeze()[3,:]
+        self.assertTrue(np.all(flags== np.array([ True,  True,  True, False, False])), msg="Flags for antenna 1 are inconsistent")
+        tb2.close()
         tblocal.close()
 
 

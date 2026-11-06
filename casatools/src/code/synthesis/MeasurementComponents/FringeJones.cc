@@ -69,7 +69,7 @@
 
 // DEVDEBUG gates the development debugging information to standard
 // error; it should be set to 0 for production.
-#define DEVDEBUG true
+#define DEVDEBUG False
 #define KDISPSCALE 1e6
 
 using namespace casa::vi;
@@ -1610,22 +1610,16 @@ void FringeJones::calcAllJonesNew() {
 	if (onePOK(ipar)) {
           Double freq = currFreqHz()(ich);
           Double ref_freq = KrefFreqs_(currSpw());
-          // The frequencies are now in Hz.
-          // We move the 2pi out of here, because we're going to do a cheeky mod 1
-          // on rotations first
-          Double k_disp = KDISPSCALE*(1.0/freq);
+          // All frequencies are now in Hz!
 	  phase = onePar(ipar);
-          // FIXME: KrefFreqs_ now in Hz 
+          // KrefFreqs_ now in Hz 
 	  phase += 2.0*M_PI*onePar(ipar+1)*(freq-ref_freq);
-          // KrefFreqs_ is now in Hz
 	  phase += 2.0*M_PI*onePar(ipar+2)*ref_freq*(currTime() - refTime());
-          Double dph_d = fmod(onePar(ipar+3) * k_disp, 1.0) *2.0*M_PI ;
+          Double dph_d = fmod(onePar(ipar+3)/freq, 1.0)*2.0*M_PI ;
           if (DEVDEBUG) {
               cerr << "New! fmin " << fmin << " fmax " << fmax
                    << " freq - ref_freq " << (freq-ref_freq)
-                   << " k_disp " << k_disp
                    << " k_param " << onePar(ipar+3)
-                   << " unmodulo rotations " << onePar(ipar+3)*k_disp
                    << " dph_d " << dph_d << endl;
               cerr << "Effective disp delay " << onePar(ipar+3)*KDISPSCALE/freq/freq
                    << " regular delay " << onePar(ipar+1) 
@@ -1806,8 +1800,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
     drfp->FFT();
 
-    cerr << "Placeholder post FFT " << &sdbs << endl;
-
     
     fftsolvetime=timer_p.real();
 
@@ -1838,18 +1830,13 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         if (nrow > 3)
             sPok(IPosition(2, 7, i)) = true;
     }
-    cerr << "Placeholder SNR check: " << &sdbs << endl;
 
-    
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
     calculateSNR(nCorr, *drfp);
     set<Int> belowThreshold;
     Float threshold = minSNR();
 
-    cerr << "Placeholder SNR check 2L " << &sdbs << endl;
-
-    
     for (size_t icor=0; icor != (size_t)nCorr; icor++) {
         const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
         for (size_t iant=0; iant != (size_t)nAnt(); iant++) {
@@ -1880,18 +1867,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
     }
 
-    cerr << "Placeholder Prebundle 1:" << &sdbs << endl;
-
     fftsearchtime=timer_p.real();
-
     const std::map<casacore::Int, std::set<casacore::Int> >& activeAntennas = drfp->getActiveAntennas();
-    
-    cerr << "Placeholder Prebundle 2:" << &sdbs << endl;
-    
     AuxParamBundle bundle(sdbs, refant(), activeAntennas, paramActive());
-
-    cerr << "Placeholder Postbundle 1:" << &sdbs << endl;
-
 
     if (globalSolve()) {
         logSink() << "Starting least squares optimization." << LogIO::POST;
@@ -1964,7 +1942,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             sRP(4*icor + 1, iant) += delta_disp_delay;
             // From dimensionless ns*GHz to dimensionless s*Hz
             sRP(4*icor + 2, iant) /= 1; 
-            
+            sRP(4*icor + 3, iant) *= KDISPSCALE; // The table results don't need KDISPSCALE
         }
     }
     
