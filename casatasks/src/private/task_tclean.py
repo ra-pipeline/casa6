@@ -8,7 +8,6 @@
 import platform
 import os
 import shutil
-import numpy
 import copy
 import filecmp
 import time
@@ -31,9 +30,9 @@ from casatasks.private.imagerhelpers.imager_mtmfs_via_cube import (
 )
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
+from casatasks.private.imagerhelpers.cg_major_cycle import run_conjugate_gradient_major_cycles
 from .cleanhelper import write_tclean_history, get_func_params
 from casatools import table
-from casatools import image
 from casatools import synthesisutils
 from casatools import synthesisimager
 
@@ -124,17 +123,21 @@ def tclean(
     #    uvtaper,#=False,
     uvtaper,  # =[],
     ##### Iteration control
-    niter,  # =0,
-    gain,  # =0.1,
-    threshold,  # =0.0,
-    nsigma,  # =0.0
-    cycleniter,  # =0,
-    cyclefactor,  # =1.0,
-    minpsffraction,  # =0.1,
-    maxpsffraction,  # =0.8,
-    interactive,  # =False,
-    nmajor,  # =-1,
-    fullsummary,  # =False,
+    niter,#=0,
+    gain,#=0.1,
+    threshold,#=0.0,
+    nsigma,#=0.0
+    cycleniter,#=0,
+    cyclefactor,#=1.0,
+    minpsffraction,#=0.1,
+    maxpsffraction,#=0.8,
+    interactive,#=False,
+    nmajor,#=-1,
+    fullsummary,#=False,
+    majorcycle,#='CS'
+    cgrelaxation,#=1.0
+    cgstorage,#='auto'
+
     ##### (new) Mask parameters
     usemask,  # ='user',
     mask,  # ='',
@@ -454,8 +457,10 @@ def tclean(
                     "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol"
                 )
 
-    # casalog.post('parameters {}'.format(bparm))
-    paramList = ImagerParameters(**bparm)
+
+    #casalog.post('parameters {}'.format(bparm))    
+    paramList=ImagerParameters(**bparm)
+    majorcycle = paramList.getDecPars()["0"]["majorcycle"]
 
     ## Setup Imager objects, for different parallelization schemes.
     imagerInst = PySynthesisImager
@@ -644,70 +649,82 @@ def tclean(
 
             ## Do deconvolution and iterations
             if niter > 0:
-                t0 = time.time()
-
-                isit = imager.hasConverged()
-                imager.updateMask()
-                # if((type(usemask)==str) and ('auto' in usemask)):
-                #    isit = imager.hasConverged()
-                isit = imager.hasConverged()
-                t1 = time.time()
-                casalog.post(
-                    "***Time to update mask: " + "%.2f" % (t1 - t0) + " sec",
-                    "INFO3",
-                    "task_tclean",
-                )
-                while not isit:
-                    t0 = time.time()
-                    ### sometimes after automasking it does not do anything
-                    doneMinor = imager.runMinorCycle()
-                    t1 = time.time()
-                    casalog.post(
-                        "***Time for minor cycle: "
-                        + "%.2f" % (t1 - t0)
-                        + " sec",
-                        "INFO3",
-                        "task_tclean",
+                if majorcycle == 'CG':
+                    retrec = run_conjugate_gradient_major_cycles(
+                        imager=imager,
+                        imagename=bparm["imagename"],
+                        nterms=bparm["nterms"],
+                        multiterm=deconvolver == 'mtmfs',
+                        relaxation=cgrelaxation,
+                        fullsummary=fullsummary,
+                        storage=cgstorage,
+                        convert_taylor_terms_to_cube=specmode == 'mvc',
                     )
 
-                    t0 = time.time()
-                    if doneMinor:
-                        imager.runMajorCycle()
-                    t1 = time.time()
-                    casalog.post(
-                        "***Time for major cycle: "
-                        + "%.2f" % (t1 - t0)
-                        + " sec",
-                        "INFO3",
-                        "task_tclean",
-                    )
+                    if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
+                        paramList.resetParameters()
+                        if parallel and specmode == "mfs":
+                            # For parallel mfs, also needs to reset the parameters for each node
+                            imager.resetSaveModelParams(paramList)
+                        imager.initializeImagers()
+                        imager.predictModel()
 
+                else:
+                    t0 = time.time()
+
+
+                    isit = imager.hasConverged()
                     imager.updateMask()
-                    t2 = time.time()
+                    # if((type(usemask)==str) and ('auto' in usemask)):
+                    #    isit = imager.hasConverged()
+                    isit = imager.hasConverged()
+                    t1 = time.time()
                     casalog.post(
-                        "***Time to update mask: "
-                        + "%.2f" % (t2 - t1)
-                        + " sec",
+                        "***Time to update mask: " + "%.2f" % (t1 - t0) + " sec",
                         "INFO3",
                         "task_tclean",
                     )
-                    isit = imager.hasConverged() or (not doneMinor)
+                    while not isit:
+                        t0 = time.time()
+                        ### sometimes after automasking it does not do anything
+                        doneMinor = imager.runMinorCycle()
+                        t1 = time.time()
+                        casalog.post(
+                            "***Time for minor cycle: " + "%.2f" % (t1 - t0) + " sec",
+                            "INFO3",
+                            "task_tclean",
+                        )
 
-                ## Get summary from iterbot
-                # if type(interactive) != bool:
-                retrec = imager.getSummary(fullsummary)
+                        t0 = time.time()
+                        if doneMinor:
+                            imager.runMajorCycle()
+                        t1 = time.time()
+                        casalog.post(
+                            "***Time for major cycle: " + "%.2f" % (t1 - t0) + " sec",
+                            "INFO3",
+                            "task_tclean",
+                        )
 
-                if savemodel != "none" and (
-                    interactive == True
-                    or usemask == "auto-multithresh"
-                    or nsigma > 0.0
-                ):
-                    paramList.resetParameters()
-                    if parallel and specmode == "mfs":
-                        # For parallel mfs, also needs to reset the parameters for each node
-                        imager.resetSaveModelParams(paramList)
-                    imager.initializeImagers()
-                    imager.predictModel()
+                        imager.updateMask()
+                        t2 = time.time()
+                        casalog.post(
+                            "***Time to update mask: " + "%.2f" % (t2 - t1) + " sec",
+                            "INFO3",
+                            "task_tclean",
+                        )
+                        isit = imager.hasConverged() or (not doneMinor)
+
+                    ## Get summary from iterbot
+                    #if type(interactive) != bool:
+                    retrec=imager.getSummary(fullsummary);
+
+                    if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
+                        paramList.resetParameters()
+                        if parallel and specmode == "mfs":
+                            # For parallel mfs, also needs to reset the parameters for each node
+                            imager.resetSaveModelParams(paramList)
+                        imager.initializeImagers()
+                        imager.predictModel()
 
             ## Restore images.
             if restoration == True:
@@ -732,7 +749,7 @@ def tclean(
                         "INFO3",
                         "task_tclean",
                     )
-        ######### niter >=0  end if
+            ######### niter >=0  end if
 
     finally:
         ##close tools

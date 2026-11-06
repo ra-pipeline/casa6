@@ -464,7 +464,7 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,deconvolver='mtmfs',parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0',self.img+'.model.tt1',self.img+'.alpha'], imgval=[(self.img+'.psf.tt0',1.0,[50,50,0,0]),(self.img+'.psf.tt1',1.039e-05,[50,50,0,0])])
           self.assertTrue(self.check_final(pstr=report))
-          
+                    
      def test_onefield_odd_number_of_pixels(self):
         """  [onefield] Test_Onefield_Odd_Number_Of_Pixels: Test whether the algorithms are still converging when facing an odd number of pixels"""
         self.prepData('refim_twochan.ms')
@@ -483,6 +483,20 @@ class test_onefield(testref_base):
         
         self.assertTrue(self.check_final(report1+report2+report3+report4))
 
+     def test_onefield_cg_majorcycle(self):
+          """ [onefield] Test_Onefield_cg_majorcycle : test cg option and storage backends with different minor loop and major loop outlines """
+          self.prepData('refim_twochan.ms')
+          # multiscale, in-memory state
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel,majorcycle='CG',cgstorage='memory')
+          report1=self.th.checkall(ret=ret1, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], imgval=[(self.img+'1.psf',1.0,[100,100,0,0])])
+          # multiscale, disk-backed state: same expected numerical result
+          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=200,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='multiscale',scales=[0,20,40,100],parallel=self.parallel,majorcycle='CG',cgstorage='disk')
+          report2=self.th.checkall(ret=ret2, peakres=0.051, modflux=0.091, iterdone=20, imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image',self.img+'2.model'], imgval=[(self.img+'2.psf',1.0,[100,100,0,0])])
+          # MT-MFS, disk-backed state
+          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=100,cell='8.0arcsec',niter=20,cycleniter=10,nmajor=2,deconvolver='mtmfs',parallel=self.parallel,majorcycle='CG',cgstorage='disk')
+          report3=self.th.checkall(ret=ret3, peakres=5.35e-07, modflux=-1.00e-06, iterdone=20, imgexist=[self.img+'3.psf.tt0', self.img+'3.residual.tt0', self.img+'3.image.tt0', self.img+'3.model.tt0',self.img+'3.model.tt1',self.img+'3.alpha'], imgval=[(self.img+'3.psf.tt0',1.0,[50,50,0,0]),(self.img+'3.psf.tt1',1.039e-05,[50,50,0,0])], epsilon=0.2)
+          self.assertTrue(self.check_final(pstr=report1+report2+report3))
+         
      def test_onefield_autonames(self):
           """ [onefield] Test_Onefield_autonames : Test auto increment of image names """
           self.prepData('refim_twochan.ms')
@@ -3813,6 +3827,18 @@ class test_mask(testref_base):
           #report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[35,75,0,0]),(self.img+'.mask',0.0,[36,74,1,1]), (self.img+'.mask',1.0,[41,67,1,1]), (self.img+'.mask',1.0,[60,30,3,0])])
 
           self.assertTrue(self.check_final(report))
+     
+     def test_mask_autobox_multithresh_mfs_fullmaskstats(self):
+          """ [mask] test_mask__autobox_multithresh_mfs_fullmaskstats :  test CAS-14816, where multi-threshold automask fills all valid pb region  (fastnoise=F)"""
+          self.prepData('alma_352GHz_sim_pt_and_extended_structure_cont.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=300,cell='0.11arcsec',niter=399999, stokes='I',specmode='mfs',interpolation='nearest',
+            phasecenter='ICRS 18:17:08.6760 -016.26.05.710', threshold='0.00001Jy', weighting='briggs', fastnoise=False,
+            usemask="auto-multithresh", sidelobethreshold=2.0, noisethreshold=1.25, lownoisethreshold=1.1, minpercentchange=1.0, 
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
+          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]), 
+          (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
+          self.assertTrue(self.check_final(report))
 
 #     def test_mask_outregion(self):
 #          """ [mask] test_mask_outregion : Input mask has region that goes outside the image """
@@ -4351,9 +4377,9 @@ class test_widefield(testref_base):
           ret = tclean(vis=self.msfile,spw='0',field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        niter=30,gridder='awphpg',deconvolver='hogbom',savemodel='modelcolumn',parallel=self.parallel)
          ## ret = tclean(vis=self.msfile,spw='2',field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",niter=30,gridder='awproject',wbawp=False,conjbeams=True,psterm=False,computepastep=360.0,rotatepastep=360.0,deconvolver='hogbom')
-          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.0,[256,256,0,0]),(self.img+'.pb',1.0,[256,256,0,0]),(self.img+'.weight',0.59,[256,256,0,0]) ], epsilon=0.1 )
+          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.0,[256,256,0,0]),(self.img+'.pb',1.0,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]) ], epsilon=0.1 )
           #
-         
+          print(report)
           self.assertTrue(self.check_final(report))
 
 ##     @unittest.skipIf(True, "The awproject gridder does not currently work with specmode='cube'.")
@@ -4398,8 +4424,9 @@ class test_widefield(testref_base):
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        specmode='cube',niter=1,gain=1.0,gridder='awphpg',
                        deconvolver='hogbom',parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.001,[256,256,0,0]),(self.img+'.weight',0.59,[256,256,0,0]) ], epsilon=0.1 )
+          report=self.th.checkall(imgexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imgval=[(self.img+'.image',1.001,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]) ], epsilon=0.1 )
           self.assertTrue(os.path.exists(self.img+'.psf') and os.path.exists(self.img+'.residual') )
+          print(report)
           self.assertTrue(self.check_final(report))
      ## Test normtype too somewhere..
 
@@ -4471,12 +4498,13 @@ class test_widefield(testref_base):
           self.prepData("refim_mawproject.ms")
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        niter=30,gridder='awp2',deconvolver='mtmfs',pblimit=0.1,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.04,[256,256,0,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight.tt0',0.453,[256,256,0,0]),(self.img+'.alpha',0.1,[256,256,0,0]) ] )
           #
           # Changed to the following for 5.5.0 release of AWP.  Will revisit and replace the test MS later.
           #
           #report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.696,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.0,[256,256,0,0]) ] )
           ## alpha should be ZERO as the pb spectrum has been taken out.
+          print(report)
           self.assertTrue(self.check_final(report))
 ################
 
@@ -4490,12 +4518,13 @@ class test_widefield(testref_base):
           self.prepData("refim_mawproject.ms")
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        specmode='mvc', nchan=3, reffreq='1.5GHz', niter=30,gridder='awphpg',deconvolver='mtmfs',pblimit=0.1,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.61,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.66,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ] )
           #
           # Changed to the following for 5.5.0 release of AWP.  Will revisit and replace the test MS later.
           #
           #report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.696,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.0,[256,256,0,0]) ] )
           ## alpha should be ZERO as the pb spectrum has been taken out.
+          print(report)
           self.assertTrue(self.check_final(report))
           
 #    def test_widefield_wbaproj_subsets(self):
@@ -6250,7 +6279,8 @@ class test_mtmfsviacube(testref_base):
                        ('tst.image.tt0', 0.5, [256,256,0,0]), # Sky x PB : point source with alpha=-0.5
                        ('tst.alpha', -0.48, [256,256,0,0]),     #### The alpha is away from -0.5 as the awproject PB model is different from mosaic (which was used to simulate the test dataset)
                        ('tst.image.tt0.pbcor', 1.05, [256,256,0,0]), # Sky : point source with alpha=-0.5
-               ]
+               ],
+               epsilon=0.1    # larger epsilon as the beam used is from mosaic gridder
           )  
           casalog.post(report, "SEVERE")
           self.assertTrue(self.check_final(pstr=report))

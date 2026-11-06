@@ -657,15 +657,15 @@ class AntabInterp:
         fp = open(self.antab, "r")
 
         for line in fp:
-            # print(line)
             if line.startswith("!"):
                 continue
+            # Ignore comments.
+            line = line.split("!")[0]
             keys.write(line)
             if line.strip().endswith("/"):
                 keys.seek(0)
                 try:
                     tsys = read_keyfile(keys)
-                    # print('TSYS: ', tsys)
                 except RuntimeError:
                     print("\n", keys.getvalue(), file=sys.stderr)
                     raise RuntimeError("error parsing ANTAB file")
@@ -673,7 +673,6 @@ class AntabInterp:
                     self.process_tsys(fp, tsys)
                     pass
                 elif tsys and tsys[0] and tsys[0][0][0] == "GAIN":
-                    # print('ENTER PROCESS GC')
                     self.process_gc(fp, tsys)
                 keys = StringIO()
                 continue
@@ -828,7 +827,6 @@ class AntabInterp:
                     (self.first_time - mjd_sec) / 86400
                 ):
                     source = -1
-
                 # print(deg - mjd_sec)
                 values = fields[2:]
                 tsys = {"R": [], "L": []}
@@ -1024,14 +1022,14 @@ class AntabInterp:
                     # Get all the relevant data to put in replacements
                     rows = existing_data[ant]["rows"]
                     spws = existing_data[ant]["spws"]
-                    # For each row and get chan freq of corrisponding spw
+                    # For each row and get chan freq of corresponding spw
                     for i in range(len(rows)):
                         # r is the row that the data exists in the original GAIN_CURVE table
                         r = rows[i]
                         spw = spws[i]
-                        freq = chan_freqs[row, spw] / (1e6)
+                        freq = np.sort(chan_freqs[[0, -1], spw]) / (1e6)
                         # get the sensitivity from the proper freqency range
-                        if freq >= freq_range[0] and freq <= freq_range[1]:
+                        if freq[0] >= freq_range[0] and freq[-1] <= freq_range[1]:
                             sens = []
                             for _i, c in enumerate(self.pols_col):
                                 sens.append(self.data_gc.sens[c][row])
