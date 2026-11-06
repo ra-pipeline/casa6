@@ -159,9 +159,15 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 	// confirm that we can indeed convolve both beams with the enclosing ellipse
 	GaussianBeam newMaxBeam = GaussianBeam(Quantity(aC, "arcsec"),
 			Quantity(bC, "arcsec"), Quantity(tC, "rad"));
-	// Sometimes (due to precision issues I suspect), the found beam has to be increased slightly
-	// so our deconvolving method doesn't fail
+	// CAS-14719 : Bail out rather than spin if the enclosing beam has become
+	// non-finite.  Scaling an infinite aC/bC by 1.001 leaves it infinite, so
+	// the GaussianBeam built in the catch handler throws again, from inside
+	// the handler, which terminates the run rather than recovering.  A
+	// bounded number of retries is also enough: a genuine containment
+	// failure is fixed by a percent or two, not by unbounded growth.
 	Bool ok = false;
+	Int nretry = 0;
+	Bool gaveUp = False;
 	while (!ok) {
 		try {
 			if (GaussianDeconvolver::deconvolve(junk, newMaxBeam, maxBeam)) {
@@ -174,11 +180,35 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 		}
 		catch (const AipsError& x) {
 			// deconvolution issues, increase the enclosing beam size slightly
+			if (nretry >= 1000) {
+				gaveUp = True;
+				ok = True;
+				break;
+			}
+			++nretry;
 			aC *= 1.001;
 			bC *= 1.001;
+			// aC/bC are finite here, so this construction cannot throw; the
+			// check keeps that true if a future change alters the arithmetic
+			if (!(aC > 0.0) || !(bC > 0.0)) {
+				gaveUp = True;
+				ok = True;
+				break;
+			}
 			newMaxBeam = GaussianBeam(Quantity(aC, "arcsec"),
 					Quantity(bC, "arcsec"), Quantity(tC, "rad"));
 		}
+	}
+	if (gaveUp) {
+		// The enclosing beam could not be confirmed.  Returning maxBeam keeps
+		// the caller's masks usable instead of failing the whole minor cycle;
+		// maxBeam is in the beam set by construction, so it is a safe choice.
+		LogIO os(LogOrigin("CasaImageBeamSet", "getCommonBeam", WHERE));
+		os << LogIO::WARN
+				<< "Could not build an enclosing beam for the common beam after "
+				<< nretry << " attempts; using the maximum-area beam instead."
+				<< LogIO::POST;
+		return maxBeam;
 	}
 	// create a new beam set to run this method on, replacing _maxBeam with ellipse C
 
@@ -216,21 +246,66 @@ void CasaImageBeamSet::_transformEllipseByScaling(
 	Double u2 = u * u;
 
 	Double f1 = u2 + 4 * s;
-	Double f2 = sqrt(f1) * abs(u);
+	// CAS-14719 : u == 0 means the scaled ellipse is circular, i.e. the two
+	// scaled diagonal terms r and t are equal.  That is a perfectly ordinary
+	// geometry, but j1/j2 below divide by 2*j1-1 = |u|/sqrt(f1), which is then
+	// exactly zero, so a well-posed 0/0 is evaluated as a floating-point
+	// division and yields inf/NaN.  A GaussianBeam built from that value
+	// makes setMajorMinor throw, which is what kills an automask run.
+	//
+	// Take the analytic limit instead.  k1 and k2 are the roots
+	// (r+t)/2 +- sqrt(f1)/2, so as u -> 0 they tend to
+	// (r+t)/2 +- sqrt(s), and j1, j2 tend to 1/2.  The threshold is a
+	// relative one because r and t are of order 1/a^2; it sits far below any
+	// resolvable difference in the beams, where 2*j1-1 is 1e-8 or larger.
+	Double j1 = 0.5, j2 = 0.5;
+	Double k1, k2;
+	Bool degenerate = !(f1 > 0.0) || (abs(u) < 1e-14 * (abs(r) + abs(t)));
+	if (degenerate) {
+		k1 = 0.5 * (r + t) + sqrt(s);
+		k2 = 0.5 * (r + t) - sqrt(s);
+	}
+	else {
+		Double f2 = sqrt(f1) * abs(u);
 
-	Double j1 = (f2 + f1) / f1 / 2;
-	Double j2 = (-f2 + f1) / f1 / 2;
+		j1 = (f2 + f1) / f1 / 2;
+		j2 = (-f2 + f1) / f1 / 2;
 
-	Double k1 = (j1 * r + j1 * t - t) / (2 * j1 - 1);
-	Double k2 = (j2 * r + j2 * t - t) / (2 * j2 - 1);
+		Double denom1 = 2 * j1 - 1;
+		Double denom2 = 2 * j2 - 1;
+		if (denom1 == 0.0 || denom2 == 0.0) {
+			k1 = 0.5 * (r + t) + sqrt(s);
+			k2 = 0.5 * (r + t) - sqrt(s);
+		}
+		else {
+			k1 = (j1 * r + j1 * t - t) / denom1;
+			k2 = (j2 * r + j2 * t - t) / denom2;
+		}
+	}
+
+	if (!(k1 > 0.0) || !(k2 > 0.0)) {
+		// Zero or negative area, so not an ellipse at all.  Fall back to the
+		// unrotated circle that matches r, so the caller still gets a valid
+		// beam.  Only reachable if the input ellipse was already degenerate.
+		Double kc = 0.5 * (r + t);
+		if (!(kc > 0.0)) {
+			kc = 1.0 / (major * minor);
+		}
+		k1 = k2 = kc;
+		j1 = j2 = 1.0;
+	}
 
 	Double c1 = sqrt(1 / k1);
 	Double c2 = sqrt(1 / k2);
 
 	if (c1 == c2) {
-		// the transformed ellipse is a circle
-		transformedMajor = sqrt(k1);
-		transformedMinor = transformedMajor;
+		// The transformed ellipse is a circle.  Note that the semi-axis is
+		// c1, not sqrt(k1): k1 is the inverse square of the semi-axis.  The
+		// old sqrt(k1) agreed with c1 only when k1 happened to be 1, and was
+		// otherwise wrong by a factor of k1.  This branch is now reachable,
+		// because the u == 0 case above no longer divides by zero.
+		transformedMajor = c1;
+		transformedMinor = c1;
 		transformedPA = 0;
 	} else if (c1 > c2) {
 		// c1 is the major axis and so j1 is the solution for the corresponding pa
