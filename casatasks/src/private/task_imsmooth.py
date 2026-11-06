@@ -161,9 +161,16 @@ def imsmooth(
             #test if we need regridding
             beamval=[major, minor, pa] if not beam else [beam['major'], beam['minor'], beam['pa']]
             pixfac=test_conv_kernel_size(imagename, beamval)
-            if(pixfac > 1.0 and targetres):
-                casalog.post("difference Gaussian beam is subpixel doing regridding before convolution", "WARN")
+
+            if(pixfac > 0.5 and targetres):
+                if pixfac > 1.0 :
+                    casalog.post("difference Gaussian beam is subpixel doing regridding before convolution", "WARN")
+                else:
+                    casalog.post("difference Gaussian beam is less than 2 pixels; forcing regridding before convolution", "WARN")
                 factor=np.ceil(pixfac)
+                ## testers wanted to regrid even if diff res is larger than 1 pixel
+                if factor <= 1.0:
+                    factor=2.0
                 coordrec=_myia.coordsys().torecord()
                 origshp=_myia.shape()
                 ib=regrid_sky_to_finer_grid(input_image=imagename, output_image='', scale_factor=factor)

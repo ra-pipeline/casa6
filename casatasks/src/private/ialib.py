@@ -226,7 +226,8 @@ def test_conv_kernel_size(input_image:str, beam: dict) -> float :
         qa=quanta()
         ia=locimage()
         ia.open(input_image)
-        if(ia.brightnessunit() != "Jy/beam"):
+        
+        if('JY/BEAM' not in ia.brightnessunit().upper() ):
             ia.done()
             return 0
         imbeamrec=ia.commonbeam()
