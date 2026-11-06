@@ -14,7 +14,7 @@ non_contiguous_ms = 'non_contiguous_split.ms'
 
 alt_ff_caltable = 'alt_fringe_fit.mpc'
 
-ref_pccor_caltable = 'missing_FD_0.pccor'
+ref_pccor_caltable = 'reference-pccor-results.pccor'
 def_pccor_caltable = 'pccor_test.pccor'
 
 def_scan = '177'

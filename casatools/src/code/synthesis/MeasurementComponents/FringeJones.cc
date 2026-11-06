@@ -1075,6 +1075,8 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
 
     gsl_error_handler_t *old_handler = gsl_set_error_handler (&my_gsl_error_handler);
 
+    // We could pass in an AuxParamBundle instead I guess?
+    AuxParamBundle bundle(sdbs, refant, activeAntennas, paramActive);
     for (size_t icor=0; icor != bundle.get_num_corrs(); icor++) {
         bundle.set_active_corr(icor);
         if (bundle.get_num_antennas() == 0) {
@@ -1799,7 +1801,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 
     DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
     drfp->FFT();
-
     
     fftsolvetime=timer_p.real();
 
