@@ -236,7 +236,7 @@ class Fringefit_dispersive_tests_table(unittest.TestCase):
             tb.open(self.msfile)
             ant1_t =tb.query('ANTENNA1=0 and ANTENNA2=1 and DATA_DESC_ID=3 and TIME in [{MJD(2023/06/17/09:08:00),MJD(2023/06/17/09:10:00)}]')
             angles = np.angle(ant1_t.getcol('CORRECTED_DATA'))[0:4:3]
-            self.assertTrue(np.max(angles) < 0.005)
+            self.assertTrue(np.max(np.abs(angles)) < 0.005)
         finally:
             tb.close()
 
