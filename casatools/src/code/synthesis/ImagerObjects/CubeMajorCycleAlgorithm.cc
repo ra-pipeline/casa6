@@ -307,6 +307,11 @@ void CubeMajorCycleAlgorithm::task(){
                     norm.setImageStore(subImStorShared[k]);
                     norm.dividePSFByWeight();
                     norm.divideWeightBySumWt();
+                    // The PB is summed over fields, so overlapping fields give a
+                    // peak above 1. Normalize each plane here; the master only
+                    // applies the pblimit mask.
+                    if(doPB_p && nterms_p[k] <= 0)
+                      norm.normalizePBImage();
                     copyBeamSet(*(subImStorShared[k]->psf()), k);
                   }
                   else{

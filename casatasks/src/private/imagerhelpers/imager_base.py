@@ -542,17 +542,17 @@ class PySynthesisImager:
         )
         if not isCubeStandard:
             self.makePBCore()
-        # For cube+standard, PB normalization was already done per-subcube
-        # in CubeMajorCycleAlgorithm::task() during PSF making.  Skip the
-        # redundant full-cube normalizeprimarybeam() on the master which
-        # otherwise iterates over all (pol x chan) planes on disk.
+        # For cube+standard, PB normalization is done per-subcube in
+        # CubeMajorCycleAlgorithm::task() during PSF making.  The master only
+        # applies the pblimit mask, and does not iterate over all
+        # (pol x chan) planes on disk.
         t0 = time.time()
         if not isCubeStandard:
             for immod in range(0, self.NF):
                 self.PStools[immod].normalizeprimarybeam()
         else:
             for immod in range(0, self.NF):
-                self.PStools[immod].normalizepbimage()
+                self.PStools[immod].applypbmask()
         t1 = time.time()
         casalog.post(
             "***Time for normalizeprimarybeam: %.2f sec (skipped=%s)"
