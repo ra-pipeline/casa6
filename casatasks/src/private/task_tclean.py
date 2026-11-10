@@ -222,9 +222,9 @@ def tclean(
 
     ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.
     if specmode == "mvc":
-        if deconvolver != "mtmfs" or nterms <= 1:
+        if deconvolver != "mtmfs" or nterms < 1:
             casalog.post(
-                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and 'nterms>1.",
+                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and nterms>=1.",
                 "WARN",
                 "task_tclean",
             )
