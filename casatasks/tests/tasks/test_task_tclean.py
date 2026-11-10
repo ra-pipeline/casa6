@@ -6215,6 +6215,41 @@ class test_mtmfsviacube(testref_base):
           casalog.post(report, "SEVERE")
           self.assertTrue(self.check_final(pstr=report))
 
+     ## Tests for mvc : nterms=1, Standard gridder
+     def test_mtmfsviacube_nterms1_standard(self):
+          """ [mtmfsviacube] specmode='mvc' with nterms=1 matches specmode='mfs' mtmfs with nterms=1 """
+          self.prepData('refim_point.ms')
+          ret = tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', niter=10,
+                       specmode='mvc', nchan=10, deconvolver='mtmfs', nterms=1, parallel=self.parallel)
+          # The standard gridder applies no PB, so the weighted average of the cube equals the mfs grid.
+          # The reference values are therefore the same as in test_onefield_mtmfs_nterms1.
+          report=self.th.checkall(ret=ret, peakres=0.369, modflux=0.689, iterdone=10,
+                                  imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0', self.img+'.model.tt0'],
+                                  imgexistnot=[self.img+'.model.tt1', self.img+'.alpha'],
+                                  imgval=[(self.img+'.psf.tt0', 1.0, [50,50,0,0]),
+                                          (self.img+'.image.tt0', 1.05, [50,50,0,0])])
+          self.assertTrue(self.check_final(pstr=report))
+
+     ## Tests for mvc : nterms=1, Mosaic gridder
+     def test_mtmfsviacube_nterms1_mosaic(self):
+          """ [mtmfsviacube] specmode='mvc' with nterms=1, mosaic gridder and pbcor """
+          self.prepData('refim_oneshiftpoint.mosaic.ms')
+          ret = tclean(vis=self.msfile, imagename=self.img, field='0',
+                       phasecenter='J2000 19h59m28.523 +40d54m01.152',
+                       imsize=512, cell='10.0arcsec', specmode='mvc', gridder='mosaic',
+                       deconvolver='mtmfs', nterms=1, reffreq='1.5GHz', nchan=3,
+                       pblimit=0.1, niter=10, pbcor=True, parallel=self.parallel)
+          # Sky : point source of 1 Jy at reffreq with alpha=-0.5. A single Taylor term fits a
+          # flat spectrum to the PB-corrected channels, so the pbcor value is slightly above 1.0.
+          report=self.th.checkall(ret=ret, iterdone=10,
+                                  imgexist=[self.img+'.psf.tt0', self.img+'.residual.tt0', self.img+'.image.tt0',
+                                            self.img+'.image.tt0.pbcor'],
+                                  imgexistnot=[self.img+'.image.tt1', self.img+'.alpha'],
+                                  imgval=[(self.img+'.psf.tt0', 1.0, [256,256,0,0]),
+                                          (self.img+'.image.tt0', 0.51, [256,256,0,0]),          # Sky x PB
+                                          (self.img+'.image.tt0.pbcor', 1.02, [256,256,0,0])])   # Sky
+          self.assertTrue(self.check_final(pstr=report))
+
      ## Tests for mvc : AWProject gridder
      def test_mtmfsviacube_awproject(self):
           """ [mtmfsviacube] test_mosaic_mtmfs_cube: test mosaic with mtmfs via cube """
