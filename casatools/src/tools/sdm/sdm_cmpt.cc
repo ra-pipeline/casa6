@@ -3378,6 +3378,10 @@ namespace casac {
         return m2a.writeASDM( sdm_path, datacolumn, archiveid, rangeid, verbose, subscanduration, sbduration, apcorrected );
     }
 
+    std::string sdm::path( ) {
+        return sdm_path;
+    }
+
     std::string sdm::summarystr( ) {
         infostream.str("");
         infostream.clear( );

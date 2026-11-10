@@ -1,11 +1,11 @@
-<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd                              file:///opt/casa/code/tools/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/tools/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
   <tool module="sdm" name="sdm">
 
     <code>
       <include>sdm_forward.h</include>
       <private>
-         <include>sdm_private.h</include>
+         <include>sdm_private.h</include>1
       </private>
     </code>
     <shortdescription>Manipulate or examine SDM datasets</shortdescription>
@@ -32,9 +32,7 @@
 
     <method name="summarystr" type="function">
 
-      
       <shortdescription>Returns a summary of the SDM as a string</shortdescription>
-
       <description/>
 
       <input/>
@@ -45,6 +43,18 @@
 
     </method>    
 
+    <method name="path" type="function">
+
+      <shortdescription>Returns the path to the SDM used to construct this tool.</shortdescription>
+      <description/>
+
+      <input/>
+
+      <returns type="string"/>
+
+      <example/>
+
+    </method>    
     <method name="fromms" type="function">
 
       <shortdescription>convert measurement set into an SDM (stored path)</shortdescription>
