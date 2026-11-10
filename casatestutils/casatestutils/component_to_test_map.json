@@ -411,6 +411,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_exportantab",
+            "testType":"casatasks",
+            "maintainer":"Pedro Salas",
+            "maintainerEmail":"psalas@nrao.edu",
+            "testOptions":[],
+            "testGroup":["Calibration","exportantab"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_exportasdm",
             "testType":"casatasks",
             "maintainer":"Dirk Petry",

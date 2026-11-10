@@ -134,20 +134,20 @@ def _parse_polarization_selection(user_pol: str, pol_axis: np.ndarray):
     :param pol_axis: Possible values for the polarization(s)
     :return: Array with indices of the selected polarization(s)
     """
-    all_selected = np.arange(2, dtype=int)
+    all_selected = np.arange(len(pol_axis), dtype=int)
     user_pol = user_pol.upper()
-    possible_values = f", possible values are: {pol_axis[0]}, {pol_axis[1]} or all"
+    possible_values = f"possible values are: {', '.join(pol_axis)} or all"
     if user_pol == "ALL":
         return all_selected
     elif len(user_pol) > 1:
         raise ValueError(
-            f"Unrecognized polarization selection '{user_pol}'{possible_values}"
+            f"Unrecognized polarization selection '{user_pol}', {possible_values}"
         )
     else:
         pol_selection = pol_axis == user_pol
         if np.sum(pol_selection) == 0:
             raise ValueError(
-                f"{user_pol} polarization is not present in fringe fit table, possible values: {possible_values}"
+                f"{user_pol} polarization is not present in fringe fit table, {possible_values}"
             )
         else:
             return all_selected[pol_selection]
@@ -489,16 +489,14 @@ def _get_polarization_info(ms_name: str):
     )["CORR_TYPE"]
     corr_str = pol_str[corr_codes]
 
-    if corr_str[0] == "RR" and corr_str[-1] == "LL":
-        pol_axis = np.array(["R", "L"])
-    elif corr_str[0] == "LL" and corr_str[-1] == "RR":
-        pol_axis = np.array(["L", "R"])
-    elif corr_str[0] == "XX" and corr_str[-1] == "YY":
-        pol_axis = np.array(["X", "Y"])
-    elif corr_str[0] == "YY" and corr_str[-1] == "XX":
-        pol_axis = np.array(["Y", "X"])
-    else:
+    pol_axis = []
+    for cs in corr_str:
+        # Only keep correlations between the same hands.
+        if len(set(cs[0])) == 1:
+            pol_axis.append(cs[0][0])
+    if len(pol_axis) == 0:
         raise ValueError(f"Unrecognized correlation types: {corr_str}")
+    pol_axis = np.array(pol_axis)
     return pol_axis
 
 
@@ -1307,7 +1305,6 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
             for i_ax in range(2):
                 this_ax = axes[i_spw, i_ax]
                 this_ax.set_ylabel(ylabel)
-                # this_ax.set_xlabel(xlabels[i_ax])
                 this_ax.set_title(f"{titles[i_ax]} SPW = {spw_id}")
                 this_ax.set_ylim(ax_y_lim)
                 this_ax.set_xlim(x_lims[i_ax])
@@ -1417,7 +1414,7 @@ def _log_delays(result_dict) -> None:
         if k.startswith("ant"):
             for p in terms:
                 for f, (u, c) in enumerate(conversion_factors.items()):
-                    msg = f"{k} {p} t^{f}  {v[f"{p}_poly"][f]*c:.2f} ({v[f"{p}_poly_stderr"][f]*c:.2f}) {u}"
+                    msg = f"{k} {p} t^{f}  {v[f'{p}_poly'][f]*c:.2f} ({v[f'{p}_poly_stderr'][f]*c:.2f}) {u}"
                     casalog.post(msg, priority="INFO")
 
 

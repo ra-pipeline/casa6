@@ -297,8 +297,8 @@ class TestDescriptionPlugin:
         #d = item.__dict__
         #pprint(d, indent=2)
         self.desc = inspect.getdoc(item.obj)
-        #print(item._nodeid)
-        self.funcn = item._nodeid
+        #print(item.nodeid)
+        self.funcn = item.nodeid
 
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
     def pytest_runtest_logstart(self, nodeid, location):
