@@ -30,7 +30,6 @@ from casatools import (atmosphere, ctsys, measures, ms, msmetadata, quanta,
                        table)
 from matplotlib.ticker import (FormatStrFormatter, MultipleLocator,
                                ScalarFormatter)
-from six.moves import input, range
 
 # CAS-13722, CAS-13385
 import warnings
@@ -960,7 +959,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
     if (showimage == False):
         LO1 = lo1 = ''
     elif (lo1 != ''):
-        if re.match("^\d+?\.\d+?$", lo1) is None:
+        if re.match(r"^\d+?\.\d+?$", lo1) is None:
                 print("lo1 must be a float (entered as a string or number)")
                 return
         lo1 = float(lo1)

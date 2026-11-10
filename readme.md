@@ -162,7 +162,7 @@ Run as root or as a used with sudo rights the following commands:
     # Packages needed for libsakura development
     $ sudo apt -y install libfftw3-dev libeigen3-dev
 
-    # Additional packages needed for CASA development 
+    # Additional packages needed for CASA development
     $ sudo apt -y install default-jdk python3-scipy python3-matplotlib python3-certifi python3-pytest-xvfb python3-pytest python3-wheel python3-venv python3-build python3-numpy swig ccache pkg-config libxerces-c-dev libxml2-dev libxslt1-dev libgsl-dev libsqlite3-dev protobuf-compiler-grpc libgrpc-dev grpc-proto libgrpc++-dev wcslib-dev libopenmpi-dev openmpi-bin xvfb patchelf imagemagick libxml2-utils
 ```
 #### Installing prerequisites in Debian  (tested only in Debian 11)

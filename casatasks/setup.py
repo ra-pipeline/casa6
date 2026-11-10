@@ -171,6 +171,7 @@ xml_files = [ 'xml/imhead.xml',
               'xml/cvel2.xml',
               'xml/importuvfits.xml',
               'xml/importfits.xml',
+              'xml/exportantab.xml',
               'xml/exportfits.xml',
               'xml/exportuvfits.xml',
               'xml/partition.xml',
@@ -277,7 +278,8 @@ xml_files = [ 'xml/imhead.xml',
               'xml/msuvbinflag.xml',
               'xml/wvrgcal.xml',
               'xml/getjyperkalma.xml',
-              'xml/pccor.xml'
+              'xml/pccor.xml',
+              'xml/zenithdelaycal.xml'
 ]
 
 def str_encode(s):
@@ -434,7 +436,7 @@ class BuildCasa(build):
             proc = Popen( [tools_config['build.compiler.xml-casa'], "output-task=%s" % moduledir, "-task"] + xml_files,
                           stdout=subprocess.PIPE )
         else:
-            xml_jar_file = 'xml-casa-assembly-1.88.jar'
+            xml_jar_file = 'xml-casa-assembly-1.89.jar'
             xml_jar_url = 'http://casa.nrao.edu/download/devel/xml-casa/java/%s' % xml_jar_file
             xml_jar_path = os.path.abspath(os.path.join( 'java', xml_jar_file))
             self.xml_jar_fetch(xml_jar_path, xml_jar_url)

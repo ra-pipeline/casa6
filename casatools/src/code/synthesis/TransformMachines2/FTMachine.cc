@@ -93,7 +93,7 @@ using namespace casa::vi;
 			   tangentSpecified_p(false), fixMovingSource_p(false),
                            ephemTableName_p(""),
 			   movingDirShift_p(0.0),
-			   distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr),
+			   distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr), romscolMSId_p(-1),
 			   useDoubleGrid_p(false),
 			   freqFrameValid_p(false),
 			   freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour),
@@ -115,7 +115,7 @@ using namespace casa::vi;
     tangentSpecified_p(false), fixMovingSource_p(false),
     ephemTableName_p(""),
     movingDirShift_p(0.0),
-    distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr),
+    distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr), romscolMSId_p(-1),
     useDoubleGrid_p(false),
     freqFrameValid_p(false),
     freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour),
@@ -145,6 +145,7 @@ using namespace casa::vi;
       lastFieldId_p=other.lastFieldId_p;
       lastMSId_p=other.lastMSId_p;
       romscol_p=other.romscol_p;
+      romscolMSId_p=other.romscolMSId_p;
       tangentSpecified_p=other.tangentSpecified_p;
       mTangent_p=other.mTangent_p;
       mImage_p=other.mImage_p;
@@ -293,6 +294,7 @@ using namespace casa::vi;
 	if(vbutil_p.null())
 	  vbutil_p=new VisBufferUtil(vb);
 	romscol_p=new MSColumns(vb.ms());
+	romscolMSId_p=vb.msId();
 	Unit epochUnit=(romscol_p->time()).keywordSet().asArrayString("QuantumUnits")(IPosition(1,0));
 	if(!mFrame_p.epoch())
 	  mFrame_p.set(MEpoch(Quantity(vb.time()(0), epochUnit),  (romscol_p->timeMeas())(0).getRef()));
@@ -1079,8 +1081,7 @@ using namespace casa::vi;
     //the uvw rotation is done for common tangent reprojection or if the
     //image center is different from the phasecenter
     // UVrotation is false only if field never changes
-  if(lastMSId_p != vb.msId())
-    romscol_p=new MSColumns(vb.ms());
+  refreshMSColumns(vb);
    if((vb.fieldId()(0)!=lastFieldId_p) || (vb.msId()!=lastMSId_p)){
       doUVWRotation_p=true;
    }
@@ -1196,8 +1197,7 @@ using namespace casa::vi;
   			    const vi::VisBuffer2& vb)
     {
 
-      if(lastMSId_p != vb.msId())
-	romscol_p=new MSColumns(vb.ms());
+      refreshMSColumns(vb);
       //the uvw rotation is done for common tangent reprojection or if the
       //image center is different from the phasecenter
       // UVrotation is false only if field never changes
@@ -1802,6 +1802,13 @@ using namespace casa::vi;
   }
 
 
+  void FTMachine::refreshMSColumns(const vi::VisBuffer2& vb){
+    if(romscol_p.null() || romscolMSId_p != vb.msId()){
+      romscol_p=new MSColumns(vb.ms());
+      romscolMSId_p=vb.msId();
+    }
+  }
+
   Vector<Int> FTMachine::channelMap(const vi::VisBuffer2& vb){
     matchChannel(vb);
     return chanMap;
@@ -1809,8 +1816,7 @@ using namespace casa::vi;
   Bool FTMachine::matchChannel(const vi::VisBuffer2& vb){
     //Int spw=vb.spectralWindows()[0];
     nvischan  = vb.nChannels();
-    if(lastMSId_p != vb.msId()  || romscol_p.null())
-       romscol_p = new MSColumns(vb.ms());
+    refreshMSColumns(vb);
     //Try to avoid a bug in visiter2 than once in a while gets nchan more than what is in ms
     Int nchaninms = romscol_p->spectralWindow().numChan()(vb.spectralWindows()(0));
     if(nvischan > nchaninms){
@@ -1833,7 +1839,7 @@ using namespace casa::vi;
     if (spectralCoord_p.frequencySystem(False)==MFrequency::REST && fixMovingSource_p) {
 
       if (lastMSId_p != vb.msId()) {
-        romscol_p=new MSColumns(vb.ms());
+        refreshMSColumns(vb);
         //if ms changed ...reset ephem table
         if (upcase(movingDir_p.getRefString()).contains("APP")) {
           MeasComet mcomet(Path((romscol_p->field()).ephemPath(vb.fieldId()(0))).absoluteName());

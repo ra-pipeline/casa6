@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <vector>
+#include <unordered_set>
 
 #include <alma/ASDM/ASDM.h>
 #include <alma/ASDM/AntennaRow.h>
@@ -900,13 +901,13 @@ namespace casac {
                     double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                     bool flagbackup, bool verbose, bool overwrite,
                     bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                    double polyephem_tabtimestep ) {
+                    double polyephem_tabtimestep, bool use_durations ) {
         sdm::verbose = verbose;
         if ( gen_ms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling, ocorr_mode, compression,
                      lazy, asis, wvr_corrected_data, scans, ignore_time, process_syspower, process_caldevice,
                      process_pointing, process_flags, tbuff, applyflags, savecmds, outfile, flagbackup, verbose,
                      overwrite, bdfflags, with_pointing_correction,
-                     convert_ephem2geo, polyephem_tabtimestep ) ) {
+                     convert_ephem2geo, polyephem_tabtimestep, use_durations ) ) {
             if ( bdfflags ) {
                 bool uncorrected_data = false;
                 if (wvr_corrected_data.compare("no") == 0)
@@ -924,7 +925,7 @@ namespace casac {
                       double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                       bool flagbackup, bool verbose, bool overwrite,
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                      double polyephem_tabtimestep ) {
+                      double polyephem_tabtimestep, bool use_durations ) {
 
         string dsName;
         string msNamePrefix;
@@ -1230,6 +1231,9 @@ namespace casac {
         //
         sdmbin::SDMBinData sdmBinData(ds, dsName);
 
+        // set useActuals as indicated
+        sdmBinData.setUseActuals(use_durations);
+
         // Define the SDM Main table subset of rows to be accepted
         sdmBinData.select( es_cm, es_srt, es_ts);   
   
@@ -1238,6 +1242,11 @@ namespace casac {
         EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection> allAPCs;
         allAPCs.fromString("AP_CORRECTED AP_UNCORRECTED");
         sdmBinData.selectDataSubset(e_query_cm, allAPCs);
+
+        // an unordered_set to keep track of any reasons why actualDurations are skipped
+        // used only if use_durations is true, avoids blasting out the same reason
+        // multiple times - only one logged message for each unique reason
+        std::unordered_set<std::string> uniqueSkippedReasons;
   
         //
         // Selection of the scans to consider.
@@ -3139,6 +3148,18 @@ namespace casac {
 	  
                         fillMain( v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m,
                                   complexData, mute, ac_xc_per_timestamp, skipValues );
+
+                        // check for any skipped actualDurations
+                        if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                            // avoid repeated logs of the same reason
+                            std::string skippedReason = sdmBinData.actualSkippedReason();
+                            auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                            if (uniqueCheck.second) {
+                                infostream.str("");
+                                infostream << "ASDM Main row # " << mainRowIndex[i] << " (and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                warning(infostream.str());
+                            }
+                        }
           
                         infostream.str("");
                         infostream << "ASDM Main row #" << mainRowIndex[i] << " produced a total of " << (vmsDataPtr->v_antennaId1.size()-skipValues) << " MS Main rows." << endl;
@@ -3173,6 +3194,17 @@ namespace casac {
                                 numberOfReadIntegrations += numberOfIntegrations;
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();
                                 fillMain(v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m, complexData,  mute, ac_xc_per_timestamp);
+                                // check for any skipped actualDurations
+                                if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                                    // avoid repeated logs of the same reason
+                                    std::string skippedReason = sdmBinData.actualSkippedReason();
+                                    auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                                    if (uniqueCheck.second) {
+                                        infostream.str("");
+                                        infostream << "ASDM Main row # " << mainRowIndex[i] << "(and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                        warning(infostream.str());
+                                    }
+                                }
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                             }
@@ -3190,6 +3222,17 @@ namespace casac {
                                 msMainRowsInSubscanChecker.check(vmsDataPtr, v[i], mainRowIndex[i], absBDFpath);
                                 fillMain(v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m, complexData, mute, ac_xc_per_timestamp);
 	      
+                                // check for any skipped actualDurations
+                                if (use_durations && sdmBinData.actualDurationsSkipped()) {
+                                    // avoid repeated logs of the same reason
+                                    std::string skippedReason = sdmBinData.actualSkippedReason();
+                                    auto uniqueCheck = uniqueSkippedReasons.insert(skippedReason);
+                                    if (uniqueCheck.second) {
+                                        infostream.str("");
+                                        infostream << "ASDM Main row # " << mainRowIndex[i] << "(and possibly after) some actualDurations were not used : " << skippedReason << endl;
+                                        warning(infostream.str());
+                                    }
+                                }
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();

@@ -103,6 +103,7 @@ class ImagerParameters:
         robust=0.5,
         noise="0.0Jy",
         npixels=0,
+        fracbw=-1,
         uvtaper=[],
         niter=0,
         cycleniter=0,
@@ -115,6 +116,9 @@ class ImagerParameters:
         interactive=False,
         fullsummary=False,
         nmajor=-1,
+        majorcycle='CS',
+        cgrelaxation=1.0,
+        cgstorage='auto',
         deconvolver="hogbom",
         scales=[],
         nterms=1,
@@ -280,6 +284,7 @@ class ImagerParameters:
             self.weightpars = {
                 "type": weighting,
                 "rmode": rmode,
+                "fracbw": 0.0 if (fracbw < 0) else fracbw,
                 "robust": robust,
                 "noise": noise,
                 "npixels": npixels,
@@ -316,6 +321,9 @@ class ImagerParameters:
                 "scales": scales,
                 "scalebias": scalebias,
                 "restoringbeam": restoringbeam,
+                "majorcycle" : majorcycle,
+                "cgrelaxation" : cgrelaxation,
+                "cgstorage" : cgstorage,
                 "usemask": usemask,
                 "mask": mask,
                 "pbmask": pbmask,
@@ -783,6 +791,14 @@ class ImagerParameters:
 
     def checkAndFixIterationPars(self):
         errs = ""
+        
+        if (
+            self.iterpars["cycleniter"] <= 0
+            and self.alldecpars[self.defaultKey]["majorcycle"] == "CG"
+        ):
+            for decpars in self.alldecpars.values():
+                decpars["majorcycle"] = "CS"
+            self.allparameters["majorcycle"] = "CS"
 
         # Bother checking only if deconvolution iterations are requested
         if self.iterpars["niter"] > 0:
@@ -1343,6 +1359,4 @@ def sanitize_tclean_inputs(inpparams):
     )
 
     return inpparams, defparm
-
-
 
