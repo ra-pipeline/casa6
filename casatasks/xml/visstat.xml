@@ -44,7 +44,7 @@
                     <value>real</value>
                     <value>imag</value>
                 </allowed>
-<            </param>
+           </param>
 
             <param type="bool" name="useflags"><shortdescription>Take flagging into account?</shortdescription><description>Take flagging into account?</description>
                 <value>True</value>
