@@ -9,7 +9,7 @@
                 <example>vis='ngc5921.ms'</example>
             </param>
 
-            <param type="string" name="axis"><shortdescription>Values on which to compute statistics</shortdescription><description>Values on which to compute statistics</description>
+            <param type="string" name="axis"><shortdescription>Values on which to compute statistics (flag/antenna1/data/corrected/sigma/etc.)</shortdescription><description>Values on which to compute statistics (flag/antenna1/data/corrected/sigma/etc.)</description>
                 <value type="string">data</value>
                 <allowed kind="enum">
                     <value>flag</value>
@@ -36,7 +36,7 @@
                 </allowed>
             </param>
 
-            <param type="string" name="operator"><shortdescription>Which part of the complex values to use</shortdescription><description>Which part of the complex values to use. Only applicable if axis is a complex quantity, i.e. equals data, corrected or model</description>
+            <param subparam="true" name="operator" type="string"><shortdescription>Which part of the complex values to use (amp/phase/real/imag)</shortdescription><description>Which part of the complex values to use (amp/phase/real/imag). Only applicable if axis is a complex quantity, i.e. equals data, corrected or model</description>
                 <value type="string">amp</value>
                 <allowed kind="enum">
                     <value>amp</value>
@@ -44,7 +44,7 @@
                     <value>real</value>
                     <value>imag</value>
                 </allowed>
-            </param>
+<            </param>
 
             <param type="bool" name="useflags"><shortdescription>Take flagging into account?</shortdescription><description>Take flagging into account?</description>
                 <value>True</value>
