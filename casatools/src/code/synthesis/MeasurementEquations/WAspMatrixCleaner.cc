@@ -22,7 +22,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
-//# $Id:  $MTAspMatrixCleaner.cc
+//# $Id:  $WAspMatrixCleaner.cc
 
 // Same include list as in MatrixCleaner.cc
 #include <casacore/casa/Arrays/Matrix.h>
@@ -68,7 +68,7 @@
 #include <algorithm>
 #include <chrono>
 
-#include<synthesis/MeasurementEquations/MTAspMatrixCleaner.h>
+#include<synthesis/MeasurementEquations/WAspMatrixCleaner.h>
 
 //for gsl bfgs
 //#include <synthesis/MeasurementEquations/gslobjfunc.h>
@@ -86,7 +86,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #define MIN(a,b) ((a)<=(b) ? (a) : (b))
 #define MAX(a,b) ((a)>=(b) ? (a) : (b))
 
-MTAspMatrixCleaner::MTAspMatrixCleaner():
+WAspMatrixCleaner::WAspMatrixCleaner():
   AspMatrixCleaner(),
   nscales_p(2), // always 2 (0 scale and the opt scale)
   ntaylor_p(0),
@@ -102,7 +102,7 @@ MTAspMatrixCleaner::MTAspMatrixCleaner():
   itsNumHogbomIter = sf.getInt("itsNumHogbomIter", 0);
 }
 
-MTAspMatrixCleaner::~MTAspMatrixCleaner()
+WAspMatrixCleaner::~WAspMatrixCleaner()
 {
   destroyAspScales();
   destroyInitMasks();
@@ -113,9 +113,9 @@ MTAspMatrixCleaner::~MTAspMatrixCleaner()
 
 
 // MT asp-clean
-Int MTAspMatrixCleaner::mtaspclean()
+Int WAspMatrixCleaner::waspclean()
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "mtaspclean()", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "waspclean()", WHERE));
   os << LogIO::NORMAL1 << "MT Asp clean algorithm" << LogIO::POST;
 
   Int scale;
@@ -510,9 +510,9 @@ Int MTAspMatrixCleaner::mtaspclean()
 
 
 // ALGLIB
-vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
+vector<Float> WAspMatrixCleaner::getActiveSetAspen(const float peakres)
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "getActiveSetAspen()", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "getActiveSetAspen()", WHERE));
 
   if(int(itsInitScaleXfrs.nelements()) == 0)
     throw(AipsError("Initial scales for Asp are not defined"));
@@ -694,7 +694,7 @@ vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
 
 
 
-Bool MTAspMatrixCleaner::setNTaylorTerms(const int & nterms)
+Bool WAspMatrixCleaner::setNTaylorTerms(const int & nterms)
 {
    ntaylor_p = nterms;
    psfntaylor_p = 2*nterms-1;
@@ -703,9 +703,9 @@ Bool MTAspMatrixCleaner::setNTaylorTerms(const int & nterms)
    return true;
 }
 
-Int MTAspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
+Int WAspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "allocateMemory()", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "allocateMemory()", WHERE));
 
   nx_p = nx;
   ny_p = ny;
@@ -809,7 +809,7 @@ Int MTAspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
   return 0;
 }
 
-Int MTAspMatrixCleaner::setSupport(const Float scaleSize, const Int& nx, const Int& ny,
+Int WAspMatrixCleaner::setSupport(const Float scaleSize, const Int& nx, const Int& ny,
          const Float psfBeam, const Float nBeams)
 {
   Int psupport = (Int)(sqrt(psfBeam*psfBeam + scaleSize*scaleSize) * nBeams);
@@ -829,7 +829,7 @@ Int MTAspMatrixCleaner::setSupport(const Float scaleSize, const Int& nx, const I
   return psupport;
 }
 
-bool MTAspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
+bool WAspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecPsfFT_p.nelements()), AipsError);
   if (order == 0)
@@ -853,7 +853,7 @@ bool MTAspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
   return true;
 }
 
-Bool MTAspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
+Bool WAspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecDirty_p.nelements()), AipsError);
   vecDirty_p[order].reference(dirty);
@@ -869,7 +869,7 @@ Bool MTAspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
   return true;
 }
 
-Bool MTAspMatrixCleaner::getResidual(int order, Matrix<Float> & residual)
+Bool WAspMatrixCleaner::getResidual(int order, Matrix<Float> & residual)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecDirty_p.nelements()), AipsError);
   residual.assign(vecDirty_p[order]);
@@ -880,7 +880,7 @@ Bool MTAspMatrixCleaner::getResidual(int order, Matrix<Float> & residual)
   return true;
 }
 
-Bool MTAspMatrixCleaner::setModel(int order, Matrix<Float> & model)
+Bool WAspMatrixCleaner::setModel(int order, Matrix<Float> & model)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecModel_p.nelements()), AipsError);
   vecModel_p[order].assign(model);
@@ -889,7 +889,7 @@ Bool MTAspMatrixCleaner::setModel(int order, Matrix<Float> & model)
   return true;
 }
 
-Bool MTAspMatrixCleaner::getModel(int order, Matrix<Float> & model)
+Bool WAspMatrixCleaner::getModel(int order, Matrix<Float> & model)
 {
   AlwaysAssert((order>=(int)0 && order<(int)vecModel_p.nelements()), AipsError);
   model.assign(vecModel_p[order]);
@@ -897,12 +897,12 @@ Bool MTAspMatrixCleaner::getModel(int order, Matrix<Float> & model)
 }
 
 /* Indexing Rules... */
-Int MTAspMatrixCleaner::IND2(Int taylor, Int scale)
+Int WAspMatrixCleaner::IND2(Int taylor, Int scale)
 {
   return  taylor * nscales_p + scale;
 }
 
-Int MTAspMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale2)
+Int WAspMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale2)
 {
   Int tt1=taylor1;
   Int tt2=taylor2;
@@ -917,9 +917,9 @@ Int MTAspMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale2)
 }
 
 // Compute the convolutions of the smoothed psfs with each other.
-Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosition blcPsf, IPosition trcPsf)
+Int WAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosition blcPsf, IPosition trcPsf)
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "computeHessianPeak", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "computeHessianPeak", WHERE));
   gip = IPosition(2, nx_p, ny_p);
   IPosition tgip(2, ntaylor_p, ntaylor_p);
 
@@ -1067,7 +1067,7 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
  *  Compute residual images (all terms) * with the opt scale.
  *  --> the Right-Hand-Side of the matrix equation.
  ****************************************/
-Int MTAspMatrixCleaner::computeRHS()
+Int WAspMatrixCleaner::computeRHS()
 { 
   // debug
   /*Float maxres = 0.0;
@@ -1099,7 +1099,7 @@ Int MTAspMatrixCleaner::computeRHS()
 /***************************************
  *  Solve for the coefficients, matCoeff_p, for the opt scale
  ****************************************/
-Int MTAspMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale, IPosition blc, IPosition trc)
+Int WAspMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale, IPosition blc, IPosition trc)
 {
   //cout << "solveMatrixEqn: matR_p[0," << scale << "](256,56) " << (matR_p[IND2(0,scale)])(256,56) << " " << blc << " " << trc << endl;
   //cout << "solveMatrixEqn: matR_p[1," << scale << "](256,56) " << (matR_p[IND2(1,scale)])(256,56) << endl;
@@ -1120,9 +1120,9 @@ Int MTAspMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale, IPosition blc, IP
 }
 
 
-void MTAspMatrixCleaner::updatePeakResidual()
+void WAspMatrixCleaner::updatePeakResidual()
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "updatePeakResidual()", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "updatePeakResidual()", WHERE));
   Float rmaxval = 0.0;
   Float maxres = 0.0;
   IPosition maxrespos;
@@ -1144,10 +1144,10 @@ void MTAspMatrixCleaner::updatePeakResidual()
   os << "DEBUG: itsDirty current peakres " << fabs(debug_maxres) << " at location " << debug_maxrespos << LogIO::POST;*/
 }
 
-//mtasp
-void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResidual, Float minMaximumResidual)
+//wasp
+void WAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResidual, Float minMaximumResidual)
 {
-  LogIO os(LogOrigin("MTAspMatrixCleaner", "checkMTConvergence()", WHERE));
+  LogIO os(LogOrigin("WAspMatrixCleaner", "checkMTConvergence()", WHERE));
 
   // Use the maximum residual from term0 to compare against the convergence threshold
   if(/*!itsSwitchedToHogbom &&*/ fabs(itsPeakResidual) < threshold())
@@ -1208,7 +1208,7 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
 /***************************************
  *  Update the model images and the convolved residuals
  ****************************************/
-Int MTAspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
+Int WAspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
 {
    /*cout << "itsPositionOptimum : " << itsPositionOptimum << endl;
    cout << "region around peak residual : " << blc << trc << endl;
@@ -1249,7 +1249,7 @@ Int MTAspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPositi
 }
 
 // Update the RHS vector, matR
-Int MTAspMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector<Float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
+Int WAspMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector<Float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
 { 
   //cout << "before update matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << " blc trc " << blc << " " << trc << " " << blcPsf << " " << trcPsf << endl;
   for (Int taylor1=0; taylor1<ntaylor; taylor1++)
@@ -1278,7 +1278,7 @@ Int MTAspMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector
   return 0;
 }
 
-Float MTAspMatrixCleaner::getOptStrength()
+Float WAspMatrixCleaner::getOptStrength()
 {
   Float maxOptStrength = 0.0;
   Float maxval = 0.0;
@@ -1295,9 +1295,9 @@ Float MTAspMatrixCleaner::getOptStrength()
 }
 
 // Compute principal solution in-place on the list of residual images (vecDirty)
-Bool MTAspMatrixCleaner::computePrincipalSolution()
+Bool WAspMatrixCleaner::computePrincipalSolution()
 {
-    LogIO os(LogOrigin("MTAspMatrixCleaner", "computePrincipalSolution()", WHERE));
+    LogIO os(LogOrigin("WAspMatrixCleaner", "computePrincipalSolution()", WHERE));
 
     os << "Asp-Clean:: Computing principal solution on residuals" << LogIO::POST;
 
@@ -1324,9 +1324,9 @@ Bool MTAspMatrixCleaner::computePrincipalSolution()
 }
 
 // Make a single scale size image by Gaussian with peak at the center
-void MTAspMatrixCleaner::makeMTScaleImage(Matrix<Float>& iscale, const Float& scaleSize)
+void WAspMatrixCleaner::makeMTScaleImage(Matrix<Float>& iscale, const Float& scaleSize)
 {
-  LogIO os( LogOrigin("MTAspMatrixCleaner","makeMTScaleImage",WHERE) );
+  LogIO os( LogOrigin("WAspMatrixCleaner","makeMTScaleImage",WHERE) );
 
   const Int nx = iscale.shape()(0);
   const Int ny = iscale.shape()(1);
@@ -1340,7 +1340,7 @@ void MTAspMatrixCleaner::makeMTScaleImage(Matrix<Float>& iscale, const Float& sc
   else
   {
     AlwaysAssert(scaleSize>0.0, AipsError);
-    os << "Making MTAsp scale size " << scaleSize << " pixels." << LogIO::POST;
+    os << "Making WAsp scale size " << scaleSize << " pixels." << LogIO::POST;
 
     // has to make the whole scale image
     for (int j = 0; j < ny; j++)

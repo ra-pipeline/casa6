@@ -1,4 +1,4 @@
-//# MTAspMatrixCleaner.h: Minor Cycle for Asp deconvolution
+//# WAspMatrixCleaner.h: Minor Cycle for Asp deconvolution
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -24,29 +24,29 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //#
-//# $Id: MTAspMatrixCleaner.h Genie H. 2020-04-06 <mhsieh@nrao.edu $
+//# $Id: WAspMatrixCleaner.h Genie H. 2020-04-06 <mhsieh@nrao.edu $
 
-#ifndef SYNTHESIS_MTASPMATRIXCLEANER_H
-#define SYNTHESIS_MTASPMATRIXCLEANER_H
+#ifndef SYNTHESIS_WASPMATRIXCLEANER_H
+#define SYNTHESIS_WASPMATRIXCLEANER_H
 
 //# Includes
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
 #include <synthesis/MeasurementEquations/AspMatrixCleaner.h>
 #include <casacore/casa/Utilities/CountedPtr.h>
-#include <synthesis/MeasurementEquations/MTAspStateFile.h>
+#include <synthesis/MeasurementEquations/WAspStateFile.h>
 #include <deque>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-class MTAspMatrixCleaner : public AspMatrixCleaner
+class WAspMatrixCleaner : public AspMatrixCleaner
 {
 public:
   // Create a cleaner : default constructor
-  MTAspMatrixCleaner();
+  WAspMatrixCleaner();
 
   // The destructor does nothing special.
-  ~MTAspMatrixCleaner();
+  ~WAspMatrixCleaner();
 
   using AspMatrixCleaner::setaspcontrol;
   using AspMatrixCleaner::getPsfGaussianWidth;
@@ -59,11 +59,11 @@ public:
   using AspMatrixCleaner::getLargestScaleSize;
   using AspMatrixCleaner::setUserLargestScale;
 
-  // mtasp
+  // wasp
   // Clean an image.
   //return value gives you a hint of what's happening
   //  1 = converged
-  casacore::Int mtaspclean();
+  casacore::Int waspclean();
   casacore::Int allocateMemory(casacore::Int nx,casacore::Int ny);
   casacore::Bool setNTaylorTerms(const int & nterms);
   bool setMTPsf(int order, casacore::Matrix<casacore::Float> & psf);

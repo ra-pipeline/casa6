@@ -1,4 +1,4 @@
-//# SDAlgorithmMTAspClean.cc: Implementation of SDAlgorithmMTAspClean classes
+//# SDAlgorithmWAspClean.cc: Implementation of SDAlgorithmWAspClean classes
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -27,7 +27,7 @@
 
 /*#include <casa/Arrays/ArrayMath.h>
 #include <casa/OS/HostInfo.h>
-#include <synthesis/ImagerObjects/SDAlgorithmMTAspClean.h>
+#include <synthesis/ImagerObjects/SDAlgorithmWAspClean.h>
 
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -60,7 +60,7 @@
 
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
-#include <synthesis/ImagerObjects/SDAlgorithmMTAspClean.h>
+#include <synthesis/ImagerObjects/SDAlgorithmWAspClean.h>
 
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -95,7 +95,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmMTAspClean::SDAlgorithmMTAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
+  SDAlgorithmWAspClean::SDAlgorithmWAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
     SDAlgorithmBase(),
     itsStopPointMode(stoppointmode),
     itsNTerms(nTaylorTerms),
@@ -110,14 +110,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsAlgorithmName = String("asp");
   }
 
-  SDAlgorithmMTAspClean::~SDAlgorithmMTAspClean()
+  SDAlgorithmWAspClean::~SDAlgorithmWAspClean()
   {
 
   }
 
-  void SDAlgorithmMTAspClean::initializeDeconvolver()
+  void SDAlgorithmWAspClean::initializeDeconvolver()
   {
-    LogIO os(LogOrigin("SDAlgorithmMTAspClean", "initializeDeconvolver", WHERE));
+    LogIO os(LogOrigin("SDAlgorithmWAspClean", "initializeDeconvolver", WHERE));
     AlwaysAssert((bool)itsImages, AipsError);
     //cout << "itsNTerms " << itsNTerms << " itsImages->getNTaylorTerms() " << itsImages->getNTaylorTerms() << " type " << itsImages->getType() << endl;
     AlwaysAssert(itsNTerms == itsImages->getNTaylorTerms() , AipsError);
@@ -206,14 +206,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SDAlgorithmMTAspClean::takeOneStep( Float loopgain,
+  void SDAlgorithmWAspClean::takeOneStep( Float loopgain,
 					  Int cycleNiter,
 					  Float cycleThreshold,
 					  Float &peakresidual,
 					  Float &modelflux,
 					  Int &iterdone)
   {
-    LogIO os( LogOrigin("SDAlgorithmMTAspClean","takeOneStep", WHERE) );
+    LogIO os( LogOrigin("SDAlgorithmWAspClean","takeOneStep", WHERE) );
 
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner.setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
@@ -226,11 +226,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCleaner.startingIteration( 0 );
     //if (itsNTerms > 1) // wide-band
     //{
-      Int retval = itsCleaner.mtaspclean();
+      Int retval = itsCleaner.waspclean();
       iterdone = itsCleaner.numberIterations();
 
-      if( retval==-1 ) throw(AipsError("MTAspClean error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
-      if( retval==-2 ) {os << LogIO::WARN << "MTAspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
+      if( retval==-1 ) throw(AipsError("WAspClean error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
+      if( retval==-2 ) {os << LogIO::WARN << "WAspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
 
       for(uInt tix=0; tix<itsNTerms; tix++)
       {
@@ -257,10 +257,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     modelflux = sum( itsMatModels[0] );
   }
 
-  void SDAlgorithmMTAspClean::restore(std::shared_ptr<SIImageStore> imagestore)
+  void SDAlgorithmWAspClean::restore(std::shared_ptr<SIImageStore> imagestore)
   {
 
-    LogIO os( LogOrigin("SDAlgorithmMTAspClean","restore",WHERE) );
+    LogIO os( LogOrigin("SDAlgorithmWAspClean","restore",WHERE) );
 
     if (!imagestore->hasResidualImage()) return;
 
@@ -366,7 +366,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SDAlgorithmMTAspClean::finalizeDeconvolver()
+  void SDAlgorithmWAspClean::finalizeDeconvolver()
   { 
     for(uInt tix=0; tix<itsNTerms; tix++)
     {

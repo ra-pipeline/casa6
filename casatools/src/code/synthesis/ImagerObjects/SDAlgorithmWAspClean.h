@@ -1,4 +1,4 @@
-//# SDAlgorithmMTAspClean.h: Definition for SDAlgorithmMTAspClean
+//# SDAlgorithmWAspClean.h: Definition for SDAlgorithmWAspClean
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -26,8 +26,8 @@
 //#
 //# $Id$
 
-#ifndef SYNTHESIS_SDALGORITHMMTASPCLEAN_H
-#define SYNTHESIS_SDALGORITHMMTASPCLEAN_H
+#ifndef SYNTHESIS_SDALGORITHMWASPCLEAN_H
+#define SYNTHESIS_SDALGORITHMWASPCLEAN_H
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -49,7 +49,7 @@
 #include <casa/System/PGPlotter.h>*/
 
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
-#include <synthesis/MeasurementEquations/MTAspMatrixCleaner.h>
+#include <synthesis/MeasurementEquations/WAspMatrixCleaner.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -57,13 +57,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class SIMinorCycleController;
 
 
-  class SDAlgorithmMTAspClean : public SDAlgorithmBase
+  class SDAlgorithmWAspClean : public SDAlgorithmBase
   {
   public:
 
     // Empty constructor
-    SDAlgorithmMTAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
-    virtual  ~SDAlgorithmMTAspClean();
+    SDAlgorithmWAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
+    virtual  ~SDAlgorithmWAspClean();
 
     void restore(std::shared_ptr<SIImageStore> imagestore);
 
@@ -82,7 +82,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
     casacore::uInt itsNTerms;
-    MTAspMatrixCleaner itsCleaner;
+    WAspMatrixCleaner itsCleaner;
     casacore::Int itsUserLargestScale;
 
     private:

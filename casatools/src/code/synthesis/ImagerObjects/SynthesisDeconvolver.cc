@@ -160,7 +160,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
             bool isSingle = false;
             if (decpars.nTaylorTerms > 1)
-              itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
+              itsDeconvolver.reset(new SDAlgorithmWAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
             else
               itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
