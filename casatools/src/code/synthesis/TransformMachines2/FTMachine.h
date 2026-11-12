@@ -453,6 +453,10 @@ protected:
   casacore::Int lastFieldId_p;
   casacore::Int lastMSId_p;
   casacore::CountedPtr<casacore::MSColumns> romscol_p;
+  // Id of the MS that romscol_p was built from. Kept separate from
+  // lastMSId_p because matchChannel can be called outside put/get, where
+  // lastMSId_p is not updated.
+  casacore::Int romscolMSId_p;
   //Use douple precision grid in gridding process
   casacore::Bool useDoubleGrid_p;
 
@@ -495,6 +499,8 @@ protected:
 		    const VisBuffer& vb);
   casacore::Bool matchChannel(const vi::VisBuffer2& vb);
   casacore::Bool matchPol(const vi::VisBuffer2& vb);
+  // Make romscol_p refer to the MS of vb, rebuilding it only if needed.
+  void refreshMSColumns(const vi::VisBuffer2& vb);
   //redo all spw chan match especially if ms has changed underneath
   casacore::Bool matchAllSpwChans(const VisBuffer& vb);
   //casacore::Bool matchAllSpwChans(const vi::VisBuffer2& vb);

@@ -31,6 +31,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_BRIGGSCUBEWEIGHTOR_H
 #define SYNTHESIS_TRANSFORM2_BRIGGSCUBEWEIGHTOR_H
 
+#include <map>
+#include <set>
 #include <synthesis/TransformMachines2/GridFT.h>
 #include <casacore/scimath/Mathematics/InterpolateArray1D.h>
 
@@ -74,8 +76,8 @@ class BriggsCubeWeightor{
     casacore::String makeScratchImagingWeightTable(casacore::CountedPtr<casacore::Table>& weightTable, const casacore::String& postfix);
 	void getWeightUniform(const casacore::Array<casacore::Float>& wgtDensity, casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
 	void readWeightColumn(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
-  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
-  casacore::Int estimateSwingChanPad(vi::VisibilityIterator2& vi, const casacore::Int msid, const casacore::CoordinateSystem& cs, const casacore::Int imNChan, const casacore::String& ephemtab="");
+  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, const casacore::Int obsid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
+  casacore::Int estimateSwingChanPad(vi::VisibilityIterator2& vi, const casacore::Int msid, const casacore::Int obsid, const casacore::CoordinateSystem& cs, const casacore::Int imNChan, const casacore::String& ephemtab="");
   casacore::Bool compareframe(const casacore::MFrequency::Types frame,
                               const vi::VisBuffer2& vb);
   casacore::Block<
@@ -84,6 +86,7 @@ class BriggsCubeWeightor{
 
   casacore::Block<casacore::CountedPtr<refim::GridFT>> ft_p;
   std::map<casacore::String, casacore::Int> multiFieldMap_p;
+  std::map<casacore::Int, std::set<casacore::Int>> msObsMap_p;
   casacore::Block<casacore::Vector<casacore::Float>> f2_p, d2_p;
   casacore::Float uscale_p, vscale_p;
   casacore::Int uorigin_p, vorigin_p;

@@ -36,7 +36,7 @@ def _query(url):
 
 
 def getantposalma(
-    outfile='', overwrite=False, asdm='', tw='', snr="default", search='both_latest',
+    outfile='', overwrite=False, asdm='', tw='', snr="default", search='auto',
     hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True, nretry=0, rdelay=3.0
 ):
     r"""
@@ -51,8 +51,8 @@ Parameters
    - asdm_ (string='') - The associated ASDM name. Must be specified
    - tw_ (string='') - Optional time window in which to consider baseline measurements in the database, when calculating the antenna positions.
    - snr_ (float=0) - Optional signal-to-noise.
-   - search_ (string='both_latest') - Search algorithm to use.
-   - hosts_ (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/']) - Priority-ranked list of hosts to query.
+   - search_ (string='auto') - Search algorithm to use, auto uses the algorithm set by the web service.
+   - hosts_ (stringVec=['https://sps.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/']) - Priority-ranked list of hosts to query.
    - firstintegration (bool=True) - Exclude first integration measurements in the result.
 
 .. _Description:
@@ -108,7 +108,8 @@ Supported values of this parameter at the time of writing are 'both_latest'
 and 'both_closest'. The task passes the value of the search parameter verbatim to
 the web service, meaning that users can take advantage of new search algorithms
 as the web service team brings them online. The default algorithm used is
-'both_latest'. In general, the search is limited in time to the specified
+'auto', which leaves the choice of search algorithm to the web service. 
+In general, the search is limited in time to the specified
 value of tw (time window). For 'both_latest', the last updated position for each
 antenna within the specified time window, or, if tw is not specified, within
 30 days after the observation will be returned, taking into account snr if
@@ -203,12 +204,12 @@ Parameter Details
 
 .. _search:
 
-| ``search (string='both_latest')`` - Search algorithm to use. Supported values are "both_latest" and "both_closest". For "both_latest", the last updated position for each antenna within 30 days after the observation will be returned, taking into account snr if specified. If provided, tw will override the 30 day default value. For "both_closest", the position of each antenna closest in time to the observation, within 30 days (before or after the observation) will be returned, subject to the value of snr if it is specified. If specified, the value of tw will override the default 30 days. The default algorithm to use will be "both_latest".
+| ``search (string='auto')`` - Search algorithm to use. Supported values are "both_latest", "both_closest", and "auto". For "both_latest", the last updated position for each antenna within 30 days after the observation will be returned, taking into account snr if specified. If provided, tw will override the 30 day default value. For "both_closest", the position of each antenna closest in time to the observation, within 30 days (before or after the observation) will be returned, subject to the value of snr if it is specified. If specified, the value of tw will override the default 30 days. The default algorithm to use will be "both_latest". Using "auto" leaves the choice of algorithm to the web service. The search value is passed as is to the web serive so future new search algorithms will be available without any change to this task.
 |          Example: search="both_closest"
 
 .. _hosts:
 
-| ``hosts (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/'])`` - Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
+| ``hosts (stringVec=['https://sps.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/'])`` - Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
 |            Example: hosts=["server1.alma.cl", "server2.alma.cl"]
 
 .. _firstintegration

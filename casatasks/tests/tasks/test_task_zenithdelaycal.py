@@ -27,7 +27,7 @@ import unittest
 import numpy as np
 
 from casatools import ms, ctsys, table, msmetadata
-from casatasks import zenithdelaycal, applycal, rmtables
+from casatasks import zenithdelaycal, applycal, rmtables, split
 
 tblocal = table()
 mslocal = ms()
@@ -43,6 +43,10 @@ class ZenithDelayCal_tests(unittest.TestCase):
     caltable = prefix + ".zen"
     refant = "PT"
     nant = 10  # Number of antennas in msfile.
+    atmos_cols = [0, 1, 2]
+    clck0_cols = [3, 4, 5]
+    clck1_cols = [6, 7, 8]
+    clck_cols = clck0_cols + clck1_cols
 
     reference_caltable = os.path.join(
         datapath, f"zenithdelaycal_reference/{prefix}.zen"
@@ -97,7 +101,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         # Clock for pol1 is the same as for pol0.
         # This might break once we solve for both pols.
         self.assertTrue(
-            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            np.all(fp[self.clck0_cols, 0, :] == fp[self.clck1_cols, 0, :]),
             "clock0 and clock1 are not the same.",
         )
 
@@ -143,9 +147,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
         fp *= 1e9
-        self.assertTrue(
-            np.all(fp[[3, 4, 5, 6, 7, 8]] == 0), "Clock terms are not zero."
-        )
+        self.assertTrue(np.all(fp[self.clck_cols] == 0), "Clock terms are not zero.")
 
     def test_no_atmos(self):
         """
@@ -164,7 +166,9 @@ class ZenithDelayCal_tests(unittest.TestCase):
         fp = tblocal.getcol("FPARAM")
         tblocal.close()
         fp *= 1e9
-        self.assertTrue(np.all(fp[[0, 1, 2]] == 0), "Atmospheric terms are not zero.")
+        self.assertTrue(
+            np.all(fp[self.atmos_cols] == 0), "Atmospheric terms are not zero."
+        )
 
     def test_clock_linear(self):
         """
@@ -205,7 +209,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         )
         # Clock for pol1 is the same as for pol0.
         self.assertTrue(
-            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            np.all(fp[self.clck0_cols, 0, :] == fp[self.clck1_cols, 0, :]),
             "clock0 and clock1 are not the same.",
         )
 
@@ -244,7 +248,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         )
         # Clock for pol1 is the same as for pol0.
         self.assertTrue(
-            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            np.all(fp[self.clck0_cols, 0, :] == fp[self.clck1_cols, 0, :]),
             "clock0 and clock1 are not the same.",
         )
 
@@ -290,7 +294,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         )
         # Clock for pol1 is the same as for pol0.
         self.assertTrue(
-            np.all(fp[[3, 4, 5], 0, :] == fp[[6, 7, 8], 0, :]),
+            np.all(fp[self.clck0_cols, 0, :] == fp[self.clck1_cols, 0, :]),
             "clock0 and clock1 are not the same.",
         )
 
@@ -316,7 +320,7 @@ class ZenithDelayCal_tests(unittest.TestCase):
         i = r[f"ant_{self.refant}"]["index"]
         a = [j for j in range(3) if j != i]
         self.assertTrue(
-            np.all(fp[[3, 4, 5], 0, :][:, a] != fp[[6, 7, 8], 0, :][:, a]),
+            np.all(fp[self.clck0_cols, 0, :][:, a] != fp[self.clck1_cols, 0, :][:, a]),
             "clock0 and clock1 are not the same.",
         )
 
@@ -442,6 +446,160 @@ class ZenithDelayCal_tests(unittest.TestCase):
                 refant=self.refant,
                 field="definitely not here",
             )
+
+    def test_polarization_selection(self):
+        """
+        Test for polarization selection argument.
+        """
+        polarization = "L"
+        zenithdelaycal(
+            self.msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            polarization=polarization,
+        )
+
+        self.assertTrue(os.path.exists(self.caltable))
+
+    def test_solve_single_pol(self):
+        """
+        Test for input MS with single polarization.
+        """
+        # Use single polarization data.
+        msfile = self.prefix + ".split.test.RR.ms"
+        split(vis=self.msfile, outputvis=msfile, correlation="RR", datacolumn="DATA")
+
+        # Disable tropospheric fitting to avoid differences due to this term
+        # when comparing solutions.
+        zenithdelaycal(
+            msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            atmospheric_polynomial_order=-1,
+        )
+
+        self.assertTrue(os.path.exists(self.caltable))
+
+        # Solve using both correlations independently,
+        # and compare with single polarization result.
+        caltable_perpol = "perpol.zen"
+        zenithdelaycal(
+            self.msfile,
+            caltable=caltable_perpol,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            per_pol_clock=True,
+            atmospheric_polynomial_order=-1,
+        )
+
+        tblocal.open(self.caltable)
+        fp_single = tblocal.getcol("FPARAM")
+        tblocal.close()
+        tblocal.open(caltable_perpol)
+        fp_perpol = tblocal.getcol("FPARAM")
+        tblocal.close()
+
+        fp_single *= 1e9
+        fp_perpol *= 1e9
+        # Compare tables.
+        # Parameters for RR should be the same in both tables.
+        self.assertTrue(
+            np.all(
+                np.isclose(
+                    fp_single[self.clck0_cols, 0, :], fp_perpol[self.clck0_cols, 0, :]
+                )
+            )
+        )
+        self.assertTrue(
+            np.all(
+                np.isclose(
+                    fp_single[self.clck1_cols, 0, :], fp_perpol[self.clck0_cols, 0, :]
+                )
+            )
+        )
+        self.assertEqual(fp_single.shape, (9, 1, self.nant))
+        self.assertEqual(fp_perpol.shape, (9, 1, self.nant))
+
+        # Clean up.
+        rmtables([caltable_perpol])
+
+        # Now with troposphere.
+        zenithdelaycal(
+            msfile,
+            caltable=self.caltable,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+        )
+        self.assertTrue(os.path.exists(self.caltable))
+
+        caltable_perpol = "perpol.zen"
+        zenithdelaycal(
+            self.msfile,
+            caltable=caltable_perpol,
+            mbdtable=self.mbdtable,
+            refant=self.refant,
+            polarization="R",
+        )
+
+        tblocal.open(self.caltable)
+        fp_single = tblocal.getcol("FPARAM")
+        tblocal.close()
+        tblocal.open(caltable_perpol)
+        fp_perpol = tblocal.getcol("FPARAM")
+        tblocal.close()
+
+        fp_single *= 1e9
+        fp_perpol *= 1e9
+        # Compare tables.
+        # Parameters for RR should be the same in both tables.
+        self.assertTrue(
+            np.all(
+                np.isclose(
+                    fp_single[self.clck0_cols, 0, :], fp_perpol[self.clck0_cols, 0, :]
+                )
+            )
+        )
+        self.assertTrue(
+            np.all(
+                np.isclose(
+                    fp_single[self.clck1_cols, 0, :], fp_perpol[self.clck0_cols, 0, :]
+                )
+            )
+        )
+        self.assertTrue(
+            np.all(
+                np.isclose(
+                    fp_single[self.atmos_cols, 0, :], fp_perpol[self.atmos_cols, 0, :]
+                )
+            )
+        )
+        self.assertEqual(fp_single.shape, (9, 1, self.nant))
+        self.assertEqual(fp_perpol.shape, (9, 1, self.nant))
+
+        # The same cannot be done for polarization="L" because the mbdtable was built
+        # from the dual correlation data. So, there's a mismatch between the correlation
+        # product indices in the mbdtable and the single polarization MS.
+        # This could be fixed building a separate mbdtable.
+
+        # Check that selecting an invalid polarization raises an error.
+        with self.assertRaises(
+            ValueError, msg="No exception raised for invalid polarization."
+        ):
+            zenithdelaycal(
+                msfile,
+                caltable=self.caltable,
+                mbdtable=self.mbdtable,
+                refant=self.refant,
+                polarization="L",
+            )
+
+        # Test applycal here as well.
+        applycal(msfile, gaintable=self.caltable, spwmap=[0] * 4, flagbackup=False)
+
+        # Clean up.
+        rmtables([msfile, caltable_perpol])
 
 
 class ZenithDelayCal_applycal_tests(unittest.TestCase):

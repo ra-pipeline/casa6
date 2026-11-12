@@ -2214,6 +2214,54 @@ to use the correct direction in which the antenna is pointing with respect to th
     </param>
 
 
+    <param type="string" name="majorcycle">
+           <shortdescription>Type of major loop algorithm: CS or CG</shortdescription>
+
+<description> Type of major loop algorithm.
+						CS: Cotton-Schwab cycles, that is regridding/fourier-transforming the current guess solution,
+						    subtracting it from the model visibilities and create next residual
+						CG: Orthogonalize update directions with Polak-Ribiere formula before performing a major loop step.
+						    Iterations need to be controlled by cycleniter. If not, we use use CS cycles as default again.
+
+</description>
+      <value type="string">CS</value>
+      <allowed kind="enum">
+              <value>CS</value>
+              <value>CG</value>
+      </allowed>
+    </param>    
+    
+    
+        <param type="float" name="cgrelaxation">
+           <shortdescription>Relaxation of CG acceleration</shortdescription>
+
+<description> Only relevant if majorcycle = 'CG':
+				The stepsize will be relaxed by this parameter when running CG major loops. 
+				A larger value will lead to faster convergence, a smaller value will be more robust.
+				Values between 0 and 1 are allowed.
+</description>
+      <value type="float">1.0</value>
+    </param>    
+
+    <param type="string" name="cgstorage">
+      <shortdescription>Storage used for CG state arrays: auto, memory, or disk</shortdescription>
+      <description>Only relevant if majorcycle='CG'. The CG algorithm retains six
+      state arrays between major cycles. 'auto' estimates their combined size
+      from the image shape, Taylor-term count, and arithmetic precision. It uses
+      memory when the estimate fits within the smaller of 2 GiB and 12.5 percent
+      of physical RAM, and otherwise uses temporary disk-backed arrays. 'memory'
+      forces all state arrays to remain in RAM and can be faster for small
+      continuum images. 'disk' forces disk-backed arrays, which are removed when
+      the task finishes. In every mode, CASA model and residual images are read
+      and written one channel and Taylor-term plane at a time, making 'disk' the
+      safest choice for large cubes.</description>
+      <value type="string">auto</value>
+      <allowed kind="enum">
+        <value>auto</value>
+        <value>memory</value>
+        <value>disk</value>
+      </allowed>
+    </param>
     
 
     <param type="string" name="usemask">
