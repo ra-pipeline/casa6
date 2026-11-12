@@ -82,6 +82,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
     casacore::uInt itsNTerms;
+    // Retain Hogbom mode and counters in memory across minor-cycle calls.
     WAspMatrixCleaner itsCleaner;
     casacore::Int itsUserLargestScale;
 

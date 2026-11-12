@@ -113,13 +113,10 @@ WAspMatrixCleaner::WAspMatrixCleaner():
   psfntaylor_p(0),
   nx_p(0),
   ny_p(0),
-  itsPrevOptimumScaleSize(0),
-  sf("state.txt")
+  itsPrevOptimumScaleSize(0)
 {
-  sf.load();  // read existing state, if any
-  // Read variable
-  itsSwitchedToHogbom = sf.getBool("itsSwitchedToHogbom", false);
-  itsNumHogbomIter = sf.getInt("itsNumHogbomIter", 0);
+  // AspMatrixCleaner initializes the Hogbom state. CASA's deconvolver owns
+  // this cleaner and retains that state in memory between minor cycles.
 }
 
 WAspMatrixCleaner::~WAspMatrixCleaner()
@@ -363,10 +360,6 @@ Int WAspMatrixCleaner::waspclean()
     // Break out of minor-cycle loop
     if(converged != 0)
     {
-        // Write back
-        sf.setBool("itsSwitchedToHogbom", itsSwitchedToHogbom);
-        sf.setInt("itsNumHogbomIter", itsNumHogbomIter);
-        sf.save();
         break;
     }
 
@@ -382,7 +375,7 @@ Int WAspMatrixCleaner::waspclean()
       {
         os << "Switch to hogbom b/c peak residual or optimum strength is small enough: " << itsFusedThreshold << LogIO::POST;
         bool runlong = false;
-        
+
         os << "initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
         //option 1: use rms residual to detect convergence
         if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
@@ -406,11 +399,7 @@ Int WAspMatrixCleaner::waspclean()
         if (itsNumNoChange >= 2)
           itsNumNoChange = 0;
 
-        // Write back
-        /*sf.setBool("itsSwitchedToHogbom", itsSwitchedToHogbom);
-        sf.setInt("itsNumHogbomIter", itsNumHogbomIter);
-        sf.save();
-        break;*/
+
       }
 
       if (!itsSwitchedToHogbom && itsNumNoChange >= 2)
@@ -439,12 +428,7 @@ Int WAspMatrixCleaner::waspclean()
 
         switchedToHogbom(runlong);
         itsGain = 0.1;
-        /*os << "Actually wasp breaks and exits at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
-        // Write back
-        sf.setBool("itsSwitchedToHogbom", itsSwitchedToHogbom);
-        sf.setInt("itsNumHogbomIter", itsNumHogbomIter);
-        sf.save();
-        break;*/
+
 
       }
     }
@@ -476,10 +460,6 @@ Int WAspMatrixCleaner::waspclean()
           converged = 1;
           os << LogIO::NORMAL3 << "initial rms " << initRMSResidual << " final rms residual " << rms << LogIO::POST; 
 
-          // Write back
-          sf.setBool("itsSwitchedToHogbom", itsSwitchedToHogbom);
-          sf.setInt("itsNumHogbomIter", itsNumHogbomIter);
-          sf.save();
           break;
         }
         //option 2: use model flux to detect convergence
@@ -519,10 +499,6 @@ Int WAspMatrixCleaner::waspclean()
   }
   //cout << "end of minor cycle: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
   os << "end of minor cycle: itsSwitched " << itsSwitchedToHogbom << " itsNumHogbomIter " << itsNumHogbomIter << LogIO::POST;
-  // Write back
-  sf.setBool("itsSwitchedToHogbom", itsSwitchedToHogbom);
-  sf.setInt("itsNumHogbomIter", itsNumHogbomIter);
-  sf.save();
   
   return converged;
 }
