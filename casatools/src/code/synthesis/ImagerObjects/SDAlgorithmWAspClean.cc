@@ -107,7 +107,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIsSingle(isSingle),
     itsMatPsfs(), itsMatResiduals(), itsMatModels()
   {
-    itsAlgorithmName = String("asp");
+    itsAlgorithmName = String("wasp");
   }
 
   SDAlgorithmWAspClean::~SDAlgorithmWAspClean()

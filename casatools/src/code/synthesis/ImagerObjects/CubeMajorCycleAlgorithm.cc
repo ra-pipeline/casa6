@@ -385,7 +385,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 	String isMTdeconv="";
         nterms_p.resize(imId+1, True);
         nterms_p[imId]=-1;
-	if(imId==0 && imSel_p[imId].deconvolver=="mtmfs"){
+	if(imId==0 && (imSel_p[imId].deconvolver=="mtmfs" || imSel_p[imId].deconvolver=="wasp")){
           isMTdeconv=".tt0";
           nterms_p[0]=1;
         }

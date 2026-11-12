@@ -2447,7 +2447,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Allow only one starting model. No additions to be done.
     if(startModel.nelements()>0){
-      if(deconvolver!="mtmfs"){
+      if(deconvolver!="mtmfs" && deconvolver!="wasp"){
 
         if( startModel.nelements()!=1 ){
           err += String("Only one startmodel image is allowed.\n");
@@ -3963,7 +3963,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       String deconvolver;
       err += readVal( inrec, String("deconvolver"), deconvolver );
-      if (deconvolver=="mtmfs") {
+      if (deconvolver=="mtmfs" || deconvolver=="wasp") {
         mType = "multiterm"; // Takes precedence over imagemosaic
       }
 
@@ -4693,6 +4693,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   String SynthesisParamsDeconv::verify() const
   {
     String err;
+    if (algorithm == "wasp" && nTaylorTerms < 1)
+      { err += "WAsp requires nterms >= 1\n"; }
 
     if( imageName=="" ) {err += "Please supply an image name\n";}
     

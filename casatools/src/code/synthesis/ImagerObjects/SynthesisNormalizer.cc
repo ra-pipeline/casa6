@@ -132,7 +132,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       if ( normpars.isDefined("deconvolver") ) { // A single string
         String dec = normpars.asString( RecordFieldId("deconvolver"));
-        if (dec == "mtmfs") { itsMapperType="multiterm"; }
+        if (dec == "mtmfs" || dec == "wasp") { itsMapperType="multiterm"; }
         else itsMapperType="default";
       } else {
         itsMapperType = "default";

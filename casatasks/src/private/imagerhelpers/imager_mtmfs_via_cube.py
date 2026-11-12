@@ -174,9 +174,9 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 raise RuntimeError(
                     f"Creating instance of class {type(self).__name__} with the wrong specmode! Expected 'mvc' but instead got '{pars['specmode']}'!"
                 )
-            if pars["deconvolver"] != "mtmfs":
+            if pars["deconvolver"] not in ("mtmfs", "wasp"):
                 raise RuntimeError(
-                    f"specmode {pars['specmode']} requires 'mtmfs' deconvolver but instead got '{pars['deconvolver']}'!"
+                    f"specmode {pars['specmode']} requires 'mtmfs' or 'wasp' deconvolver but instead got '{pars['deconvolver']}'!"
                 )
             if pars["nterms"] < 2:
                 raise RuntimeError(

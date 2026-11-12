@@ -430,7 +430,7 @@ class PySynthesisImager:
         self.makePSFCore()
         divideInPython = (
             self.allimpars["0"]["specmode"] == "mfs"
-            or self.allimpars["0"]["deconvolver"] == "mtmfs"
+            or self.allimpars["0"]["deconvolver"] in ("mtmfs", "wasp")
         )
 
         ### Gather PSFs (if needed) and normalize by weight
@@ -465,7 +465,7 @@ class PySynthesisImager:
 
         divideInPython = (
             self.allimpars["0"]["specmode"] == "mfs"
-            or self.allimpars["0"]["deconvolver"] == "mtmfs"
+            or self.allimpars["0"]["deconvolver"] in ("mtmfs", "wasp")
         )
         ##norm is done in C++ for cubes
         if not divideInPython:

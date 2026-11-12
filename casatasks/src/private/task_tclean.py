@@ -177,6 +177,11 @@ def tclean(
     # deal with parameters that are not the same name
     inpparams, defparm = sanitize_tclean_inputs(inpparams)
 
+    if deconvolver == "wasp" and nterms < 1:
+        raise ValueError("WAsp requires nterms >= 1")
+    if deconvolver == "wasp" and specmode not in ("mfs", "cont", "mvc"):
+        raise ValueError("WAsp requires specmode='mfs' or 'mvc'")
+
     if specmode == "cont":
         specmode = "mfs"
         inpparams["specmode"] = "mfs"
@@ -194,11 +199,11 @@ def tclean(
     #        casalog.post( "The MTMFS deconvolution algorithm (deconvolver='mtmfs') needs nterms>1.Please set nterms=2 (or more). ", "WARN", "task_tclean" )
     #        return
 
-    if deconvolver == "mtmfs" and (
+    if deconvolver in ("mtmfs", "wasp") and (
         specmode == "cube" or specmode == "cubedata"
     ):
         casalog.post(
-            "The MSMFS algorithm (deconvolver='mtmfs') with specmode='cube' is not supported",
+            "Multi-term deconvolution (mtmfs or wasp) with specmode='cube' is not supported",
             "WARN",
             "task_tclean",
         )
@@ -222,9 +227,9 @@ def tclean(
 
     ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.
     if specmode == "mvc":
-        if deconvolver != "mtmfs" or nterms <= 1:
+        if deconvolver not in ("mtmfs", "wasp") or nterms <= 1:
             casalog.post(
-                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and 'nterms>1.",
+                "The specmode='mvc' option requires deconvolver='mtmfs' or 'wasp' and nterms>1.",
                 "WARN",
                 "task_tclean",
             )
@@ -233,12 +238,12 @@ def tclean(
     ## Part of CAS-13814, moving warnings about pbcor and widebandpbcor from the C++ code to here, for better access to user-settings.
     if (
         specmode == "mfs"
-        and deconvolver == "mtmfs"
+        and deconvolver in ("mtmfs", "wasp")
         and gridder in ["standard", "mosaic"]
         and pbcor == True
     ):
         casalog.post(
-            "For specmode='mfs' and deconvolver='mtmfs', the option of pbcor=True divides each restored Taylor coefficient image by the pb.tt0 image. This correction ignores the frequency-dependence of the primary beam and does not correct for PB spectral index. It is scientifically valid only for small fractional bandwidths. For more accurate wideband primary beam correction (if needed), please use one of the following options : (1) specmode='mvc' with gridder='standard' or 'mosaic' with pbcor=True,  (2) conjbeams=True and wbawp=True with gridder='awproject' and pbcor=True.",
+            "For specmode='mfs' and deconvolver='mtmfs' or 'wasp', the option of pbcor=True divides each restored Taylor coefficient image by the pb.tt0 image. This correction ignores the frequency-dependence of the primary beam and does not correct for PB spectral index. It is scientifically valid only for small fractional bandwidths. For more accurate wideband primary beam correction (if needed), please use one of the following options : (1) specmode='mvc' with gridder='standard' or 'mosaic' with pbcor=True,  (2) conjbeams=True and wbawp=True with gridder='awproject' and pbcor=True.",
             "WARN",
             "task_tclean",
         )
@@ -307,7 +312,7 @@ def tclean(
     # CAS-14146
     if (
         specmode == "mfs"
-        and deconvolver == "mtmfs"
+        and deconvolver in ("mtmfs", "wasp")
         and (gridder == "mosaic" or gridder == "awp2")
     ):
         casalog.post(
@@ -577,7 +582,7 @@ def tclean(
                 mysu = synthesisutils()
                 mysu.fitPsfBeam(
                     imagename=bparm["imagename"],
-                    nterms=(bparm["nterms"] if deconvolver == "mtmfs" else 1),
+                    nterms=(bparm["nterms"] if deconvolver in ("mtmfs", "wasp") else 1),
                     psfcutoff=bparm["psfcutoff"],
                 )
                 imager = PySynthesisImager(params=paramList)
@@ -654,7 +659,7 @@ def tclean(
                         imager=imager,
                         imagename=bparm["imagename"],
                         nterms=bparm["nterms"],
-                        multiterm=deconvolver == 'mtmfs',
+                        multiterm=deconvolver in ('mtmfs', 'wasp'),
                         relaxation=cgrelaxation,
                         fullsummary=fullsummary,
                         storage=cgstorage,

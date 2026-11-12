@@ -706,7 +706,7 @@ Bool SynthesisImagerVi2::defineImage(
 	imparsVec_p.resize(imparsVec_p.nelements()+1, true);
 	imparsVec_p[imparsVec_p.nelements()-1]=impars_p;
 	///For now cannot deal with cube and mtmfs in C++ parallel mode
-	if(imparsVec_p[0].deconvolver=="mtmfs") setCubeGridding(False);
+	if(imparsVec_p[0].deconvolver=="mtmfs" || imparsVec_p[0].deconvolver=="wasp") setCubeGridding(False);
 	//cerr <<"DECONV " << imparsVec_p[0].deconvolver << " cube gridding " << doingCubeGridding_p << endl;
 	gridparsVec_p.resize(gridparsVec_p.nelements()+1, true);
 	gridparsVec_p[imparsVec_p.nelements()-1]=gridpars_p;

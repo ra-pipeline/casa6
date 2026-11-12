@@ -38,7 +38,7 @@ def check_requiredmask_exists(usemask, mask):
 def check_requiredimgs_exist(imagename, inp):
     # get the list of images to check for
     reqims = []
-    if inp['deconvolver'] == 'mtmfs':
+    if inp['deconvolver'] in ('mtmfs', 'wasp'):
         nterms = inp['nterms']
         end = nterms*2-1
         for ttn in range(0, nterms*2-1):
@@ -61,7 +61,7 @@ def check_requiredimgs_exist(imagename, inp):
     # check for .pb image in the case that nsigma > 0
     # see comments on CAS-13144 about casa crashing as to why this check is here
     if (inp['nsigma'] > 0):
-        reqpb = ".pb" if (inp['deconvolver'] != 'mtmfs') else ".pb.tt0"
+        reqpb = ".pb" if (inp['deconvolver'] not in ('mtmfs', 'wasp')) else ".pb.tt0"
         if (imagename+reqpb not in allfiles):
             raise RuntimeError("The parameter nsigma>0 ("+str(inp['nsigma'])+") requires a "+reqpb+" image to be available.")
 
@@ -91,7 +91,7 @@ def check_starmodel_model_collisions(startmodel, imagename, deconvolver):
         # get the path to the destination model
         if ".model" in smbase:
             ext = re.search(r'(\.model.*)', smbase).group(0)
-        elif deconvolver == 'mtmfs':
+        elif deconvolver in ('mtmfs', 'wasp'):
             ext = ".model.tt{0}".format(ttn)
             ttn += 1
         else:
@@ -215,7 +215,7 @@ def deconvolve(
         #=========================================================
         ####set the children to load c++ libraries and applicator
         ### make workers ready for c++ based mpicommands
-        if deconvolver != 'mtmfs': # mtmfs isn't currently parallelized
+        if deconvolver not in ('mtmfs', 'wasp'): # Multi-term deconvolution is not channel-parallelized
             ia.open(imagename+'.psf')
             isCube=ia.shape()[3] >1 # SynthesisDeconvolver::executeMinorCycle doesn't start mpi without more than one channel
             ia.done()

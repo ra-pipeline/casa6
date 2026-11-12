@@ -396,6 +396,8 @@ class ImagerParameters:
         self.outweightparlist = []
         self.outdecparlist = [
             "deconvolver",
+            "fusedthreshold",
+            "largestscale",
             "startmodel",
             "nterms",
             "usemask",
@@ -519,7 +521,7 @@ class ImagerParameters:
                 self.iterpars["allimages"][immod] = {
                     "imagename": self.allimpars[immod]["imagename"],
                     "multiterm": (
-                        self.alldecpars[immod]["deconvolver"] == "mtmfs"
+                        self.alldecpars[immod]["deconvolver"] in ("mtmfs", "wasp")
                     ),
                 }
 
@@ -921,6 +923,8 @@ class ImagerParameters:
         returnlist = self.evalToTarget(returnlist, "impars", "cell", "strvec")
         returnlist = self.evalToTarget(returnlist, "impars", "nterms", "int")
         returnlist = self.evalToTarget(returnlist, "decpars", "nterms", "int")
+        returnlist = self.evalToTarget(returnlist, "decpars", "largestscale", "int")
+        returnlist = self.evalToTarget(returnlist, "decpars", "fusedthreshold", "float")
         returnlist = self.evalToTarget(returnlist, "normpars", "nterms", "int")
         returnlist = self.evalToTarget(
             returnlist, "gridpars", "wprojplanes", "int"
@@ -936,6 +940,8 @@ class ImagerParameters:
                 if parname in globalpars[fld][subparkey]:
                     if dtype == "int" or dtype == "intvec":
                         val_e = eval(globalpars[fld][subparkey][parname])
+                    if dtype == "float":
+                        val_e = float(globalpars[fld][subparkey][parname])
                     if dtype == "strvec":
                         tcell = globalpars[fld][subparkey][parname]
                         tcell = (

@@ -97,8 +97,8 @@
 
     <param type="string" name="deconvolver">
       <!-- ><shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)</shortdescription> -->
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes,asp)
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,wasp)</shortdescription>
+      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes,asp,wasp)
 
                         Each of the following algorithms operate on residual images and psfs
                         from the gridder and produce output model and restored images.
@@ -163,7 +163,13 @@
                                          per scale) from all smoothed Taylor residual images
                                        - Repeat from step 2
 					     
-      </description>
+                             wasp : Wideband Adaptive Scale Pixel algorithm.
+                              Fits adaptive spatial scales and a Taylor-polynomial spectral model.
+                              Use nterms to select the number of Taylor coefficients,
+                              fusedthreshold to control switching to Hogbom Clean, and
+                              largestscale to control the largest initial spatial scale.
+
+</description>
       <value type="string">hogbom</value>
       <allowed kind="enum">
         <value>hogbom</value>
@@ -175,6 +181,7 @@
         <value>mtmfs</value>
         <value>mem</value>
         <value>asp</value>
+              <value>wasp</value>
 
       </allowed>
     </param>
@@ -204,7 +211,9 @@
 
     <param subparam="true" name="nterms" type="int">
       <shortdescription>Number of Taylor coefficients in the spectral model</shortdescription>
-      <description>Number of Taylor coefficients in the spectral model
+      <description>For deconvolver='mtmfs' or deconvolver='wasp'.
+
+Number of Taylor coefficients in the spectral model
 
                         - nterms=1 : Assume flat spectrum source
                         - nterms=2 : Spectrum is a straight line with a slope
@@ -287,13 +296,20 @@
                         NumberIterationsInHogbom = 500 + 2 * (exp(0.05 * NthHogbom) - 1)
 
 
+                           This parameter also applies to deconvolver='wasp' (WAsp Clean),
+                     with the same units (Jy) and default (0.0). It controls switching
+                     to zero-scale Hogbom cleaning during the multi-term minor cycle.
+                     WAsp can also switch because the residual stagnates or small
+                     components are repeatedly selected; a negative fusedthreshold
+                     does not disable those independent switching conditions.
+
       </description>
       <value type="double">0.0</value>
     </param>
 
     <!-- TODO in CAS-13570: uncomment once asp is working -->
     <param type="int" name="largestscale" subparam="true">
-     <shortdescription>Largest scale allowed for the Asp Clean deconvolver</shortdescription>
+     <shortdescription>Largest initial scale for Asp Clean or WAsp Clean</shortdescription>
      <description> Largest scale (in pixels) allowed for the initial guess for the Asp Clean deconvolver.
 
                         largestscale = 100
@@ -307,6 +323,10 @@
                         It is recommended not to set `largestscale` unless Asp Clean picks a large 
                         scale that has no constraints from the data (the UV hole issue). 
 
+
+                           This parameter also applies to deconvolver='wasp' (WAsp Clean),
+                     with the same units (pixels) and default (-1). It controls the
+                     initial spatial scales, not a hard limit on fitted component sizes.
 
       </description>
       <value type="int">-1</value>
@@ -758,6 +778,11 @@
           <default param="smallscalebias"><value>0.0</value></default>
         </equals>
         <equals type="string" value="asp">
+          <default param="fusedthreshold"><value>0.0</value></default>
+          <default param="largestscale"><value>-1</value></default>
+        </equals>
+        <equals type="string" value="wasp">
+          <default param="nterms"><value>2</value></default>
           <default param="fusedthreshold"><value>0.0</value></default>
           <default param="largestscale"><value>-1</value></default>
         </equals>

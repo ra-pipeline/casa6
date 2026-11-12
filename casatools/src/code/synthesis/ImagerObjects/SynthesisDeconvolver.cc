@@ -159,10 +159,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             // multi-plane MFS images will be slightly slowed down.
 
             bool isSingle = false;
-            if (decpars.nTaylorTerms > 1)
-              itsDeconvolver.reset(new SDAlgorithmWAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
-            else
-              itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+            itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+          }
+        else if (decpars.algorithm == String("wasp"))
+          {
+            itsDeconvolver.reset(new SDAlgorithmWAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, false, decpars.largestscale));
 	  }
 	else
 	  {
@@ -991,7 +992,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     std::shared_ptr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" ||
-        (itsDeconvolver->getAlgorithmName() == "asp" && itsDeconvolver->getNTaylorTerms() > 1) )
+        itsDeconvolver->getAlgorithmName() == "wasp" )
       {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true, noRequireSumwt ) ); }
     else
       {  imstore.reset( new SIImageStore( imagename, true, noRequireSumwt ) ); }
