@@ -83,6 +83,26 @@ using namespace casacore;
 using namespace std::chrono;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
+namespace {
+// Use CASA's per-axis odd-length correction, before extracting PSF patches.
+// WAsp's PSF * scale * scale convolution has its peak one pixel below
+// floor(n/2) on an odd axis: 3*floor(n/2) modulo n = floor(n/2)-1.
+// Residual * scale followed by fft.flip(..., false, false) has the same
+// one-pixel offset, since 2*floor(n/2) = n-1. Even axes need no shift.
+void alignWAspConvolution(Matrix<Float>& convolution)
+{
+  const IPosition shape(convolution.shape());
+  const IPosition shift(2, shape(0) % 2, shape(1) % 2);
+  if (shift == IPosition(2, 0)) return;
+
+  const IPosition origin(2, 0);
+  Matrix<Float> unshifted(shape);
+  unshifted.assign_conforming(convolution);
+  Matrix<Float> sub = convolution(shift, shape-1);
+  sub.assign_conforming(unshifted(origin, shape-1-shift));
+}
+} // namespace
+
 #define MIN(a,b) ((a)<=(b) ? (a) : (b))
 #define MAX(a,b) ((a)>=(b) ? (a) : (b))
 
@@ -555,6 +575,7 @@ vector<Float> WAspMatrixCleaner::getActiveSetAspen(const float peakres)
     cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
     fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
     fft.flip((itsDirtyConvInitScales[scale]), false, false);
+    alignWAspConvolution(itsDirtyConvInitScales[scale]);
 
     //cout << "remake itsDirtyConvInitScales " << scale << " max itsInitScales[" << scale << "] = " << max(fabs(itsInitScales[scale])) << endl;
     //cout << " max itsInitScaleXfrs[" << scale << "] = " << max(fabs(itsInitScaleXfrs[scale])) << endl;
@@ -950,6 +971,7 @@ Int WAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosi
             //cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false); // this fixes gip but has error at "I'm fine 2"
 
             fft.fft0(vecWork_p[0], cWork_p, false);
+            alignWAspConvolution(vecWork_p[0]);
             Matrix<Float> psfpatch = (vecWork_p[0])(itsPositionPeakPsf-psfsupport_p/2,itsPositionPeakPsf+psfsupport_p/2-IPosition(2,1,1));
             cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] = psfpatch; //cout << "I'm fine 2" << endl;
           }
@@ -957,6 +979,7 @@ Int WAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosi
           {
             cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false);
             fft.fft0(cubeA_p[IND4(taylor1,taylor2,scale1,scale2)], cWork_p, false);
+            alignWAspConvolution(cubeA_p[IND4(taylor1,taylor2,scale1,scale2)]);
           }
         }
       }
@@ -1086,6 +1109,7 @@ Int WAspMatrixCleaner::computeRHS()
       cWork_p.assign((dirtyFT_p) * (vecScalesFT_p[scale]));
       fft.fft0(matR_p[IND2(taylor,scale)], cWork_p, false);
       fft.flip(matR_p[IND2(taylor,scale)], false, false);
+      alignWAspConvolution(matR_p[IND2(taylor,scale)]);
     }
   }
   //cout << "computeRHS: after compute matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << endl;
