@@ -120,6 +120,7 @@ import numpy as np
 import subprocess
 import operator
 import glob
+import re
 
 from casatools import ctsys, quanta, measures, image, vpmanager, calibrater
 from casatasks import casalog, delmod, imsubimage, tclean, uvsub, imhead, imsmooth, immath, widebandpbcor, impbcor, flagdata, makemask
@@ -177,6 +178,15 @@ class testref_base(unittest.TestCase):
                os.system('rm -rf ' + self.msfile)
           shutil.copytree(os.path.join(refdatapath,self.msfile), self.msfile)
           
+     def readImagePixels(self, imagename, getmask=False):
+          """Read a detached pixel array and release the image table lock."""
+          ia = image()
+          try:
+               ia.open(imagename)
+               return ia.getchunk(getmask=getmask)
+          finally:
+               ia.close()
+
      def prepCfcache(self,cfcache=""):
          if (os.path.exists(self.cfcache)):
                os.system('rm -rf ' + self.cfcache)
@@ -457,6 +467,100 @@ class test_onefield(testref_base):
           ret = tclean(vis=self.msfile,imagename=self.img,datacolumn='corrected',niter=10,gain=0.5,weighting='uniform',deconvolver='asp',fusedthreshold=0.0,scales=[0,5,10,40,160],imsize=2048,cell='1.2arcsec',cycleniter=10,nmajor=1,pblimit=0.01,minpsffraction=0.1)
           report=self.th.checkall(ret=ret, peakres=2055.233, modflux=403210.75, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[1024,1024,0,0])])
           self.assertTrue(self.check_final(report))          
+
+     def test_onefield_wasp(self):
+          """ [onefield] WAsp recovers a wideband point source (CAS-14182). """
+          self.prepData('refim_point.ms')
+          ret = tclean(vis=self.msfile, imagename=self.img, imsize=100,
+                       cell='8arcsec', deconvolver='wasp', nterms=2,
+                       reffreq='1.5GHz', niter=100, gain=0.1, parallel=False)
+          products = [self.img+'.'+kind+'.tt'+str(term)
+                      for kind in ('psf', 'model', 'residual', 'image')
+                      for term in range(2)] + [self.img+'.psf.tt2', self.img+'.alpha']
+          report = self.th.checkall(ret=ret, imgexist=products,
+                                   imgval=[(self.img+'.image.tt0', 1.0, [50,50,0,0]),
+                                           (self.img+'.alpha', -1.0, [50,50,0,0])],
+                                   epsilon=0.1)
+          self.assertTrue(self.check_final(report))
+          for product in products:
+               self.assertTrue(np.isfinite(self.readImagePixels(product)).all(), product)
+          self.assertGreater(np.max(self.readImagePixels(self.img+'.model.tt0')), 0.0)
+
+     def test_onefield_wasp_parameters(self):
+          """ [onefield] WAsp extended emission, scale limit and fusion (CAS-14182). """
+          self.prepData('sim_data_VLA_jet.ms')
+          # A limit below the PSF width exercises the scale-zero boundary.
+          cases = [('default', {}), ('limited', {'largestscale': 1}),
+                   ('fused', {'fusedthreshold': 100.0}),
+                   ('both', {'largestscale': 1, 'fusedthreshold': 100.0})]
+          tclean(vis=self.msfile, imagename=self.img+'_dirty', imsize=256,
+                 cell='12arcsec', specmode='mfs', deconvolver='wasp', nterms=2,
+                 niter=0, restoration=False, parallel=False)
+          dirty = self.readImagePixels(self.img+'_dirty.residual.tt0').astype(float)
+          dirty_rms = np.sqrt(np.mean(dirty**2))
+          models = {}
+          for name, params in cases:
+               with self.subTest(case=name):
+                    prefix = self.img+'_'+name
+                    casalog.setlogfile(os.path.abspath(prefix+'.log'))
+                    ret = tclean(vis=self.msfile, imagename=prefix, imsize=256,
+                                 cell='12arcsec', specmode='mfs', deconvolver='wasp',
+                                 nterms=2, niter=30, gain=0.1, parallel=False, **params)
+                    report = self.th.checkall(ret=ret, iterdone=30,
+                                             imgexist=[prefix+'.model.tt0', prefix+'.image.tt0',
+                                                       prefix+'.image.tt1', prefix+'.alpha'])
+                    self.assertTrue(self.check_final(report))
+                    models[name] = self.readImagePixels(prefix+'.model.tt0')
+                    self.assertTrue(np.isfinite(models[name]).all())
+                    self.assertGreater(np.max(models[name]), 0.0)
+                    for term in range(2):
+                         self.assertTrue(np.isfinite(self.readImagePixels(
+                              prefix+'.residual.tt'+str(term))).all())
+                    residual = self.readImagePixels(prefix+'.residual.tt0').astype(float)
+                    self.assertLess(np.sqrt(np.mean(residual**2)), dirty_rms)
+                    for suffix in ('.image.tt0', '.image.tt1', '.alpha'):
+                         pixels = self.readImagePixels(prefix+suffix)
+                         mask = self.readImagePixels(prefix+suffix, getmask=True)
+                         self.assertTrue(mask.any(), prefix+suffix)
+                         self.assertTrue(np.isfinite(pixels[mask]).all(), prefix+suffix)
+                    with open(prefix+'.log') as log:
+                         messages = log.read()
+                    if 'largestscale' in params:
+                         self.assertIn('Only 0 scale is used', messages)
+                    if 'fusedthreshold' in params:
+                         self.assertIn('Run hogbom for the entire cycle', messages)
+          # These changes must reach the cleaner, not merely be accepted by Python.
+          self.assertFalse(np.allclose(models['default'], models['limited'], atol=1e-7))
+          self.assertFalse(np.allclose(models['default'], models['fused'], atol=1e-7))
+
+     def test_onefield_wasp_alignment(self):
+          """ [onefield] WAsp aligns residuals independently on odd/even axes. """
+          self.prepData('refim_point.ms')
+          for nx, ny in ((100,100), (101,101), (100,101), (101,100)):
+               with self.subTest(shape=(nx, ny)):
+                    prefix = self.img+'_%d_%d' % (nx, ny)
+                    common = dict(vis=self.msfile, imagename=prefix, imsize=[nx,ny],
+                                  cell='8arcsec', deconvolver='wasp', nterms=2,
+                                  largestscale=1, gain=0.1, restoration=False, parallel=False)
+                    tclean(niter=0, **common)
+                    dirty = self.readImagePixels(prefix+'.residual.tt0')
+                    self.assertEqual(dirty.shape[:2], (nx, ny))
+                    peak = np.unravel_index(np.argmax(dirty), dirty.shape)
+                    ret = tclean(niter=1, calcpsf=False, calcres=False, **common)
+                    # Inspect the minor-cycle residual too: the final major cycle
+                    # recomputes the image and can hide a subtraction offset.
+                    report = self.th.checkall(ret=ret, iterdone=1,
+                                             peakres=0.9*float(dirty[peak]), epsilon=1e-4)
+                    self.assertTrue(self.check_final(report))
+                    model = self.readImagePixels(prefix+'.model.tt0')
+                    residual = self.readImagePixels(prefix+'.residual.tt0')
+                    self.assertEqual(np.unravel_index(np.argmax(model), model.shape), peak)
+                    self.assertEqual(np.unravel_index(np.argmax(residual), residual.shape), peak)
+                    # A centered delta component subtracts a scaled dirty PSF without a shift.
+                    removed = dirty - residual
+                    self.assertEqual(np.unravel_index(np.argmax(removed), removed.shape), peak)
+                    self.assertGreater(removed[peak], 0.0)
+                    self.assertLess(np.max(np.abs(residual)), np.max(np.abs(dirty)))
 
      def test_onefield_mtmfs(self):
           """ [onefield] Test_Onefield_mtmfs : mt-mfs with minor cycle iterations """
@@ -781,6 +885,30 @@ class test_onefield(testref_base):
  
           self.assertTrue(self.check_final(pstr=report2))
 
+     def test_onefield_restore_wasp_niter0(self):
+          """ [onefield] WAsp restoration-only restart preserves saved products. """
+          self.prepData('refim_point.ms')
+          common = dict(vis=self.msfile, imagename=self.img, imsize=100,
+                        cell='8arcsec', deconvolver='wasp', nterms=2, parallel=False)
+          tclean(niter=10, **common)
+          suffixes = ['.'+kind+'.tt'+str(term)
+                      for kind in ('model', 'residual', 'image') for term in range(2)]
+          suffixes.append('.alpha')
+          before = {suffix: self.readImagePixels(self.img+suffix) for suffix in suffixes}
+          masks = {suffix: self.readImagePixels(self.img+suffix, getmask=True)
+                   for suffix in suffixes}
+          ret = tclean(niter=0, calcpsf=False, calcres=False, restoration=True, **common)
+          self.assertEqual(ret['iterdone'], 0)
+          for suffix in suffixes:
+               actual = self.readImagePixels(self.img+suffix)
+               if suffix.startswith(('.model', '.residual')):
+                    np.testing.assert_array_equal(actual, before[suffix])
+               else:
+                    np.testing.assert_allclose(actual[masks[suffix]], before[suffix][masks[suffix]],
+                                               rtol=1e-5, atol=1e-7)
+               np.testing.assert_array_equal(self.readImagePixels(self.img+suffix, getmask=True),
+                                             masks[suffix])
+
      def test_onefield_restore_mtmfs_niter0(self):
           """ [onefield] : test_onefield_restore_mtmfs_niter0 : Niter=0 run followed by restoration without a model"""
           self.prepData('refim_twochan.ms')
@@ -839,6 +967,27 @@ class test_onefield(testref_base):
                                      reffreq= [(self.img+'.image.tt0',1489984775.68)] )
           
           self.assertTrue(self.check_final(report))
+
+     def test_onefield_wasp_nterms1(self):
+          """ [onefield] Single-term WAsp warns and runs Asp (CAS-14182). """
+          self.prepData('refim_point.ms')
+          results = {}
+          for algorithm in ('asp', 'wasp'):
+               prefix = self.img+'_'+algorithm
+               casalog.setlogfile(os.path.abspath(prefix+'.log'))
+               results[algorithm] = tclean(vis=self.msfile, imagename=prefix,
+                    imsize=100, cell='8arcsec', deconvolver=algorithm,
+                    nterms=1, niter=10, largestscale=1, fusedthreshold=0.01,
+                    parallel=False)
+          with open(self.img+'_wasp.log') as log:
+               messages = log.read()
+          self.assertIn("deconvolver='wasp' with nterms=1: running Asp instead", messages)
+          for kind in ('model', 'residual', 'image'):
+               np.testing.assert_allclose(self.readImagePixels(self.img+'_wasp.'+kind),
+                                          self.readImagePixels(self.img+'_asp.'+kind),
+                                          rtol=1e-6, atol=1e-7)
+          self.assertFalse(glob.glob(self.img+'_wasp.*.tt*'))
+          self.assertEqual(results['wasp']['iterdone'], results['asp']['iterdone'])
 
      def test_onefield_mtmfs_nterms1(self):
           """ [onefield] Test_Onefield_mtmfs_nterms1 : mt-mfs with nterms=1 (CAS-11364, CAS-11367) """
@@ -1021,6 +1170,38 @@ class test_iterbot(testref_base):
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10,nmajordone=2,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
+
+     def test_iterbot_wasp_hogbom_state(self):
+          """ [iterbot] WAsp retains Högbom state across minor cycles in one task. """
+          self.prepData('refim_point.ms')
+          # A dedicated working directory detects unintended disk state without
+          # depending on unrelated files in the test runner's working directory.
+          workdir = os.path.abspath(self.img+'_state')
+          os.makedirs(workdir)
+          vis = os.path.abspath(self.msfile)
+          original = os.getcwd()
+          logfile = os.path.join(workdir, 'wasp.log')
+          try:
+               os.chdir(workdir)
+               casalog.setlogfile(logfile)
+               ret = tclean(vis=vis, imagename='wasp', imsize=100, cell='8arcsec',
+                            deconvolver='wasp', nterms=2, niter=15, cycleniter=5,
+                            fusedthreshold=100.0, gain=0.1, parallel=False)
+               self.assertFalse(os.path.exists('state.txt'))
+          finally:
+               os.chdir(original)
+               casalog.setlogfile(defaultlogpath)
+          self.assertEqual(ret['iterdone'], 15)
+          self.assertGreaterEqual(ret['nmajordone'], 4)
+          with open(logfile) as log:
+               messages = log.read()
+          counters = [int(value) for value in re.findall(
+               r'end of minor cycle: itsSwitched 1 itsNumHogbomIter (\d+)', messages)]
+          self.assertGreaterEqual(len(counters), 3)
+          # Resetting the cleaner every major cycle would repeat the counter.
+          self.assertTrue(all(later < earlier for earlier, later in zip(counters, counters[1:])),
+                          counters)
+          self.assertEqual(messages.count('Run hogbom for the entire cycle'), 1)
 
      def test_iterbot_mfs_3(self):
           """ [iterbot] Test_Iterbot_Mfs_3 : Cycleniter test """
