@@ -3537,7 +3537,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // Create record to store results
   resRec_ = Record();
   normRec_= Record();
-  histRec_= Record();
+  if (svc_p->reportClosure()) { histRec_= Record(); }
   Record attemptRec;
   attemptRec = Record();
     
@@ -3754,15 +3754,25 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 	      << LogIO::POST;
   }
 
-  // Total RMS for reporting closure statistics.
-  Double total_rms=0.0;
-  Double total_srms=0.0;
-  // Number of points going into the total RMS.
-  Int num_rms=0;
-  // Closure histogram.
-  Float closure_threshold=svc_p->closureThreshold();
-  Int closure_hist_num_bins=svc_p->numBins();
-  casacore::Vector<casacore::Float> closure_hist(closure_hist_num_bins, 0.0);
+  Double total_rms;
+  Double total_srms;
+  Int num_rms;
+  Float closure_threshold;
+  Int closure_hist_num_bins;
+  casacore::Vector<casacore::Float> closure_hist;
+
+  if (svc_p->reportClosure()) {
+    // Total RMS for reporting closure statistics.
+    total_rms=0.0;
+    total_srms=0.0;
+    // Number of points going into the total RMS.
+    num_rms=0;
+    // Closure histogram.
+    closure_threshold=svc_p->closureThreshold();
+    closure_hist_num_bins=svc_p->numBins();
+    closure_hist.resize(closure_hist_num_bins);
+    closure_hist(Slice(0,closure_hist_num_bins,1)) = 0; 
+  }
 
   //  throw(AipsError("EARLY ESCAPE!!"));
 
@@ -3803,7 +3813,6 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
     // Data will accumulate here                                                                                            
     SDBList sdbs;
-    Cube<Float> rms_;
 
     // Gather the chunks/VBs for this solution                                                                              
     //   Solution boundaries will ALWAYS occur on chunk boundaries,
@@ -3930,7 +3939,9 @@ casacore::Bool Calibrater::genericGatherAndSolve()
             svc_p->formSolveSNR();
             svc_p->applySNRThreshold();
 
-            closureStatsPerChunk(sdbs, total_rms, total_srms, num_rms, closure_threshold, closure_hist);
+            if (svc_p->reportClosure()) {
+              closureStatsPerChunk(sdbs, total_rms, total_srms, num_rms, closure_threshold, closure_hist);
+            }
             
           }
           else
@@ -4031,19 +4042,18 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // Gather normalization factors
   normRec_ = svc_p->makeNormRecord();
 
-  // Finalize and report closure statistics.
-  total_rms = total_rms / Float(num_rms);
-  total_srms = total_srms / Float(num_rms) - total_rms * total_rms;
-  total_srms = sqrt(max(0.0, total_srms));
-  Vector<Float> closure_hist_fraction(closure_hist);
-  for (Int i_; i_<closure_hist_fraction.nelements(); ++i_) {
-    closure_hist_fraction(i_) = closure_hist(i_)/num_rms;
-  }
-
   if (svc_p->reportClosure()) {
+    // Finalize and report closure statistics.
+    total_rms = total_rms / Float(num_rms);
+    total_srms = total_srms / Float(num_rms) - total_rms * total_rms;
+    total_srms = sqrt(max(0.0, total_srms));
+    Vector<Float> closure_hist_fraction(closure_hist);
+    for (Int i_; i_<closure_hist_fraction.nelements(); ++i_) {
+      closure_hist_fraction(i_) = closure_hist(i_)/num_rms;
+    }
     reportClosureStatistics(closure_hist_fraction, closure_threshold, total_rms, total_srms);
-  }
-  histRec_.define("closure_histogram", closure_hist_fraction);
+    histRec_.define("closure_histogram", closure_hist_fraction);
+  } 
 
   if (svc_p->typeName() != "Fringe Jones") {  // don't log useless info for Fringe Jones (yet)
 

@@ -360,14 +360,12 @@ void SolveDataBuffer::countFracAboveRMS(const casacore::Float& threshold)
   frac_p=0.0;
   Int above=0.0;
   Int total=0.0;
-  Int total_=0.0;
   Int _nCorr,_nChan,_nBase;
   residuals_p.shape(_nCorr, _nChan, _nBase);
   const Cube<Bool>& wFC(this->const_workingFlagCube());
   for (Int nco=0; nco<_nCorr; ++nco) {
     for (Int nch=0; nch<_nChan; ++nch) {
       for (Int nba=0; nba<_nBase; ++nba) {
-        total_ += 1;
         // Use only points with weights greater than 0.
         if (infocusWtSpec_p(nco, nch, nba) > 0) {
           // Use only unflagged points.
