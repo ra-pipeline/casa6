@@ -165,6 +165,8 @@
 					     
                              wasp : Wideband Adaptive Scale Pixel algorithm.
                               Fits adaptive spatial scales and a Taylor-polynomial spectral model.
+                              With nterms=1, a warning is issued and deconvolver is changed
+                              to 'asp', using single-term Asp Clean and image names without .tt0.
                               Use nterms to select the number of Taylor coefficients,
                               fusedthreshold to control switching to Hogbom Clean, and
                               largestscale to control the largest initial spatial scale.
@@ -212,6 +214,8 @@
     <param subparam="true" name="nterms" type="int">
       <shortdescription>Number of Taylor coefficients in the spectral model</shortdescription>
       <description>For deconvolver='mtmfs' or deconvolver='wasp'.
+                       For 'wasp', nterms=1 issues a warning and switches to deconvolver='asp'.
+                       Use nterms greater than 1 for wideband WAsp cleaning.
 
 Number of Taylor coefficients in the spectral model
 

@@ -404,6 +404,14 @@ casatasks/src/private/imagerhelpers/_gclean.py
         if len(imagename) == 0:
             raise Exception("imagename must be specified")
 
+        if deconvolver == "wasp" and nterms == 1:
+            casalog.post(
+                "deconvolver='wasp' with nterms=1: running Asp instead; "
+                "changing deconvolver to 'asp'.",
+                "WARN",
+            )
+            deconvolver = "asp"
+
         self._vis = vis
         self._imagename = imagename
         self._selectdata = selectdata

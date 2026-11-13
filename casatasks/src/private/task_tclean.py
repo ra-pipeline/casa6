@@ -173,6 +173,14 @@ def tclean(
     #### Sanity checks and controls
     #####################################################
 
+    if deconvolver == "wasp" and nterms == 1:
+        casalog.post(
+            "deconvolver='wasp' with nterms=1: running Asp instead; "
+            "changing deconvolver to 'asp'.",
+            "WARN",
+        )
+        deconvolver = "asp"
+
     inpparams = locals().copy()
     # deal with parameters that are not the same name
     inpparams, defparm = sanitize_tclean_inputs(inpparams)

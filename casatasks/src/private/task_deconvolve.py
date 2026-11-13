@@ -156,6 +156,14 @@ def deconvolve(
     Most of this code is copied directly from tclean.
     """
 
+    if deconvolver == "wasp" and nterms == 1:
+        casalog.post(
+            "deconvolver='wasp' with nterms=1: running Asp instead; "
+            "changing deconvolver to 'asp'.",
+            "WARN",
+        )
+        deconvolver = "asp"
+
     cppparallel=False
     decon=None
 

@@ -167,6 +167,14 @@ class ImagerParameters:
         clipminmax=False,
     ):
 
+        if deconvolver == "wasp" and nterms == 1:
+            casalog.post(
+                "deconvolver='wasp' with nterms=1: running Asp instead; "
+                "changing deconvolver to 'asp'.",
+                "WARN",
+            )
+            deconvolver = "asp"
+
         self.allparameters = dict(locals())
         del self.allparameters["self"]
 
@@ -747,6 +755,18 @@ class ImagerParameters:
         #
         #            if len(tempcsys.keys())==0:
         #                self.allimpars[immod]['csys'] = tempcsys
+
+        # Outlier fields can override both the deconvolver and Taylor term count.
+        for immod, decpars in self.alldecpars.items():
+            if decpars["deconvolver"] == "wasp" and decpars["nterms"] == 1:
+                casalog.post(
+                    "deconvolver='wasp' with nterms=1: running Asp instead; "
+                    "changing deconvolver to 'asp'.",
+                    "WARN",
+                )
+                for pars in (self.allimpars, self.allgridpars,
+                             self.alldecpars, self.allnormpars):
+                    pars[immod]["deconvolver"] = "asp"
 
         ## Check for name increments, and copy from impars to decpars and normpars.
         self.handleImageNames()
