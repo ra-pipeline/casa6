@@ -907,7 +907,15 @@ class gencal_eoptest(unittest.TestCase):
         self.assertTrue(os.path.exists(caltab))
 
         # Compare with reference file from the repository
+        #
+        # The EOPs distributed with CASA changed in the first half of
+        # 2026 to align with the IERS 2020 C04 series.  The new EOPs
+        # match those in the eopc04_IAU2000.62-now file, so use those
+        # as a reference if the comparison fails for the original CASA
+        # EOPs.
         reference = os.path.join(datapath, 'ba123a_casa.eop')
+        if not th.compTables(caltab, reference, ['WEIGHT'], [0.001, 1e-14], mode="both"):
+            reference = os.path.join(datapath, 'ba123a_iers.eop')
         self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], [0.001, 1e-14], mode="both"))
 
     def test_eop_usno(self):
