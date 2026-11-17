@@ -1476,6 +1476,28 @@ void FringeJones::setCallib(const Record& callib,
     }
     KrefFreqs_/=1.0e9;  // In GHz
 
+    // Manage spwmap in interim manner
+    if (callib.asRecord(0).isDefined("spwmap")) {
+      if (callib.asRecord(0).dataType("spwmap") == TpArrayInt)
+	spwMap().assign(callib.asRecord(0).asArrayInt("spwmap"));
+    }
+
+    // If more than one callib entry, currently have to assume spwmap uniformity
+    if (spwMap().nelements()>0 && callib.nfields()>3)
+      logSink() << LogIO::WARN << "Assuming uniform spwmap for frequency pivot point for all callib entries for caltable="
+		<< ct_->tableName()
+		<< ": spwmap = " << spwMap()
+		<< LogIO::POST;
+
+    // Catch spwmap that is too long
+    if (spwMap().nelements()>uInt(nSpw()))
+      throw(AipsError("Specified spwmap has more elements ("+String::toString(spwMap().nelements())+") than the number of spectral windows in the MS ("+String::toString(nSpw())+")."));
+
+    // Catch spwmap indices not available in the caltable
+    Int nCTSpw(cpp_->nCTSpw());   // number of spws in _caltable_
+    if (spwMap().nelements()>0 && max(spwMap())>=nCTSpw)
+      throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+String::toString(nCTSpw)+". "));
+
     // Re-assign KrefFreq_ according spwmap (if any)
     if (spwMap().nelements()>0) {
       Vector<Double> tmpfreqs;
