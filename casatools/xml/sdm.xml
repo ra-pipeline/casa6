@@ -300,6 +300,11 @@
           <value>false</value>
         </param>
 
+        <param name="exclude_spw" type="string">
+          <description>Space- or comma-separated glob patterns (supporting * and ? wildcards) matching ASDM SpectralWindow names whose MAIN table rows should be skipped (e.g. '*#SQLD'). Empty string means no SPWs are excluded.</description>
+          <value/>
+        </param>
+
       </input>
 
       <returns type="bool"/>

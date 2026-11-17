@@ -41,7 +41,8 @@ def importasdm(
     with_pointing_correction=None,
     convert_ephem2geo=None,
     polyephem_tabtimestep=None,
-    use_durations=None
+    use_durations=None,
+    exclude_spw=None
     ):
     """Convert an ALMA Science Data Model observation into a CASA visibility file (MS) or single-dish data format (Scantable).
            The conversion of the ALMA SDM archive format into a measurement set.  This version
@@ -163,6 +164,12 @@ def importasdm(
                         if False or none available use the same value as the INTERVAL column.
                         default : False
 
+       exclude_spw -- space- or comma-separated glob patterns (* and ? wildcards) matched
+                      against ASDM SpectralWindow.name; skips MAIN table rows for any
+                      ConfigDescription whose SPWs all match while keeping subtable metadata
+                      (e.g., '*#SQLD').
+                      default : ''
+
         """
 
     # Python script
@@ -269,7 +276,7 @@ def importasdm(
                                     process_flags, tbuff, applyflags, savecmds, outfile, flagbackup,
                                     verbose, overwrite, bdfflags,
                                     with_pointing_correction, convert_ephem2geo,
-                                    polyephem_tabtimestep, use_durations )
+                                    polyephem_tabtimestep, use_durations, exclude_spw or '' )
 
         if exitcode != True:
             casalog.post("initial creation of the measurement set failed", 'SEVERE')

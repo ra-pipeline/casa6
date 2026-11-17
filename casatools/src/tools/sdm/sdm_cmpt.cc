@@ -901,13 +901,13 @@ namespace casac {
                     double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                     bool flagbackup, bool verbose, bool overwrite,
                     bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                    double polyephem_tabtimestep, bool use_durations ) {
+                    double polyephem_tabtimestep, bool use_durations, const std::string &exclude_spw ) {
         sdm::verbose = verbose;
         if ( gen_ms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling, ocorr_mode, compression,
                      lazy, asis, wvr_corrected_data, scans, ignore_time, process_syspower, process_caldevice,
                      process_pointing, process_flags, tbuff, applyflags, savecmds, outfile, flagbackup, verbose,
                      overwrite, bdfflags, with_pointing_correction,
-                     convert_ephem2geo, polyephem_tabtimestep, use_durations ) ) {
+                     convert_ephem2geo, polyephem_tabtimestep, use_durations, exclude_spw ) ) {
             if ( bdfflags ) {
                 bool uncorrected_data = false;
                 if (wvr_corrected_data.compare("no") == 0)
@@ -925,7 +925,7 @@ namespace casac {
                       double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                       bool flagbackup, bool verbose, bool overwrite,
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                      double polyephem_tabtimestep, bool use_durations ) {
+                      double polyephem_tabtimestep, bool use_durations, const std::string &exclude_spw ) {
 
         string dsName;
         string msNamePrefix;
@@ -1230,6 +1230,72 @@ namespace casac {
         // otherwise the filling process will stop.
         //
         sdmbin::SDMBinData sdmBinData(ds, dsName);
+
+        // Identify ConfigDescription IDs whose spectral windows all match exclude_spw.
+        excludedConfigDescIds.clear();
+        if (!exclude_spw.empty()) {
+            vector<std::regex> excludeRes;
+            string patBuf = exclude_spw;
+            std::replace(patBuf.begin(), patBuf.end(), ',', ' ');
+            istringstream patIss(patBuf);
+            string patToken;
+            while (patIss >> patToken) {
+                string rxStr = "^";
+                for (char ch : patToken) {
+                    if (ch == '*') {
+                        rxStr += ".*";
+                    } else if (ch == '?') {
+                        rxStr += '.';
+                    } else if (string(".+^$()[]{}|\\").find(ch) != string::npos) {
+                        rxStr += '\\';
+                        rxStr += ch;
+                    } else {
+                        rxStr += ch;
+                    }
+                }
+                rxStr += '$';
+                excludeRes.emplace_back(rxStr);
+            }
+
+            if (!excludeRes.empty()) {
+                for (ConfigDescriptionRow* cdr : ds->getConfigDescription().get()) {
+                    vector<DataDescriptionRow*> dds = cdr->getDataDescriptionsUsingDataDescriptionId();
+                    if (dds.empty()) {
+                        continue;
+                    }
+                    bool allMatch = true;
+                    bool anyMatch = false;
+                    for (DataDescriptionRow* dd : dds) {
+                        SpectralWindowRow* spwRow = dd->getSpectralWindowUsingSpectralWindowId();
+                        const string spwName = spwRow->isNameExists() ? spwRow->getName() : "";
+                        bool matched = false;
+                        for (const std::regex& re : excludeRes) {
+                            if (std::regex_match(spwName, re)) {
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (matched) {
+                            anyMatch = true;
+                        } else {
+                            allMatch = false;
+                        }
+                    }
+                    if (allMatch) {
+                        excludedConfigDescIds.insert(cdr->getConfigDescriptionId());
+                        infostream.str("");
+                        infostream << "ConfigDescription " << cdr->getConfigDescriptionId().toString()
+                                   << " excluded by exclude_spw='" << exclude_spw << "'.";
+                        info(infostream.str());
+                    } else if (anyMatch) {
+                        infostream.str("");
+                        infostream << "ConfigDescription " << cdr->getConfigDescriptionId().toString()
+                                   << " only partially matches exclude_spw='" << exclude_spw << "'; keeping all its rows.";
+                        warning(infostream.str());
+                    }
+                }
+            }
+        }
 
         // set useActuals as indicated
         sdmBinData.setUseActuals(use_durations);
@@ -3072,6 +3138,13 @@ namespace casac {
                 try {
                     // What's the processor for this Main row ?
                     Tag cdId = v[i]->getConfigDescriptionId();
+                    if (excludedConfigDescIds.count(cdId)) {
+                        infostream.str("");
+                        infostream << "ASDM Main row #" << mainRowIndex[i]
+                                   << " (" << cdId.toString() << ") is skipped due to exclude_spw selection.";
+                        info(infostream.str());
+                        continue;
+                    }
                     ConfigDescriptionTable& cT = ds->getConfigDescription();
                     ConfigDescriptionRow* cR = cT.getRowByKey(cdId);
                     Tag pId = cR->getProcessorId();
@@ -5186,6 +5259,13 @@ namespace casac {
                 ProcessorTypeMod::ProcessorType processorType = procT.getRowByKey(configDescRow->getProcessorId())->getProcessorType();
                 CorrelationModeMod::CorrelationMode corrMode = configDescRow->getCorrelationMode();
 
+                if (excludedConfigDescIds.count((*iter_v)->getConfigDescriptionId())) {
+                    infostream.str("");
+                    infostream << "Skipping file " << abspath << " due to exclude_spw selection.";
+                    info(infostream.str());
+                    continue;
+                }
+
                 // some of these can be skipped immediately
                 if ( (e_query_cm == CorrelationModeMod::AUTO_ONLY && corrMode == CorrelationModeMod::CROSS_ONLY) ||
                      (e_query_cm == CorrelationModeMod::CROSS_ONLY && corrMode == CorrelationModeMod::AUTO_ONLY) ) {
@@ -5223,6 +5303,11 @@ namespace casac {
                     // (practically we know that the rows will have at least uncorrected data.
                 }
             }
+        }
+
+        if (mRCU_s_v.empty()) {
+            LOGEXIT("fillMainLazily");
+            return;
         }
 
         // Let's determine the byte order of the binary parts.

@@ -496,6 +496,18 @@ also not been tested for use with downstream methods that use those columns.
       <value>False</value>
     </param>
 
+    <param name="exclude_spw" type="string">
+      <shortdescription>Glob pattern(s) matching ASDM spectral window names to exclude from MS MAIN table</shortdescription>
+      <description>Space- or comma-separated glob pattern(s) (supporting * and ? wildcards)
+                   matched against ASDM SpectralWindow.name.
+                   If all spectral windows in an ASDM ConfigDescription match any pattern,
+                   its MAIN table rows are skipped during conversion while preserving subtable
+                   metadata (e.g., exclude_spw='*#SQLD').
+                   Default: '' (no spectral windows excluded).
+      </description>
+      <value/>
+    </param>
+
   </input>
 
   <returns type="void"/>

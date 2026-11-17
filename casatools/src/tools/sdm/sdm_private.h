@@ -41,6 +41,7 @@ EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection> apcLiterals(const asdm::ASDM&
 bool                             withCompression = false;
 
 std::vector<int> dataDescriptionIdx2Idx;
+std::set<asdm::Tag> excludedConfigDescIds;
 std::map<asdm::MainRow*, int> stateIdx2Idx;
 std::map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*> msFillers; // There will be one filler per value of the axis APC.
 ASDM2MSFiller* msFiller;
@@ -78,7 +79,8 @@ bool gen_ms( const std::string &vis, bool createmms, const std::string &separati
              bool process_syspower, bool process_caldevice, bool process_pointing, bool process_flags,
              double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile, bool flagbackup,
              bool verbose, bool overwrite, bool bdfflags,
-             bool with_pointing_correction, bool convert_ephem2geo, double polyephem_tabtimestep, bool use_durations );
+             bool with_pointing_correction, bool convert_ephem2geo, double polyephem_tabtimestep, bool use_durations,
+             const std::string &exclude_spw );
 bool bd_flagger( const std::string &ms, const std::string &ocm, const std::string &scansOptionValue, bool lazy, bool processUncorrectedData );
 void loadBDFlags( std::map<string, unsigned int>& abbrev2bitpos );
 void processCorrelatorFlagsPerSlices( asdm::MainRow *mR_p, unsigned int iASDMIndex, const std::vector<int32_t> &mainRowIndex,
