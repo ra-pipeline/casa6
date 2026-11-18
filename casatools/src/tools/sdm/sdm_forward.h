@@ -1,5 +1,6 @@
 #include <sstream>
 #include <alma/ASDM/Frequency.h>
+#include <alma/ASDM/Tag.h>
 #include <alma/Enumtcl/Enum.hpp>
 #include <alma/Enumtcl/CorrelationMode.h>
 #include <alma/Enumtcl/SpectralResolutionType.h>

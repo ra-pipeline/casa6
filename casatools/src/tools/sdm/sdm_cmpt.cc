@@ -1266,7 +1266,11 @@ namespace casac {
                     bool allMatch = true;
                     bool anyMatch = false;
                     for (DataDescriptionRow* dd : dds) {
-                        SpectralWindowRow* spwRow = dd->getSpectralWindowUsingSpectralWindowId();
+                        SpectralWindowRow* spwRow = dd ? dd->getSpectralWindowUsingSpectralWindowId() : nullptr;
+                        if (!spwRow) {
+                            allMatch = false;
+                            continue;
+                        }
                         const string spwName = spwRow->isNameExists() ? spwRow->getName() : "";
                         bool matched = false;
                         for (const std::regex& re : excludeRes) {
