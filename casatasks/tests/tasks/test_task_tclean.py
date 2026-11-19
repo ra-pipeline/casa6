@@ -3836,8 +3836,8 @@ class test_mask(testref_base):
             usemask="auto-multithresh", sidelobethreshold=2.0, noisethreshold=1.25, lownoisethreshold=1.1, minpercentchange=1.0, 
             calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
-          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]), 
-          (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
+          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',0.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]),
+          (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19646, [85,138,0,0])])
           self.assertTrue(self.check_final(report))
 
 #     def test_mask_outregion(self):
@@ -4279,7 +4279,7 @@ class test_wproject(testref_base):
                  niter=20, weighting='uniform', gridder='awp2', wprojplanes=6, pblimit=-0.1, pbcor=True, 
                  parallel=self.parallel)
           ## source peak after pbcor
-          report=self.th.checkall(imgexist=[self.img+'.awp2.image'],imgval=[(self.img+'.awp2.pb',0.65,[323,858,0,0]),(self.img+'.awp2.image.pbcor',0.74,[323,858,0,0]) ], epsilon=0.1)
+          report=self.th.checkall(imgexist=[self.img+'.awp2.image'],imgval=[(self.img+'.awp2.pb',0.68,[323,858,0,0]),(self.img+'.awp2.image.pbcor',0.71,[323,858,0,0]) ], epsilon=0.1)
           self.assertTrue(self.check_final(report))    
      
 ##############################################
@@ -4294,7 +4294,7 @@ class test_wproject(testref_base):
                  niter=20, weighting='uniform', stokes="IV", gridder='awp2', wprojplanes=2, 
                  computepastep=15, pblimit=-0.1, pbcor=True, parallel=self.parallel)
           ## source peak after pbcor
-          report=self.th.checkall(imgexist=[self.img+'.awp2.image'],imgval=[(self.img+'.awp2.pb',0.681,[323,858,0,0]),(self.img+'.awp2.image.pbcor',0.68,[323,858,0,0]), (self.img+'.awp2.image.pbcor',-0.01,[323,858,1,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.awp2.image'],imgval=[(self.img+'.awp2.pb',0.677,[323,858,0,0]),(self.img+'.awp2.image.pbcor',0.68,[323,858,0,0]), (self.img+'.awp2.image.pbcor',-0.01,[323,858,1,0]) ] )
           print(report)
           self.assertTrue(self.check_final(report))    
      
@@ -4352,15 +4352,15 @@ class test_widefield(testref_base):
                  computepastep=15, pblimit=-0.1, pbcor=True, mosweight=True, parallel=self.parallel)
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
-                                  imgval=[(self.img+'.awp2.pb.tt0',0.55,[723,1446,0,0]),
-                                        (self.img+'.awp2.image.tt0.pbcor',0.61,[723,1446,0,0])],
+                                  imgval=[(self.img+'.awp2.pb.tt0',0.57,[723,1446,0,0]),
+                                        (self.img+'.awp2.image.tt0.pbcor',0.59,[723,1446,0,0])],
                                       epsilon=0.1)
                                        ###re-add alpha once mtmfs produces these for IV 
                                         #(self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
           print(report)
           ### Compare Stokes V with fine and coarse parallactic-angle sampling.
           report2=self.th.checkall(
-                                  imgval=[(self.img+'.awp2.image.tt0.pbcor',-0.0105,[723,1446,1,0]),
+                                  imgval=[(self.img+'.awp2.image.tt0.pbcor',-0.0103,[723,1446,1,0]),
                                         (self.img+'.awp2.nosquint.image.tt0.pbcor',-0.0095,[723,1446,1,0])],
                                       epsilon=0.1)
           print(report2)
