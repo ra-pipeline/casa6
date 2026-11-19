@@ -81,8 +81,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
   //But not more than 10000 pixels
  convSampling=(max(nx, ny) < 100) ? 100: Int(ceil(10000.0/max(nx, ny)));
 
-  if(convSampling <4) 
-    convSampling=4;
+  if(convSampling <10) 
+    convSampling=10;
   //For multiple pa angle reduce mem consumed
   //if(doSquint_p)
   //  convSampling = 2;
@@ -177,8 +177,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       freqs.push_back((f1 + f2) / 2.0);
     }
     // tell holder it is a single field or not
-    (*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
-
+    //(*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
+    (*awConvs_p).setSingleField((fields.size() == 1));
 
     Double paMax=0.0;
     if(pAs.size()>1){
@@ -300,6 +300,15 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       convSupport = 0;
       convSize = 0;
     }
+
+    // CAS-12220: flat (PB-free) PSF. Same substitution MosaicFT makes, repeated
+    // here because this override never calls MosaicFT::findConvFunction. It runs
+    // after rephaseConvFunc, so the flat kernel carries no per-pointing phase
+    // gradient — which is what a PB-free PSF wants. deepCopy=true is REQUIRED:
+    // AWConvFuncHolder::getConvFuncs refills convFunc via resize(shp) with an
+    // unchanged shape, which does not detach a reference, so a rebind would let
+    // the next pass overwrite the cached flat kernel with AW/PB values.
+    substituteFlatConvFunc(ispsf, true);
     //cerr << "csup " << convSupport << " csize "<< convSize << " csamp " << convSampling << endl;
  
 

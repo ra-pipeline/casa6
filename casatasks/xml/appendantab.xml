@@ -20,10 +20,10 @@ in the antab file.
 
     <param mustexist='true' name="outvis" type="string">
 <shortdescription>Name of output  visibility file</shortdescription>
-<description>Name of output visibility file. If the file name specified already exists it will be replaced
+<description>Name of output visibility file
                      Default: none
 
-                        Example: caltable='ngc5921.ms'
+                        Example: outvis='ngc5921.antab.ms'
 </description>
         <value/>
     </param>
@@ -33,15 +33,20 @@ in the antab file.
 <description>Name of antab file to append info from
                      Default: none
 
-                        Example: caltable='bc246b.antab'
+                        Example: antab='bc246b.antab'
 </description>
         <value/>
     </param>
 
     <param name="overwrite" type="bool">
-<shortdescription>Allow overwrite of outvis</shortdescription>
-<description>Allows the outvis file to be overwritten
-                     Default: False
+<shortdescription>Allow overwrite of outvis subtables</shortdescription>
+<description>If True then the task will overwrite existing 
+             values in the GAIN_CURVE and SYSCAL tables if 
+             overlapping data is present in the antab file. 
+             Data in the antab file that does not overlap 
+             with a value in existing tables will be 
+             appended as normal.
+             Default: False
 
 </description>
         <value>False</value>
@@ -70,7 +75,7 @@ in the antab file.
 
 For more information, see the task pages of appendantab in CASA Docs:
 
-https://casa.nrao.edu/casadocs/
+https://casadocs.readthedocs.io/
 
 </example> 
 

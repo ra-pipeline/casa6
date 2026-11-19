@@ -1276,7 +1276,9 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 		ss >> nlocal_procs;
 	}
 	// assumes all processes need the same amount of memory with a 10% overhead
-	required_mem *= nlocal_procs*1.1;
+	//required_mem *= nlocal_procs*1.1;
+	required_mem *= nlocal_procs*1.2;
+        
 	Double usr_memfrac, usr_mem;
 	AipsrcValue<Double>::find(usr_memfrac, "system.resources.memfrac", 80.);
 	AipsrcValue<Double>::find(usr_mem, "system.resources.memory", -1.);
@@ -2671,6 +2673,14 @@ void SynthesisImagerVi2::unlockMSs()
   {
     LogIO os( LogOrigin("SynthesisImagerVi2","createAWPFTMachine",WHERE));
 
+    // CAS-12220: the HPG machine keeps its CFs GPU-side; the flat-PSF CF store
+    // is CPU-only so far. Fail early and clearly rather than silently making a
+    // PB-weighted PSF.
+    if (gridpars_p.psfMode == "flat" && ftmName == "awphpg")
+      throw(AipsError("psfmode='flat' is not yet supported with gridder='awphpg'."
+                      " Use gridder='awproject', 'mosaic' or 'awp2', or"
+                      " psfmode='pbweighted'."));
+
     if (wprojPlane<=1)
       {
 	os << LogIO::NORMAL
@@ -2784,6 +2794,25 @@ void SynthesisImagerVi2::unlockMSs()
 				       /*true */usePointing, pointingOffsetSigDev ,doPBCorr,
 				       tile, computePAStep, pbLimit_l, true,conjBeams,
 				       useDoublePrec);
+
+      // CAS-12220: flat (PB-free) PSF. Build a second CF ctor identical to
+      // awConvFunc except the A-term is off and the PS-term is forced on —
+      // PS-term alone is the prolate spheroidal, i.e. the standard gridder's
+      // kernel. W/wbAWP/conjBeams mirror the real ctor so the CF-store
+      // indexing (w-planes, freq axis) matches what the resampler expects.
+      // Built here because makeCFObject needs telescopeName; consumed in
+      // AWProjectFT::findConvFunction to fill cfpsf2_p, used only on PSF
+      // passes — data and weight/PB gridding keep awConvFunc.
+      if (gridpars_p.psfMode == "flat")
+	{
+	  CountedPtr<refim::ConvolutionFunction> flatConvFunc =
+	    refim::AWProjectFT::makeCFObject(telescopeName,
+					     false /*aTermOn*/, true /*psTermOn*/,
+					     (wprojPlane > 1), false /*mTermOn*/,
+					     wbAWP, conjBeams);
+	  static_cast<refim::AWProjectWBFT &>(*theFT).setFlatConvFunc(flatConvFunc);
+	  static_cast<refim::AWProjectWBFT &>(*theFT).setFlatPSF(true);
+	}
     }
   if(ftmName != "awphpg"){
     cfCacheObj = new refim::CFCache();
@@ -2892,6 +2921,14 @@ void SynthesisImagerVi2::unlockMSs()
      CountedPtr<refim::SimplePBConvFunc> mospb=new refim::HetArrayConvFunc();
       static_cast<refim::AWPLPG &>(*theFT).setConvFunc(mospb);
       static_cast<refim::AWPLPG &>(*theIFT).setConvFunc(mospb);
+      // CAS-12220: flat (PB-free) PSF. AWPLPG overrides findConvFunction, so it
+      // repeats the MosaicFT substitution itself; the weight/PB path is
+      // unaffected. Unlike the mosaic branch below, theIFT is constructed
+      // separately rather than copied, so both need the flag.
+      if (gridpars_p.psfMode == "flat"){
+	static_cast<refim::AWPLPG &>(*theFT).setFlatPSF(true);
+	static_cast<refim::AWPLPG &>(*theIFT).setFlatPSF(true);
+      }
       
    }
    else{
@@ -2913,6 +2950,10 @@ void SynthesisImagerVi2::unlockMSs()
    
     theFT = new refim::MosaicFTNew(vps, mLocation_p, stokes, 1000000000, 16, useAutoCorr, 
 				   useDoublePrec, doConjBeams, gridpars_p.usePointing);
+    // CAS-12220: flat (PB-free) PSF — MosaicFT swaps in the prolate-spheroidal
+    // kernel on PSF passes; the weight/PB path is unaffected.
+    if (gridpars_p.psfMode == "flat")
+      static_cast<refim::MosaicFTNew &>(*theFT).setFlatPSF(true);
     PBMathInterface::PBClass pbtype=((kpb==PBMath::EVLA) || multiTel)? PBMathInterface::COMMONPB: PBMathInterface::AIRY;
     if(rec.asString("name")=="IMAGE")
        pbtype=PBMathInterface::IMAGE;
@@ -3416,6 +3457,8 @@ void SynthesisImagerVi2::unlockMSs()
       itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
       itsMappers.getFTM2(0)->setPBReady(false);
 
+      itsMappers.imageStore(0)->releaseLocks();  // Why only for 0 ? makeMosaicSensitivity itself cannot work for multi-field...
+      
       //cerr << "@@@@@@@MAKING PB " << endl;
       return True;
      
