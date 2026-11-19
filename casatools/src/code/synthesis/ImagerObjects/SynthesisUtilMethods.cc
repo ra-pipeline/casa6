@@ -3989,6 +3989,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       err += readVal( inrec, String("pointingoffsetsigdev"), pointingOffsetSigDev );
       err += readVal( inrec, String("dopbcorr"), doPBCorr );
       err += readVal( inrec, String("conjbeams"), conjBeams );
+      err += readVal( inrec, String("psfmode"), psfMode );
       err += readVal( inrec, String("computepastep"), computePAStep );
       err += readVal( inrec, String("rotatepastep"), rotatePAStep );
 
@@ -4044,8 +4045,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       err += "Please supply an image name\n";
     }
 
-    if( (ftmachine != "gridft") && (ftmachine != "wprojectft") && 
-	(ftmachine != "mosaicft") && (ftmachine.at(0,3) != "awp") && 
+    if( psfMode != "pbweighted" && psfMode != "flat" ) {
+      err += "Invalid psfmode '" + psfMode +
+        "'. Must be 'pbweighted' or 'flat'\n";
+    }
+
+    if( (ftmachine != "gridft") && (ftmachine != "wprojectft") &&
+	(ftmachine != "mosaicft") && (ftmachine.at(0,3) != "awp") &&
 	(ftmachine != "mawprojectft")  &&
 	(ftmachine != "sd"))
      {
@@ -4176,6 +4182,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    pointingOffsetSigDev.set(30.0);
     doPBCorr   = true;
     conjBeams  = true;
+    psfMode    = "pbweighted";
     computePAStep=360.0;
     rotatePAStep=5.0;
 
@@ -4226,6 +4233,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     gridpar.define("pointingoffsetsigdev", pointingOffsetSigDev);
     gridpar.define("dopbcorr", doPBCorr);
     gridpar.define("conjbeams",conjBeams );
+    gridpar.define("psfmode",psfMode );
     gridpar.define("computepastep", computePAStep);
     gridpar.define("rotatepastep", rotatePAStep);
 
