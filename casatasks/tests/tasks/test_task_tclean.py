@@ -3835,8 +3835,10 @@ class test_mask(testref_base):
             phasecenter='ICRS 18:17:08.6760 -016.26.05.710', threshold='0.00001Jy', weighting='briggs', fastnoise=False,
             usemask="auto-multithresh", sidelobethreshold=2.0, noisethreshold=1.25, lownoisethreshold=1.1, minpercentchange=1.0, 
             calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          # Omit [250,245,0,0]: pruning and smoothing of nearby small regions
+          # make its inclusion platform-dependent.
           report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
-          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',0.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]),
+          imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',0.0,[265,252,0,0]),
           (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19646, [85,138,0,0])])
           self.assertTrue(self.check_final(report))
 
