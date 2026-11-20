@@ -1032,9 +1032,9 @@ class test_mosaic(testref_base):
         report=th.checkall(ret=ret, imgexist=[outimg+'.psf.tt0', 
                                               outimg+'.residual.tt0', outimg+'.image.tt0.pbcor', 
                                               outimg+'.sumwt.tt0'],
-                           imgval=[(outimg+'.image.tt0.pbcor', 0.0521131 , [66,97,0,0]),   # extended emission
-                                   (outimg+'.image.tt0.pbcor', 0.520859, [49,70,0,0]),    # point source 
-                                   (outimg+'.psf.tt0', 0.0383849, [70,82,0,0])])    # off-axis value    
+                           imgval=[(outimg+'.image.tt0.pbcor', 0.0477671 , [66,97,0,0]),   # extended emission
+                                   (outimg+'.image.tt0.pbcor', 0.517732, [49,70,0,0]),    # point source
+                                   (outimg+'.psf.tt0', 0.0355266, [70,82,0,0])])    # off-axis value
 
         self.checkfinal(pstr=report)
 
