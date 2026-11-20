@@ -1093,6 +1093,29 @@ To find the nearest optimal imsize to that desired by the user, please use the f
       <value type="bool">False</value>
     </param>
 
+    <param type="string" name="psfmode" subparam="true">
+           <shortdescription>PSF for PB-aware gridders: \'pbweighted\' or \'flat\'</shortdescription>
+<description>PSF construction mode for primary-beam-aware gridders.
+
+                       psfmode='pbweighted' (default) : the PSF is gridded with the
+                       PB-weighted convolution functions, so it - and the Taylor-term
+                       (spectral) PSFs of deconvolver='mtmfs' - inherits the frequency
+                       dependence of the primary beam. This is the current behavior.
+
+                       psfmode='flat' : the PSF is gridded with the anti-aliasing
+                       prolate-spheroidal kernel alone (the same kernel that
+                       gridder='standard' uses), giving a PB-free PSF. Data, weight
+                       and primary-beam gridding are unchanged. Mainly relevant for
+                       deconvolver='mtmfs' with wideband data, where PB-weighted
+                       Taylor-term PSFs corrupt spectral deconvolution.
+
+                       Supported for gridder='mosaic', 'awproject' and 'awp2'.
+                       Not yet supported for 'awphpg'.
+
+</description>
+      <value type="string">pbweighted</value>
+    </param>
+
     <param type="string" name="cfcache" subparam="true">
            <shortdescription>Convolution function cache directory name</shortdescription>
 <description>Convolution function cache directory name.
@@ -2191,6 +2214,54 @@ to use the correct direction in which the antenna is pointing with respect to th
     </param>
 
 
+    <param type="string" name="majorcycle">
+           <shortdescription>Type of major loop algorithm: CS or CG</shortdescription>
+
+<description> Type of major loop algorithm.
+						CS: Cotton-Schwab cycles, that is regridding/fourier-transforming the current guess solution,
+						    subtracting it from the model visibilities and create next residual
+						CG: Orthogonalize update directions with Polak-Ribiere formula before performing a major loop step.
+						    Iterations need to be controlled by cycleniter. If not, we use use CS cycles as default again.
+
+</description>
+      <value type="string">CS</value>
+      <allowed kind="enum">
+              <value>CS</value>
+              <value>CG</value>
+      </allowed>
+    </param>    
+    
+    
+        <param type="float" name="cgrelaxation">
+           <shortdescription>Relaxation of CG acceleration</shortdescription>
+
+<description> Only relevant if majorcycle = 'CG':
+				The stepsize will be relaxed by this parameter when running CG major loops. 
+				A larger value will lead to faster convergence, a smaller value will be more robust.
+				Values between 0 and 1 are allowed.
+</description>
+      <value type="float">1.0</value>
+    </param>    
+
+    <param type="string" name="cgstorage">
+      <shortdescription>Storage used for CG state arrays: auto, memory, or disk</shortdescription>
+      <description>Only relevant if majorcycle='CG'. The CG algorithm retains six
+      state arrays between major cycles. 'auto' estimates their combined size
+      from the image shape, Taylor-term count, and arithmetic precision. It uses
+      memory when the estimate fits within the smaller of 2 GiB and 12.5 percent
+      of physical RAM, and otherwise uses temporary disk-backed arrays. 'memory'
+      forces all state arrays to remain in RAM and can be faster for small
+      continuum images. 'disk' forces disk-backed arrays, which are removed when
+      the task finishes. In every mode, CASA model and residual images are read
+      and written one channel and Taylor-term plane at a time, making 'disk' the
+      safest choice for large cubes.</description>
+      <value type="string">auto</value>
+      <allowed kind="enum">
+        <value>auto</value>
+        <value>memory</value>
+        <value>disk</value>
+      </allowed>
+    </param>
     
 
     <param type="string" name="usemask">
@@ -2745,6 +2816,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="usepointing"><value>False</value></default> 
          <default param="mosweight"><value>True</value></default>
          <default param="conjbeams"><value>False</value></default>
+         <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
          <default param="psfphasecenter"><value>&quot;&quot;</value></default>
        </equals>
        <equals type="string" value="mosaicft">
@@ -2753,6 +2825,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="usepointing"><value>False</value></default>
          <default param="doweight"><value>True</value></default>
          <default param="conjbeams"><value>False</value></default>
+         <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
          <default param="psfphasecenter"><value>&quot;&quot;</value></default>
        </equals>
        <equals type="string" value="ftmosaic">
@@ -2779,10 +2852,11 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="mosweight"><value>False</value></default>
 	 
 	 <default param="conjbeams"><value>False</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals>
-       
+
        <equals value="awphpg" type="string">
 	 <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>	 
@@ -2804,12 +2878,14 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="mosweight"><value>False</value></default>
 
 	 <default param="conjbeams"><value>False</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals>
        <equals type="string" value="awp2">
          <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>
 	 <default param="computepastep"><value>360.0</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals> 

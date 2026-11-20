@@ -159,6 +159,13 @@ public:
 
   ~MosaicFT();
 
+  // CAS-12220: grid the PSF with a flat (PB-free) prolate-spheroidal kernel —
+  // the standard gridder's kernel — instead of the PB kernel, so the mtmfs
+  // Taylor-term (spectral) PSFs don't inherit the primary beam's frequency
+  // dependence. The weight/sensitivity path is unaffected. Default off.
+  virtual void setFlatPSF(casacore::Bool useit=true) {flatPSF_p=useit;};
+  virtual casacore::Bool getFlatPSF() {return flatPSF_p;};
+
   // Initialize transform to Visibility plane using the image
   // as a template. The image is loaded and Fourier transformed.
   void initializeToVis(casacore::ImageInterface<casacore::Complex>& image,
@@ -248,7 +255,28 @@ protected:
   virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			const vi::VisBuffer2& vb, const casacore::Matrix<casacore::Double>& uvw, const bool ispsf=false);
 
-  
+  // CAS-12220: fill flatConvFunc_p with the radial prolate-spheroidal kernel
+  // (PSTerm — the same one the AWProject flat path uses), mirroring the current
+  // convFunc shape/sampling.
+  void makeFlatConvFunc();
+
+  // CAS-12220: on a PSF pass under psfmode='flat', replace convFunc with the
+  // flat (PB-free) kernel, rebuilding it if the shape or sampling changed.
+  // weightConvFunc_p and the shared supports/sizes/maps are left alone, so the
+  // weight/sensitivity gridding in the same put() stays PB-correct.
+  //
+  // deepCopy selects HOW convFunc is pointed at the cached kernel, and the
+  // choice is NOT cosmetic. casacore's Array::resize(shape) short-circuits when
+  // the shape is unchanged, so it does not detach a reference. A caller whose
+  // conv-function builder refills convFunc in place (AWConvFuncHolder does)
+  // would therefore write PB values straight into flatConvFunc_p, and the next
+  // PSF pass would silently grid a PB-weighted PSF. Such callers must pass
+  // deepCopy=true. Callers whose builder calls the no-arg convFunc.resize()
+  // first (SimplePBConvFunc, HetArrayConvFunc) always detach, so the cheap
+  // rebind is safe and self-healing for them.
+  void substituteFlatConvFunc(const bool ispsf, const bool deepCopy=false);
+
+
 
   void addBeamCoverage(casacore::ImageInterface<casacore::Complex>& image);
   void prepGridForDegrid();
@@ -351,6 +379,13 @@ protected:
   casacore::Bool useConjConvFunc_p;
   casacore::Bool usePointingTable_p;
   casacore::Double timemass_p, timegrid_p, timedegrid_p;
+  // CAS-12220: flat-PSF toggle (see setFlatPSF()) plus the cached spheroidal
+  // substitute for convFunc, rebuilt when the PB convFunc shape or
+  // convSampling changes. Its shape always mirrors the PB convFunc so the
+  // supports/sizes/maps shared with the weight kernel stay valid.
+  casacore::Bool flatPSF_p;
+  casacore::Array<casacore::Complex> flatConvFunc_p;
+  casacore::Int flatConvSampling_p;
 
 };
 

@@ -929,21 +929,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return 1;
       }
     */
-    Int blksize= nchan/nproc > optchan ? optchan : Int( std::floor(Float(nchan)/Float(nproc)));
-    if(blksize< 1) blksize=1;
-    Int nblk=Int(nchan/blksize);
+    // CAS-14719 : The fix here is to decide the block COUNT first, then
+    // split the channels evenly across it.  Deriving blksize from nproc and
+    // then taking nblk = nchan/blksize truncates the division, and the
+    // leftover was re-appended as an extra, much smaller trailing block.
+    // That made nblk routinely nproc+1 and left an orphan block holding
+    // only a handful of channels.  That matters because the deconvolver
+    // derives its mask-smoothing beam from the block's own beam subset, and
+    // getCommonBeam returns trivially for a single-beam set but enters
+    // ill-conditioned arithmetic for a few very similar channels.
+    //
+    // Round the block count UP so an even split never has to stretch a
+    // block beyond optchan, i.e. beyond the 8e6-pixel floor this
+    // function exists to enforce.  Rounding down overruns it.
+    Int nblk= (nchan+optchan-1)/optchan;
+    if(nblk < nproc) nblk= nproc;   // at least one block per worker
+    if(nblk > nchan) nblk= nchan;   // never more blocks than channels
+    if(nblk < 1)     nblk= 1;
+
+    // Distribute the remainder one channel at a time, front to back.
+    Int base= nchan/nblk;
+    Int rem= nchan%nblk;
     startchans.resize(nblk);
     endchans.resize(nblk);
+    Int cstart=0;
     for (Int k=0; k < nblk; ++k){
-      startchans[k]= k*blksize;
-      endchans[k]=(k+1)*blksize-1;
-    }
-    if(endchans[nblk-1] < (nchan-1)){
-      startchans.resize(nblk+1,True);
-      startchans[nblk]=endchans[nblk-1]+1;
-      endchans.resize(nblk+1,True);
-      endchans[nblk]=nchan-1;
-      ++nblk;
+      Int sz= base + ((k < rem) ? 1 : 0);
+      startchans[k]= cstart;
+      endchans[k]= cstart + sz - 1;
+      cstart+= sz;
     }
     //cerr << "nblk " << nblk << " beg " << startchans << " end " << endchans << endl;
     return nblk;
