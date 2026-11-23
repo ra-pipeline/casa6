@@ -57,7 +57,7 @@
 #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
-#include <casacore/scimath/Mathematics/FFTPack.h>
+#include <fftw3.h>   // single precision API (fftwf_*); link with -lfftw3f
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <synthesis/TransformMachines/SimplePBConvFunc.h> //por SINCOS
@@ -273,16 +273,36 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
    Int* suppstor=pcsupp.getStorage(delsupstor);
    Double s1=sampling(1);
    Double s0=sampling(0);
-   ///////////Por FFTPack
-   Vector<Float> wsave(2*convSize*convSize+15);
-   Int lsav=2*convSize*convSize+15;
-   Bool wsavesave;
-   Float *wsaveptr=wsave.getStorage(wsavesave);
-   Int ier;
-   FFTPack::cfft2i(convSize, convSize, wsaveptr, lsav, ier);
+   ///////////FFTW plan (replaces FFTPack work arrays)
+   // Planning is NOT thread safe in FFTW: do it once, here, outside any
+   // parallel region. Executing a plan with fftwf_execute_dft() on
+   // different arrays IS thread safe, so all threads share this one plan.
+   // FFTW_UNALIGNED: casacore storage is not guaranteed to be SIMD aligned
+   // and fftwf_execute_dft requires the same alignment as at plan time.
+   // FFTW_ESTIMATE does not touch the arrays and keeps planning cheap; use
+   // FFTW_MEASURE (on a scratch buffer) if you want faster transforms.
+   // The 2-D transform is square, so Fortran (column-major) vs C ordering of
+   // the casacore Matrix does not matter.
+   fftwf_plan fftPlan;
+   {
+     Matrix<Complex> planBuf(convSize, convSize);
+     Bool planBufCopy;
+     Complex *planPtr=planBuf.getStorage(planBufCopy);
+     fftwf_complex *fp=reinterpret_cast<fftwf_complex*>(planPtr);
+     fftPlan=fftwf_plan_dft_2d(convSize, convSize, fp, fp,
+                               FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
+     planBuf.putStorage(planPtr, planBufCopy);
+   }
+   if(fftPlan==0)
+     throw(AipsError("WPConvFunc: could not create FFTW plan"));
+   // make sure the plan is released even if an exception is thrown below
+   struct PlanGuard {
+     fftwf_plan p;
+     ~PlanGuard(){ if(p) fftwf_destroy_plan(p); }
+   } planGuard={fftPlan};
    ////////// 
    Matrix<Complex> screen(convSize, convSize);
-   makeGWplane(screen, 0, s0, s1, wsaveptr, lsav, inner, cor, wScale);
+   makeGWplane(screen, 0, s0, s1, fftPlan, inner, cor, wScale);
    Float maxconv=abs(screen(0,0));
    for (Int chunkId=nchunk-1; chunkId >= 0;  --chunkId){
      //cerr << "chunkId " << chunkId << endl;
@@ -305,12 +325,12 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
      omp_set_num_threads(nthreads);
      
 #endif
-#pragma omp parallel for default(none) firstprivate(/*cpWConvSize,*/ cpConvSize, convFuncPtr, s0, s1, wsaveptr, lsav, cor, inner, cpWscale,  wstart, wend) schedule(dynamic, 1)
+#pragma omp parallel for default(none) firstprivate(/*cpWConvSize,*/ cpConvSize, convFuncPtr, s0, s1, fftPlan, cor, inner, cpWscale,  wstart, wend) schedule(dynamic, 1)
      
 
      for (Int iw=wstart; iw < (wend+1)  ; ++iw) {
        Matrix<Complex> screen1(cpConvSize, cpConvSize);
-       makeGWplane(screen1, iw, s0, s1, wsaveptr, lsav, inner, cor, cpWscale);
+       makeGWplane(screen1, iw, s0, s1, fftPlan, inner, cor, cpWscale);
        ooLong offset=ooLong(ooLong(iw-wstart)*ooLong(cpConvSize/2-1)*ooLong(cpConvSize/2-1));
        for (ooLong y=0; y< ooLong(cpConvSize/2)-1; ++y){
 	 for (ooLong x=0; x< ooLong(cpConvSize/2)-1; ++x){
@@ -417,47 +437,50 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 
 }//end func
 
-  void WPConvFunc::makeGWplane(Matrix<Complex>& screen, const Int iw, Double s0, Double s1, Float *& wsaveptr, Int& lsav, Int& inner, Complex*& cor, Double&cpWscale){
+void WPConvFunc::makeGWplane(Matrix<Complex> &screen, const Int iw, Double s0,
+		Double s1, const fftwf_plan &plan, Int &inner, Complex *&cor,
+		Double &cpWscale) {
 
-    Int cpConvSize=screen.shape()(0);
-    //cerr << "cpConvSize " << cpConvSize << "   shape " << screen.shape() << endl;
-    screen.set(0.0);
-     Bool cpscr;
-     Complex *scr=screen.getStorage(cpscr);
-      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
-	 for (Int iy=-inner/2;iy<inner/2;iy++) {
-	   Double m=s1*Double(iy);
-	   Double msq=m*m;
-	   //////Int offset= (iy+convSize/2)*convSize;
-	   ///fftpack likes it flipped
-	   ooLong offset= (iy>-1 ? ooLong(iy) : ooLong(iy+cpConvSize))*ooLong(cpConvSize);
-	   for (Int ix=-inner/2;ix<inner/2;ix++) {
-	     //////	  Int ind=offset+ix+convSize/2;
-	     ///fftpack likes it flipped
-	     ooLong ind=offset+(ix > -1 ? ooLong(ix) : ooLong(ix+cpConvSize));
-	     Double l=s0*Double(ix);
-	     Double rsq=l*l+msq;
-	     if(rsq<1.0) {
-	       Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
-	       Double cval, sval;
-	       SINCOS(phase, sval, cval);
-	       Complex comval(cval, sval);
-	       scr[ind]=(cor[ix+inner/2+ (iy+inner/2)*inner])*comval;
-	       //screen(ix+convSize/2, iy+convSize/2)=comval; 
-	     }
-	   }
-	 }
-	 ////Por FFTPack
-	 Vector<Float>work(2*cpConvSize*cpConvSize);
-	 Int lenwrk=2*cpConvSize*cpConvSize;
-	 Bool worksave;
-	 Float *workptr=work.getStorage(worksave);
-	 Int ier;
-	 FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr, wsaveptr, lsav, workptr, lenwrk, ier);
-       
-       screen.putStorage(scr, cpscr);
+	Int cpConvSize = screen.shape()(0);
+	//cerr << "cpConvSize " << cpConvSize << "   shape " << screen.shape() << endl;
+	screen.set(0.0);
+	Bool cpscr;
+	Complex *scr = screen.getStorage(cpscr);
+	Double twoPiW = 2.0 * M_PI * Double(iw * iw) / cpWscale;
+	for (Int iy = -inner / 2; iy < inner / 2; iy++) {
+		Double m = s1 * Double(iy);
+		Double msq = m * m;
+		//////Int offset= (iy+convSize/2)*convSize;
+		///FFT origin at [0,0]: negative indices wrap to the end ("flipped")
+		ooLong offset = (iy > -1 ? ooLong(iy) : ooLong(iy + cpConvSize))
+				* ooLong(cpConvSize);
+		for (Int ix = -inner / 2; ix < inner / 2; ix++) {
+			//////	  Int ind=offset+ix+convSize/2;
+			///FFT origin at [0,0]: negative indices wrap to the end
+			ooLong ind = offset
+					+ (ix > -1 ? ooLong(ix) : ooLong(ix + cpConvSize));
+			Double l = s0 * Double(ix);
+			Double rsq = l * l + msq;
+			if (rsq < 1.0) {
+				Double phase = twoPiW * (sqrt(1.0 - rsq) - 1.0);
+				Double cval, sval;
+				SINCOS(phase, sval, cval);
+				Complex comval(cval, sval);
+				scr[ind] = (cor[ix + inner / 2 + (iy + inner / 2) * inner])
+						* comval;
+				//screen(ix+convSize/2, iy+convSize/2)=comval;
+			}
+		}
+	}
+	// In-place forward 2-D FFT (unnormalised, exp(-i...) like cfft2f).
+	// fftwf_execute_dft is thread safe: the shared plan is only read, and
+	// each thread passes its own screen buffer. No work array needed.
+	fftwf_complex *fp = reinterpret_cast<fftwf_complex*>(scr);
+	fftwf_execute_dft(plan, fp, fp);
 
-  } 
+	screen.putStorage(scr, cpscr);
+
+}
 
 
 Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){

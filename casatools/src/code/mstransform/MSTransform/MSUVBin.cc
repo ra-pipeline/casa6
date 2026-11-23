@@ -57,7 +57,7 @@
 #include <msvis/MSVis/VisBuffer2Adapter.h>
 #include <imageanalysis/Utilities/SpectralImageUtil.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
-#include <casacore/scimath/Mathematics/FFTPack.h>
+#include <fftw3.h>
 #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <wcslib/wcsconfig.h>  /** HAVE_SINCOS **/
 #include <math.h>
@@ -2582,13 +2582,30 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
    Complex *cor=corr.getStorage(cpcor);
   Double s1=sampling(1);
   Double s0=sampling(0);
-  ///////////Por FFTPack
-  Vector<Float> wsave(2*convSize*convSize+15);
-  Int lsav=2*convSize*convSize+15;
-  Bool wsavesave;
-  Float *wsaveptr=wsave.getStorage(wsavesave);
-  Int ier;
-  FFTPack::cfft2i(convSize, convSize, wsaveptr, lsav, ier);
+  ///////////
+  // Planning is NOT thread safe in FFTW, so the plan is made once here,
+  // outside the OpenMP loop. fftwf_execute_dft() on distinct arrays IS
+  // thread safe, so every thread shares this single plan.
+  // FFTW_UNALIGNED: casacore storage has no SIMD alignment guarantee and
+  // new-array execute needs the same alignment as at plan time.
+  // The 2-D transform is square, so column-major vs row-major is irrelevant.
+  fftwf_plan fftPlan=0;
+  {
+    Matrix<Complex> planBuf(convSize, convSize);
+    Bool planCopy;
+    Complex *planPtr=planBuf.getStorage(planCopy);
+    fftwf_complex *fp=reinterpret_cast<fftwf_complex*>(planPtr);
+    fftPlan=fftwf_plan_dft_2d(convSize, convSize, fp, fp,
+                              FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
+    planBuf.putStorage(planPtr, planCopy);
+  }
+  if(fftPlan==0)
+    throw(AipsError("MSUVBin::makeWConv: could not create FFTW plan"));
+  // release the plan on every exit path (including exceptions)
+  struct PlanGuard {
+    fftwf_plan p;
+    ~PlanGuard(){ if(p) fftwf_destroy_plan(p); }
+  } planGuard={fftPlan};
    //////////
 #ifdef _OPENMP
    omp_set_nested(0);
@@ -2610,7 +2627,7 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   ////////////
 
    //Float max0=1.0;
-#pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, wsaveptr, ier, lsav, maxptr, cpWscale,inner, cor, maxConvSize, cpConvSamp, suppstor )
+#pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, fftPlan, maxptr, cpWscale,inner, cor, maxConvSize, cpConvSamp, suppstor )
 
   for (Int iw=0; iw< cpWConvSize;iw++) {
     // First the w term
@@ -2627,11 +2644,11 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
       Double m=s1*Double(iy);
       Double msq=m*m;
       //////Int offset= (iy+convSize/2)*convSize;
-      ///fftpack likes it flipped
+      ///FFT origin at [0,0]: negative indices wrap to the end
       ooLong offset= (iy>-1 ? iy : ooLong(iy+cpConvSize))*ooLong(cpConvSize);
       for (Int ix=-inner/2;ix<inner/2;ix++) {
 	//////	  Int ind=offset+ix+convSize/2;
-	///fftpack likes it flipped
+	///FFT origin at [0,0]: negative indices wrap to the end
 	ooLong ind=offset+(ix > -1 ? ooLong(ix) : ooLong(ix+cpConvSize));
 	Double l=s0*Double(ix);
 	Double rsq=l*l+msq;
@@ -2649,13 +2666,13 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
       
     }
     // Now FFT and get the result back
-    /////////Por FFTPack
-    Vector<Float>work(2*cpConvSize*cpConvSize);
-    Int lenwrk=2*cpConvSize*cpConvSize;
-    Bool worksave;
-    Float *workptr=work.getStorage(worksave);
-    FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr, wsaveptr, lsav, workptr, lenwrk, ier);
-    FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr2, wsaveptr, lsav, workptr, lenwrk, ier);
+    // In-place forward 2-D FFT, unnormalised, exp(-i...) as cfft2f was.
+    // Thread safe: shared plan is only read; each thread uses its own
+    // screen buffers. No work array needed.
+    fftwf_complex *fscr=reinterpret_cast<fftwf_complex*>(scr);
+    fftwf_complex *fscr2=reinterpret_cast<fftwf_complex*>(scr2);
+    fftwf_execute_dft(fftPlan, fscr, fscr);
+    fftwf_execute_dft(fftPlan, fscr2, fscr2);
     screen.putStorage(scr, cpscr);
     screen2.putStorage(scr2, cpscr2);
     ooLong offset=uInt(iw*(cpConvSize/2-1)*(cpConvSize/2-1));

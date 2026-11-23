@@ -33,6 +33,7 @@
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Utilities/CountedPtr.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
+#include <fftw3.h>
 
 namespace casacore{
 
@@ -111,7 +112,10 @@ namespace refim{// namespace for imaging refactoring
       casacore::Bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec);
     private:
       casacore::Bool checkCenterPix(const casacore::ImageInterface<casacore::Complex>& image);
-      void makeGWplane(casacore::Matrix<casacore::Complex>& screen, const casacore::Int iw, casacore::Double s0, casacore::Double s1, casacore::Float *& wsaveptr, casacore::Int& lsav, casacore::Int& inner, casacore::Complex*& cor, casacore::Double&cpWscale);
+	void makeGWplane(casacore::Matrix<casacore::Complex> &screen,
+			const casacore::Int iw, casacore::Double s0, casacore::Double s1,
+			const fftwf_plan &plan, casacore::Int &inner,
+			casacore::Complex *&cor, casacore::Double &cpWscale);
       casacore::Int findSupport(casacore::Matrix<casacore::Complex>& scr); 
       casacore::Block <casacore::CountedPtr<casacore::Cube<casacore::Complex> > > convFunctions_p;
       casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;

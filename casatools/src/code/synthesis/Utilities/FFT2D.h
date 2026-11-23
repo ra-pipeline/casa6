@@ -28,7 +28,7 @@
 #ifndef SYNTHESIS_FFT2D_H
 #define SYNTHESIS_FFT2D_H
 #include <casacore/scimath/Mathematics/FFTW.h>
-#include <casacore/scimath/Mathematics/FFTPack.h>
+//#include <casacore/scimath/Mathematics/FFTPack.h>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <fftw3.h>
 namespace casa{
@@ -38,14 +38,35 @@ namespace casa{
    //This is optimized with minimal memcopies for 2D FFTs 
    //Assumes 2D x, y array to be even numbers (e.g (100, 200)...will not work for (101, 200))
    //IMPORTANT: do not use the same FFT2D object for different sizes of x,y. Create
-   //another one if necessary as the plan or butterfly in fftpack, for x,y shape is kept
+   //another one if necessary as the plan, for x,y shape is kept
    //and reused so may give wrong result if the FFT2D is used for x',y' shape !!
    //
+	//By default threaded fftw is used
+	 //if you want to use FFT2D in a threaded loop like with openmp. Then create the object with
+	 //useThreadedFFTW=false; then outside the multi-threaded loop call makeUthreadedPlan
+	 //For eg
+//===========================================================
+//****	 arr0 is a vector<Matrix<Float> >
+/*	 FFT2D ft(false);
+	 ft.makeUnthreadedPlan(Long(nx), Long(ny), true, false);
+#pragma omp parallel for default(none) firstprivate(ft,nx,ny), shared(arr0)
+       for(int k=0; k <10; ++k){
+    	   Bool del;
+    	   Complex *scr= arr0[k].getStorage(del);
+   	   	   ft.doFFT(scr, Long(nx), Long(ny), false);
+    	   arr0[k].putStorage(scr,del);
+       }
+*/
+//================================================
    typedef unsigned long long ooLong;
  public:
-   FFT2D(casacore::Bool useFFTW=true);
+   //if constructed with useThreadedFFTw=false then the fftw is not explicitly threaded and can be used
+   //in openmp loops.
+   // need to create FFT2D outside the loop and create the thread unsafe plans outside the loop.
+   FFT2D(casacore::Bool useThreadedFFTW=true);
    ~FFT2D();
    FFT2D& operator=(const FFT2D& other);
+   void makeUnthreadedPlan(long nx, long ny,bool forward=true, bool doubleprec=false);
    //out has to be a pointer to an array [(x/2+1), y] shape 
    void r2cFFT(casacore::Complex*& out, casacore::Float*& in, casacore::Long x, casacore::Long y);
    ///Real to complex FFT2D ..each plane of out will contain FFT in X/2+1, Y...
@@ -80,10 +101,9 @@ namespace casa{
    fftwf_plan planR2C_p;
    fftw_plan planC2CD_forw_p;
    fftw_plan planC2CD_back_p;
-   casacore::Bool useFFTW_p;
-   //casacore::FFTPack stuff
-   std::vector<casacore::Float> wsave_p;
-   casacore::Int lsav_p;
+   casacore::Bool useThreadedFFTW_p;
+   void makeThreadSafePlan(const long nx, const long ny, fftwf_plan& plan, const bool& forward=true);
+   void makeThreadSafePlan(const long nx, const long ny, fftw_plan& plan, const bool& forward=true);
    //casacore::FFTW fft1_p;
    casacore::Long nx_p, ny_p;
  };

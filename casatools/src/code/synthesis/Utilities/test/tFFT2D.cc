@@ -34,7 +34,7 @@
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/images/Images/ImageConcat.h>
 #include <casacore/casa/namespace.h>
-#include <casacore/scimath/Mathematics/FFTPack.h>
+//#include <casacore/scimath/Mathematics/FFTPack.h>
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/coordinates/Coordinates/CoordinateUtil.h>
@@ -83,68 +83,92 @@ int main(int argc, char **argv)
      omp_set_num_threads(numthreads);
 #endif
    }
-   FFT2D ftw(true);
+
+   //if numthreads is not -1 ...we will run  a demonstration of fft threaded over openmp
+   int numplanes=1;
+   if(numthreads > 1)
+	   numplanes=numthreads;
    {
-     Array<Complex> arr0;
-     Array<Complex> arr1;
-     //////Lets do FFT via FFTPack
+     vector<Array<Complex> > arr0(numplanes);
+     vector<Array<Complex> > arr1(numplanes);
+     //////Lets do FFT via threaded
      {
        FFT2D ft(false);
-       im.get(arr0, true);
+       for(int k=0; k<numplanes; ++k){
+    	   im.get(arr0[k], true);
+       }
+       //cerr << "max arr0" << max(arr0[0]) << endl;
 #ifdef _OPENMP
        wtime0=omp_get_wtime();
 #endif
-       Bool del;
-       Complex *scr= arr0.getStorage(del);
+       // make sure set the plan outside of OMP loop
+       ft.makeUnthreadedPlan(Long(x), Long(y), true, false);
+#pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0,ft)
+       for (int k =0; k <numplanes; ++k){
+    	   Bool del;
+    	   Complex *scr= arr0[k].getStorage(del);
        //ft.fftShift(scr, Long(x), Long(y), true);
-       ft.doFFT(scr, Long(x), Long(y), true);
+    	   ft.doFFT(scr, Long(x), Long(y), true);
+    	   arr0[k].putStorage(scr,del);
+       }
 #ifdef _OPENMP
-       cerr << "FFTPack forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
-       arr0.putStorage(scr, del);
-       arr0=Complex(x*y)*arr0;
-       scr= arr0.getStorage(del);
+       cerr <<numplanes  << " loops FFTw-loop threaded forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
        wtime0=omp_get_wtime();
 #endif
-       
-       ft.doFFT(scr, Long(x), Long(y), false);
+       // make reverse plan outside omp loop
+       ft.makeUnthreadedPlan(Long(x), Long(y), false, false);
+#pragma omp parallel for default(none) firstprivate(ft,x,y, numplanes), shared(arr0)
+       for(int k=0; k <numplanes; ++k){
+    	   Bool del;
+    	   Complex *scr= arr0[k].getStorage(del);
+    	   ft.doFFT(scr, Long(x), Long(y), false);
+    	   arr0[k].putStorage(scr,del);
+       }
 #ifdef _OPENMP
-       cerr << "FFTPack backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       cerr << numplanes << " loops FFTw loop threaded backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
 #endif
-       arr0.putStorage(scr, del);
+       //arr0.putStorage(scr, del);
      }
-     //////Lets do FFT via FFTW
+     //////Lets do FFT via threaded FFTW
+
+     FFT2D ftw(true);
+     // using fftw own threading ...no explicit threading in the loop
      
      {
-       
-       im.get(arr1, true);
+       for(int k=0; k<numplanes; ++k){
+    	  im.get(arr1[k], true);
+       }
 #ifdef _OPENMP
        wtime0=omp_get_wtime();
 #endif
-
-       Bool del;
-       Complex *scr= arr1.getStorage(del);
-       ftw.doFFT(scr, Long(x), Long(y), true);
-
+       for (int k=0; k<numplanes; ++k){
+    	   Bool del;
+    	   Complex *scr= arr1[k].getStorage(del);
+    	   ftw.doFFT(scr, Long(x), Long(y), true);
+    	   arr1[k].putStorage(scr,del);
+       }
 #ifdef _OPENMP
-       cerr << "FFTW forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       cerr << numplanes << " loops FFTW-self threaded forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
        wtime0=omp_get_wtime();
 #endif
-
-       ftw.doFFT(scr, Long(x), Long(y), false);
+       for (int k=0; k<numplanes; ++k){
+           Bool del;
+		   Complex *scr= arr1[k].getStorage(del);
+		   ftw.doFFT(scr, Long(x), Long(y), false);
+		   arr1[k].putStorage(scr,del);
+       }
 
 #ifdef _OPENMP
-       cerr << "FFTW backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       cerr << numplanes <<" loops FFTW-self threaded backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
 #endif
 
-
-       arr1.putStorage(scr, del);
      }
    
      //////Lets do FFT via FFTW 1 thread
      {
        
       
-       im.get(arr1, true);
+       im.get(arr1[0], true);
 
 #ifdef _OPENMP
        numthreads=omp_get_max_threads();
@@ -154,7 +178,7 @@ int main(int argc, char **argv)
 
        FFT2D ft(true);
        Bool del;
-       Complex *scr= arr1.getStorage(del);
+       Complex *scr= arr1[0].getStorage(del);
        ft.doFFT(scr, Long(x), Long(y), true);
 
 #ifdef _OPENMP
@@ -167,13 +191,13 @@ int main(int argc, char **argv)
 
 #ifdef _OPENMP
        cerr << "FFTW 1-thread backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
-       arr1.putStorage(scr, del);
+       arr1[0].putStorage(scr, del);
 #endif
      }
      //Bool del;
      //Complex *scr0=arr0.getStorage(del);
      //Complex *scr1=arr1.getStorage(del);
-     cerr << std::setprecision(9) <<  "max bet FFTW/FFTPack " << max(arr0) << "   " << max(arr1) << endl;
+     cerr << std::setprecision(9) <<  "max bet FFTW-1-thread/FFTW-multithreading " << max(arr0[0]) << "   " << max(arr1[0]) << endl;
    }
 #ifdef _OPENMP
   wtime0=omp_get_wtime();
@@ -186,7 +210,7 @@ int main(int argc, char **argv)
    Bool del;
    Complex *scr= arr.getStorage(del);
    cerr << "isRef " << isRef << " storage is copy " << del << endl;
-   //FFT2D smp(true);
+   FFT2D ftw(true);
    ftw.c2cFFT(scr, Long(x), Long(y));
 #ifdef _OPENMP
    wtime2=omp_get_wtime();
