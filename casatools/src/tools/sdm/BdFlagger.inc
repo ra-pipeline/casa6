@@ -1125,7 +1125,8 @@ namespace casac {
     // 'lazy' parameter must be set to true with the option if the MS has been produced by asdm2MS with the option --lazy !!!
     bool sdm::bd_flagger( const std::string &ms, const std::string &ocm,
                           const std::string &scansOptionValue, bool lazy,
-                          bool processUncorrectedData ) {
+                          bool processUncorrectedData,
+                          const std::vector<long> &spwids) {
 
         const string flagcond_opt = "ALL";
 

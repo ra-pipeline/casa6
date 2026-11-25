@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <vector>
 #include <unordered_set>
+#include <algorithm>
 
 #include <alma/ASDM/ASDM.h>
 #include <alma/ASDM/AntennaRow.h>
@@ -812,11 +813,58 @@ static vector<Tag> reorderSwIds(const ASDM& ds) {
         else swIdsNoDD.push_back(iter->first);
 
     vector<Tag> result (swIdsDD.begin(), swIdsDD.end());
-    for (vector<Tag>::size_type i = 0; i < swIdsNoDD.size(); i++)
+    for (vector<Tag>::size_type i = 0; i < swIdsNoDD.size(); i++) {
         result.push_back(swIdsNoDD[i]);
+    }
 
     return result;
 }
+
+static map<unsigned int, bool> selectedConfigDescRows(ASDM& ds, const vector<unsigned int>& spwids) {
+    // Select the indicated spectral window IDs and return a map that indicates
+    // whether that configDescriptionId tag value was selected based on the spwids.
+    // If the returned map is empty then all ConfigDescription rows are selected (the default).
+    // When the map is not empty then there is an entry in the map for all configDescriptionId tag
+    // values found in ds and true value for an id means that id contains at least one dataDescriptionId
+    // corresponding to a selected spectralWindowId.
+    // if spwids is empty then all rows are selected and the returned map is empty
+    // the spwids are spectralWindowId tag values in ds, NOT SPECTRAL_WINDOW_ID values in the MS
+
+    map<unsigned int, bool> result;
+
+    ConfigDescriptionTable& configDescTab = ds.getConfigDescription();
+    if (spwids.size() > 0) {
+        map<unsigned int, bool> selectedSpwIds, selectedDataDescIds;
+
+        // initialized spw selection to all false
+        for (auto& spwRow : ds.getSpectralWindow().get()) {
+            // spwRow is a pointer
+            selectedSpwIds[spwRow->getSpectralWindowId().getTagValue()] = false;
+        }
+        // and set the selected ones to true
+        for (auto& thisSpwid : spwids) {
+            selectedSpwIds[thisSpwid] = true;
+        }
+
+        // set data desc selection based on the spwid
+        for (auto& ddRow : ds.getDataDescription().get()) {
+            // ddRow is a pointer
+            selectedDataDescIds[ddRow->getDataDescriptionId().getTagValue()] = selectedSpwIds[ddRow->getSpectralWindowId().getTagValue()];
+        }
+        
+        vector<ConfigDescriptionRow*> configDescRows = configDescTab.get();
+        for (unsigned long cdIndx=0; cdIndx<configDescRows.size(); cdIndx++) {
+            bool selected = false;
+            vector<Tag> dataDescIds = configDescRows[cdIndx]->getDataDescriptionId();
+            for (unsigned long ddIndx=0; ddIndx<dataDescIds.size() && !selected; ddIndx++) {
+                selected = selectedDataDescIds[dataDescIds[ddIndx].getTagValue()];
+            }
+            result[cdIndx] = selected;
+        }
+    }
+    return result;
+}
+
 
 static void deleteEphemeris(map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>& apc2EphemTable_m) {
     for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>::iterator iter = apc2EphemTable_m.begin(); iter!=apc2EphemTable_m.end(); ++iter)
@@ -901,18 +949,19 @@ namespace casac {
                     double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                     bool flagbackup, bool verbose, bool overwrite,
                     bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                    double polyephem_tabtimestep, bool use_durations ) {
+                    double polyephem_tabtimestep, bool use_durations, const std::vector<long> &spwids ) {
         sdm::verbose = verbose;
+        
         if ( gen_ms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling, ocorr_mode, compression,
                      lazy, asis, wvr_corrected_data, scans, ignore_time, process_syspower, process_caldevice,
                      process_pointing, process_flags, tbuff, applyflags, savecmds, outfile, flagbackup, verbose,
                      overwrite, bdfflags, with_pointing_correction,
-                     convert_ephem2geo, polyephem_tabtimestep, use_durations ) ) {
+                     convert_ephem2geo, polyephem_tabtimestep, use_durations, spwids ) ) {
             if ( bdfflags ) {
                 bool uncorrected_data = false;
                 if (wvr_corrected_data.compare("no") == 0)
                     uncorrected_data = true;
-                return bd_flagger( vis, ocorr_mode, scans, lazy && ! compression, uncorrected_data );
+                return bd_flagger( vis, ocorr_mode, scans, lazy && ! compression, uncorrected_data, spwids );
             } else return true;
         } else return false;
     }
@@ -925,7 +974,7 @@ namespace casac {
                       double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile /*const std::vector<string> &outfile*/,
                       bool flagbackup, bool verbose, bool overwrite,
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
-                      double polyephem_tabtimestep, bool use_durations ) {
+                      double polyephem_tabtimestep, bool use_durations, const std::vector<long>& spwids ) {
 
         string dsName;
         string msNamePrefix;
@@ -948,7 +997,6 @@ namespace casac {
         bool      processPointing                  = true;
         bool      withPointingCorrection           = false;
         bool      checkdupints                     = true;
-
         LOGENTER("sdm::gen_ms( " + vis + " , ... )");
 
         try {
@@ -1320,6 +1368,49 @@ namespace casac {
             scansOptionInfo = "All scans of all exec blocks will be processed \n";
         }
 
+        // spw selection
+        string spwSelectionInfo;
+        vector<unsigned int> asdmSpwIds;
+        if (spwids.size() > 0) {
+            // clean up spwids and translate to SDM spectralWindowId tag values
+            vector<Tag> reorderedSwIds = reorderSwIds(*ds);
+            vector<long> ms_spwids = spwids;
+
+            std::sort(ms_spwids.begin(), ms_spwids.end());
+            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
+            // spdid values must be valid
+            if (ms_spwids[0] < 0) {
+                errstream.str("");
+                errstream << "spwids must all be >= 0" << endl;
+                error(errstream.str());
+            }
+            if (ms_spwids[ms_spwids.size()-1] >= reorderedSwIds.size()) {
+                // trim every value >= that limit since they don't appear in this SDM
+                // this is not an error so that selection is simpler
+                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (reorderedSwIds.size()-1));
+                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
+            }
+
+            // translate it into SDM spectralWindowId tag values
+            asdmSpwIds.resize(ms_spwids.size());
+            for (unsigned int i=0;i<ms_spwids.size(); i++) {
+                asdmSpwIds[i] = reorderedSwIds[ms_spwids[i]].getTagValue();
+            }
+        }
+
+        // and the corresponding configDescriptionId tag values that have been selected
+        // and empty map means all are selected
+        map<unsigned int, bool> selected_config_desc_id = selectedConfigDescRows(*ds, asdmSpwIds);
+        // check that at least one of those is true
+        if (!selected_config_desc_id.empty()) {
+            bool ok = std::any_of(selected_config_desc_id.begin(), selected_config_desc_id.end(), [](const auto& pair) {return pair.second;});
+            if (!ok) {
+                errstream.str("");
+                errstream << "No ConfigDescription rows were found matching the spectral window selection, no data to fill.";
+                error(errstream.str());
+            }
+        }
+        
         //
         // Report the selection's parameters.
         //
@@ -1335,6 +1426,26 @@ namespace casac {
         }
 
         infostream << scansOptionInfo;
+
+        if (asdmSpwIds.size() > 0) {
+            infostream << "The following SDM spectralWindowId values have been selected :";
+            for (unsigned int i=0; i<asdmSpwIds.size(); i++) {
+                infostream << " " << asdmSpwIds[i];
+            }
+            infostream << endl;
+            if (!selected_config_desc_id.empty()) {
+                infostream << "Resulting in the following selected configDescriptionId values :";
+                for (auto &selectedPair : selected_config_desc_id) {
+                    if (selectedPair.second) infostream << " " << selectedPair.first;
+                }
+                infostream << endl;
+            } else {
+                // I don't think this can happen at this point (the map won't be empty) but just in case
+                infostream << "All configDescriptionId values have been selected using the spectralWindowId selection." << endl;
+            }
+        } else {
+            infostream << "All SDM spectralWindowId and configDescriptionId values have been selected." << endl;
+        }
 
         if (ignoreTime)
             infostream << "All rows of the tables depending on time intervals will be processed independently of the selected exec block / scan.";
@@ -3005,7 +3116,7 @@ namespace casac {
         //
         if (lazy) {
             try {
-                fillMainLazily(dsName, ds, selected_eb_scan_m,effectiveBwPerDD_m,e_query_cm,checkdupints);
+                fillMainLazily(dsName, ds,selected_eb_scan_m,selected_config_desc_id,effectiveBwPerDD_m,e_query_cm,checkdupints);
             } catch (SDMMSTooLargeException& e) {
                 // this needs to exit with an exception, but some cleanup should happen first
                 // clean up the fillers
@@ -3038,16 +3149,19 @@ namespace casac {
             vector<AtmPhaseCorrectionMod::AtmPhaseCorrection>		queriedAPC_v						  = es_apc.toEnumType();
             const vector<MainRow *>&		temp							  = mainT.get();
             for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v			 != temp.end(); iter_v++ ) {
-                map<int, set<int> >::iterator	iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
-                if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
-                    mainRowIndex.push_back(iter_v - temp.begin());
-                    v.push_back(*iter_v);
+                // configDescriptionId selection first (spw selection)
+                if (selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
+                    map<int, set<int> >::iterator	iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
+                    if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
+                        mainRowIndex.push_back(iter_v - temp.begin());
+                        v.push_back(*iter_v);
+                    }
                 }
             }
       
             infostream.str("");
             infostream << "The dataset has " << mainT.size() << " main(s)...";
-            infostream << v.size() << " of them in the selected exec blocks / scans." << endl;
+            infostream << v.size() << " of them in the selected config descriptions (spw) / exec blocks / scans." << endl;
             info(infostream.str());
 
             MSMainRowsInSubscanChecker msMainRowsInSubscanChecker(*this);
@@ -3380,6 +3494,63 @@ namespace casac {
 
     std::string sdm::path( ) {
         return sdm_path;
+    }
+
+    vector<long> sdm::get_spwid_filled( ) {
+        vector<long> result;
+
+        // sdm_path must be set to something
+        if (sdm_path.size() == 0) {
+            error("no ASDM known to this sdm tool");
+        }
+        
+        // lrtrim modifies the argument in place, make a copy before using sdm_path
+        string dummy = sdm_path;
+        string dsName = lrtrim(dummy);
+        if (dsName.back() == '/') dsName.erase(dsName.size()-1);
+        if ( (dsName.size() > 0) && dsName.at(dsName.size()-1) == '/' ) dsName.erase(dsName.size()-1);
+
+        infostream.str("");
+        infostream << "get_spwid_filled using ASDM datdeaset : " << dsName << endl;
+        info(infostream.str());
+
+        asdm::ASDM* ds;
+        
+        try {
+            ds = new asdm::ASDM();
+            asdm::ASDMParseOptions parse = asdm::ASDMParseOptions().loadTablesOnDemand(true).checkRowUniqueness(false);
+            ds->setFromFile(dsName, parse);
+            vector<Tag> reorderedSwIds = reorderSwIds(*ds);
+            SpectralWindowRow *r = 0;
+            SpectralWindowTable& spwT = ds->getSpectralWindow();
+            for (vector<Tag>::size_type i=0; i != reorderedSwIds.size(); i++) {
+                // if ((r == spwT.getRowByKey(reorderedSwIds[i])) == 0) {
+                //     errstream.str("");
+                //     errstream << "Problem while reading the SpectralWindow table, the row with key = Tag(" << i << ") does not exist." << endl;
+                //     error(errstream.str());
+                // }
+                // cout << i << " -> " << reorderedSwIds[i].getTagValue() << " : " << r->getSpectralWindowId().getTagValue() << endl;
+                result.push_back(reorderedSwIds[i].getTagValue());
+            }
+            delete ds;
+        } catch (ConversionException e) {
+            delete ds;
+            errstream.str("");
+            errstream << e.getMessage();
+            error(errstream.str());
+        } catch (std::exception e) {
+            delete ds;
+            errstream.str("");
+            errstream << e.what();
+            error(errstream.str());
+        } catch (...) {
+            delete ds;
+            errstream.str("");
+            errstream << "Uncaught exception !" << endl;
+            error(errstream.str());
+        }
+        
+        return result;
     }
 
     std::string sdm::summarystr( ) {
@@ -5151,6 +5322,7 @@ namespace casac {
 
     void sdm::fillMainLazily( const string& dsName, ASDM* ds_p,
                               std::map<int, std::set<int> >& selected_eb_scan_m,
+                              std::map<unsigned int, bool>& selected_config_desc_id,
                               std::map<unsigned int , double>& effectiveBwPerDD_m,
                               Enum<CorrelationModeMod::CorrelationMode> e_query_cm, bool checkdupints) {
 
@@ -5177,54 +5349,57 @@ namespace casac {
         const vector<MainRow *>& temp = mainT.get();
 
         for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v != temp.end(); iter_v++) {
-            map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
-            if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
-                string dataUID = (*iter_v)->getDataUID().getEntityId().toString();
-                replace(dataUID.begin(),dataUID.end(),':','_');
-                replace(dataUID.begin(),dataUID.end(),'/','_');
-                string abspath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
+            // configDescriptionId selection first (spw selection)
+            if (selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
+                map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
+                if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
+                    string dataUID = (*iter_v)->getDataUID().getEntityId().toString();
+                    replace(dataUID.begin(),dataUID.end(),':','_');
+                    replace(dataUID.begin(),dataUID.end(),'/','_');
+                    string abspath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
 
-                // Are these data radiometric , if yes consider them both for corrected and uncorrected ms?
-                // ProcessorType processorType = procT.getRowByKey(cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId())->getProcessorId())->getProcessorType();
-                ConfigDescriptionRow *configDescRow = cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId());
-                ProcessorTypeMod::ProcessorType processorType = procT.getRowByKey(configDescRow->getProcessorId())->getProcessorType();
-                CorrelationModeMod::CorrelationMode corrMode = configDescRow->getCorrelationMode();
+                    // Are these data radiometric , if yes consider them both for corrected and uncorrected ms?
+                    // ProcessorType processorType = procT.getRowByKey(cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId())->getProcessorId())->getProcessorType();
+                    ConfigDescriptionRow *configDescRow = cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId());
+                    ProcessorTypeMod::ProcessorType processorType = procT.getRowByKey(configDescRow->getProcessorId())->getProcessorType();
+                    CorrelationModeMod::CorrelationMode corrMode = configDescRow->getCorrelationMode();
 
-                // some of these can be skipped immediately
-                if ( (e_query_cm == CorrelationModeMod::AUTO_ONLY && corrMode == CorrelationModeMod::CROSS_ONLY) ||
-                     (e_query_cm == CorrelationModeMod::CROSS_ONLY && corrMode == CorrelationModeMod::AUTO_ONLY) ) {
-                    infostream.str("");
-                    infostream << "Skipping file " << abspath << " due to correlation mode selection.";
-                    info(infostream.str());
-                    continue;
-                }
+                    // some of these can be skipped immediately
+                    if ( (e_query_cm == CorrelationModeMod::AUTO_ONLY && corrMode == CorrelationModeMod::CROSS_ONLY) ||
+                         (e_query_cm == CorrelationModeMod::CROSS_ONLY && corrMode == CorrelationModeMod::AUTO_ONLY) ) {
+                        infostream.str("");
+                        infostream << "Skipping file " << abspath << " due to correlation mode selection.";
+                        info(infostream.str());
+                        continue;
+                    }
 
-                mRCU_s.mR_p = *iter_v; 
-                mRCU_s.bdfName = abspath;
-                mRCU_s.index = iter_v - temp.begin();
+                    mRCU_s.mR_p = *iter_v; 
+                    mRCU_s.bdfName = abspath;
+                    mRCU_s.index = iter_v - temp.begin();
 
-                if (processorType == ProcessorTypeMod::RADIOMETER) {
-                    // one considers that radiometric are uncorrected and corrected data.
-                    mRCU_s.uncorrected = true; mRCU_s.corrected = true; 
-                }
-                else if (processorType == ProcessorTypeMod::CORRELATOR) {
-                    // We are in front of CORRELATOR data. what's their status regarding AP correction ?
-                    vector<AtmPhaseCorrectionMod::AtmPhaseCorrection> apc_v =  cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId())->getAtmPhaseCorrection();
-                    mRCU_s.uncorrected = find(apc_v.begin(), apc_v.end(), AtmPhaseCorrectionMod::AP_UNCORRECTED) != apc_v.end();
-                    mRCU_s.corrected   = find(apc_v.begin(), apc_v.end(), AtmPhaseCorrectionMod::AP_CORRECTED) != apc_v.end(); 
-                }
+                    if (processorType == ProcessorTypeMod::RADIOMETER) {
+                        // one considers that radiometric are uncorrected and corrected data.
+                        mRCU_s.uncorrected = true; mRCU_s.corrected = true; 
+                    }
+                    else if (processorType == ProcessorTypeMod::CORRELATOR) {
+                        // We are in front of CORRELATOR data. what's their status regarding AP correction ?
+                        vector<AtmPhaseCorrectionMod::AtmPhaseCorrection> apc_v =  cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId())->getAtmPhaseCorrection();
+                        mRCU_s.uncorrected = find(apc_v.begin(), apc_v.end(), AtmPhaseCorrectionMod::AP_UNCORRECTED) != apc_v.end();
+                        mRCU_s.corrected   = find(apc_v.begin(), apc_v.end(), AtmPhaseCorrectionMod::AP_CORRECTED) != apc_v.end(); 
+                    }
       
-                if ( mRCU_s.uncorrected && produceUncorrected) { 
-                    bdfNamesUncorrected_v.push_back(abspath);
-                }
+                    if ( mRCU_s.uncorrected && produceUncorrected) { 
+                        bdfNamesUncorrected_v.push_back(abspath);
+                    }
+                    
+                    if ( mRCU_s.corrected && produceCorrected ) {
+                        bdfNamesCorrected_v.push_back(abspath);
+                    }
 
-                if ( mRCU_s.corrected && produceCorrected ) {
-                    bdfNamesCorrected_v.push_back(abspath);
-                }
-
-                if (mRCU_s.uncorrected or mRCU_s.corrected) {
-                    mRCU_s_v.push_back(mRCU_s);  // We will consider only the rows which have data of at least one of the two kinds
-                    // (practically we know that the rows will have at least uncorrected data.
+                    if (mRCU_s.uncorrected or mRCU_s.corrected) {
+                        mRCU_s_v.push_back(mRCU_s);  // We will consider only the rows which have data of at least one of the two kinds
+                        // (practically we know that the rows will have at least uncorrected data.
+                    }
                 }
             }
         }

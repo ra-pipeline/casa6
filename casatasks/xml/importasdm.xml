@@ -496,6 +496,40 @@ also not been tested for use with downstream methods that use those columns.
       <value>False</value>
     </param>
 
+    <param name="spw" type="any">
+      <shortdescription>spw(s) to select</shortdescription>
+      <description>Spectral window IDs (0-relative) to select, -1 is interpreted as all, strings
+      can be used to specify ranges of spectral window ids. These values are the SPECTRAL_WINDOW_ID in
+      the resulting filled MeasurementSet. Those are not necessarily the same as the spectralWindowId
+      in the ASDM. The sdm tool get_spwid_filled can be used to determine how the spectralWindowId and
+      SPECTRAL_WINDOW_ID are related.
+
+      A value of None, an empty string, a value of -1, or a list with only one element having a value
+      of -1 are all interpreted as select all spectral windows.
+
+      The default value is -1 (all spectral windows).
+
+      A list can consist of either integer values or strings. Strings are first parsed by splitting
+      the string using any "," values as separators. The resulting list must then either consist of
+      integers or a range of spectral windows.  Ranges are indicated using the "~" symbol. For exmaple
+      "2~5" is all spectral windows from 2 through 5, inclusive. The "~" can also be used at start of
+      the string to mean the lowest spectral window (0) or at the end of the string to mean the
+      highest spectral window. For example, "~3" is all spectral windows from 0 through 3, inclusive
+      ([0,1,2,3]) and "12~" is all spectral windows from 12 through the highest spectral window found
+      in the data. All characters in a string apart from "~" must be integers and there can only be at
+      most one value before "~" and one value after "~". A "~" by itself is an error. When more than one
+      spectral window is given, none of the values can be -1. Spectral windows larger than the maximum
+      for this ASDM are ignored. The spw parameter is converted to a list of integers and passed to the
+      "toms" method of the sdm tool using the spwid parameter.
+
+      Note that this selects all binary data files (BDFs) that have data for the selected spectral
+      window(s). All of the spectral windows found in the selected BDFs are filled, even if some of
+      those spectral windows were not explicitly selected using this parameter.
+      </description>
+      <any type="variant"/>
+      <value>-1</value>
+    </param>
+
   </input>
 
   <returns type="void"/>

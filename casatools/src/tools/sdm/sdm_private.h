@@ -61,6 +61,7 @@ void fillField( asdm::ASDM* ds_p );
 void fillSysPower( const std::string asdmDirectory, asdm::ASDM* ds_p, bool ignoreTime, const std::vector<asdm::ScanRow *>& selectedScanRow_v,
                    std::map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>& msFillers_m );
 void fillMainLazily( const string& dsName, asdm::ASDM* ds_p, std::map<int, std::set<int> >& selected_eb_scan_m,
+                     std::map<unsigned int, bool>& selected_config_desc_id, 
                      std::map<unsigned int , double>& effectiveBwPerDD_m, Enum<CorrelationModeMod::CorrelationMode> e_query_cm, bool checkdupints );
 void fillState( asdm::MainRow* r_p );
 void fillMain( asdm::MainRow* r_p, sdmbin::SDMBinData &sdmBinData, const sdmbin::VMSData *vmsData_p, UvwCoords &uvwCoords,
@@ -78,8 +79,9 @@ bool gen_ms( const std::string &vis, bool createmms, const std::string &separati
              bool process_syspower, bool process_caldevice, bool process_pointing, bool process_flags,
              double tbuff, bool applyflags, bool savecmds, const ::casac::variant& outfile, bool flagbackup,
              bool verbose, bool overwrite, bool bdfflags,
-             bool with_pointing_correction, bool convert_ephem2geo, double polyephem_tabtimestep, bool use_durations );
-bool bd_flagger( const std::string &ms, const std::string &ocm, const std::string &scansOptionValue, bool lazy, bool processUncorrectedData );
+             bool with_pointing_correction, bool convert_ephem2geo, double polyephem_tabtimestep, bool use_durations,
+             const std::vector<long>& spwids );
+bool bd_flagger( const std::string &ms, const std::string &ocm, const std::string &scansOptionValue, bool lazy, bool processUncorrectedData, const std::vector<long>& spwids);
 void loadBDFlags( std::map<string, unsigned int>& abbrev2bitpos );
 void processCorrelatorFlagsPerSlices( asdm::MainRow *mR_p, unsigned int iASDMIndex, const std::vector<int32_t> &mainRowIndex,
                                       const std::string &bdfPath, uint64_t bdfSliceSizeInMb, const std::vector<std::string> &antennas,

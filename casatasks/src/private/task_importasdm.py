@@ -41,7 +41,8 @@ def importasdm(
     with_pointing_correction=None,
     convert_ephem2geo=None,
     polyephem_tabtimestep=None,
-    use_durations=None
+    use_durations=None,
+    spwids=None
     ):
     """Convert an ALMA Science Data Model observation into a CASA visibility file (MS) or single-dish data format (Scantable).
            The conversion of the ALMA SDM archive format into a measurement set.  This version
@@ -163,11 +164,26 @@ def importasdm(
                         if False or none available use the same value as the INTERVAL column.
                         default : False
 
+       spwids -- used to select data based on the filled SPECTRAL_WINDOW_ID. spwids can be either a string, a single
+                 integer, a list of strings, or a list of individual integers. The argument is parsed here into a list
+                 of single integers which are then passed on to the sdm tool where they are converted into equivalent
+                 spectralWindowId tag values and used as part of the data selection to determine which Main table rows 
+                 are filled. All of the spectral windows associated with each Main table row that is filled are filled
+                 (which may include spwids that were not explicitly selected). A empty value selects all spectral windows.
+                 A value of -1 or "-1" selects all spectral windows. Strings first parsed to individual spectral windows
+                 by splitting on commas and recognizing ranges and < and > symbols. The value of the an invidual string
+                 (after splitting by ",") may include a "~" to indicate range. "2~6" is all spectral windows in the range
+                 of 2 through 6, inclusive. "~5" is all spectral windows from 0 through 5, inclusive and "5~" is all
+                 spectral windows from 5 through the maximum that will be filled for the ASDM to be filled. Apart from
+                 the "~" all other characters must be digits and are evaluated as integers.
+
         """
 
     # Python script
     
     casalog.origin('importasdm')
+
+    print(f"spwids
 
     # fill in empty vis parameter
     if vis is None or type(vis) is str and len(vis) == 0:
@@ -263,13 +279,45 @@ def importasdm(
             # one more addition to the asdm2MS execution string
 
     try:
+        print(f"vis : {vis}")
+        print(f"createmms : {createmms}")
+        print(f"separationaxis : {separationaxis}")
+        print(f"numsubms : {numsubms}")
+        print(f"corr_mode : {corr_mode}")
+        print(f"srt : {srt}")
+        print(f"time_sampling : {time_sampling}")
+        print("ocorr_mode : {ocorr_mode}")
+        print("compression : {compression}")
+        print(f"lazy : {lazy}")
+        print(f"asis : {asis}")
+        print(f"wvr_corrected_data : {wvr_corrected_data}")
+        print(f"scans : {scans}")
+        print(f"ignore_time : {ignore_time}")
+        print(f"process_syspower : {process_syspower}")
+        print(f"process_caldevice : {process_caldevice}")
+        print(f"process_pointing : {process_pointing}")
+        print(f"process_flags : {process_flags}")
+        print(f"tbuff : {tbuff}")
+        print(f"applyflags : {applyflags}")
+        print(f"savecmds : {savecmds}")
+        print(f"outfile : {outfile}")
+        print(f"flagbackup : {flagbackup}")
+        print(f"verbose : {verbose}")
+        print(f"overwrite : {overwrite}")
+        print(f"bdfflags : {bdfflags}")
+        print(f"with_pointing_correction : {with_pointing_correction}")
+        print(f"convert_ephem2geo : {convert_ephem2geo}")
+        print(f"polyephem_tabtimestep : {polyephem_tabtimestep}")
+        print(f"use_durations : {use_durations}")
+        spwids = [-10,5,-1,20,2,3,4,8,25,7,4,8,36,20,55,7]
+        print(f"spwids : {spwids}")
         exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
                                     ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,
                                     ignore_time, process_syspower, process_caldevice, process_pointing,
                                     process_flags, tbuff, applyflags, savecmds, outfile, flagbackup,
                                     verbose, overwrite, bdfflags,
                                     with_pointing_correction, convert_ephem2geo,
-                                    polyephem_tabtimestep, use_durations )
+                                    polyephem_tabtimestep, use_durations, spwids )
 
         if exitcode != True:
             casalog.post("initial creation of the measurement set failed", 'SEVERE')
