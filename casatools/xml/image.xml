@@ -3584,8 +3584,9 @@ See also the other convolution functions:
 <example>
 
 &quot;&quot;&quot;
-#
-print &quot;\t----\t convolve2d Ex 1 \t----&quot;
+#Example 1
+# Make a test image and convolve it with a Gaussian of
+# 20arcsec, 10arcsec, 45degrees
 ia.maketestimage('xy',overwrite=true)         # Create a simple RA/DEC test image
 # Convolve axes 0 and 1 of the test image with a 20x10-arcsec, 45-degree Gaussian:
 im2 = ia.convolveGaussianByFTMultiplication(outfile='xy.con', 
@@ -3594,21 +3595,29 @@ im2 = ia.convolveGaussianByFTMultiplication(outfile='xy.con',
 # Clean up, by destroying the im2 tool and close the image tool:
 im2.done()
 ia.close()
-#
+#End Example 1
 
+
+#Example 2
+# 
+# the goal is to make the restoring beam be 3.05arcsec x 1.6 arcsec with
+# a position angle  of 31degrees.
+# open an existing image with a restoring beam (which is smaller than
+# target restoring beam)
+#extract the beam
+# find the difference Gaussian needed to convolve to target beam by using
+# the function ia.deconvolvefrombeam
+# The convolve with that difference Gaussian by multiplying its analytic Fourier
+# transform in Fourier domain.
+# Then we print the final restoring beam of the output image outByGauss.im
 ia.open('imagein.im')
 inbeam=ia.restoringbeam()
 diffbeam=ia.deconvolvefrombeam(['3.05arcsec', '1.6arcsec', '31deg'], [qa.tos(inbeam['major']), qa.tos(inbeam['minor']), qa.tos(inbeam['positionangle'])])['fit']
-ib=ia.convolveGaussianByFTMultiplication(outfile='outByGauss.im', major=decbeam['major'], minor=decbeam['minor'], pa=decbeam['pa'])
+ib=ia.convolveGaussianByFTMultiplication(outfile='outByGauss.im', major=diffbeam['major'], minor=diffbeam['minor'], pa=diffbeam['pa'])
 print('final restoring beam=', ib.restoringbeam())
 ib.done()
 ia.done()
-### open an image which has a restoring beam  want to get a target beam of 3.05arcsec, 1.6arcsec, 31deg
-### deconvole targetbeam from inbeam
-### convolve with that by Gaussian multiplication in fourier domain
-### print the output restoring beam
-
-
+###End Example 2
 
 &quot;&quot;&quot;
 
