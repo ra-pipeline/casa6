@@ -35,9 +35,14 @@
 #ifdef _OPENMP
 #include <omp.h>
 #endif
+#include<mutex>
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
-
+// fftw planner calls (and plan_with_nthreads) are not thread safe; execute is.
+static std::mutex& fftwPlannerMutex(){
+  static std::mutex m;
+  return m;
+}
 // Utility function to try to give as much info as possible - CAS-12604
 void throw_programmer_error(Long nx_p, Long ny_p, Long x, Long y, const char *file,
                             int line)
@@ -66,32 +71,48 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 		fftw_init_threads();
 		fftw_plan_with_nthreads(numThreads);
 	}
+	else {
+		fftwf_init_threads();
+		fftwf_plan_with_nthreads(1);
+		///For double precision
+		fftw_init_threads();
+		fftw_plan_with_nthreads(1);
+	}
 
 }
-  FFT2D::~FFT2D(){
-    if(useThreadedFFTW_p){
-      if(planC2CD_forw_p)
-        fftw_destroy_plan(planC2CD_forw_p);
-      if(planC2C_forw_p)
-        fftwf_destroy_plan(planC2C_forw_p);
-      if(planR2C_p)
-         fftwf_destroy_plan(planR2C_p);
-      if(planC2CD_back_p)
-        fftw_destroy_plan(planC2CD_back_p);
-      if(planC2C_back_p)
-        fftwf_destroy_plan(planC2C_back_p);
-      ////Have to leak the cleanup part as it is thread unsafe to perform this, see CAS-12486
-      // fftw_cleanup_threads();
-      // fftw_cleanup();
-      // fftwf_cleanup_threads();
-      // fftwf_cleanup();
-
-      planC2CD_forw_p=nullptr;
-      planC2C_forw_p=nullptr;
-      planC2CD_back_p=nullptr;
-      planC2C_back_p=nullptr;
-    }
+  FFT2D::FFT2D(const FFT2D& other){
+	  operator=(other);
   }
+  FFT2D::~FFT2D(){
+
+	destroyPlans();
+	////Have to leak the cleanup part as it is thread unsafe to perform this, see CAS-12486
+	// fftw_cleanup_threads();
+	// fftw_cleanup();
+	// fftwf_cleanup_threads();
+	// fftwf_cleanup();
+
+
+
+  }
+  void FFT2D::destroyPlans(){
+  	std::lock_guard<std::mutex> lock(fftwPlannerMutex());
+  	if (planC2CD_forw_p)
+  		fftw_destroy_plan(planC2CD_forw_p);
+  	if (planC2C_forw_p)
+  		fftwf_destroy_plan(planC2C_forw_p);
+  	if (planR2C_p)
+  		fftwf_destroy_plan(planR2C_p);
+  	if (planC2CD_back_p)
+  		fftw_destroy_plan(planC2CD_back_p);
+  	if (planC2C_back_p)
+  		fftwf_destroy_plan(planC2C_back_p);
+  	planC2CD_forw_p = nullptr;
+  	planC2C_forw_p = nullptr;
+  	planR2C_p = nullptr;
+  	planC2CD_back_p = nullptr;
+  	planC2C_back_p = nullptr;
+    }
   void FFT2D::makeThreadSafePlan(const long nx, const long ny, fftwf_plan& plan, const bool& forward){
 	 if(useThreadedFFTW_p){
 		 throw(AipsError("Programmer error in using unthreaded fftw"));
@@ -102,12 +123,12 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 	 Bool planBufCopy;
 	 Complex *planPtr=planBuf.getStorage(planBufCopy);
 	 fftwf_complex *fp=reinterpret_cast<fftwf_complex*>(planPtr);
-
+	 //remember fftw takes y, x aka C order
 	 if(forward)
-		 plan=fftwf_plan_dft_2d(nx_p, ny_p, fp, fp,
+		 plan=fftwf_plan_dft_2d(ny_p, nx_p, fp, fp,
              FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
 	 else
-		 plan=fftwf_plan_dft_2d(nx_p, ny_p, fp, fp,
+		 plan=fftwf_plan_dft_2d(ny_p, nx_p, fp, fp,
 		              FFTW_BACKWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
 
   }
@@ -121,53 +142,75 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
   	 Bool planBufCopy;
   	 DComplex *planPtr=planBuf.getStorage(planBufCopy);
   	 fftw_complex *fp=reinterpret_cast<fftw_complex*>(planPtr);
-
+  	 //remember fftw takes y, x aka C order
   	 if(forward)
-  		 plan=fftw_plan_dft_2d(nx_p, ny_p, fp, fp,
+  		 plan=fftw_plan_dft_2d(ny_p, nx_p, fp, fp,
                FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
   	 else
-  		 plan=fftw_plan_dft_2d(nx_p, ny_p, fp, fp,
+  		 plan=fftw_plan_dft_2d(ny_p, nx_p, fp, fp,
   		              FFTW_BACKWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
 
     }
   void FFT2D::makeUnthreadedPlan(long nx, long ny,bool forward, bool doubleprec){
 	  if(doubleprec){
 		  if(forward){
-			  makeThreadSafePlan(nx, ny, planC2CD_forw_p, forward);
+			  makeThreadSafePlan(nx, ny, planC2CD_forw_p, true);
 		  }
 		  else{
-			  makeThreadSafePlan(nx, ny, planC2CD_back_p, forward);
+			  makeThreadSafePlan(nx, ny, planC2CD_back_p, false);
 		  }
 	  }else{
 		  if(forward){
-			  makeThreadSafePlan(nx, ny, planC2C_forw_p, forward);
+			  makeThreadSafePlan(nx, ny, planC2C_forw_p, true);
 		  }
 		  else{
-		  	makeThreadSafePlan(nx, ny, planC2C_back_p, forward);
+		  	makeThreadSafePlan(nx, ny, planC2C_back_p, false);
 		  }
 	  }
   }
-  FFT2D& FFT2D::operator=(const FFT2D& other){
+FFT2D& FFT2D::operator=(const FFT2D& other){
     if(this != &other){
       /*planC2C_forw_p=other.planC2C_forw_p;
-      planR2C_p=other.planR2C_p;
-      planC2CD_forw_p=other.planC2CD_forw_p;
-      planC2C_back_p=other.planC2C_back_p;
-      planC2CD_back_p=other.planC2CD_back_p;
-      */
-      planC2C_forw_p=nullptr;
-      planR2C_p=nullptr;
-      planC2CD_forw_p=nullptr;
-      planC2C_back_p=nullptr;
-      planC2CD_back_p=nullptr;
-      //cerr << "copy: planc2cd " <<  planC2CD_back_p << endl;
-      useThreadedFFTW_p=other.useThreadedFFTW_p;
-      nx_p=-1;
-      ny_p=-1;
+		 planR2C_p=other.planR2C_p;
+		 planC2CD_forw_p=other.planC2CD_forw_p;
+		 planC2C_back_p=other.planC2C_back_p;
+		 planC2CD_back_p=other.planC2CD_back_p;
+		 */
+		planC2C_forw_p = nullptr;
+		planR2C_p = nullptr;
+		planC2CD_forw_p = nullptr;
+		planC2C_back_p = nullptr;
+		planC2CD_back_p = nullptr;
+		//cerr << "copy: planc2cd " <<  planC2CD_back_p << endl;
+		useThreadedFFTW_p = other.useThreadedFFTW_p;
+		nx_p = -1;
+		ny_p = -1;
+//compiler complains  about fftw_copy_plan ...though the doc says so. uncomment when we get a fftw with it
+		if (!useThreadedFFTW_p) {
+			nx_p = other.nx_p;
+			ny_p = other.ny_p;
+			planC2C_forw_p=other.planC2C_forw_p;
+					 planR2C_p=other.planR2C_p;
+					 planC2CD_forw_p=other.planC2CD_forw_p;
+					 planC2C_back_p=other.planC2C_back_p;
+					 planC2CD_back_p=other.planC2CD_back_p;
+	/*
+			if (other.planC2C_forw_p)
+				planC2C_forw_p = fftwf_copy_plan(other.planC2C_forw_p);
+			if (other.planR2C_p)
+				planR2C_p = fftwf_copy_plan(other.planR2C_p);
+			if (other.planC2CD_forw_p)
+				planC2CD_forw_p = fftw_copy_plan(other.planC2CD_back_p);
+			if (other.planC2C_back_p)
+				planC2C_back_p = fftwf_copy_plan(other.planC2C_back_p);
+			if (other.planC2CD_back_p)
+				planC2CD_back_p = fftw_copy_plan(other.planC2CD_back_p);
+				*/
+		}
+	}
 
-    }
-    return *this;
-  }
+return *this;
+}
 
   void FFT2D::r2cFFT(Lattice<Complex>& out, Lattice<Float>& in){
     
@@ -525,6 +568,7 @@ void FFT2D::c2cFFTInDouble(Lattice<Complex>& inout, Bool toFreq){
 		} else {
 			if (!planC2C_back_p) {
 				//makeThreadSafePlan(x, y, planC2C_back_p, False);
+				throw(AipsError("In this mode run FFT2D::makeUnthreadedPlan before doFFT"));
 			}
 			if ((nx_p != x) || (ny_p != y)) {
 				throw_programmer_error(nx_p, ny_p, x, y, __FILE__, __LINE__);

@@ -49,11 +49,12 @@ namespace casa{
 //****	 arr0 is a vector<Matrix<Float> >
 /*	 FFT2D ft(false);
 	 ft.makeUnthreadedPlan(Long(nx), Long(ny), true, false);
-#pragma omp parallel for default(none) firstprivate(ft,nx,ny), shared(arr0)
+	 *** you have to share ft for now till we migrate to fftw that has share_plan functions implemented
+#pragma omp parallel for default(none) firstprivate(nx,ny), shared(arr0, ft)
        for(int k=0; k <10; ++k){
     	   Bool del;
     	   Complex *scr= arr0[k].getStorage(del);
-   	   	   ft.doFFT(scr, Long(nx), Long(ny), false);
+   	   	   ft.doFFT(scr, Long(nx), Long(ny), true);
     	   arr0[k].putStorage(scr,del);
        }
 */
@@ -64,6 +65,8 @@ namespace casa{
    //in openmp loops.
    // need to create FFT2D outside the loop and create the thread unsafe plans outside the loop.
    FFT2D(casacore::Bool useThreadedFFTW=true);
+   //copy constructor
+   FFT2D(const FFT2D& other);
    ~FFT2D();
    FFT2D& operator=(const FFT2D& other);
    void makeUnthreadedPlan(long nx, long ny,bool forward=true, bool doubleprec=false);
@@ -104,6 +107,7 @@ namespace casa{
    casacore::Bool useThreadedFFTW_p;
    void makeThreadSafePlan(const long nx, const long ny, fftwf_plan& plan, const bool& forward=true);
    void makeThreadSafePlan(const long nx, const long ny, fftw_plan& plan, const bool& forward=true);
+   void destroyPlans();
    //casacore::FFTW fft1_p;
    casacore::Long nx_p, ny_p;
  };

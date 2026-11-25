@@ -93,6 +93,7 @@ int main(int argc, char **argv)
      vector<Array<Complex> > arr1(numplanes);
      //////Lets do FFT via threaded
      {
+
        FFT2D ft(false);
        for(int k=0; k<numplanes; ++k){
     	   im.get(arr0[k], true);
@@ -103,7 +104,7 @@ int main(int argc, char **argv)
 #endif
        // make sure set the plan outside of OMP loop
        ft.makeUnthreadedPlan(Long(x), Long(y), true, false);
-#pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0,ft)
+#pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0, ft)
        for (int k =0; k <numplanes; ++k){
     	   Bool del;
     	   Complex *scr= arr0[k].getStorage(del);
@@ -117,7 +118,7 @@ int main(int argc, char **argv)
 #endif
        // make reverse plan outside omp loop
        ft.makeUnthreadedPlan(Long(x), Long(y), false, false);
-#pragma omp parallel for default(none) firstprivate(ft,x,y, numplanes), shared(arr0)
+#pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0,ft)
        for(int k=0; k <numplanes; ++k){
     	   Bool del;
     	   Complex *scr= arr0[k].getStorage(del);
@@ -131,7 +132,7 @@ int main(int argc, char **argv)
      }
      //////Lets do FFT via threaded FFTW
 
-     FFT2D ftw(true);
+    FFT2D ftw(true);
      // using fftw own threading ...no explicit threading in the loop
      
      {
