@@ -324,25 +324,25 @@
 
     </method>    
     
-        <method name="get_spwid_filled" type="function">
-            <shortdescription>Get a list of spectralWindowId Tag values for each filled SPECTRAL_WINDOW row.</shortdescription>
-            <input/>
-            <returns type="intVec"/>
-            <description>
-              Get a list of spectralWindowId Tag values for each filled SPECTRAL_WINDOW row. Since each
-              row corresponds to a SPECTRAL_WINDOW_ID having that row number (numbered from 0) each ith
-              element of the returned list gives the ASDM spectralWindowId Tag value corresponding to
-              a SPECTRAL_WINDOW_ID equal to i. Note that an ASDM Tag is the tag_type plus it's value, e.g.
-              a Tag of "SpectralWindow_9" corresponds to a type of "SpectralWindow" and a value of 9. That
-              value is always an integer and that is the value that is returned in this list.
+    <method name="get_spwid_filled" type="function">
+      <shortdescription>Get a list of spectralWindowId Tag values for each filled SPECTRAL_WINDOW row.</shortdescription>
+      <input/>
+      <returns type="intVec"/>
+      <description>
+        Get a list of spectralWindowId Tag values for each filled SPECTRAL_WINDOW row. Since each
+        row corresponds to a SPECTRAL_WINDOW_ID having that row number (numbered from 0) each ith
+        element of the returned list gives the ASDM spectralWindowId Tag value corresponding to
+        a SPECTRAL_WINDOW_ID equal to i. Note that an ASDM Tag is the tag_type plus it's value, e.g.
+        a Tag of "SpectralWindow_9" corresponds to a type of "SpectralWindow" and a value of 9. That
+        value is always an integer and that is the value that is returned in this list.
 
-              The sdm tool must have a valid path to an ASDM and the returned list is appropriate if that
-              ASDM has been filled to a MS or will be filled to a MS. Filling the SPECTRAL_WINDOW table does
-              not involve any data selection. Rows from the ASDM SpectralWindow table are used to fill the
-              SPECTRAL_WINDOW table in the order that they appear first in the ASDM DataDescription table.
-            </description>
-            <example/>
-        </method>
+        The sdm tool must have a valid path to an ASDM and the returned list is appropriate if that
+        ASDM has been filled to a MS or will be filled to a MS. Filling the SPECTRAL_WINDOW table does
+        not involve any data selection. Rows from the ASDM SpectralWindow table are used to fill the
+        SPECTRAL_WINDOW table in the order that they appear first in the ASDM DataDescription table.
+      </description>
+      <example/>
+    </method>
 
   </tool>
 </casaxml>
