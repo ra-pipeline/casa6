@@ -5,7 +5,7 @@ convert it to CASA readable format (i.e. CASA table )
 
 import os
 import time
-from math import sqrt, sin, cos, log
+from math import sqrt, sin, cos, log, radians
 import numpy as np
 
 from casatools import table, quanta, measures
@@ -907,8 +907,9 @@ def _mean_radius_with_known_theta(disklat, radii):
     for index, lat in enumerate(disklat):
         if lat == -999.0:
             lat = 0.0
-        rlat = lat * (180.0 / np.pi)
-        Rpap = sqrt(Req * Req * sin(rlat) ** 2.0 + Rp * Rp * cos(rlat) ** 2.0)
+        Rpap = sqrt(
+            Req * Req * sin(radians(lat)) ** 2.0 + Rp * Rp * cos(radians(lat)) ** 2.0
+        )
         #    Rmean += ( sqrt (Rpap * Req) - Rmean )/ (index + 1.0)
         Rmean += sqrt(Rpap * Req)
 
