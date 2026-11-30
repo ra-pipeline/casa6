@@ -183,8 +183,6 @@ def importasdm(
     
     casalog.origin('importasdm')
 
-    print(f"spwids
-
     # fill in empty vis parameter
     if vis is None or type(vis) is str and len(vis) == 0:
         vis = asdm+".ms"
@@ -309,7 +307,6 @@ def importasdm(
         print(f"convert_ephem2geo : {convert_ephem2geo}")
         print(f"polyephem_tabtimestep : {polyephem_tabtimestep}")
         print(f"use_durations : {use_durations}")
-        spwids = [-10,5,-1,20,2,3,4,8,25,7,4,8,36,20,55,7]
         print(f"spwids : {spwids}")
         exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
                                     ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,

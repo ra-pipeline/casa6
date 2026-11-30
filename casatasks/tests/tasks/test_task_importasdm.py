@@ -3854,7 +3854,7 @@ class asdm_import_use_durations(test_base):
 
     def tearDown(self):
         # the tests all write to either useDir.on.ms or useDir.off.ms
-        for this_asdm_name in ['useDirOn.ms','useDir.off.ms']:
+        for this_asdm_name in ['useDir.on.ms','useDir.off.ms']:
             os.system('rm -rf ' + this_asdm_name+"*")
 
     def checkTables(self, onMSPath, offMSPath, expectDiffs=True):

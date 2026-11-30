@@ -1283,6 +1283,55 @@ namespace casac {
         infostream << scansOptionInfo;
         info(infostream.str());
 
+        // spw selection
+        string spwSelectionInfo;
+        vector<unsigned int> asdmSpwIds;
+        if (spwids.size() > 0) {
+            // clean up spwids and translate to SDM spectralWindowId tag values
+            vector<Tag> reorderedSwIds = reorderSwIds(ds);
+            vector<long> ms_spwids = spwids;
+
+            std::sort(ms_spwids.begin(), ms_spwids.end());
+            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
+            // validity has already been checked, there are none < 0
+            // still need to trim values >= the upper limit
+            if (ms_spwids[ms_spwids.size()-1  ] >= reorderedSwIds.size()) {
+                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (reorderedSwIds.size()-1));
+                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
+            }
+            asdmSpwIds.resize(ms_spwids.size());
+            for (unsigned int i=0;i<ms_spwids.size(); i++) {
+                asdmSpwIds[i] = reorderedSwIds[ms_spwids[i]].getTagValue();
+            }
+        }
+        
+        // get the corresponding configDescriptionId tag values selected by spectral window id
+        // an empty map means all are selected
+        map<unsigned int, bool> selected_config_desc_id = selectedConfigDescRows(ds, asdmSpwIds);
+        // checks on the validity of this have already been done
+
+        infostream.str("");
+        if (asdmSpwIds.size() > 0) {
+            infostream << "The following SDM spectralWindowId values have been selected :";
+            for (unsigned int i=0; i<asdmSpwIds.size(); i++) {
+                infostream << " " << asdmSpwIds[i];
+            }
+            infostream << endl;
+            if (!selected_config_desc_id.empty()) {
+                infostream << "Resulting in the following selected configDescriptionId values :";
+                for (auto &selectedPair : selected_config_desc_id) {
+                    if (selectedPair.second) infostream << " " << selectedPair.first;
+                }
+                infostream << endl;
+            } else {
+                // this shouldn't be possible at this point, but just in case
+                infostream << "All configDescriptionId values have been selected using the spectralWindowId selection." << endl;
+            }
+        } else {
+             infostream << "All SDM spectralWIndowId and configDescriptionId values have been selected." << endl;
+        }
+        info(infostream.str());
+
         infostream.str("");
         infostream << "The MS FLAG column will be calculated for the correlation mode '" << CCorrelationMode::toString(ocorrelationMode) << "'." << endl;
         info(infostream.str());
@@ -1337,23 +1386,26 @@ namespace casac {
         const vector<MainRow *>& temp = ds.getMain().get();
 
         for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v != temp.end(); iter_v++) {
-            map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
-            if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
-                bool toBeProcessed  = cfgT.getRowByKey((*iter_v)->getConfigDescriptionId())->getProcessorType() == RADIOMETER ; // RADIOMETER data are always put in both (UN/CORRECTED) MS.
-                if (!toBeProcessed) {
-                    vector<AtmPhaseCorrectionMod::AtmPhaseCorrection > apc_v = cfgT.getRowByKey((*iter_v)->getConfigDescriptionId())->getAtmPhaseCorrection();
-                    toBeProcessed =   find(apc_v.begin(), apc_v.end(), queriedAPC) != apc_v.end();
-                }
-                if (toBeProcessed) {
-                    mainRowIndex.push_back(iter_v - temp.begin());
-                    v.push_back(*iter_v);
+            // configDescriptionId selection first (spw selection), empty means all are selected
+            if (selected_config_desc_id.empty() || selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
+                map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
+                if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
+                    bool toBeProcessed  = cfgT.getRowByKey((*iter_v)->getConfigDescriptionId())->getProcessorType() == RADIOMETER ; // RADIOMETER data are always put in both (UN/CORRECTED) MS.
+                    if (!toBeProcessed) {
+                        vector<AtmPhaseCorrectionMod::AtmPhaseCorrection > apc_v = cfgT.getRowByKey((*iter_v)->getConfigDescriptionId())->getAtmPhaseCorrection();
+                        toBeProcessed =   find(apc_v.begin(), apc_v.end(), queriedAPC) != apc_v.end();
+                    }
+                    if (toBeProcessed) {
+                        mainRowIndex.push_back(iter_v - temp.begin());
+                        v.push_back(*iter_v);
+                    }
                 }
             }
         }
 
         infostream.str("");
         infostream << "The dataset has " << temp.size() << " main(s)...";
-        infostream << v.size() << " of them in the selected exec blocks / scans." << endl;
+        infostream << v.size() << " of them in the selected exec blocks / scans / spectral windows." << endl;
         info(infostream.str());
 
         uInt	iMSRow	    = 0;	// Row index in the MS Main table.

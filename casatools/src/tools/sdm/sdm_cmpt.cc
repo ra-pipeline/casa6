@@ -1369,7 +1369,6 @@ namespace casac {
         }
 
         // spw selection
-        string spwSelectionInfo;
         vector<unsigned int> asdmSpwIds;
         if (spwids.size() > 0) {
             // clean up spwids and translate to SDM spectralWindowId tag values
@@ -1399,7 +1398,7 @@ namespace casac {
         }
 
         // and the corresponding configDescriptionId tag values that have been selected
-        // and empty map means all are selected
+        // an empty map means all are selected
         map<unsigned int, bool> selected_config_desc_id = selectedConfigDescRows(*ds, asdmSpwIds);
         // check that at least one of those is true
         if (!selected_config_desc_id.empty()) {
@@ -3149,8 +3148,8 @@ namespace casac {
             vector<AtmPhaseCorrectionMod::AtmPhaseCorrection>		queriedAPC_v						  = es_apc.toEnumType();
             const vector<MainRow *>&		temp							  = mainT.get();
             for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v			 != temp.end(); iter_v++ ) {
-                // configDescriptionId selection first (spw selection)
-                if (selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
+                // configDescriptionId selection first (spw selection), empty map means all are selected
+                if (selected_config_desc_id.empty() || selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
                     map<int, set<int> >::iterator	iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
                     if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
                         mainRowIndex.push_back(iter_v - temp.begin());
@@ -5349,8 +5348,8 @@ namespace casac {
         const vector<MainRow *>& temp = mainT.get();
 
         for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v != temp.end(); iter_v++) {
-            // configDescriptionId selection first (spw selection)
-            if (selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
+            // configDescriptionId selection first (spw selection), empty map means all are selected
+            if (selected_config_desc_id.empty() || selected_config_desc_id[(*iter_v)->getConfigDescriptionId().getTagValue()]) {
                 map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
                 if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
                     string dataUID = (*iter_v)->getDataUID().getEntityId().toString();
