@@ -80,7 +80,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 	}
 
 }
-  FFT2D::FFT2D(const FFT2D& other){
+  FFT2D::FFT2D(const FFT2D& other) : FFT2D(other.useThreadedFFTW_p){
 	  operator=(other);
   }
   FFT2D::~FFT2D(){
@@ -117,6 +117,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 	 if(useThreadedFFTW_p){
 		 throw(AipsError("Programmer error in using unthreaded fftw"));
 	 }
+	 if (plan) return;
 	 nx_p=nx;
 	 ny_p=ny;
 	 Matrix<Complex> planBuf(nx_p, ny_p);
@@ -124,6 +125,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 	 Complex *planPtr=planBuf.getStorage(planBufCopy);
 	 fftwf_complex *fp=reinterpret_cast<fftwf_complex*>(planPtr);
 	 //remember fftw takes y, x aka C order
+     fftwf_plan_with_nthreads(1);
 	 if(forward)
 		 plan=fftwf_plan_dft_2d(ny_p, nx_p, fp, fp,
              FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
@@ -136,6 +138,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
   	 if(useThreadedFFTW_p){
   		 throw(AipsError("Programmer error in using unthreaded fftw"));
   	 }
+	 if (plan) return;
   	 nx_p=nx;
   	 ny_p=ny;
   	 Matrix<DComplex> planBuf(nx_p, ny_p);
@@ -143,6 +146,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
   	 DComplex *planPtr=planBuf.getStorage(planBufCopy);
   	 fftw_complex *fp=reinterpret_cast<fftw_complex*>(planPtr);
   	 //remember fftw takes y, x aka C order
+     fftw_plan_with_nthreads(1);
   	 if(forward)
   		 plan=fftw_plan_dft_2d(ny_p, nx_p, fp, fp,
                FFTW_FORWARD, FFTW_ESTIMATE | FFTW_UNALIGNED);
@@ -152,6 +156,8 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
 
     }
   void FFT2D::makeUnthreadedPlan(long nx, long ny,bool forward, bool doubleprec){
+      if (nx_p != -1 && (nx_p != nx || ny_p != ny))
+          throw_programmer_error(nx_p, ny_p, nx, ny, __FILE__, __LINE__);
 	  if(doubleprec){
 		  if(forward){
 			  makeThreadSafePlan(nx, ny, planC2CD_forw_p, true);
@@ -170,6 +176,7 @@ FFT2D::FFT2D(Bool useThreadedFFTW) :
   }
 FFT2D& FFT2D::operator=(const FFT2D& other){
     if(this != &other){
+      destroyPlans();
       /*planC2C_forw_p=other.planC2C_forw_p;
 		 planR2C_p=other.planR2C_p;
 		 planC2CD_forw_p=other.planC2CD_forw_p;
@@ -189,11 +196,10 @@ FFT2D& FFT2D::operator=(const FFT2D& other){
 		if (!useThreadedFFTW_p) {
 			nx_p = other.nx_p;
 			ny_p = other.ny_p;
-			planC2C_forw_p=other.planC2C_forw_p;
-					 planR2C_p=other.planR2C_p;
-					 planC2CD_forw_p=other.planC2CD_forw_p;
-					 planC2C_back_p=other.planC2C_back_p;
-					 planC2CD_back_p=other.planC2CD_back_p;
+            if (other.planC2C_forw_p) makeUnthreadedPlan(nx_p, ny_p, true, false);
+            if (other.planC2C_back_p) makeUnthreadedPlan(nx_p, ny_p, false, false);
+            if (other.planC2CD_forw_p) makeUnthreadedPlan(nx_p, ny_p, true, true);
+            if (other.planC2CD_back_p) makeUnthreadedPlan(nx_p, ny_p, false, true);
 	/*
 			if (other.planC2C_forw_p)
 				planC2C_forw_p = fftwf_copy_plan(other.planC2C_forw_p);
