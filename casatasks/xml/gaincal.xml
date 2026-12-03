@@ -414,7 +414,7 @@ solve
                      Subparameter of solmode='R' or 'L1R'
 
                      See CASA Docs for more information
-                     (https://casa.nrao.edu/casadocs/)
+                     (https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.calibration.gaincal.html)
 </description>
         <value/>
     </param>
