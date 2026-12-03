@@ -94,6 +94,7 @@ def tclean(
     psterm,  # =True,
     wbawp,  # = True,
     conjbeams,  # = True,
+    psfmode,  # = 'pbweighted',
     cfcache,  # = "",
     usepointing,  # =false
     computepastep,  # =360.0,

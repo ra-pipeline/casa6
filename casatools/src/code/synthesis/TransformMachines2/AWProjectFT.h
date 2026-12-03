@@ -205,6 +205,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void setConjBeams(casacore::Bool useit=true) {conjBeams_p=useit;};
     virtual casacore::Bool getConjBeams() {return conjBeams_p;};
 
+    // CAS-12220: grid the PSF with a flat (prolate-spheroidal) kernel instead of
+    // the A-term CF, so the spectral (Taylor-term) PSF is PB-free. Off by default
+    // (preserves the PB-weighted PSF). The weight/sensitivity pass keeps the A-term.
+    virtual void setFlatPSF(casacore::Bool useit=true) {flatPSF_p=useit;};
+    virtual casacore::Bool getFlatPSF() {return flatPSF_p;};
+    // CAS-12220: inject the A-term-off convolution-function ctor used to build the
+    // flat PSF CFs (cfpsf2_p). Built in the plumbing beside convFuncCtor_p, where the
+    // telescope name is available (createTelescopeATerm needs it even with A-term off).
+    virtual void setFlatConvFunc(casacore::CountedPtr<ConvolutionFunction>& cf) {flatConvFuncCtor_p=cf;};
+
     virtual casacore::Float getPBLimit() {return pbLimit_p;};
     // Initialize transform to Visibility plane using the image
     // as a template. The image is loaded and Fourier transformed.
@@ -499,6 +509,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Double sigma;
     casacore::Int Nant_p, doPointing;
     casacore::Bool doPBCorrection, makingPSF, conjBeams_p;
+    // CAS-12220: flat (PB-free) PSF gridding toggle. See setFlatPSF().
+    casacore::Bool flatPSF_p;
 
     ParAngleChangeDetector paChangeDetector;
     casacore::Double rotateOTFPAIncr_p, computePAIncr_p;
@@ -540,6 +552,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::String sensitivityPatternQualifierStr_p;
     CFStore rotatedConvFunc_p;
     //casacore::CountedPtr<CFStore2> cfs2_p, cfwts2_p;
+    // CAS-12220: third CF store for the flat (PB-free) PSF pass — analogous to the
+    // base cfs2_p/cfwts2_p. flatConvFuncCtor_p is an AWConvFunc built with the A-term
+    // switched off (prolate spheroidal only); cfpsf2_p holds its CFs, filled once and
+    // guarded by cfpsfReady_p. Not made persistent (kept out of the on-disk CFCache).
+    casacore::CountedPtr<CFStore2> cfpsf2_p;
+    casacore::CountedPtr<ConvolutionFunction> flatConvFuncCtor_p;
+    casacore::Bool cfpsfReady_p;
     casacore::Vector<casacore::Int> ConjCFMap_p, CFMap_p;
 
     casacore::Timer timer_p;
