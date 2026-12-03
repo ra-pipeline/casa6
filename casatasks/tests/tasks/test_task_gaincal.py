@@ -29,7 +29,7 @@ import numpy as np
 import pylab as pl
 
 import casatools
-from casatasks import gaincal, mstransform, casalog, flagdata, gencal, rmtables
+from casatasks import gaincal, mstransform, casalog, flagdata, gencal, rmtables, casalog
 tb = casatools.table()
 from casatestutils import testhelper as th
 
@@ -1215,7 +1215,88 @@ class gaincal_test(unittest.TestCase):
         for i in range(7, 10):
             ant = 'ant'+str(i)
             self.assertTrue(np.all(res['solvestats']['spw0'][ant]['above_minblperant'] == 0))
-            
+
+    def test_dictSolnorm(self):
+        """ Test that results include positive solution normalization factors """
+        res = gaincal(vis=flagcopy, caltable=tempCal, solnorm=True)
+        
+        self.assertTrue("solnorm" in res.keys(), msg="Return dictionary does not contain solnorm key")
+
+        for spw in range(4):
+            _spw = f"spw{spw}"
+            for ant in range(10):
+                _ant = f"ant{ant}"
+                self.assertTrue(np.all(res["solnorm"][f"{_spw}"][f"{_ant}"] > 0), 
+                                msg=f"Antenna {_ant} SPW {_spw} has a negative normalization")
+
+        # Now set to False and check that the key is there, but empty.
+        res = gaincal(vis=flagcopy, caltable=tempCal, solnorm=False)
+
+        self.assertTrue("solnorm" in res.keys(), msg="Return dictionary does not contain solnorm key")
+        self.assertTrue(len(res["solnorm"]) == 0, msg="Return dictionary solnorm is not empty")
+
+    def test_dictClosureHist(self):
+        """ Test that results include closure histogram of the user requested size """
+        numbins = 10
+        res = gaincal(vis=flagcopy, caltable=tempCal, reportclosure=True, numbins=numbins)
+
+        self.assertTrue("closure_histogram" in res.keys(), 
+                        msg="Return dictionary does not contain closure_histogram key")
+
+        exp = np.zeros(numbins, dtype=float)
+        exp[0] = 1
+
+        self.assertTrue(np.all(res["closure_histogram"] == exp), 
+                        msg="Closure histogram does not match expectations")
+
+    def test_closureHist(self):
+        """ Test that closure statistics are logged and make sense """
+        numbins = 10
+        ilow = 4
+        ihgh = 6
+        logfile = casalog.logfile()
+        casalog.setlogfile("testlog.log")
+        rng = np.random.default_rng(seed=123)
+
+        # Fill the observations with fake visibilities.
+        tb.open(flagcopy, nomodify=False)
+        data = tb.getcol("DATA")
+        time = tb.getcol("TIME")
+        ant1 = tb.getcol("ANTENNA1")
+        data = np.ones_like(data)
+        real_noise = rng.normal(loc=0, scale=0.001, size=data.shape)
+        imag_noise = rng.normal(loc=0, scale=0.001, size=data.shape)
+        # Clip noise.
+        real_rms = real_noise.std()
+        real_noise[real_noise > 2*real_rms] = 0.5*real_rms
+        imag_rms = imag_noise.std()
+        imag_noise[imag_noise > 2*imag_rms] = 0.5*imag_rms
+        noisy_data = data + real_noise + 1j*imag_noise
+        # Mess up one antenna the whole time.
+        mask = (ant1 == 5)
+        noisy_data[:,:,mask] += 30
+        tb.putcol("DATA", noisy_data)
+        tb.close()
+
+        res = gaincal(vis=flagcopy, caltable=tempCal, reportclosure=True, numbins=numbins, calmode="p", minsnr=0)
+        hist = res["closure_histogram"]
+
+        self.assertTrue(len(hist) == numbins, msg="Length of histogram does not match expectations")
+        self.assertTrue(hist[ilow:ihgh].sum() > 0.9, msg="Closure histogram is not reporting all times had a high outlier rate")
+
+        # Check logger.
+        for i in range(ilow, ihgh):
+            low = i * 100. / numbins
+            hgh = low + 100. / numbins
+            exp = f"{hist[i]:.4f} of the times had {low:.0f} - {hgh:.0f}% above 2.5 times their rms"
+            self.assertTrue(exp in open('testlog.log').read(), msg="casalogger did not register histogram")
+        # Check for warning in logger.
+        exp = "More than 25% of the times have residuals >10% than 2.5 above their rms"
+        self.assertTrue(exp in open('testlog.log').read(), msg="casalogger did not register histogram warning")
+
+        # Clean up.
+        os.system("rm -rf testlog.log")
+        casalog.setlogfile(logfile) # Set to what it was before.
 
 # local variables for gaincal_interpPD_tests
 interpPDms = os.path.join(rootpath,'sim_interpPD.ms')

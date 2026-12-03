@@ -47,6 +47,7 @@
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
+#include <iomanip>
 #include <sstream>
 #include <casacore/casa/OS/File.h>
 #include <synthesis/MeasurementComponents/Calibrater.h>
@@ -226,6 +227,8 @@ Calibrater::Calibrater():
   corrDepFlags_(false), // default (==traditional behavior)
   actRec_(),
   resRec_(),
+  normRec_(),
+  histRec_(),
   simdata_p(false),
   ssvp_p()
 {
@@ -248,6 +251,8 @@ Calibrater::Calibrater(String msname):
   corrDepFlags_(false), // default (==traditional behavior)
   actRec_(),
   resRec_(),
+  normRec_(),
+  histRec_(),
   simdata_p(false),
   ssvp_p()
 {
@@ -289,6 +294,8 @@ Calibrater::Calibrater(const vi::SimpleSimVi2Parameters& ssvp):
   corrDepFlags_(false), // default (==traditional behavior)
   actRec_(),
   resRec_(),
+  normRec_(),
+  histRec_(),
   simdata_p(true),
   ssvp_p(ssvp)
 {
@@ -933,7 +940,10 @@ Bool Calibrater::setsolve (const String& type,
                            const Vector<Bool>& paramactive,
                            const Bool concatspws,
 			   const String& solmode,
-			   const Vector<Double>& rmsthresh
+			   const Vector<Double>& rmsthresh,
+         const Bool reportclosure,
+         const Int numbins,
+         const Float closurethreshold
     )
 {
   
@@ -959,6 +969,9 @@ Bool Calibrater::setsolve (const String& type,
   solveparDesc.addField ("fitorder", TpInt);
   solveparDesc.addField ("solmode", TpString);
   solveparDesc.addField ("rmsthresh", TpArrayDouble);
+  solveparDesc.addField ("reportclosure", TpBool);
+  solveparDesc.addField ("numbins", TpInt);
+  solveparDesc.addField ("closurethreshold", TpFloat);
 
   // fringe-fit specific fields
   solveparDesc.addField ("zerorates", TpBool);
@@ -992,6 +1005,9 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("append", append);
   solvepar.define ("solnorm", solnorm);
   solvepar.define ("normtype", normtype);
+  solvepar.define ("reportclosure", reportclosure);
+  solvepar.define ("numbins", numbins);
+  solvepar.define ("closurethreshold", closurethreshold);
   // Fringe-fit specific
   solvepar.define ("minsnr", minsnr);
   solvepar.define ("zerorates", zerorates);
@@ -1312,6 +1328,8 @@ Bool Calibrater::getIteratorSelection(Vector<Int>* observationlist, Vector<Int>*
   rec.define("solve_tables", getSolveTable());
     
   rec.merge(resRec_);
+  rec.merge(normRec_);
+  rec.merge(histRec_);
   
   return rec;
 }
@@ -3440,6 +3458,73 @@ Bool Calibrater::ok() {
     return false;
   }
 }
+
+void Calibrater::fillClosureHistogram(const SolveDataBuffer& sdb, casacore::Vector<casacore::Float> histogram)
+{
+  
+  Float frac=sdb.frac();
+  Float fifr=frac * histogram.nelements();
+  Int ifr=Int(floor(fifr));
+  histogram(ifr) += 1;
+
+}
+
+void Calibrater::closureStatsPerChunk(SDBList& sdbs, casacore::Double& total_rms, casacore::Double& total_srms, casacore::Int& num_rms, casacore::Float& closure_threshold, casacore::Vector<casacore::Float>& closure_hist)
+{
+  
+  for (Int isdb=0;isdb<sdbs.nSDB();++isdb) {
+    SolveDataBuffer& sdb(sdbs(isdb));
+    // Compute RMS for this chunk.
+    sdb.computeRMS();
+    // Add to the total.
+    total_rms += sdb.rms();
+    total_srms += sdb.rms() * sdb.rms();
+    num_rms += 1;
+    // Count the fraction of points above threshold time the RMS.
+    sdb.countFracAboveRMS(closure_threshold);
+    // Fill the histogram with this chunk.
+    fillClosureHistogram(sdb, closure_hist);
+  }
+
+}
+
+void Calibrater::reportClosureStatistics(const casacore::Vector<casacore::Float>& histogram, 
+                                         const casacore::Float& closure_threshold, 
+                                         const casacore::Float& rms, 
+                                         const casacore::Float& srms)
+{
+
+  Bool warn_ = False;
+  Int num_bins = histogram.nelements();
+
+  ostringstream os;
+  os.precision(4);
+  os << "Global rms: " << rms << " +- " << srms;
+  logSink() << os << LogIO::POST;
+  logSink() << "Fraction of times with xx% of their data above " << closure_threshold << " times their rms" << LogIO::POST;
+
+  for (Int bin=0; bin<num_bins; ++bin) {
+    if (histogram(bin) > 0) {
+      Int low=100.0/num_bins * bin;
+      Int upp=low + 100.0/num_bins;
+      ostringstream os;
+      os.precision(4);
+      os << histogram(bin) << " of the times had " << low << " - " << upp << "% above " << closure_threshold << " times their rms";
+      logSink() << os << LogIO::POST;
+      if ( low > 10 & histogram(bin) > 0.25 ) {
+        warn_ = True;
+      }
+    }
+  }
+  if (warn_) {
+    logSink() << LogIO::WARN
+              << "More than 25% of the times have residuals >10% than "
+              << closure_threshold << " above their rms" 
+              << LogIO::POST;
+  }
+
+}
+
 // The standard solving mechanism
 casacore::Bool Calibrater::genericGatherAndSolve()  
 {
@@ -3451,6 +3536,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
   // Create record to store results
   resRec_ = Record();
+  normRec_= Record();
+  if (svc_p->reportClosure()) { histRec_= Record(); }
   Record attemptRec;
   attemptRec = Record();
     
@@ -3667,6 +3754,26 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 	      << LogIO::POST;
   }
 
+  Double total_rms;
+  Double total_srms;
+  Int num_rms;
+  Float closure_threshold;
+  Int closure_hist_num_bins;
+  casacore::Vector<casacore::Float> closure_hist;
+
+  if (svc_p->reportClosure()) {
+    // Total RMS for reporting closure statistics.
+    total_rms=0.0;
+    total_srms=0.0;
+    // Number of points going into the total RMS.
+    num_rms=0;
+    // Closure histogram.
+    closure_threshold=svc_p->closureThreshold();
+    closure_hist_num_bins=svc_p->numBins();
+    closure_hist.resize(closure_hist_num_bins);
+    closure_hist(Slice(0,closure_hist_num_bins,1)) = 0; 
+  }
+
   //  throw(AipsError("EARLY ESCAPE!!"));
 
   // Create the output caltable                                                                                             
@@ -3681,7 +3788,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   calCounts->initCounts(msmc_p->nSpw(),msmc_p->nAnt(), svc_p->nPar());
   // Set up results record
   std::map<Int, std::map<String, Vector<Int>>> resultMap;
-  
+
     
 #ifdef _OPENMP
   Tsetup+=(omp_get_wtime()-time0);
@@ -3831,6 +3938,11 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
             svc_p->formSolveSNR();
             svc_p->applySNRThreshold();
+
+            if (svc_p->reportClosure()) {
+              closureStatsPerChunk(sdbs, total_rms, total_srms, num_rms, closure_threshold, closure_hist);
+            }
+            
           }
           else
 	    svc_p->currMetaNote();
@@ -3839,7 +3951,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
           if (svc_p->freqDepPar())
             svc_p->keep1(ich);
 
-        } // ich                                                                                                            
+        } // ich
 
         if (totalGoodSol) {
           // Keep this good solution, and count it                                                                          
@@ -3927,7 +4039,21 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   calCounts->updateRefants(msmc_p->nSpw(), msmc_p->nAnt(), refantMap);
   // Compile all accumulated counts into a record
   resRec_ = calCounts->makeRecord(msmc_p->nAnt(), vi.nPolarizationIds());
+  // Gather normalization factors
+  normRec_ = svc_p->makeNormRecord();
 
+  if (svc_p->reportClosure()) {
+    // Finalize and report closure statistics.
+    total_rms = total_rms / Float(num_rms);
+    total_srms = total_srms / Float(num_rms) - total_rms * total_rms;
+    total_srms = sqrt(max(0.0, total_srms));
+    Vector<Float> closure_hist_fraction(closure_hist);
+    for (Int i_; i_<closure_hist_fraction.nelements(); ++i_) {
+      closure_hist_fraction(i_) = closure_hist(i_)/num_rms;
+    }
+    reportClosureStatistics(closure_hist_fraction, closure_threshold, total_rms, total_srms);
+    histRec_.define("closure_histogram", closure_hist_fraction);
+  } 
 
   if (svc_p->typeName() != "Fringe Jones") {  // don't log useless info for Fringe Jones (yet)
 
@@ -3972,6 +4098,9 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   logSink() << calCounts->totalMapVal("above_minblperant") << "            ";
   logSink() << calCounts->totalMapVal("above_minsnr");
   logSink() << LogIO::POST;
+
+  //
+
 
   } // !Fringe Jones
   

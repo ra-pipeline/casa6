@@ -17,7 +17,8 @@ def gaincal(vis=None,caltable=None,
             splinetime=None,npointaver=None,phasewrap=None,
             docallib=None,callib=None,
             gaintable=None,gainfield=None,interp=None,spwmap=None,
-            parang=None):
+            parang=None,
+            reportclosure=None,numbins=None,closurethreshold=None):
 
     #Python script
     casalog.origin('gaincal')
@@ -132,14 +133,16 @@ def gaincal(vis=None,caltable=None,
                           solnorm=solnorm,normtype=normtype,
                           minsnr=minsnr,table=caltable,
                           apmode=calmode,solmode=solmode,rmsthresh=rmsthresh,
-                          phaseonly=phaseonly,append=append)
+                          phaseonly=phaseonly,append=append,
+                          reportclosure=reportclosure,numbins=numbins,closurethreshold=closurethreshold)
         elif (gaintype=='T'):
             mycb.setsolve(type='T',t=solint,combine=combine,preavg=preavg,
                           refant=refant,refantmode=refantmode,
                           minblperant=minblperant,
                           solnorm=solnorm,normtype=normtype,
                           minsnr=minsnr,table=caltable,
-                          apmode=calmode,solmode=solmode,rmsthresh=rmsthresh,phaseonly=phaseonly,append=append)
+                          apmode=calmode,solmode=solmode,rmsthresh=rmsthresh,phaseonly=phaseonly,append=append,
+                          reportclosure=reportclosure,numbins=numbins,closurethreshold=closurethreshold)
         elif (gaintype=='K' or gaintype=='KCROSS' or gaintype=='XY+QU' or gaintype=='XYf+QU'):
             mycb.setsolve(type=gaintype,t=solint,combine=combine,preavg=preavg,refant=refant,
                           minblperant=minblperant,

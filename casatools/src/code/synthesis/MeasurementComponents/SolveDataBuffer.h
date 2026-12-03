@@ -101,6 +101,7 @@ public:
   void sizeResiduals(const casacore::Int& nPar,const casacore::Int& nDiff);
   void initResidWithModel();
   void finalizeResiduals();
+  void computeRMS();
 
   // Manage working weights
   void updateWorkingFlags();
@@ -170,7 +171,7 @@ public:
 
   // Workspace for the residual visibilities
   casacore::Cube<casacore::Complex>& residuals() { return residuals_p; };
-  const casacore::Cube<casacore::Complex>& residuals() const {return residuals_p;};
+  const casacore::Cube<casacore::Complex>& residuals() const {return residuals_p;}; 
 
   // Workspace for flags of the residuals
   casacore::Cube<casacore::Bool>& residFlagCube() { return residFlagCube_p; };
@@ -179,6 +180,16 @@ public:
   // Workspace for the differentiated residuals
   casacore::Array<casacore::Complex>& diffResiduals() { return diffResiduals_p; };
   const casacore::Array<casacore::Complex>& diffResiduals() const {return diffResiduals_p;};
+
+  // Workspace for the rms of the residual visibilities
+  casacore::Double& rms() { return rms_p; };
+  const casacore::Double& rms() const {return rms_p;};
+
+  casacore::Float& frac() { return frac_p; }
+  const casacore::Float& frac() const { return frac_p; }
+  
+  void countFracAboveRMS(const casacore::Float& threshold);
+
 
   //</group>
 
@@ -234,7 +245,8 @@ private:
   casacore::Cube<casacore::Complex> residuals_p;
   casacore::Cube<casacore::Bool> residFlagCube_p;
   casacore::Array<casacore::Complex> diffResiduals_p;
-
+  casacore::Double rms_p;
+  casacore::Float frac_p;
 
 };
 

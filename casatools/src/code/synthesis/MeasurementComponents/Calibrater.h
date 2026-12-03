@@ -143,7 +143,10 @@ class Calibrater
        const casacore::Vector<casacore::Bool>& paramactive=casacore::Vector<casacore::Bool>(),
        const casacore::Bool concatspws=true,
 		 const casacore::String& solmode="",
-		 const casacore::Vector<casacore::Double>& rmsthresh=casacore::Vector<casacore::Double>()
+		 const casacore::Vector<casacore::Double>& rmsthresh=casacore::Vector<casacore::Double>(),
+     const casacore::Bool reportclosure=true,
+     const casacore::Int numbins=20,
+     const casacore::Float closurethreshold=2.5
 );
 
   // Arrange to solve for BPOLY (using casacore::MSSelection syntax)
@@ -434,6 +437,10 @@ class Calibrater
   casacore::Record actRec_;
   // Results record
   casacore::Record resRec_;
+  // Normalization record
+  casacore::Record normRec_;
+  // Closure histogram
+  casacore::Record histRec_;
 
  private:
   // Copy constructor and assignment operator are forbidden
@@ -448,6 +455,10 @@ class Calibrater
   casacore::Record calFilterConfig_p;
   void setCalFilterConfiguration(casacore::String const &type,
       casacore::Record const &config);
+
+  void fillClosureHistogram(const SolveDataBuffer& sdb, casacore::Vector<casacore::Float> histogram);
+  void closureStatsPerChunk(SDBList& sdbs, casacore::Double& total_rms, casacore::Double& total_srms, casacore::Int& num_rms, casacore::Float& closure_threshold, casacore::Vector<casacore::Float>& closure_hist);
+  void reportClosureStatistics(const casacore::Vector<casacore::Float>& histogram, const casacore::Float& closure_threshold, const casacore::Float& rms, const casacore::Float& srms);
 
 };
 
