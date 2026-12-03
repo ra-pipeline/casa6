@@ -862,7 +862,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }     
   }
   
-  void SIImageStoreMultiTerm::divideWeightBySumWt()
+  void SIImageStoreMultiTerm::divideWeightBySumwt()
   {
     LogIO os(LogOrigin("SIImageStoreMultiTerm", "divideWeightByWeight", WHERE));
 

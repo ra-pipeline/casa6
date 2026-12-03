@@ -1093,6 +1093,29 @@ To find the nearest optimal imsize to that desired by the user, please use the f
       <value type="bool">False</value>
     </param>
 
+    <param type="string" name="psfmode" subparam="true">
+           <shortdescription>PSF for PB-aware gridders: \'pbweighted\' or \'flat\'</shortdescription>
+<description>PSF construction mode for primary-beam-aware gridders.
+
+                       psfmode='pbweighted' (default) : the PSF is gridded with the
+                       PB-weighted convolution functions, so it - and the Taylor-term
+                       (spectral) PSFs of deconvolver='mtmfs' - inherits the frequency
+                       dependence of the primary beam. This is the current behavior.
+
+                       psfmode='flat' : the PSF is gridded with the anti-aliasing
+                       prolate-spheroidal kernel alone (the same kernel that
+                       gridder='standard' uses), giving a PB-free PSF. Data, weight
+                       and primary-beam gridding are unchanged. Mainly relevant for
+                       deconvolver='mtmfs' with wideband data, where PB-weighted
+                       Taylor-term PSFs corrupt spectral deconvolution.
+
+                       Supported for gridder='mosaic', 'awproject' and 'awp2'.
+                       Not yet supported for 'awphpg'.
+
+</description>
+      <value type="string">pbweighted</value>
+    </param>
+
     <param type="string" name="cfcache" subparam="true">
            <shortdescription>Convolution function cache directory name</shortdescription>
 <description>Convolution function cache directory name.
@@ -2793,6 +2816,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="usepointing"><value>False</value></default> 
          <default param="mosweight"><value>True</value></default>
          <default param="conjbeams"><value>False</value></default>
+         <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
          <default param="psfphasecenter"><value>&quot;&quot;</value></default>
        </equals>
        <equals type="string" value="mosaicft">
@@ -2801,6 +2825,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="usepointing"><value>False</value></default>
          <default param="doweight"><value>True</value></default>
          <default param="conjbeams"><value>False</value></default>
+         <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
          <default param="psfphasecenter"><value>&quot;&quot;</value></default>
        </equals>
        <equals type="string" value="ftmosaic">
@@ -2827,10 +2852,11 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="mosweight"><value>False</value></default>
 	 
 	 <default param="conjbeams"><value>False</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals>
-       
+
        <equals value="awphpg" type="string">
 	 <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>	 
@@ -2852,12 +2878,14 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="mosweight"><value>False</value></default>
 
 	 <default param="conjbeams"><value>False</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals>
        <equals type="string" value="awp2">
          <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>
 	 <default param="computepastep"><value>360.0</value></default>
+	 <default param="psfmode"><value>&quot;pbweighted&quot;</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <default param="usepointing"><value>False</value></default>
        </equals> 
