@@ -31,6 +31,8 @@
 #include <alma/ASDM/TableStreamReader.h>
 #include <alma/ASDM/Misc.h>
 
+#include<alma/ASDM/Tag.h>
+
 #include <alma/ASDMBinaries/SDMBinData.h>
 
 #include <alma/Enumerations/CDirectionReferenceCode.h>
@@ -820,52 +822,6 @@ static vector<Tag> reorderSwIds(const ASDM& ds) {
     return result;
 }
 
-static map<unsigned int, bool> selectedConfigDescRows(ASDM& ds, const vector<unsigned int>& spwids) {
-    // Select the indicated spectral window IDs and return a map that indicates
-    // whether that configDescriptionId tag value was selected based on the spwids.
-    // If the returned map is empty then all ConfigDescription rows are selected (the default).
-    // When the map is not empty then there is an entry in the map for all configDescriptionId tag
-    // values found in ds and true value for an id means that id contains at least one dataDescriptionId
-    // corresponding to a selected spectralWindowId.
-    // if spwids is empty then all rows are selected and the returned map is empty
-    // the spwids are spectralWindowId tag values in ds, NOT SPECTRAL_WINDOW_ID values in the MS
-
-    map<unsigned int, bool> result;
-
-    ConfigDescriptionTable& configDescTab = ds.getConfigDescription();
-    if (spwids.size() > 0) {
-        map<unsigned int, bool> selectedSpwIds, selectedDataDescIds;
-
-        // initialized spw selection to all false
-        for (auto& spwRow : ds.getSpectralWindow().get()) {
-            // spwRow is a pointer
-            selectedSpwIds[spwRow->getSpectralWindowId().getTagValue()] = false;
-        }
-        // and set the selected ones to true
-        for (auto& thisSpwid : spwids) {
-            selectedSpwIds[thisSpwid] = true;
-        }
-
-        // set data desc selection based on the spwid
-        for (auto& ddRow : ds.getDataDescription().get()) {
-            // ddRow is a pointer
-            selectedDataDescIds[ddRow->getDataDescriptionId().getTagValue()] = selectedSpwIds[ddRow->getSpectralWindowId().getTagValue()];
-        }
-        
-        vector<ConfigDescriptionRow*> configDescRows = configDescTab.get();
-        for (unsigned long cdIndx=0; cdIndx<configDescRows.size(); cdIndx++) {
-            bool selected = false;
-            vector<Tag> dataDescIds = configDescRows[cdIndx]->getDataDescriptionId();
-            for (unsigned long ddIndx=0; ddIndx<dataDescIds.size() && !selected; ddIndx++) {
-                selected = selectedDataDescIds[dataDescIds[ddIndx].getTagValue()];
-            }
-            result[cdIndx] = selected;
-        }
-    }
-    return result;
-}
-
-
 static void deleteEphemeris(map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>& apc2EphemTable_m) {
     for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>::iterator iter = apc2EphemTable_m.begin(); iter!=apc2EphemTable_m.end(); ++iter)
         if (apc2EphemTable_m[iter->first] != NULL) delete apc2EphemTable_m[iter->first];
@@ -1369,33 +1325,7 @@ namespace casac {
         }
 
         // spw selection
-        vector<unsigned int> asdmSpwIds;
-        if (spwids.size() > 0) {
-            // clean up spwids and translate to SDM spectralWindowId tag values
-            vector<Tag> reorderedSwIds = reorderSwIds(*ds);
-            vector<long> ms_spwids = spwids;
-
-            std::sort(ms_spwids.begin(), ms_spwids.end());
-            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
-            // spdid values must be valid
-            if (ms_spwids[0] < 0) {
-                errstream.str("");
-                errstream << "spwids must all be >= 0" << endl;
-                error(errstream.str());
-            }
-            if (ms_spwids[ms_spwids.size()-1] >= reorderedSwIds.size()) {
-                // trim every value >= that limit since they don't appear in this SDM
-                // this is not an error so that selection is simpler
-                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (reorderedSwIds.size()-1));
-                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
-            }
-
-            // translate it into SDM spectralWindowId tag values
-            asdmSpwIds.resize(ms_spwids.size());
-            for (unsigned int i=0;i<ms_spwids.size(); i++) {
-                asdmSpwIds[i] = reorderedSwIds[ms_spwids[i]].getTagValue();
-            }
-        }
+        vector<unsigned int> asdmSpwIds = getAsdmSpwIds(spwids, sdm::get_spwid_filled());
 
         // and the corresponding configDescriptionId tag values that have been selected
         // an empty map means all are selected
@@ -6709,6 +6639,132 @@ namespace casac {
 
     double sdm::sysPowerIntervalInSeconds(const SysPowerRow* row) const {
         return ((double) row->getTimeInterval().getDuration().get()) / ArrayTime::unitsInASecond ;
+    }
+
+    vector<unsigned int> sdm::getAsdmSpwIds(const vector<long> &spwids, const vector<long> &spwidFilled) const {
+        // translate the input spwids vector into a vector of spectralWindowIds for use in Main row selection
+        // from the ASDM.
+        // This sorts the spwids, eliminates duplicates, values > the max allowed spwid
+        // An empty spwids vector indicates no selection and an empty vector is returned.
+        // The special case where the spwids vector has at least 2 elements, the last element is -1 and the
+        // previous element is >= 0 is used to indicate the full range of values from that penultimate spwids
+        // value through the maximum spwid value, inclusive.
+        // This method is used by both gen_ms and bd_flagger.
+
+        vector<unsigned int> asdmSpwIds;
+
+        if (spwids.size() > 0) {
+            std::ostringstream errstream;
+            // clean up spwids and translate to SDM spectralWindowId tag values
+            vector<long> ms_spwids = spwids;
+
+            // special case, there are at least 2 values and the last value is -1
+            // those last two values specify a range using the penulimate value to the max value, inclusive
+            // this is used by importasdm to send a range inclusive to the end without needing to know
+            // what the maximum spw value is
+            if ( (ms_spwids.size() >= 2) && (ms_spwids[ms_spwids.size()-1] == -1) ) {
+                long maxSpw = (spwidFilled.size()-1);
+                long penultimateValue = ms_spwids[ms_spwids.size()-2];
+
+                // if the penultimateValue is also -1, then treat these as two instances of -1 and that
+                // will raise an error below
+                if (penultimateValue >= 0) {
+                    if (penultimateValue > maxSpw) {
+                        // this entire range can be ignored as it all exists beyond the available spectral windows
+                        // remove the last 2 values
+                        ms_spwids.erase(ms_spwids.end()-2, ms_spwids.end());
+                    } else {
+                        // the penultimateValue is the max value, remove the last value
+                        if (penultimateValue == maxSpw) {
+                            ms_spwids.erase(ms_spwids.end()-1, ms_spwids.end());
+                        } else {
+                            // there's always at least 1 new value here because of the previous check
+                            penultimateValue++;
+                            ms_spwids[ms_spwids.size()-1] = penultimateValue;
+                            if (penultimateValue < maxSpw) {
+                                // vector of additional values to add, penultimateValue is now one more than it started at
+                                // and that value has already been used
+                                penultimateValue++;
+                                std::vector<long> newValues(maxSpw-penultimateValue+1);
+                                // populate it
+                                std::iota(newValues.begin(), newValues.end(), penultimateValue);
+                                // append that to ms_spwids
+                                ms_spwids.insert(ms_spwids.end(), newValues.begin(), newValues.end());
+                            }
+                        }
+                    }
+                }
+            }
+
+            std::sort(ms_spwids.begin(), ms_spwids.end());
+            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
+            // spdid values must be valid
+            if (ms_spwids[0] < 0) {
+                errstream.str("");
+                errstream << "spwids must all be >= 0" << endl;
+                error(errstream.str());
+            }
+            if (ms_spwids[ms_spwids.size()-1] >= spwidFilled.size()) {
+                // trim every value >= that limit since they don't appear in this SDM
+                // this is not an error so that selection is simpler
+                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (spwidFilled.size()-1));
+                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
+            }
+            
+            // translate it into SDM spectralWindowId tag values
+            asdmSpwIds.resize(ms_spwids.size());
+            for (unsigned int i=0;i<ms_spwids.size(); i++) {
+                asdmSpwIds[i] = spwidFilled[ms_spwids[i]];
+            }
+        }
+
+        return asdmSpwIds;
+    }
+    
+
+    map<unsigned int, bool> sdm::selectedConfigDescRows(ASDM& ds, const vector<unsigned int>& spwids) const {
+        // Select the indicated spectral window IDs and return a map that indicates
+        // whether that configDescriptionId tag value was selected based on the spwids.
+        // If the returned map is empty then all ConfigDescription rows are selected (the default).
+        // When the map is not empty then there is an entry in the map for all configDescriptionId tag
+        // values found in ds and true value for an id means that id contains at least one dataDescriptionId
+        // corresponding to a selected spectralWindowId.
+        // if spwids is empty then all rows are selected and the returned map is empty
+        // the spwids are spectralWindowId tag values in ds, NOT SPECTRAL_WINDOW_ID values in the MS
+        
+        map<unsigned int, bool> result;
+        
+        ConfigDescriptionTable& configDescTab = ds.getConfigDescription();
+        if (spwids.size() > 0) {
+            map<unsigned int, bool> selectedSpwIds, selectedDataDescIds;
+            
+            // initialized spw selection to all false
+            for (auto& spwRow : ds.getSpectralWindow().get()) {
+                // spwRow is a pointer
+                selectedSpwIds[spwRow->getSpectralWindowId().getTagValue()] = false;
+            }
+            // and set the selected ones to true
+            for (auto& thisSpwid : spwids) {
+                selectedSpwIds[thisSpwid] = true;
+            }
+            
+            // set data desc selection based on the spwid
+            for (auto& ddRow : ds.getDataDescription().get()) {
+                // ddRow is a pointer
+                selectedDataDescIds[ddRow->getDataDescriptionId().getTagValue()] = selectedSpwIds[ddRow->getSpectralWindowId().getTagValue()];
+            }
+            
+            vector<ConfigDescriptionRow*> configDescRows = configDescTab.get();
+            for (unsigned long cdIndx=0; cdIndx<configDescRows.size(); cdIndx++) {
+                bool selected = false;
+                vector<Tag> dataDescIds = configDescRows[cdIndx]->getDataDescriptionId();
+                for (unsigned long ddIndx=0; ddIndx<dataDescIds.size() && !selected; ddIndx++) {
+                    selected = selectedDataDescIds[dataDescIds[ddIndx].getTagValue()];
+                }
+                result[cdIndx] = selected;
+            }
+        }
+        return result;
     }
 
 }

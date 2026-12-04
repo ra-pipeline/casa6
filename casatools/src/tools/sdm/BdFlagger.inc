@@ -1284,26 +1284,7 @@ namespace casac {
         info(infostream.str());
 
         // spw selection
-        string spwSelectionInfo;
-        vector<unsigned int> asdmSpwIds;
-        if (spwids.size() > 0) {
-            // clean up spwids and translate to SDM spectralWindowId tag values
-            vector<Tag> reorderedSwIds = reorderSwIds(ds);
-            vector<long> ms_spwids = spwids;
-
-            std::sort(ms_spwids.begin(), ms_spwids.end());
-            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
-            // validity has already been checked, there are none < 0
-            // still need to trim values >= the upper limit
-            if (ms_spwids[ms_spwids.size()-1  ] >= reorderedSwIds.size()) {
-                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (reorderedSwIds.size()-1));
-                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
-            }
-            asdmSpwIds.resize(ms_spwids.size());
-            for (unsigned int i=0;i<ms_spwids.size(); i++) {
-                asdmSpwIds[i] = reorderedSwIds[ms_spwids[i]].getTagValue();
-            }
-        }
+        vector<unsigned int> asdmSpwIds = getAsdmSpwIds(spwids, sdm::get_spwid_filled());
         
         // get the corresponding configDescriptionId tag values selected by spectral window id
         // an empty map means all are selected

@@ -98,6 +98,9 @@ int sysPowerFeedId(const asdm::SysPowerRow* row) const;
 double sysPowerMidTimeInSeconds(const asdm::SysPowerRow* row) const;
 double sysPowerIntervalInSeconds(const asdm::SysPowerRow* row) const;
 
+vector<unsigned int> getAsdmSpwIds(const vector<long> &spwids, const vector<long> &spwidFilled) const;
+map<unsigned int, bool> selectedConfigDescRows(asdm::ASDM& ds, const vector<unsigned int>& spwids) const;
+
 void info(const std::string& message) const;
 void error(const std::string& message, int status=1) const;
 void warning (const std::string& message) const;

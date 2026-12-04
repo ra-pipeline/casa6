@@ -10,6 +10,107 @@ from .parallel.parallel_data_helper import ParallelDataHelper
 
 _tb = table()
 
+def _parse_spw(spw):
+    result = []
+
+    if spw is not None:
+        if isinstance(spw,int):
+            result = [spw]
+        elif isinstance(spw,str):
+            result = _parse_spw_string(spw)
+        else:
+            # if it's iterable, do each one individually
+            # this will catch lists, tuples, and numpy arrays, and other things that might work
+            try:
+                for item in iter(spw):
+                    # but more than one depth isn't allowed. this is either an integer or a string
+                    if isinstance(spw, int):
+                        result.append(int)
+                    elif isinstance(spw, str):
+                        result = result + _parse_spw_string(spw)
+                    else:
+                        raise Exception("spw iterable elements must consist of only strings or integers")
+            except TypeError:
+                raise Exception("spw argument must be an integer, string, or an iterable object (list, tuple, array)") from None
+
+    # extract tuples from the list, they should all be end-of-list selections to be gathered into one and handed off to
+    # the tool to turn into a full list using the asdm info
+
+    # if there are any tuples they are ranges involving the end, i.e. (start,-1)
+    # if there are more of them then  they all overlap and all of them
+    # are contained in the minimum start value through the end
+    minStart = None
+    for item in result:
+        if isinstance(item, tuple):
+            # this should never happen
+            if len(item) != 2 or item[1] != -1:
+                raise Exception(f"spw parsing, internal error, this should never happen. Badly formed end of range tuple : {item}")
+            if minStart is None:
+                minStart = item[0]
+            else:
+                minStart = min(minStart, item[0])
+    if minStart is not None:
+        # there are tuples
+        newResult = []
+        for item in result:
+            if not isinstance(item, tuple):
+                newResult.append(item)
+        newResult.append(minStart)
+        newResult.append(-1)
+        
+        result = newResult
+            
+    return result
+
+def _parse_spw_string(spw_str):
+    result = []
+    if len(spw_str) > 0:
+        if spw_str.find(",") >= 0:
+            split_spw_str = spw_str.split(',')
+            for spw_item in split_spw_str:
+                result = result + _parse_spw_string(spw_item)
+        else:
+            if spw_str.find("~") >= 0:
+                spw_range_parts = spw_str.split("~")
+                if len(spw_range_parts) != 2:
+                    raise Exception("spw range elements can not contain more than one '~'")
+                first = _parse_spw_int(spw_range_parts[0])
+                last = _parse_spw_int(spw_range_parts[1])
+                if first is None:
+                    first = 0
+                if last is None:
+                    # use -1 here and that is used by the tool to set it to the end of the range
+                    last = -1
+                if last == -1:
+                    # this is a special case for the tool
+                    # put it in result as a tuple to be handled at the end
+                    result = [(first,last)]
+                else:
+                    if (first<=last) :
+                        result = list(range(first, (last+1)))
+                    else:
+                        result = list(range(last,(first+1)))
+            else:
+                result = _parse_spw_int(spw_str)
+                if result is not None:
+                    result = [result]
+    return result
+
+def _parse_spw_int(spw_str):
+    # spw_str is known to not contain any commas or range indicators
+    # it can be either empty or an integer value
+    # this returns None if spw_str is empty or it returns an integer using spw_str
+    # an exception is raised if spw_str is not empty and it contains more than digits
+    # after striping the leading and trailing whitespace
+    result = None
+    if len(spw_str) > 0:
+        # after stripping any leading and trailing whitespace, what remains must be only digits
+        spw_str_stripped = spw_str.strip()
+        if not spw_str_stripped.isdigit():
+            raise Exception("the individual parts of spw must contain only digits")
+        result = int(spw_str_stripped)
+    return result
+
 def importasdm(
     asdm=None,
     vis=None,
@@ -42,7 +143,7 @@ def importasdm(
     convert_ephem2geo=None,
     polyephem_tabtimestep=None,
     use_durations=None,
-    spwids=None
+    spw=None
     ):
     """Convert an ALMA Science Data Model observation into a CASA visibility file (MS) or single-dish data format (Scantable).
            The conversion of the ALMA SDM archive format into a measurement set.  This version
@@ -164,18 +265,18 @@ def importasdm(
                         if False or none available use the same value as the INTERVAL column.
                         default : False
 
-       spwids -- used to select data based on the filled SPECTRAL_WINDOW_ID. spwids can be either a string, a single
-                 integer, a list of strings, or a list of individual integers. The argument is parsed here into a list
-                 of single integers which are then passed on to the sdm tool where they are converted into equivalent
-                 spectralWindowId tag values and used as part of the data selection to determine which Main table rows 
-                 are filled. All of the spectral windows associated with each Main table row that is filled are filled
-                 (which may include spwids that were not explicitly selected). A empty value selects all spectral windows.
-                 A value of -1 or "-1" selects all spectral windows. Strings first parsed to individual spectral windows
-                 by splitting on commas and recognizing ranges and < and > symbols. The value of the an invidual string
-                 (after splitting by ",") may include a "~" to indicate range. "2~6" is all spectral windows in the range
-                 of 2 through 6, inclusive. "~5" is all spectral windows from 0 through 5, inclusive and "5~" is all
-                 spectral windows from 5 through the maximum that will be filled for the ASDM to be filled. Apart from
-                 the "~" all other characters must be digits and are evaluated as integers.
+       spw -- used to select data based on the filled SPECTRAL_WINDOW_ID. spw can be either a string, a single
+              integer, a list of strings, or a list of individual integers. The argument is parsed here into a list
+              of single integers which are then passed on to the sdm tool where they are converted into equivalent
+              spectralWindowId tag values and used as part of the data selection to determine which Main table rows 
+              are filled. All of the spectral windows associated with each Main table row that is filled are filled
+              (which may include spw that were not explicitly selected). A empty value selects all spectral windows.
+              A value of -1 or "-1" selects all spectral windows. Strings first parsed to individual spectral windows
+              by splitting on commas and recognizing ranges and < and > symbols. The value of the an invidual string
+              (after splitting by ",") may include a "~" to indicate range. "2~6" is all spectral windows in the range
+              of 2 through 6, inclusive. "~5" is all spectral windows from 0 through 5, inclusive and "5~" is all
+              spectral windows from 5 through the maximum that will be filled for the ASDM to be filled. Apart from
+              the "~" all other characters must be digits and are evaluated as integers.
 
         """
 
@@ -277,37 +378,7 @@ def importasdm(
             # one more addition to the asdm2MS execution string
 
     try:
-        print(f"vis : {vis}")
-        print(f"createmms : {createmms}")
-        print(f"separationaxis : {separationaxis}")
-        print(f"numsubms : {numsubms}")
-        print(f"corr_mode : {corr_mode}")
-        print(f"srt : {srt}")
-        print(f"time_sampling : {time_sampling}")
-        print("ocorr_mode : {ocorr_mode}")
-        print("compression : {compression}")
-        print(f"lazy : {lazy}")
-        print(f"asis : {asis}")
-        print(f"wvr_corrected_data : {wvr_corrected_data}")
-        print(f"scans : {scans}")
-        print(f"ignore_time : {ignore_time}")
-        print(f"process_syspower : {process_syspower}")
-        print(f"process_caldevice : {process_caldevice}")
-        print(f"process_pointing : {process_pointing}")
-        print(f"process_flags : {process_flags}")
-        print(f"tbuff : {tbuff}")
-        print(f"applyflags : {applyflags}")
-        print(f"savecmds : {savecmds}")
-        print(f"outfile : {outfile}")
-        print(f"flagbackup : {flagbackup}")
-        print(f"verbose : {verbose}")
-        print(f"overwrite : {overwrite}")
-        print(f"bdfflags : {bdfflags}")
-        print(f"with_pointing_correction : {with_pointing_correction}")
-        print(f"convert_ephem2geo : {convert_ephem2geo}")
-        print(f"polyephem_tabtimestep : {polyephem_tabtimestep}")
-        print(f"use_durations : {use_durations}")
-        print(f"spwids : {spwids}")
+        spwids = _parse_spw(spw)
         exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
                                     ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,
                                     ignore_time, process_syspower, process_caldevice, process_pointing,
