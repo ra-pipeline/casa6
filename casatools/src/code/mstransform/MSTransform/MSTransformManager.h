@@ -1360,12 +1360,19 @@ protected:
 	// List of SPW to transform when performing Hanning smooth. If empty then it means smooth all
 	std::vector<int> smooth_spw_p;
 
-	// Frequency specification parameters
+	// Frequency specification parameters (regridding/regidms)
 	casacore::String mode_p;
 	casacore::String start_p;
 	casacore::String width_p;
 	int nChan_p;
 	casacore::String velocityType_p;
+	// Per-SPW generailzations for the frequency specification parameters. When a key
+	// (taken from an input dictionary) is not present the scalar value above is
+	// still used for those SPWs.
+	std::map<int, int> nChanPerSpw_p;
+	std::map<int, casacore::String> startPerSpw_p;
+	std::map<int, casacore::String> widthPerSpw_p;
+
 
 	// Phase shifting parameters
 	// CAS-12706 To run phase shift via a TVI which has

@@ -28,6 +28,7 @@
 #include <mstransform/TVI/PointingInterpolationTVI.h>
 #include <mstransform/TVI/SDAtmosphereCorrectionTVI.h>
 
+#include <iomanip>
 #include <limits>
 
 using namespace casacore;
@@ -947,12 +948,144 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	return;
 }
 
+namespace
+{
+// Parse helpers for dict regridding parameters (nchan/start/width), with internal linkage
+
+// Parse one SPW ID used as a key in a per-SPW regridding dictionary.
+int parsePerSpwKey(const String &key, const String &paramName)
+{
+  long spwId = -1;
+  size_t pos = 0;
+  try {
+    spwId = std::stol(key, &pos);
+  } catch (const std::exception &) {
+    throw AipsError("Invalid SPW ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be integer SPW IDs.");
+  }
+
+  if (pos != key.size() || spwId < 0) {
+    throw AipsError("Invalid SPW ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be non-negative integer SPW IDs.");
+  }
+
+  return static_cast<int>(spwId);
+}
+
+String perSpwStringValue(const Record &rec, int id,
+			 const String &key, const String &paramName)
+{
+  // The Python tool interface only passes string, int, and double values
+  // here.
+  switch (rec.type(id)) {
+  case TpString:
+    return rec.asString(RecordFieldId(id));
+  case TpInt:
+    return String::toString(rec.asInt(RecordFieldId(id)));
+  case TpDouble:
+    {
+      // Doubles are formatted with full precision. The default
+      // ostringstream precision (6 significant digits) truncates
+      // frequencies.
+      std::ostringstream os;
+      os << std::setprecision(std::numeric_limits<double>::max_digits10)
+	 << rec.asDouble(RecordFieldId(id));
+      return os.str();
+    }
+  default:
+    throw AipsError("Invalid value for SPW " + key + " in the '" + paramName +
+		    "' dictionary. Values must be strings or numbers.");
+  }
+}
+
+int perSpwIntValue(const Record &rec, int id,
+		   const String &key, const String &paramName)
+{
+  if (rec.type(id) != TpInt) {
+    throw AipsError("Invalid value for SPW " + key + " in the '" + paramName +
+		    "' dictionary. Values must be integers.");
+  }
+  return rec.asInt(RecordFieldId(id));
+}
+
+void parsePerSpwStringDict(const Record &rec, const String &paramName,
+			   std::map<int, String> &out)
+{
+  if (rec.empty()) {
+    throw AipsError("The '" + paramName + "' dictionary is empty.");
+  }
+
+  out.clear();
+  for (unsigned int i = 0; i < rec.nfields(); ++i) {
+    const String key = rec.name(RecordFieldId(i));
+    const int spwId = parsePerSpwKey(key, paramName);
+    const String value = perSpwStringValue(rec, static_cast<int>(i),
+					   key, paramName);
+    if (!out.insert(std::make_pair(spwId, value)).second) {
+      throw AipsError("SPW " + key + " is given more than once in the '" +
+		      paramName + "' dictionary.");
+    }
+  }
+}
+
+void parsePerSpwIntDict(const Record &rec, const String &paramName,
+			std::map<int, int> &out)
+{
+  if (rec.empty()){
+    throw AipsError("The '" + paramName + "' dictionary is empty.");
+  }
+
+  out.clear();
+  for (unsigned int i = 0; i < rec.nfields(); ++i) {
+    const String key = rec.name(RecordFieldId(i));
+    const int spwId = parsePerSpwKey(key, paramName);
+    const int value = perSpwIntValue(rec, static_cast<int>(i),
+				     key, paramName);
+    if (!out.insert(std::make_pair(spwId, value)).second) {
+      throw AipsError("SPW " + key + " is given more than once in the '" +
+		      paramName + "' dictionary.");
+    }
+  }
+}
+
+String perSpwDictToString(const std::map<int, String> &values)
+{
+  std::ostringstream oss;
+  for (const auto &entry : values) {
+    oss << entry.first << ":" << entry.second << " ";
+  }
+
+  return oss.str();
+}
+
+String perSpwDictToString(const std::map<int, int> &values)
+{
+  std::ostringstream oss;
+  for (const auto &entry : values) {
+    oss << entry.first << ":" << entry.second << " ";
+  }
+  return oss.str();
+
+}
+
+} // namespace
+
 // -----------------------------------------------------------------------
 // Method to parse the frequency selection specification
 // -----------------------------------------------------------------------
 void MSTransformManager::parseFreqSpecParams(Record &configuration)
 {
 	int exists = -1;
+
+	// configure() can be called more than once on the same manager, so reset the
+	// frequency specification parameters to their defaults. SPWs missing from a
+	// per-SPW dictionary also use these defaults.
+	nChan_p = -1;
+	start_p = String("0");
+	width_p = String("1");
+	nChanPerSpw_p.clear();
+	startPerSpw_p.clear();
+	widthPerSpw_p.clear();
 
 	exists = -1;
 	exists = configuration.fieldNumber ("mode");
@@ -973,17 +1106,40 @@ void MSTransformManager::parseFreqSpecParams(Record &configuration)
 	exists = configuration.fieldNumber ("nchan");
 	if (exists >= 0)
 	{
-		configuration.get (exists, nChan_p);
-		if (nspws_p > 1)
+		const auto type = configuration.type(exists);
+		if (type == TpInt or type == TpInt64)
 		{
+			if (type == TpInt)
+			{
+				configuration.get (exists, nChan_p);
+			}
+			else
+			{
+				nChan_p = static_cast<int>(configuration.asInt64(exists));
+			}
+			if (nspws_p > 1)
+			{
+				logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+						<< "Number of output channels per output spw is " << nChan_p << LogIO::POST;
+				nChan_p *=  nspws_p;
+			}
+			else
+			{
+				logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+						<< "Number of output channels is " << nChan_p<< LogIO::POST;
+			}
+		}
+		else if (type == TpRecord)
+		{
+			parsePerSpwIntDict(configuration.asRecord(exists), "nchan", nChanPerSpw_p);
 			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-					<< "Number of output channels per output spw is " << nChan_p << LogIO::POST;
-			nChan_p *=  nspws_p;
+					<< "Number of output channels per SPW is: "
+					<< perSpwDictToString(nChanPerSpw_p) << LogIO::POST;
 		}
 		else
 		{
-			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-					<< "Number of output channels is " << nChan_p<< LogIO::POST;
+			throw AipsError("Wrong format for the 'nchan' parameter. Only an integer "
+					"or a dictionary keyed by SPW ID are supported.");
 		}
 	}
 
@@ -991,18 +1147,49 @@ void MSTransformManager::parseFreqSpecParams(Record &configuration)
 	exists = configuration.fieldNumber ("start");
 	if (exists >= 0)
 	{
-		configuration.get (exists, start_p);
-		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Start is " << start_p << LogIO::POST;
+		const auto type = configuration.type(exists);
+		if (type == TpRecord)
+		{
+			parsePerSpwStringDict(configuration.asRecord(exists), "start", startPerSpw_p);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Start per SPW is: " << perSpwDictToString(startPerSpw_p)
+					<< LogIO::POST;
+		}
+		else
+		{
+			start_p = perSpwStringValue(configuration, exists,
+						    String::toString(exists), "start");
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Start is " << start_p << LogIO::POST;
+		}
 	}
 
 	exists = -1;
 	exists = configuration.fieldNumber ("width");
 	if (exists >= 0)
 	{
-		configuration.get (exists, width_p);
-		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Width is " << width_p << LogIO::POST;
+		const auto type = configuration.type(exists);
+		if (type == TpRecord)
+		{
+			parsePerSpwStringDict(configuration.asRecord(exists), "width", widthPerSpw_p);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Width per SPW is: " << perSpwDictToString(widthPerSpw_p)
+					<< LogIO::POST;
+		}
+		else
+		{
+			width_p = perSpwStringValue(configuration, exists,
+						    String::toString(exists), "width");
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Width is " << width_p << LogIO::POST;
+		}
+	}
+
+	if (combinespws_p and (!nChanPerSpw_p.empty() or !startPerSpw_p.empty() or
+			       !widthPerSpw_p.empty()))
+	{
+		throw AipsError("Per-SPW dictionaries for 'nchan', 'start' or 'width' "
+				"cannot be used together with combinespws=True or nspw>1.");
 	}
 
 	exists = -1;
@@ -2610,6 +2797,28 @@ void MSTransformManager::regridSpwSubTable()
   ScalarColumn<Double> totalBandwidthCol = spwCols.totalBandwidth();
   ScalarColumn<Int> measFreqRefCol = spwCols.measFreqRef();
 
+  // Validate the SPW IDs used as keys in the per-SPW regridding dictionaries.
+  if (!nChanPerSpw_p.empty() or !startPerSpw_p.empty() or !widthPerSpw_p.empty()) {
+    // numOfInpChanMap_p contains one entry per input SPW and is filled in
+    // getInputNumberOfChannels() before the output MS structure is created.
+    const int nInputMsSpws = static_cast<int>(numOfInpChanMap_p.size());
+    auto validateSpwKey = [&](int key) {
+      if (key < 0 or key >= nInputMsSpws) {
+        throw AipsError("Invalid SPW ID " + String::toString(key) +
+			" in a per-SPW regridding dictionary. The input MS has SPW IDs 0 to " +
+			String::toString(nInputMsSpws - 1) + ".");
+      }
+      if (numOfSelChanMap_p.find(static_cast<unsigned int>(key)) == numOfSelChanMap_p.end()) {
+        logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
+		 << "SPW " << key << " is given in a per-SPW regridding dictionary "
+		 << "but is not selected; its value will be ignored." << LogIO::POST;
+      }
+    };
+    for (const auto &entry : nChanPerSpw_p) validateSpwKey(entry.first);
+    for (const auto &entry : startPerSpw_p) validateSpwKey(entry.first);
+    for (const auto &entry : widthPerSpw_p) validateSpwKey(entry.first);
+  }
+
   Int spwId;
   for(rownr_t spw_idx=0; spw_idx<nInputSpws; ++spw_idx) {
     if (outputInputSPWIndexMap_p.size() > 0) {
@@ -2915,14 +3124,32 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
   logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 	   << "Calculate frequencies in output reference frame " << LogIO::POST;
 
+  // Resolve the regridding parameters for this SPW. A per-SPW dictionary
+  // entry takes precedence over the scalar (global) value.
+  int nChan = nChan_p;
+  const auto nChanIt = nChanPerSpw_p.find(spwId);
+  if (nChanIt != nChanPerSpw_p.end()) {
+    nChan = nChanIt->second;
+  }
+  String start = start_p;
+  const auto startIt = startPerSpw_p.find(spwId);
+  if (startIt != startPerSpw_p.end()) {
+    start = startIt->second;
+  }
+  String width = width_p;
+  const auto widthIt = widthPerSpw_p.find(spwId);
+  if (widthIt != widthPerSpw_p.end()) {
+    width = widthIt->second;
+  }
+
   Double weightScale;
   bool ret = MSTransformRegridder::calcChanFreqs(logger_p,
 						 regriddedCHAN_FREQ, regriddedCHAN_WIDTH,
 						 weightScale, inputCHAN_FREQ,
 						 inputCHAN_WIDTH, phaseCenter_p,
 						 spwInputRefFrame, referenceTime_p,
-						 observatoryPosition_p, mode_p, nChan_p,
-						 start_p, width_p, restFrequency_p,
+						 observatoryPosition_p, mode_p, nChan,
+						 start, width, restFrequency_p,
 						 outputReferenceFramePar_p,
 						 velocityType_p,
 						 true, // verbose
@@ -2939,9 +3166,9 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 	    << " referenceTime_p=" << referenceTime_p << endl
 	    << " observatoryPosition_p=" << observatoryPosition_p << endl
 	    << " mode_p=" << mode_p << endl
-	    << " nChan_p=" << nChan_p << endl
-	    << " start_p=" << start_p << endl
-	    << " width_p=" << width_p << endl
+	    << " nChan=" << nChan << endl
+	    << " start=" << start << endl
+	    << " width=" << width << endl
 	    << " restFrequency_p=" << restFrequency_p << endl
 	    << " outputReferenceFrame_p=" << outputReferenceFrame_p << endl
 	    << " velocityType_p=" << velocityType_p << endl
