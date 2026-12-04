@@ -746,10 +746,14 @@ void MSTransformManager::parseFreqTransParams(Record &configuration)
 	}
 
 	exists = -1;
+	isSubMSJob_p = false;
 	exists = configuration.fieldNumber ("ddistart");
 	if (exists >= 0)
 	{
 		configuration.get (exists, ddiStart_p);
+		// The user-facing default is -1; internally generated sub-MS jobs
+		// pass the actual starting DDI index (0 for the first sub-MS).
+		isSubMSJob_p = (ddiStart_p >= 0);
 		if (ddiStart_p > 0)
 		{
 			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
@@ -2808,7 +2812,11 @@ void MSTransformManager::regridSpwSubTable()
 			" in a per-SPW regridding dictionary. The input MS has SPW IDs 0 to " +
 			String::toString(nInputMsSpws - 1) + ".");
       }
-      if (numOfSelChanMap_p.find(static_cast<unsigned int>(key)) == numOfSelChanMap_p.end()) {
+      // In an internally generated sub-MS job only a subset of the SPWs is
+      // processed; dictionary entries for the other SPWs are expected and
+      // are applied by the other sub-MS jobs.
+      if (!isSubMSJob_p and
+	  numOfSelChanMap_p.find(static_cast<unsigned int>(key)) == numOfSelChanMap_p.end()) {
         logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 		 << "SPW " << key << " is given in a per-SPW regridding dictionary "
 		 << "but is not selected; its value will be ignored." << LogIO::POST;

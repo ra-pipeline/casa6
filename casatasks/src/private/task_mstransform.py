@@ -178,6 +178,7 @@ def mstransform(
                     feed=feed, taql=taqlstr)
         
         # ddistart will be used in the tool when re-indexing the spw table
+        # (it is >=0 in sub-MSs / from parallel_data_helper)
         config['ddistart'] = ddistart
         
         # re-index parameter is used by the pipeline to not re-index any sub-table and the associated IDs

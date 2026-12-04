@@ -1333,6 +1333,11 @@ protected:
 	// Frequency transformation parameters
   casacore::uInt nspws_p = 1;
 	casacore::Int ddiStart_p = 0;
+	// True when this is an internally generated sub-MS process (ddistart >= 0,
+	// as opposed to the user-facing default of -1). Such processes only take a
+	// subset of the input SPWs. So per-SPW dictionary keys for "other" SPWs are
+	// expected and should not trigger the "not selected" warning.
+	bool isSubMSJob_p = false;
 	bool combinespws_p = false;
 	bool enableChanPreAverage_p = false;
 	bool channelAverage_p = false;
