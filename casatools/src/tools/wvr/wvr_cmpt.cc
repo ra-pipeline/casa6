@@ -44,6 +44,18 @@ using casacore::LogIO;
 
 // Utilities ////////////////////////////////////////////////////////////
 
+namespace {
+int parseWVRInt(const std::string &text)
+{
+  int value = 0;
+  // Keep WVR's AipsError-based fallbacks for failed integer conversions.
+  if (!casacore::StringToValue(text, value, false)) {
+    throw casacore::AipsError("fromString failure for string '" + text + "'");
+  }
+  return value;
+}
+}
+
 /** \brief Take a parameter than can be specified as a sequence of
     antenna numbers or names and always return as a sequence of
     antenna numbers.
@@ -75,7 +87,7 @@ std::vector<size_t> getAntParsV(const casacore::String &s,
       {
 	// should be an antenna number
 	try {
-	  int n=casacore::StringToInt(thisant, true);
+	  int n=parseWVRInt(thisant);
 	  if ( std::accumulate( anames.begin(),
 				anames.end(), false,
 				[=](bool acc, const aname_t::value_type &p) {
@@ -342,7 +354,7 @@ void statTimeMask(const casacore::MeasurementSet &ms,
       {
 	try 
 	  {
-	    size_t n=casacore::StringToInt(fields[0], true);
+	    size_t n=parseWVRInt(fields[0]);
 	    fselect.insert(n);
 	  }
 	catch (casacore::AipsError x)
@@ -452,7 +464,7 @@ std::vector<std::set<size_t> >  tiedIDs(const std::vector<std::set<std::string> 
     {	
       try
       {
-	int srcid=casacore::StringToInt(*j, true);
+	int srcid=parseWVRInt(*j);
 	std::map<size_t, std::string>::const_iterator it = srcmap.find(srcid);
 	if(it == srcmap.end()) { // id does not exist
 	  *itsLog << LogIO::WARN << "Parameter 'tie': The source id " << *j << " is an integer but not a valid numerical Source ID. Will try to interpret it as a name ..." << LogIO::POST;
