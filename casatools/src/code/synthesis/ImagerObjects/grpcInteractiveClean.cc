@@ -1727,7 +1727,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           Record returnRec;
           for( ind = 0; ind < clean_images.size( ); ind++ ){
-              returnRec.define( RecordFieldId( String::toString(ind)), itsActionCodes[ind] );
+              returnRec.define( RecordFieldId( casacore::ValueToString(ind)), itsActionCodes[ind] );
           }
 
           return returnRec;

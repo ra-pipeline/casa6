@@ -929,7 +929,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
   oos << ny_p << "_"<< fabs(incr(1));
-  String imageKey(oos);
+  String imageKey(oos.str());
 
   if(convFunctionMap_p.size( ) == 0){
     convFunctionMap_p.insert(std::pair<casacore::String, casacore::Int>(imageKey, 0));
@@ -962,10 +962,10 @@ Bool WPConvFunc::toRecord(RecordInterface& rec){
     rec.define("numconv", numConv);
     auto convptr = convFunctionMap_p.begin( );
     for (Int k=0; k < numConv; ++k, ++convptr){
-      rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-      rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
-      rec.define("key"+String::toString(k), convptr->first);
-      rec.define("val"+String::toString(k), convptr->second);
+      rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+      rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+      rec.define("key"+casacore::String(casacore::ValueToString(k)), convptr->first);
+      rec.define("val"+casacore::String(casacore::ValueToString(k)), convptr->second);
     }
     rec.define("convsizes", convSizes_p);
     rec.define("actualconvIndex",actualConvIndex_p);
@@ -997,12 +997,12 @@ Bool WPConvFunc::toRecord(RecordInterface& rec){
     for (Int k=0; k < numConv; ++k){
       convFunctions_p[k].reset(new Cube<Complex>());
       convSupportBlock_p[k].reset(new Vector<Int>());
-      rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-      rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+      rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+      rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
       String key;
       Int val;
-      rec.get("key"+String::toString(k), key);
-      rec.get("val"+String::toString(k), val);
+      rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
+      rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
       convFunctionMap_p.insert(std::pair<casacore::String, casacore::Int>(key,val));
     }
     rec.get("convsizes", convSizes_p);

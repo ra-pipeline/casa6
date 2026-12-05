@@ -115,7 +115,7 @@ void RFChunkStats::newChunk(bool init_quack)
     corr_string += " " + Stokes::name( Stokes::type(corrtypes(i)) );
   char s[256];
   
-  sprintf(s,"Chunk %d : [field: %d, spw: %d] %s, %d channels, %d time slots, %d baselines, %d rows\n", chunk_no,visBuf().fieldId(),visBuf().spectralWindow(),corr_string.chars(),num(CHAN),num(TIME),num(IFR),num(ROW));
+  sprintf(s,"Chunk %d : [field: %d, spw: %d] %s, %d channels, %d time slots, %d baselines, %d rows\n", chunk_no,visBuf().fieldId(),visBuf().spectralWindow(),corr_string.c_str(),num(CHAN),num(TIME),num(IFR),num(ROW));
  // Flagger::logSink()<<s<<LogIO::POST;
 
   if (init_quack) {

@@ -532,7 +532,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	   
 		}
 	  else{
-		throw(AipsError("HPG does not deal with "+String::toString(N) + " pol "));
+		throw(AipsError("HPG does not deal with "+casacore::String(casacore::ValueToString(N)) + " pol "));
 	}
    
 	  g = hpg::Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
@@ -603,7 +603,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
     GatherGrids(griddedData,sumwt);
 	//	size_t size;
 	 //auto wgtptr = getSumWeightsPtr(size);
-   //cerr << "@@@SIZE " << size << " sumwt " << ((size >0) ? String::toString(wgtptr.get()[size - 1]) : "null") << endl;
+   //cerr << "@@@SIZE " << size << " sumwt " << ((size >0) ? casacore::ValueToString(wgtptr.get()[size - 1]) : "null") << endl;
 
     //      cerr << endl << "HPG::resetGridder()" << endl;
     hpgGridder_p->reset_grid();

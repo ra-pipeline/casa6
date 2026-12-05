@@ -113,9 +113,9 @@ SpectralList SpectralListFactory::create(
 	}
 	for (uInt i=0; i<mynpcf; i++) {
 		String func(myfunc[i]);
-		func.upcase();
-		Bool doGauss = func.startsWith("G");
-		Bool doLorentz = func.startsWith("L");
+		casacore::ToUpperCaseInPlace(func);
+		Bool doGauss = func.starts_with("G");
+		Bool doLorentz = func.starts_with("L");
 		if (! doGauss && ! doLorentz) {
 			log << myfunc[i] << " does not minimally match 'gaussian' or 'lorentzian'"
 				<< LogIO::EXCEPTION;

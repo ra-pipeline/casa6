@@ -126,7 +126,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       if (vb.msColumns().observation().nrow() > 0) {
 	tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
       }
-      if (tel.length() == 0 || !tel.contains("VLA") ||
+      if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
     	  Int ant1=vb.antenna1()(0);
@@ -172,7 +172,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       //pointToPix_p.setModel(theDir);
 
     	String tel= csys_p.obsInfo().telescope();
-    	if(!tel.contains("VLA")) {
+        if(!casacore::StringContains(tel, "VLA")) {
     		//use first antenna as direction1_p is used to calculate pointing
     		// as only VLA uses observatory pos for calculations
     	    	  Int ant1=vb.antenna1()(0);
@@ -229,7 +229,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
 
 
   Int SimplePBConvFunc::convIndex(const VisBuffer& vb){
-	  String elkey=String::toString(vb.msId())+String("_")+String::toString(vb.spectralWindow());
+	  String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.spectralWindow()));
 	  if(vbConvIndex_p.count(elkey) > 0){
 		  return vbConvIndex_p[elkey];
 	  }
@@ -244,8 +244,8 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     oss.precision(13);
     oss << vb.time()(0);
     String elkey=oss.str();
-    //  String elkey=String::toString(vb.msId())+String("_")+String::toString(vb.antenna1()(0))+String("_")
-    //									  +String::toString(vb.time()(0));
+    //  String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.antenna1()(0)))+String("_")
+    //									  +casacore::String(casacore::ValueToString(vb.time()(0)));
 
     //cerr << "key " << elkey << " count " << ant1PointVal_p.count(elkey)  << " size " << ant1PointVal_p.size() << "  " << ant1PointingCache_p.nelements() << endl;
     if(ant1PointVal_p.count(elkey) > 0){
@@ -949,7 +949,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       }
     }
     // if you rename the ms might be a problem
-    String mapid=msid+String("_")+String::toString(fieldid);
+    String mapid=msid+String("_")+casacore::String(casacore::ValueToString(fieldid));
     if(convFunctionMap_p.ndefined() == 0){
       convFunctionMap_p.define(mapid, 0);    
       actualConvIndex_p=0;
@@ -1034,13 +1034,13 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       //cerr << "num of conv " << numConv << "  " << convFunctionMap_p.ndefined() << "  " <<convFunctions_p.nelements() << endl;
       std::map<String, Int>::iterator it=vbConvIndex_p.begin();
       for (Int k=0; k < numConv; ++k){
-	rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	rec.define("convweights"+String::toString(k), *(convWeights_p[k]));
-	rec.define("convsizes"+String::toString(k), *(convSizes_p[k]));
-	rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+	rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+	rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
+	rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	//cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
-	rec.define(String("key")+String::toString(k), it->first);
-	rec.define(String("val")+String::toString(k), it->second);
+	rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
+	rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
 	it++;
       }
       rec.define("pbclass", Int(pbClass_p));
@@ -1076,14 +1076,14 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	 convWeights_p[k].reset(new Array<Complex>());
 	 convSizes_p[k].reset(new Vector<Int>());
 	 convSupportBlock_p[k].reset(new Vector<Int>());
-	 rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	 rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
-	 rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
-	 rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
+	 rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	 rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+	 rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+	 rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
 	 String key;
 	 Int val;
-	 rec.get(String("key")+String::toString(k), key);
-	 rec.get(String("val")+String::toString(k), val);
+	 rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
+	 rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
 	 vbConvIndex_p[key]=val;
 	 ant1PointVal_p.clear();
 	 ant1PointingCache_p.resize();

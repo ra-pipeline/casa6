@@ -2028,7 +2028,7 @@ namespace casa{
       else if (whichPoln==Stokes::LL)
 	{tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+ll,pos);}
       else {
-	SynthesisError err(String("BeamCalc::computePixelValues: Cannot handle Stokes ")+String(whichPoln));
+	SynthesisError err(String("BeamCalc::computePixelValues: Cannot handle Stokes ")+String(1, whichPoln));
 	throw(err);
       } 
 
@@ -2094,7 +2094,7 @@ namespace casa{
       pos(2)=2;
     }
     else {
-      SynthesisError err(String("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+String(whichPoln));
+      SynthesisError err(String("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+String(1, whichPoln));
       throw(err);
     } 
 

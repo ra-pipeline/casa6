@@ -135,7 +135,7 @@ int main(int argc, const char* argv[])
     String callib;
     if (argc == 2) {
         callib = argv[1];
-        if (callib.contains("="))
+        if (casacore::StringContains(callib, "="))
             parseString(callib, false);
         else
             parseFile(callib);

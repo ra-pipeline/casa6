@@ -62,7 +62,7 @@ casacore::Quantity PeakIntensityFluxDensityConverter<T>::fluxDensityToPeakIntens
 	const auto& csys = this->_getImage()->coordinates();
 	const auto& brightnessUnit = this->_getImage()->units();
 	GaussianBeam beam = _beam;
-	if (brightnessUnit.getName().contains("/beam") && beam.isNull()) {
+	if (casacore::StringContains(brightnessUnit.getName(), "/beam") && beam.isNull()) {
 		beam = ImageUtilities::makeFakeBeam(
 			*this->_getLog(), csys,
 			this->_getVerbosity() >= ImageTask<T>::WHISPER
@@ -83,7 +83,7 @@ casacore::Quantity PeakIntensityFluxDensityConverter<T>::peakIntensityToFluxDens
 	const auto& brightnessUnit = this->_getImage()->units();
 	const auto& csys = this->_getImage()->coordinates();
 	auto beam = _beam;
-	if (brightnessUnit.getName().contains("/beam") && beam.isNull()) {
+	if (casacore::StringContains(brightnessUnit.getName(), "/beam") && beam.isNull()) {
 		beam = ImageUtilities::makeFakeBeam(
 			*this->_getLog(), csys,
 			this->_getVerbosity() >= ImageTask<T>::WHISPER

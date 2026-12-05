@@ -19,10 +19,10 @@
 using casa::utilj::toStdError;
 
 #define IllegalOperation() \
-    Throw (casacore::String::format ("Illegal operation: %s", __func__));
+    Throw (casacore::FormatString ("Illegal operation: %s", __func__));
 
 #define CheckWritability() \
-    ThrowIf (vb2Rw_p == 0, casacore::String::format ("VB is not writable in %s", __func__));
+    ThrowIf (vb2Rw_p == 0, casacore::FormatString ("VB is not writable in %s", __func__));
 
 namespace casa {
 

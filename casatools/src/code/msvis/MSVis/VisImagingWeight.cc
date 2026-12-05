@@ -51,7 +51,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
 
         wgtType_p=type;
-        wgtType_p.downcase();
+        casacore::ToLowerCaseInPlace(wgtType_p);
         if (wgtType_p != "natural" && wgtType_p != "radial"){
 
             throw(AipsError("Programmer error...wrong constructor used"));
@@ -88,7 +88,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Detect usable WEIGHT_SPECTRUM
       Bool doWtSp=(vb->weightSpectrum().nelements()>0);
 
-      String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+      String mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()));
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, 0));
       gwt_p[0].reset(new TempLattice<Float>(IPosition(2, nx,ny), 0));
       gwt_p[0]->set(0.0);
@@ -100,7 +100,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           for (vi.origin();vi.more();vi++) {
         
               if(vb->newFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+                  mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()));
                   if(multiField){
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
@@ -124,7 +124,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
           for (vi.origin();vi.more();vi++) {
         if(vb->newFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+                  mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()));
 
               
           if(multiField){
@@ -254,7 +254,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
       if(vb->newFieldId()){
-        mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+        mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()));
         if(multiField){
           if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
         fields+=1;
@@ -327,7 +327,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       multiFieldMap_p.clear();
       visIter.originChunks();
       visIter.origin();
-      String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+      String mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()[0]));
 
       multiFieldMap_p.insert( std::pair<casacore::String, casacore::Int>(mapid, 0) );
       gwt_p[0].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
@@ -343,7 +343,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
               if(vb->isNewFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+                  mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()[0]));
                   if(multiField){
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
@@ -366,7 +366,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
         if(vb->isNewFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+                  mapid=casacore::String(casacore::ValueToString(vb->msId()))+String("_")+casacore::String(casacore::ValueToString(vb->fieldId()[0]));
 
           if(multiField){
             if(activeFieldIndex_p >=0)
@@ -532,8 +532,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(Int k=0; k < mapsize; ++k){
       String key;
       Int val;
-      rec.get("key"+String::toString(k), key);
-      rec.get("val"+String::toString(k), val);
+      rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
+      rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(key, val));
     }
     
@@ -591,8 +591,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rec.define("numfield", Int(multiFieldMap_p.size()));
       uInt keycount=0;
       for (auto iter = multiFieldMap_p.begin( ); iter != multiFieldMap_p.end( ); ++iter, ++keycount){
-    rec.define("key"+String::toString(keycount), iter->first);
-    rec.define("val"+String::toString(keycount), iter->second);
+    rec.define("key"+casacore::String(casacore::ValueToString(keycount)), iter->first);
+    rec.define("val"+casacore::String(casacore::ValueToString(keycount)), iter->second);
       }
       rec.define("multimapsize",keycount);
       if(doFilter_p){
@@ -631,7 +631,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         Bool lambdafilt=false;
       
-        if( bmaj.getUnit().contains("lambda"))
+        if( casacore::StringContains(bmaj.getUnit(), "lambda"))
             lambdafilt=true;
         if(lambdafilt){
             os << "Filtering for Gaussian of shape from read: "
@@ -730,7 +730,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //cout << " WEIG " << nx_p << "  " << ny_p << "   " << gwt_p[0].shape() << endl;
       //cout << "f2 " << f2_p[0] << " d2 " << d2_p[0] << " uscale " << uscale_p << " vscal " << vscale_p << " origs " << uorigin_p << "  " << vorigin_p << endl;
-      String mapid=String::toString(msId)+String("_")+String::toString(fieldId);
+      String mapid=casacore::String(casacore::ValueToString(msId))+String("_")+casacore::String(casacore::ValueToString(fieldId));
       //cout << "min max gwt " << min(gwt_p[0]) << "    " << max(gwt_p[0]) << " mapid " << mapid <<endl;
 
       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )

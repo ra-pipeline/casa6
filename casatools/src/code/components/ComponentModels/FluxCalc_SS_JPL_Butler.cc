@@ -99,7 +99,7 @@ Bool FluxCalc_SS_JPL_Butler::setObjNum()
   }
   
   String lname = name_p;
-  lname.downcase();
+  casacore::ToLowerCaseInPlace(lname);
   Bool matched = true;
   
   if(lname == "mercury")
@@ -289,13 +289,15 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
       // '-12345--67890dUTC.tab'.  Note that, just to be tricky, the times in
       // this example are negative. 
       uInt firstTimeLen = basename.find('-', firstTimeStart + 1) - firstTimeStart;
-      uInt lastTimeLen = basename.find(timeUnitPat,
-				       firstTimeStart + firstTimeLen + 1)
-	- firstTimeStart - firstTimeLen - 1;
+      int timeUnitMatchLength = 0;
+      uInt lastTimeLen = timeUnitPat.find(
+          basename.c_str(), basename.size(), timeUnitMatchLength,
+          firstTimeStart + firstTimeLen + 1)
+        - firstTimeStart - firstTimeLen - 1;
       uInt unitPos  = firstTimeStart + firstTimeLen + 1 + lastTimeLen;
     
-      Double firstTime = String::toDouble(basename.substr(firstTimeStart, firstTimeLen));
-      Double lastTime = String::toDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
+      Double firstTime = casacore::StringToDouble(basename.substr(firstTimeStart, firstTimeLen));
+      Double lastTime = casacore::StringToDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
 							 lastTimeLen));
       Unit unit(basename[unitPos]);
       String ref(basename.substr(unitPos + 1,

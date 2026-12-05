@@ -379,7 +379,7 @@ imagepol::pol(const std::string& which, const bool debias, const double clip, co
     }
     ImageInterface<Float> *out;
     String type(which);
-    type.upcase();
+    casacore::ToUpperCaseInPlace(type);
     Bool rstat(false);
     if (type=="LPI") {
         return linpolint(debias, clip, sigma, outfile);
@@ -598,7 +598,7 @@ imagepol::sigmastokes(const std::string& which, const double clip)
       return rvalue;
     }
     String type(which);
-    type.upcase();
+    casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
       rvalue = itsImPol->sigmaStokesI(Float(clip));
     } else if (type=="Q") {
@@ -725,7 +725,7 @@ imagepol::stokes(const std::string& which, const std::string& outfile)
     ImageInterface<Float> *out;
     Bool rstat(false);
     String type(which);
-    type.upcase();
+    casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
       rstat = itsImPol->stokesI(out,String(outfile));
     } else if (type=="Q") {

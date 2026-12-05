@@ -995,7 +995,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
       casacore::MDirection refdir = itsList->component(which).shape().refDirection();
       std::ostringstream oss;
       refdir.print(oss);
-      *itsLog << LogIO::NORMAL3 << String(oss) << LogIO::POST;
+      *itsLog << LogIO::NORMAL3 << String(oss.str()) << LogIO::POST;
       MeasureHolder dirhold(refdir);
       Record outRec;
       String error;
@@ -1469,9 +1469,9 @@ bool componentlist::setspectrum(
             return false;
         }
         String type(eltype);
-        type.upcase();
+        casacore::ToUpperCaseInPlace(type);
         unique_ptr<SpectralModel> spectrumPtr;
-        if (type.startsWith("T")) {
+        if (type.starts_with("T")) {
             ThrowIf(
                 tabfreqs.size() < 2, 
                 "There need to be at least 2 points in a tabular spectrum"
@@ -1496,7 +1496,7 @@ bool componentlist::setspectrum(
                 new TabularSpectrum(refreq, freqs, fluxval, MFrequency::Ref(freqFrameType))
             );
         }
-        else if (type.startsWith("S")) {
+        else if (type.starts_with("S")) {
             auto indexType = index.type();
             double indexParam = 0;
             if (indexType == variant::DOUBLE || indexType == variant::INT) {
@@ -1511,7 +1511,7 @@ bool componentlist::setspectrum(
             MFrequency refFreq = itsList->component(which).spectrum().refFrequency();
             spectrumPtr.reset(new SpectralIndex(refFreq, indexParam));
         }
-        else if (type.startsWith("P")) {
+        else if (type.starts_with("P")) {
             auto indexType = index.type();
             ThrowIf(
                 indexType != variant::DOUBLEVEC && indexType != variant::INTVEC,
@@ -1521,7 +1521,7 @@ bool componentlist::setspectrum(
             Vector<Double> const indexV(index.toDoubleVec());
             spectrumPtr.reset(new PowerLogPoly(refFreq, indexV));
         }
-        else if (type.startsWith("C")) {
+        else if (type.starts_with("C")) {
             spectrumPtr.reset(new ConstantSpectrum());
             MFrequency refFreq = itsList->component(which).spectrum().refFrequency();
             spectrumPtr->setRefFrequency(refFreq);
@@ -1552,10 +1552,10 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
   try {
     if(itsList && itsBin){
       String type(eltype);
-      type.upcase();
-      if(type.contains("TABU"))
+      casacore::ToUpperCaseInPlace(type);
+      if(casacore::StringContains(type, "TABU"))
 	 type="Tabular Spectrum";	 
-      if(type.contains("SPECTRAL"))
+      if(casacore::StringContains(type, "SPECTRAL"))
 	 type="Spectral Index";
        ComponentType::SpectralShape reqSpectrum = ComponentType::spectralShape(type);
        SpectralModel* spectrumPtr = ComponentType::construct(reqSpectrum);
@@ -1997,7 +1997,7 @@ void componentlist::_checkIndex(int which) const {
 	Int m = itsList->nelements() - 1;
 	ThrowIf(
 		which < 0 || which > m,
-		"Index out of range. The component number must be between 0 and " + String::toString(m)
+		"Index out of range. The component number must be between 0 and " + casacore::String(casacore::ValueToString(m))
     );
 }
 

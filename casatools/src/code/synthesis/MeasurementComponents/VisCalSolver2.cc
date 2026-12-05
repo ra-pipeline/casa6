@@ -107,8 +107,8 @@ VisCalSolver2::VisCalSolver2(String solmode, Vector<Float>& rmsthresh) :
 {
   if (prtlev()>0) cout << "VCS2::VCS2(solmode)" << endl;
 
-  if (solmode.contains("L1")) doL1_=true;
-  if (solmode.contains("R")) doRMSThresh_=true;
+  if (casacore::StringContains(solmode, "L1")) doL1_=true;
+  if (casacore::StringContains(solmode, "R")) doRMSThresh_=true;
 
   if (doRMSThresh_ && nRMSThresh_==0) {
     doRMSThresh_=false;

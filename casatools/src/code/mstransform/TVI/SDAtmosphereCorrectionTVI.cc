@@ -532,7 +532,7 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
     auto const pos = name.find("#BB_");
     auto const pos2 = name.find("#", pos + 1);
     if (pos != String::npos && pos + 4 < name.size()) {
-      Int bb = String::toInt(name.substr(pos + 4, pos2 - pos - 4));
+      Int bb = casacore::StringToInt(name.substr(pos + 4, pos2 - pos - 4));
       // cout << "SPW " << spw << ": name \"" << name
       //      << "\" substr " << name.substr(pos + 4, pos2 - pos - 4)
       //      << " pos " << pos + 4 << " pos2 " << pos2
@@ -1064,7 +1064,7 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
     Int const sid = stateIdData[j];
     static std::string const startstr("OBSERVE_TARGET#ON_SOURCE");
     casacore::String s = stateSubtablecols().obsMode().get(sid);
-    bool isOnSource = s.startsWith(startstr);
+    bool isOnSource = s.starts_with(startstr);
     bool isPrecedingAtmDataExists = (atmTime_[0] <= timeData[j]);
     if (isOnSource && isPrecedingAtmDataExists) {
       os.output() << std::setprecision(16);
@@ -1188,7 +1188,7 @@ void SDAtmosphereCorrectionTVI::readPointing(String const &msName, Int const ref
   ArrayColumn<Double> directionColumn(selected, "DIRECTION");
   auto const columnKeywords = directionColumn.keywordSet();
   String const directionRef = columnKeywords.asRecord("MEASINFO").asString("Ref");
-  if (!directionRef.startsWith("AZEL")) {
+  if (!directionRef.starts_with("AZEL")) {
     LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
     os << "Direction reference " << directionRef << " is not supported. "
        << "Reference should be AZEL-like." << LogIO::EXCEPTION;

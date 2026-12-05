@@ -478,10 +478,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	Record subFTContainer;
 	String elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+String("_term_")+String::toString(tix);
+	  elimage=diskimage+String("_term_")+casacore::String(casacore::ValueToString(tix));
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+String::toString(tix),subFTContainer);
+	outRec.defineRecord("subftm_"+casacore::String(casacore::ValueToString(tix)),subFTContainer);
       }
     
     return retval;
@@ -505,7 +505,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     subftms_p.resize(nftms);
     for(Int tix=0;tix<nftms;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+String::toString(tix));
+	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
 	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));    
       }

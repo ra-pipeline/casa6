@@ -68,8 +68,8 @@ void CubeMakeImageAlgorithm::get() {
 	dataSel_p.resize(vecSelParsRec.nfields());
 	/// Fill the private variables
 	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
-		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(String::toString(k)));
-		//cerr << k << "datasel " << vecSelParsRec.asRecord(String::toString(k)) << endl;
+		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(casacore::ValueToString(k)));
+		//cerr << k << "datasel " << vecSelParsRec.asRecord(casacore::ValueToString(k)) << endl;
 	}
 	//cerr << "GET record " << imParsRec << endl;
 	imSel_p.fromRecord(imParsRec);

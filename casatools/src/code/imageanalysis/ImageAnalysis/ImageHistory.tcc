@@ -42,7 +42,7 @@ template<class T> void ImageHistory<T>::addHistory(
     auto& sink = log.sink();
     for (const auto& el: history) {
         auto x = el.second;
-        x.trim();
+        casacore::TrimInPlace(x);
         if (! x.empty()) {
             LogMessage msg(el.second, el.first);
             sink.postLocally(msg);
@@ -64,7 +64,7 @@ template<class T> void ImageHistory<T>::addHistory(
     auto& sink = log.sink();
     for(const auto& line: history) {
         auto x = line;
-        x.trim();
+        casacore::TrimInPlace(x);
         if (! x.empty()) {
             LogMessage msg(line, lor);
             sink.postLocally(msg);

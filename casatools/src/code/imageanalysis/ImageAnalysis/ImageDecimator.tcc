@@ -40,7 +40,7 @@ template<class T> void ImageDecimator<T>::setAxis(casacore::uInt n) {
         n >= ndim,
         "The axis number along which the decimation "
         "is to occur must be less than the number of "
-        "axes in the image which is " + casacore::String::toString(ndim)
+        "axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
     );
     _axis = n;
 }

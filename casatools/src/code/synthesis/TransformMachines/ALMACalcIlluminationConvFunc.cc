@@ -481,7 +481,7 @@ namespace casa{
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
     cout << "**Writing ALMA Apertures for Pol " << inStokes << " to disk" << endl;
-    String rname("aperture_pol"+String::toString(inStokes)+".im");
+    String rname("aperture_pol"+casacore::String(casacore::ValueToString(inStokes))+".im");
     storeImg(rname, *(ap.aperture) , true);
     cout << "Done writing apertures to disk" << endl;
 

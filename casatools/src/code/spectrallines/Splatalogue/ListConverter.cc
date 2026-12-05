@@ -27,6 +27,7 @@
 //#
 
 #include <spectrallines/Splatalogue/ListConverter.h>
+#include <algorithm>
 
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Quanta/Unit.h>
@@ -121,21 +122,21 @@ void ListConverter::_parseLists() {
 		uInt lineCount = 0;
 		for(Vector<String>::iterator liter=lines.begin(); liter!=lines.end(); liter++) {
 			if (
-				liter->empty() || liter->firstchar() == '#'
-				|| liter->matches(blankLine) || liter->matches(lastLine)
+				liter->empty() || (*liter).at(std::string::size_type(0)) == '#'
+				|| casacore::RegexMatches((*liter), blankLine) || casacore::RegexMatches((*liter), lastLine)
 			) {
 				// skip comment
 				lineCount++;
 				continue;
 			}
-			uInt tabCount = liter->freq('\t');
+			uInt tabCount = std::count((*liter).begin(), (*liter).end(), '\t');
 			if (tabCount != 10) {
 				*_log << "bad format for line " << (lineCount+1)
 					<< " in file " << iter->path().baseName() << LogIO::EXCEPTION;
 			}
 			Vector<String> parts = stringToVector(*liter, '\t');
 			for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
-				viter->trim();
+				casacore::TrimInPlace((*viter));
 			}
 			String filename = iter->path().dirName() + "/" + iter->path().baseName();
 			String species = parts[0];
@@ -172,7 +173,7 @@ void ListConverter::_parseLists() {
 				) {
 					try {
 						String smu2(*viter);
-						if (smu2.matches(debye2)) {
+						if (casacore::RegexMatches(smu2, debye2)) {
 							_smu2Unit = "Debye*Debye";
 
 						}
@@ -186,10 +187,10 @@ void ListConverter::_parseLists() {
 				) {
 					try {
 						String el = *viter;
-						if (el.matches(k)) {
+						if (casacore::RegexMatches(el, k)) {
 							_elUnit = "K";
 						}
-						else if (el.matches(cm1)) {
+						else if (casacore::RegexMatches(el, cm1)) {
 							_elUnit = "cm-1";
 						}
 					}
@@ -202,10 +203,10 @@ void ListConverter::_parseLists() {
 				) {
 					try {
 						String eu = *viter;
-						if (eu.matches(k)) {
+						if (casacore::RegexMatches(eu, k)) {
 							_euUnit = "K";
 						}
-						else if (eu.matches(cm1)) {
+						else if (casacore::RegexMatches(eu, cm1)) {
 							_euUnit = "cm-1";
 						}
 					}
@@ -220,32 +221,32 @@ void ListConverter::_parseLists() {
 					<< iter->path().baseName() << LogIO::POST;
 			}
 			Bool recFreq = recommended.length() > 0;
-			if (! frequency.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(frequency, RXdouble) ) {
 				*_log << "File " << filename << ", line " << lineCount
 					<< ": frequency value " << frequency << " is not numeric"
 					<< LogIO::EXCEPTION;
 			}
-			if (! intensity.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(intensity, RXdouble) ) {
 				*_log << "File " << filename << ", line " << lineCount
 					<< ": intensity value " << intensity << " is not numeric"
 					<< LogIO::EXCEPTION;
 			}
-			if (! smu2.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(smu2, RXdouble) ) {
 			*_log << "File " << filename << ", line " << lineCount
 				<< ": S_ij*mu**2 value " << smu2 << " is not numeric"
 				<< LogIO::EXCEPTION;
 			}
-			if (! logA.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(logA, RXdouble) ) {
 			*_log << "File " << filename << ", line " << lineCount
 				<< ": log(A) value " << logA << " is not numeric"
 				<< LogIO::EXCEPTION;
 			}
-			if (! eL.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(eL, RXdouble) ) {
 				*_log << "File " << filename << ", line " << lineCount
 					<< ": E_l value " << eL << " is not numeric"
 					<< LogIO::EXCEPTION;
 			}
-			if (! eU.matches(RXdouble) ) {
+			if (! casacore::RegexMatches(eU, RXdouble) ) {
 				*_log << "File " << filename << ", line " << lineCount
 					<< ": E_u value " << eU << " is not numeric"
 					<< LogIO::EXCEPTION;
@@ -255,12 +256,12 @@ void ListConverter::_parseLists() {
 			_qns[transitionIndex] = qns;
 			_lineList[transitionIndex] = lineList;
 			_recommended[transitionIndex] = recFreq;
-			_frequency[transitionIndex] = String::toDouble(frequency);
-			_intensity[transitionIndex] = String::toFloat(intensity);
-			_smu2[transitionIndex] = String::toFloat(smu2);
-			_logA[transitionIndex] = String::toFloat(logA);
-			_eL[transitionIndex] = String::toFloat(eL);
-			_eU[transitionIndex] = String::toFloat(eU);
+			_frequency[transitionIndex] = casacore::StringToDouble(frequency);
+			_intensity[transitionIndex] = casacore::StringToFloat(intensity);
+			_smu2[transitionIndex] = casacore::StringToFloat(smu2);
+			_logA[transitionIndex] = casacore::StringToFloat(logA);
+			_eL[transitionIndex] = casacore::StringToFloat(eL);
+			_eU[transitionIndex] = casacore::StringToFloat(eU);
 			transitionIndex++;
 			lineCount++;
 		}

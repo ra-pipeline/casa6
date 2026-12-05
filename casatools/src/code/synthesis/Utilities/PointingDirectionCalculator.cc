@@ -286,9 +286,9 @@ void PointingDirectionCalculator::selectData(String const &antenna,
 
 void PointingDirectionCalculator::configureMovingSourceCorrection() {
 #if 0   // Causes Crash //
-    if (!(movingSource_ == nullptr) || directionColumnName_.contains("OFFSET")) {
+    if (!(movingSource_ == nullptr) || casacore::StringContains(directionColumnName_, "OFFSET")) {
 #else   // FIXED //
-    if ( !(movingSource_ == nullptr) && !directionColumnName_.contains("OFFSET") )
+    if ( !(movingSource_ == nullptr) && !casacore::StringContains(directionColumnName_, "OFFSET") )
     {
 #endif
         debuglog << "configureMovingSourceCorrection::Perfrom." << debugpost;
@@ -302,7 +302,7 @@ void PointingDirectionCalculator::configureMovingSourceCorrection() {
 
 void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
     String columnNameUpcase = columnName;
-    columnNameUpcase.upcase();
+    casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (!(originalMS_->pointing().tableDesc().isColumn(columnNameUpcase))) {
         std::stringstream ss;
         ss << "Column \"" << columnNameUpcase
@@ -821,7 +821,7 @@ std::vector<PointingDirectionCalculator::ACCESSOR> accList
 bool PointingDirectionCalculator::checkColumn(MeasurementSet const &ms,String const &columnName )
 {
     String columnNameUpcase = columnName;
-    columnNameUpcase.upcase();
+    casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (true == (ms.pointing().tableDesc().isColumn(columnNameUpcase))) return true;
     else return false;
 }

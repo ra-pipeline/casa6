@@ -80,7 +80,7 @@ void MsAverager::reset(MS* ms, OutputMode mode) {
    }
 
    //SLog::slog()->out(String("Number of selected rows is ") + 
-    //             String::toString(ms->nrow()),
+    //             casacore::String(casacore::ValueToString(ms->nrow())),
      //           "MsAverager", clname, LogMessage::DEBUG1);    
 
    pMS = ms;

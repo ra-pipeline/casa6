@@ -431,7 +431,7 @@ void
 VisibilityIterator2::setFrequencySelection (const FrequencySelections & selections)
 {
     ThrowIf (selections.size () != impl_p->getNMs (),
-             String::format ("Frequency selection size, %d, does not VisibilityIterator # of MSs, %d.",
+             casacore::FormatString ("Frequency selection size, %d, does not VisibilityIterator # of MSs, %d.",
                      impl_p->getNMs (), selections.size()));
 
     CheckImplementationPointer ();

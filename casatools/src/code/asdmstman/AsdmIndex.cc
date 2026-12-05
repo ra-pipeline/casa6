@@ -66,7 +66,7 @@ namespace casa {
       break;
     default:
       throw DataManError ("AsdmStMan: unknown datatype " +
-                          String::toString(dataType));
+                          casacore::String(casacore::ValueToString(dataType)));
     }
     return nBl * stepBl * polSize;
   }

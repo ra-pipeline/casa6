@@ -686,7 +686,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
     if (tsys(1.0)>1e6 or tsys(1.0)<=0) {
       std::ostringstream o;
       o << "error in ATM setup - Tsys " << tsys(1.0) << " poorly defined - check inputs";
-      throw(AipsError(o));
+      throw(AipsError(o.str()));
       //      throw(AipsError("error in ATM setup - Tsys poorly defined - check inputs"));
     }
     if (freqDepPar())
@@ -964,7 +964,7 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
     if ((ix+blown)>(screen_p->shape())[0]) {
       o << "Delay screen blown out of range (" << ix << "+"
 	<< blown << "," << iy << ") (" << screen_p->shape() << ")" << endl;
-      throw(AipsError(o));
+      throw(AipsError(o.str()));
     }
     // RI TODO Atmcorr::cphase  interpolate screen!
     //
@@ -981,7 +981,7 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
     return Complex(cos(delay),sin(delay));
   } else {
     o << "atmosCorruptor::cphase: slot " << curr_slot() << "out of range!" <<endl;
-    throw(AipsError(o));
+    throw(AipsError(o.str()));
     return Complex(1.);
   }
 }

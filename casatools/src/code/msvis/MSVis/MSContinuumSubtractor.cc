@@ -161,13 +161,13 @@ void MSContinuumSubtractor::setSolutionInterval(String solInt)
 
   os << LogIO::NORMAL << "Fitting continuum on ";
 
-  if (upcase(solInt).contains("INF")) {
+  if (casacore::StringContains(upcase(solInt), "INF")) {
     // ~Infinite (this actually means per-scan in UV contsub)
     solInt="inf";
     itsSolInt=0.0;  
     os <<"per-scan ";
   }
-  else if (upcase(solInt).contains("INT")) {
+  else if (casacore::StringContains(upcase(solInt), "INT")) {
     // Per integration
     itsSolInt=-1.0;
     os << "per-integration ";
@@ -243,7 +243,7 @@ void MSContinuumSubtractor::subtract()
   }
   //os <<"Selection string: "<<select.str()<<LogIO::POST;
   //os <<" nrow="<<ms_p->nrow()<<LogIO::POST;
-  MeasurementSet selectedMS(tableCommand(select,*ms_p).table());
+  MeasurementSet selectedMS(tableCommand(select.str(),*ms_p).table());
   MSSelector msSel(selectedMS);
   //os <<" nrow="<<msSel.nrow()<<LogIO::POST;
   MSColumns msc(selectedMS);
@@ -435,7 +435,7 @@ void MSContinuumSubtractor::subtract2()
         select << ", " << itsDDIds(j);
     select << "]";
   }
-  MeasurementSet selectedMS(tableCommand(select, *ms_p).table());
+  MeasurementSet selectedMS(tableCommand(select.str(), *ms_p).table());
   MSColumns msc(selectedMS);
   MSSelection mssel;  // for channel and poln selection
 
@@ -504,7 +504,7 @@ void MSContinuumSubtractor::subtract2()
         }
     }
     // apply selection to get correlation slices
-    String spwExpr = String::toString(thisDDId);
+    String spwExpr = casacore::ValueToString(thisDDId);
     MeasurementSet spwSelMS(selectedMS);
     Vector<Vector<Slice> > chansel;
     Vector<Vector<Slice> > corrsel;

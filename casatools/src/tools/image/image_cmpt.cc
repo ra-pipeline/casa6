@@ -344,16 +344,16 @@ record* image::beamarea(long channel, long polarization) {
             nchan = ii.nChannels();
             ThrowIf(
                 channel >= nchan,
-                "This image only has " + String::toString(nchan) + " channels, "
-                "so a channel value less than " + String::toString(nchan)
+                "This image only has " + casacore::String(casacore::ValueToString(nchan)) + " channels, "
+                "so a channel value less than " + casacore::String(casacore::ValueToString(nchan))
                 + " must be specified"
             );
             nstokes = ii.nStokes();
             ThrowIf(
                 polarization >= nstokes,
-                "This image only has " + String::toString(nstokes)
+                "This image only has " + casacore::String(casacore::ValueToString(nstokes))
                 + " polarizations, so a polarization value less than "
-                + String::toString(nstokes) + " must be specified"
+                + casacore::String(casacore::ValueToString(nstokes)) + " must be specified"
             );
             ThrowIf(
                 (channel < 0 && polarization >= 0)
@@ -561,11 +561,11 @@ template <class T> image* image::_boxcar(
     ImageDecimatorData::Function dFunction = ImageDecimatorData::NFUNCS;
     if (drop) {
         String mymethod = dmethod;
-        mymethod.downcase();
-        if (mymethod.startsWith("m")) {
+        casacore::ToLowerCaseInPlace(mymethod);
+        if (mymethod.starts_with("m")) {
             dFunction = ImageDecimatorData::MEAN;
         }
-        else if (mymethod.startsWith("c")) {
+        else if (mymethod.starts_with("c")) {
             dFunction = ImageDecimatorData::COPY;
         }
         else {
@@ -757,8 +757,8 @@ image* image::collapse(
         }
         std::shared_ptr<Record> regRec = _getRegion(region, true);
         String aggString = function;
-        aggString.trim();
-        aggString.downcase();
+        casacore::TrimInPlace(aggString);
+        casacore::ToLowerCaseInPlace(aggString);
         ThrowIf(
             aggString == "avdev",
             "avdev currently not supported. Let us know if you have a need for it"
@@ -1142,7 +1142,7 @@ template<class T> image* image::_convolve2d(
     _log << _ORIGIN;
     if (! beam.empty()) {
         ThrowIf(
-            ! String(type).startsWith("g") && ! String(type).startsWith("G"),
+            ! String(type).starts_with("g") && ! String(type).starts_with("G"),
             "beam can only be given with a gaussian kernel"
         );
         ThrowIf(
@@ -1428,12 +1428,12 @@ image* image::decimate(
             "The value of factor cannot be negative"
         );
         String mymethod = method;
-        mymethod.downcase();
+        casacore::ToLowerCaseInPlace(mymethod);
         ImageDecimatorData::Function f;
-        if (mymethod.startsWith("c")) {
+        if (mymethod.starts_with("c")) {
             f = ImageDecimatorData::COPY;
         }
-        else if (mymethod.startsWith("m")) {
+        else if (mymethod.starts_with("m")) {
             f = ImageDecimatorData::MEAN;
         }
         else {
@@ -1510,7 +1510,7 @@ record* image::decompose(
         ThrowIf(! _imageF, "This application supports only real-valued images");
         ThrowIf(
             threshold < 0,
-            "Threshold = " + String::toString(threshold)
+            "Threshold = " + casacore::String(casacore::ValueToString(threshold))
             + ". You must specify a nonnegative threshold"
         );
         auto Region = _getRegion(region, false);
@@ -1898,7 +1898,7 @@ template <class T> record* image::_fitcomponents(
         sChans = chans.toString();
       }
     else if (chans.type() == variant::INT) {
-        sChans = String::toString(chans.toInt());
+        sChans = casacore::ValueToString(chans.toInt());
     }
     else {
         ThrowCc(
@@ -2078,7 +2078,7 @@ record* image::fitprofile(const std::string& box, const variant& region,
         vector<bool> plpfix, ltpfix;
         if (! spxtype.empty()) {
             myspxtype = String(spxtype);
-            myspxtype.downcase();
+            casacore::ToLowerCaseInPlace(myspxtype);
             if (myspxtype == "plp") {
                 plpest = spxest;
                 plpfix = spxfix;
@@ -2253,7 +2253,7 @@ ITUPLE image::_fromarray(
     const std::string& type
 ) {
     String mytype = type;
-    mytype.downcase();
+    casacore::ToLowerCaseInPlace(mytype);
     ThrowIf(
         ! (mytype == "d" || mytype == "f"),
         "Unsupported value for type: \"" + type + "\". "
@@ -2505,7 +2505,7 @@ bool image::fromshape(
         _reset();
         std::unique_ptr<Record> coordinates(toRecord(csys));
         String mytype = type;
-        mytype.downcase();
+        casacore::ToLowerCaseInPlace(mytype);
         ThrowIf(
             ! (
                 mytype == "f" || mytype == "c"
@@ -2728,7 +2728,7 @@ record* image::getprofile(
         std::shared_ptr<casacore::Quantity> rfreq;
         if (restfreq.type() != variant::BOOLVEC) {
             String rf = restfreq.toString();
-            rf.trim();
+            casacore::TrimInPlace(rf);
             if (! rf.empty()) {
                 rfreq.reset(
                     new casacore::Quantity(_casaQuantityFromVar(variant(restfreq)))
@@ -2738,7 +2738,7 @@ record* image::getprofile(
         String regionName = region.type() == variant::STRING
             ? region.toString() : "";
         String myframe = frame;
-        myframe.trim();
+        casacore::TrimInPlace(myframe);
         if (_imageF) {
             SPCIIF myimage = _imageF;
             return fromRecord(
@@ -2988,11 +2988,11 @@ image* image::hanning(
         ImageDecimatorData::Function dFunction = ImageDecimatorData::NFUNCS;
         if (drop) {
             String mymethod = dmethod;
-            mymethod.downcase();
-            if (mymethod.startsWith("m")) {
+            casacore::ToLowerCaseInPlace(mymethod);
+            if (mymethod.starts_with("m")) {
                 dFunction = ImageDecimatorData::MEAN;
             }
-            else if (mymethod.startsWith("c")) {
+            else if (mymethod.starts_with("c")) {
                 dFunction = ImageDecimatorData::COPY;
             }
             else {
@@ -3198,10 +3198,10 @@ image* image::imagecalc(
             "You must provide an expression using the pixels parameter"
         );
         String myPrec = prec;
-        myPrec.downcase();
-        auto asFloat = myPrec.startsWith("f");
+        casacore::ToLowerCaseInPlace(myPrec);
+        auto asFloat = myPrec.starts_with("f");
         ThrowIf(
-            ! myPrec.startsWith("d") && ! asFloat,
+            ! myPrec.starts_with("d") && ! asFloat,
             "Unsupported value for type, it must be 'float' or 'double'"
         );
         if (isReal(ImageExprParse::command(pixels).dataType())) {
@@ -3585,12 +3585,12 @@ image* image::deviation(
         String mystatalg = statalg;
         auto myreg = _getRegion(region, False);
         auto  myxlen = xlength.type() == variant::INT
-            ? casacore::String::toString(xlength.toInt()) + "pix"
+            ? casacore::String(casacore::ValueToString(xlength.toInt())) + "pix"
             : xlength.toString();
         auto ytype = ylength.type();
         auto myylen = ytype == variant::BOOLVEC
             ? "" : ytype == variant::INT
-            ? casacore::String::toString(ylength.toInt()) + "pix"
+            ? casacore::String(casacore::ValueToString(ylength.toInt())) + "pix"
             : ylength.toString();
         String err;
         QuantumHolder qh;
@@ -3613,26 +3613,26 @@ image* image::deviation(
             qyl = qh.asQuantity();
         }
         String myinterp = interp;
-        myinterp.downcase();
+        casacore::ToLowerCaseInPlace(myinterp);
         Interpolate2D::Method interpAlg;
-        if (myinterp.startsWith("c")) {
+        if (myinterp.starts_with("c")) {
             interpAlg = Interpolate2D::CUBIC;
         }
-        else if (myinterp.startsWith("l")) {
+        else if (myinterp.starts_with("l")) {
             interpAlg = Interpolate2D::LINEAR;
         }
-        else if (myinterp.startsWith("n")) {
+        else if (myinterp.starts_with("n")) {
             interpAlg = Interpolate2D::NEAREST;
         }
         else {
             ThrowCc("Interpolation algorithm " + interp + " is not supported.");
         }
         StatImageCreator sic(_imageF, myreg.get(), mask, outfile, overwrite);
-        mystatalg.downcase();
-        if (mystatalg.startsWith("cl")) {
+        casacore::ToLowerCaseInPlace(mystatalg);
+        if (mystatalg.starts_with("cl")) {
             sic.configureClassical(ImageStatsData::AUTO);
         }
-        else if (mystatalg.startsWith("ch")) {
+        else if (mystatalg.starts_with("ch")) {
             sic.configureChauvenet(zscore, maxiter);
         }
         else {
@@ -3712,7 +3712,7 @@ vector<std::string> image::maskhandler(
             return vector<std::string>(0);
         }
         String oper = op;
-        oper.upcase();
+        casacore::ToUpperCaseInPlace(oper);
         vector<std::string> res;
         if (_imageF) {
             res = _handleMask(_imageF, oper, name);
@@ -3733,8 +3733,8 @@ vector<std::string> image::maskhandler(
             res = vector<std::string>(1, "T");
         }
         if (
-            oper.startsWith("SET") || oper.startsWith("DEL")
-            || oper.startsWith("REN") || oper.startsWith("COPY")
+            oper.starts_with("SET") || oper.starts_with("DEL")
+            || oper.starts_with("REN") || oper.starts_with("COPY")
         ) {
             vector<String> names {"op", "name"};
             vector<variant> values {op, name};
@@ -3757,32 +3757,32 @@ template<class T> vector<std::string>  image::_handleMask(
     const vector<std::string>& name
 ) {
     ImageMaskHandler<T> imh(myimage);
-    if (oper.startsWith("SET")) {
+    if (oper.starts_with("SET")) {
         auto myname = name.empty() ? "" : name[0];
         imh.set(myname);
         return vector<std::string>();
     }
-    else if (oper.startsWith("DEF")) {
+    else if (oper.starts_with("DEF")) {
         return vector<std::string>(1, imh.defaultMask());
     }
-    else if (oper.startsWith("DEL")) {
+    else if (oper.starts_with("DEL")) {
         imh.deleteMasks(std::set<casacore::String>(name.begin(), name.end()));
         return vector<std::string>();
     }
-    else if (oper.startsWith("REN")) {
+    else if (oper.starts_with("REN")) {
         ThrowIf(
             name.size() != 2,
             "name must be an array of size exactly two. "
-            + String::toString(name.size()) + " values were "
+            + casacore::String(casacore::ValueToString(name.size())) + " values were "
             "given"
         );
         imh.rename(name[0], name[1]);
         return vector<std::string>();
     }
-    else if (oper.startsWith("GET")) {
+    else if (oper.starts_with("GET")) {
         return fromVectorString(imh.get());
     }
-    else if (oper.startsWith("COP")) {
+    else if (oper.starts_with("COP")) {
         imh.copy(name[0], name[1]);
         return vector<std::string>();
     }
@@ -4315,12 +4315,12 @@ image* image::pbcor(
         }
         auto myRegion = _getRegion(region, true);
         String modecopy = mode;
-        modecopy.downcase();
-        modecopy.trim();
-        if (! modecopy.startsWith("d") && ! modecopy.startsWith("m")) {
+        casacore::ToLowerCaseInPlace(modecopy);
+        casacore::TrimInPlace(modecopy);
+        if (! modecopy.starts_with("d") && ! modecopy.starts_with("m")) {
             throw AipsError("Unknown mode " + mode);
         }
-        ImagePrimaryBeamCorrector::Mode myMode = modecopy.startsWith("d")
+        ImagePrimaryBeamCorrector::Mode myMode = modecopy.starts_with("d")
             ? ImagePrimaryBeamCorrector::DIVIDE
             : ImagePrimaryBeamCorrector::MULTIPLY;
         Bool useCutoff = cutoff >= 0.0;
@@ -5292,10 +5292,10 @@ record* image::restoringbeam(
             return nullptr;
         }
         String ret = mbret;
-        ret.downcase();
+        casacore::ToLowerCaseInPlace(ret);
         const auto ii = _imageInfo();
         const auto csys = _coordinates();
-        const auto matrixMode = ret.startsWith("m");
+        const auto matrixMode = ret.starts_with("m");
         const auto multiBeam = ii.hasMultipleBeams();
         if (matrixMode) {
             ThrowIf(
@@ -5339,16 +5339,16 @@ record* image::restoringbeam(
             }
             return rec.release();
         }
-        else if (ret.startsWith("l")) {
+        else if (ret.starts_with("l")) {
             if (multiBeam) {
                 // consistency checks for per-plane beams
                 const auto hasSpectral = csys.hasSpectralAxis();
                 auto nChan = ii.nChannels();
                 ThrowIf(
                     nChan > 1 && channel >= nChan,
-                    "channel value specified as " + String::toString(channel)
+                    "channel value specified as " + casacore::String(casacore::ValueToString(channel))
                     + " must be less than the number of channels "
-                    "in the image, which is " + String::toString(nChan)
+                    "in the image, which is " + casacore::String(casacore::ValueToString(nChan))
                 );
                 const auto hasStokes = csys.hasPolarizationAxis();
                 auto nStokes = ii.nStokes();
@@ -5356,7 +5356,7 @@ record* image::restoringbeam(
                     nStokes > 1 && polarization >= nStokes,
                     "polarization value must be less than the number of "
                     "polarization planes in the image, which is "
-                    + String::toString(nStokes)
+                    + casacore::String(casacore::ValueToString(nStokes))
                 );
                 if (hasSpectral && hasStokes) {
                     const auto negPol = polarization < 0;
@@ -6077,8 +6077,8 @@ template <class T> record* image::_statistics(
         stats->setRegion(regionRec ? *regionRec : Record());
     }
     String myalg = algorithm;
-    myalg.downcase();
-    if (myalg.startsWith("b")) {
+    casacore::ToLowerCaseInPlace(myalg);
+    if (myalg.starts_with("b")) {
         stats->configureBiweight(niter);
         if (robust) {
             _log << LogIO::WARN << "The biweight algorithm does not support "
@@ -6088,20 +6088,20 @@ template <class T> record* image::_statistics(
             robust = False;
         }
     }
-    else if (myalg.startsWith("ch")) {
+    else if (myalg.starts_with("ch")) {
         stats->configureChauvenet(zscore, maxiter);
     }
-    else if (myalg.startsWith("cl")) {
+    else if (myalg.starts_with("cl")) {
         String mymethod = clmethod;
-        mymethod.downcase();
+        casacore::ToLowerCaseInPlace(mymethod);
         ImageStatsData::PreferredClassicalAlgorithm method;
-        if (mymethod.startsWith("a")) {
+        if (mymethod.starts_with("a")) {
             method = ImageStatsData::AUTO;
         }
-        else if (mymethod.startsWith("t")) {
+        else if (mymethod.starts_with("t")) {
             method = ImageStatsData::TILED_APPLY;
         }
-        else if (mymethod.startsWith("f")) {
+        else if (mymethod.starts_with("f")) {
             method = ImageStatsData::STATS_FRAMEWORK;
         }
         else {
@@ -6109,17 +6109,17 @@ template <class T> record* image::_statistics(
         }
         stats->configureClassical(method);
     }
-    else if (myalg.startsWith("f")) {
+    else if (myalg.starts_with("f")) {
         String mycenter = center;
-        mycenter.downcase();
+        casacore::ToLowerCaseInPlace(mycenter);
         FitToHalfStatisticsData::CENTER centerType;
-        if (mycenter.startsWith("mea")) {
+        if (mycenter.starts_with("mea")) {
             centerType = FitToHalfStatisticsData::CMEAN;
         }
-        else if (mycenter.startsWith("med")) {
+        else if (mycenter.starts_with("med")) {
             centerType = FitToHalfStatisticsData::CMEDIAN;
         }
-        else if (mycenter.startsWith("z")) {
+        else if (mycenter.starts_with("z")) {
             centerType = FitToHalfStatisticsData::CVALUE;
         }
         else {
@@ -6130,7 +6130,7 @@ template <class T> record* image::_statistics(
             : FitToHalfStatisticsData::GE_CENTER;
         stats->configureFitToHalf(centerType, useData, 0.0);
     }
-    else if (myalg.startsWith("h")) {
+    else if (myalg.starts_with("h")) {
         stats->configureHingesFences(fence);
     }
     else {
@@ -6323,16 +6323,16 @@ bool image::tofits(
             std::ostringstream buffer;
             buffer << "CASA ";
             VersionInfo::report(buffer);
-            origin = String(buffer);
+            origin = String(buffer.str());
 
 	    // sanitize: replace CR and LF by SPACE
-	    const Char *cOrigin = origin.chars();
+	    const Char *cOrigin = origin.c_str();
 	    for(String::size_type i=0; i<origin.length(); i++){
 	      if(cOrigin[i]==10 || cOrigin[i]==13){
-		origin.at(i,(String::size_type)1) = " ";
+		origin.replace(i, 1, " ");
 	      }
 	    }
-	    origin.rtrim(' ');
+	    casacore::RTrimInPlace(origin, ' ');
 	    
         }
         ThrowIf(
@@ -7048,7 +7048,7 @@ void image::_setImage(casa::ITUPLE mytuple) {
     ThrowIf(n == 0, "No image defined");
     ThrowIf(
         n > 1,
-        "Multiple images (" + String::toString(n)
+        "Multiple images (" + casacore::String(casacore::ValueToString(n))
         + ") defined"
     );
     _reset();

@@ -137,9 +137,9 @@ template<class T> SPIIT ImageRegridder<T>::_regrid() const {
         csys.nPixelAxes() != this->_getShape().size(),
         "The number of pixel axes in the output shape and Coordinate System "
         "must be the same. Shape has size "
-        + casacore::String::toString(this->_getShape().size()) + ". Output "
+        + casacore::String(casacore::ValueToString(this->_getShape().size())) + ". Output "
         "coordinate system has "
-        + casacore::String::toString(csys.nPixelAxes()) + " axes"
+        + casacore::String(casacore::ValueToString(csys.nPixelAxes())) + " axes"
     );
     this->_checkOutputShape(*_subimage, coordsToRegrid);
     SPIIT workIm(new TempImage<T>(this->_getKludgedShape(), csys));
@@ -293,18 +293,18 @@ template<class T> void ImageRegridder<T>::_checkOutputShape(
                         newAxis == oldAxis
                         && inputShape[oldAxis]
                             != this->_getKludgedShape()[count],
-                        "Input axis " + casacore::String::toString(oldAxis)
+                        "Input axis " + casacore::String(casacore::ValueToString(oldAxis))
                         + " (coordinate type "
                         + casacore::Coordinate::typeToString(coordType)
                         + "), which will not be regridded and corresponds to"
-                        + "output axis casacore::String::toString(newAxis), "
+                        + "output axis casacore::String(casacore::ValueToString(newAxis)), "
                         + "has length "
-                        + casacore::String::toString(inputShape[oldAxis])
+                        + casacore::String(casacore::ValueToString(inputShape[oldAxis]))
                         + " where as the specified length of the corresponding "
                         + "output axis is "
-                        + casacore::String::toString(
+                        + casacore::String(casacore::ValueToString(
                             this->_getKludgedShape()[count]
-                        ) + ". If a coordinate is not regridded, its input and "
+                        )) + ". If a coordinate is not regridded, its input and "
                         + "output axes must have the same length."
                     );
                     ++count;

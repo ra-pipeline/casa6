@@ -233,7 +233,7 @@ public:
         };
     if (pos != casacore::String::npos) {
       record.name = field_name_with_id.substr(0, pos);
-      casacore::Int field_id = casacore::String::toInt(field_name_with_id.substr(pos + 2));
+      casacore::Int field_id = casacore::StringToInt(field_name_with_id.substr(pos + 2));
       if (field_id < 0 || (casacore::uInt) field_id >= is_reserved_.size()) {
         record.field_id = defaultFieldId();
       } else if (!is_reserved_[field_id]) {

@@ -93,7 +93,7 @@ void CalLibraryParse::issueKeywordWarning(String key) {
 void CalLibraryParse::addStringParam(String key, String val) {
     if (paramRec_.isDefined(key)) {
         if (paramRec_.dataType(key) == TpArrayInt) paramRec_.removeField(key);
-        val.gsub("'", "\"");  // repl ' with " around field
+        casacore::ReplaceAllInPlace(val, "'", "\"");  // repl ' with " around field
         paramRec_.define(key, val);
     } else if (key == "caltable") {
         caltableName_ = val;
@@ -142,11 +142,11 @@ void CalLibraryParse::addCaltable() {
             Bool calwt = caltableRec.asBool("calwt");
             caltableRec.removeField("calwt"); // this has to be last!
             calIndex = caltableRec.nfields();
-            caltableRec.defineRecord(String::toString(calIndex), paramRec_);
+            caltableRec.defineRecord(casacore::ValueToString(calIndex), paramRec_);
             caltableRec.define("calwt", calwt); // put it back in!
             callibRec_->defineRecord(caltableName_, caltableRec);
         } else {
-            caltableRec.defineRecord(String::toString(0), paramRec_);
+            caltableRec.defineRecord(casacore::ValueToString(0), paramRec_);
             caltableRec.define("calwt", calwt_);
             callibRec_->defineRecord(caltableName_, caltableRec);
         }

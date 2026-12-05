@@ -108,7 +108,7 @@ SplitterVp::validateImpl ()
 {
     throwIfAnyInputsUnconnected ();
     ThrowIf (getOutputs (true).empty(),
-             String::format ("SplitterVp %s has no outputs connected.", getFullName().c_str()));
+             casacore::FormatString ("SplitterVp %s has no outputs connected.", getFullName().c_str()));
 }
 
 
@@ -146,7 +146,7 @@ SubchunkIndex::getSubchunkNumber () const
 String
 SubchunkIndex::toString() const
 {
-    return String::format ("(%d,%d,%d)", chunkNumber_p, subChunkNumber_p, iteration_p);
+    return casacore::FormatString ("(%d,%d,%d)", chunkNumber_p, subChunkNumber_p, iteration_p);
 }
 
 VisibilityProcessorStub::ProcessingResult
@@ -214,7 +214,7 @@ VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<String> & exceptT
     VpPorts unconnectedPorts = portsUnconnected (inputs, & VpPort::isConnectedInput, exceptThese);
 
     ThrowIf (! unconnectedPorts.empty(),
-             String::format ("Vp '%s' has unconnected inputs: %s",
+             casacore::FormatString ("Vp '%s' has unconnected inputs: %s",
                      getName().c_str(),
                      unconnectedPorts.toString().c_str()));
 }
@@ -234,7 +234,7 @@ VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<String> & except
     VpPorts unconnectedPorts = portsUnconnected (outputs, & VpPort::isConnectedOutput, exceptThese);
 
     ThrowIf (! unconnectedPorts.empty(),
-             String::format ("Vp '%s' has unconnected outputs: %s",
+             casacore::FormatString ("Vp '%s' has unconnected outputs: %s",
                      getName().c_str(),
                      unconnectedPorts.toString().c_str()));
 }
@@ -259,28 +259,28 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
     if (! unconnectedInputs.empty () || ! unconnectedOutputs.empty()){
 
-        String message = String::format ("Vp '%s' has");
+        String message = casacore::FormatString ("Vp '%s' has");
 
 
         if (! unconnectedInputs.empty()){
 
-            // String::format up the inputs portion of the message, if applicable
+            // casacore::FormatString up the inputs portion of the message, if applicable
 
-            message += String::format (" unconnected inputs: %s",
-                                unconnectedInputs.toString().c_str());
+            message += casacore::String(casacore::FormatString (" unconnected inputs: %s",
+                                unconnectedInputs.toString().c_str()));
         }
 
         if (! unconnectedInputs.empty()){
 
-            // String::format up the inputs portion of the message, if applicable.
+            // casacore::FormatString up the inputs portion of the message, if applicable.
             // Determine the appropriate text to join up the previous text.
 
             std::string conjunction = (unconnectedInputs.empty()) ? ""
                                                              : "\n and";
 
-             message += String::format ("%s has unconnected outputs: %s",
+             message += casacore::String(casacore::FormatString ("%s has unconnected outputs: %s",
                                 conjunction.c_str (),
-                                unconnectedOutputs.toString().c_str());
+                                unconnectedOutputs.toString().c_str()));
         }
 
         message += ".";
@@ -334,7 +334,7 @@ VisibilityProcessor::definePorts (const vector<String> & portNames, VpPort::Type
          portName ++){
 
         ThrowIf (vpPorts.contains (* portName),
-                 String::format ("VisibilityProcessor %s already has an %s port '%s'",
+                 casacore::FormatString ("VisibilityProcessor %s already has an %s port '%s'",
                          getName().c_str(), typeName.c_str(), portName->c_str()));
 
         vpPorts.push_back (VpPort (this, * portName, type));
@@ -370,14 +370,14 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
 
         vpEngine_p = 0;
 
-        Rethrow (e, String::format ("Error in doProcessing of VP '%s': %s on %s", getName().c_str(),
+        Rethrow (e, casacore::FormatString ("Error in doProcessing of VP '%s': %s on %s", getName().c_str(),
                             toString (processingType).c_str(), subchunkIndex.toString().c_str()));
     }
 
     pair<Int,Int> currentViPosition = getVi()->getSubchunkId ();
 
     ThrowIf (currentViPosition != originalViPosition,
-             String::format ("VisibilityIterator moved during processing in VP '%s'", getName().c_str()));
+             casacore::FormatString ("VisibilityIterator moved during processing in VP '%s'", getName().c_str()));
 
     vpEngine_p = 0;
 
@@ -430,7 +430,7 @@ VpPort
 VisibilityProcessor::getInput (const String & name) const
 {
     ThrowIf (! vpInputs_p.contains (name),
-             String::format ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
+             casacore::FormatString ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
 
     return vpInputs_p.get (name);
 }
@@ -439,7 +439,7 @@ VpPort &
 VisibilityProcessor::getInputRef (const String & name)
 {
     ThrowIf (! vpInputs_p.contains (name),
-             String::format ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
+             casacore::FormatString ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
 
     return vpInputs_p.getRef (name);
 }
@@ -467,7 +467,7 @@ VpPort
 VisibilityProcessor::getOutput (const String & name) const
 {
     ThrowIf (! vpOutputs_p.contains (name),
-             String::format ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
+             casacore::FormatString ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
 
     return vpOutputs_p.get (name);
 }
@@ -476,7 +476,7 @@ VpPort &
 VisibilityProcessor::getOutputRef (const String & name)
 {
     ThrowIf (! vpOutputs_p.contains (name),
-             String::format ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
+             casacore::FormatString ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
 
     return vpOutputs_p.getRef (name);
 }
@@ -536,7 +536,7 @@ VisibilityProcessor::setContainer (const VpContainer * container)
     assert (container != NULL);
 
     ThrowIf (container_p != NULL,
-             String::format ("Attempting to add VisibiltyProcessor '%s' into '%s'; previously added to '%s'",
+             casacore::FormatString ("Attempting to add VisibiltyProcessor '%s' into '%s'; previously added to '%s'",
                      getName().c_str(), container->getFullName().c_str(), container_p->getFullName().c_str()));
 
     container_p = container;
@@ -564,7 +564,7 @@ void
 VpContainer::add (VisibilityProcessor * vp)
 {
     ThrowIf (contains (vp),
-             String::format ("Visibility processor %s already in container %s",
+             casacore::FormatString ("Visibility processor %s already in container %s",
                             vp->getName().c_str(), getName().c_str()));
 
     vp->setContainer (this);
@@ -581,7 +581,7 @@ VpContainer::chunkStart (const SubchunkIndex & sci)
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during chunkStart for container '%s' VP '%s'",
+        Rethrow (e, casacore::FormatString ("Error during chunkStart for container '%s' VP '%s'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 }
@@ -609,22 +609,22 @@ VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
     // Does the owning VP really support these ports?
 
     ThrowIf (sourceVp != this && ! sourceVp->getOutputs ().contains (sourcePortName),
-             String::format ("Visibility processor %s in %s does not have output %s",
+             casacore::FormatString ("Visibility processor %s in %s does not have output %s",
                      sourceVp->getName().c_str(), getName().c_str(),
                      sourcePortName.c_str()));
 
     ThrowIf (sourceVp == this && ! getInputs().contains (sourcePortName),
-             String::format ("Visibility processor container %s in %s does not have input %s",
+             casacore::FormatString ("Visibility processor container %s in %s does not have input %s",
                      sourceVp->getName().c_str(), getName().c_str(),
                      sourcePortName.c_str()));
 
     ThrowIf (sinkVp != this && ! sinkVp->getInputs ().contains (sinkPortName),
-             String::format ("Visibility processor %s in %s does not have input %s",
+             casacore::FormatString ("Visibility processor %s in %s does not have input %s",
                      sinkVp->getName().c_str(), getName().c_str(),
                      sinkPortName.c_str()));
 
     ThrowIf (sinkVp == this && ! getOutputs().contains (sinkPortName),
-             String::format ("Visibility processor container %s in %s does not have output %s",
+             casacore::FormatString ("Visibility processor container %s in %s does not have output %s",
                      sinkVp->getName().c_str(), getName().c_str(),
                      sinkPortName.c_str()));
 
@@ -636,11 +636,11 @@ VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
                                        : sourceVp->getOutput (sourcePortName);
 
     ThrowIf (utilj::containsKey (source, network_p),
-             String::format ("Output %s already in use for visibility processor %s in %s",
+             casacore::FormatString ("Output %s already in use for visibility processor %s in %s",
                      source.getName().c_str(), sourceVp->getName().c_str(), getName().c_str()));
 
     ThrowIf (utilj::containsKey (sink, networkReverse_p),
-             String::format ("Input %s already in use for visibility processor %s in %s",
+             casacore::FormatString ("Input %s already in use for visibility processor %s in %s",
                      sink.getName().c_str(), sinkVp->getName().c_str(), getName().c_str()));
 
     return make_pair (source, sink);
@@ -656,10 +656,10 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     // Do they refer to a VP in this container?
 
     ThrowIf (! contains (sourceVp) && sourceVp != this,
-             String::format ("No such visibility processor %s in %s.",
+             casacore::FormatString ("No such visibility processor %s in %s.",
                      sourceVp->getName().c_str(), getName().c_str()));
     ThrowIf (! contains (sinkVp) && sinkVp != this,
-             String::format ("No such visibility processor %s in %s.",
+             casacore::FormatString ("No such visibility processor %s in %s.",
                      sinkVp->getName().c_str(), getName().c_str()));
 
     VpPort sink, source;
@@ -677,7 +677,7 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     Bool selfConnect = sourceVp == sinkVp; // detects loop back
 
     ThrowIf (! (normalConnect ||  containerConnect) || selfConnect,
-             String::format ("Cannot connect %s:%s to %s:%s in %s", sourceVp->getName ().c_str(),
+             casacore::FormatString ("Cannot connect %s:%s to %s:%s in %s", sourceVp->getName ().c_str(),
                      source.getName ().c_str (), sinkVp->getName().c_str (),
                      sink.getName ().c_str (), getName().c_str()));
 
@@ -792,7 +792,7 @@ VpContainer::doProcessingImpl (ProcessingType processingType, VpData & data, con
 
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error while container '%s' processing VP '%s'",
+        Rethrow (e, casacore::FormatString ("Error while container '%s' processing VP '%s'",
                             getName().c_str(), (vp != NULL) ? vp->getName().c_str() : "NULL"));
     }
 
@@ -829,7 +829,7 @@ void
 VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 {
     ThrowIf (! vps_p.empty (),
-             String::format ("fillWithSequence performed on non-empty container %s", getName().c_str()));
+             casacore::FormatString ("fillWithSequence performed on non-empty container %s", getName().c_str()));
 
 	va_list vaList;
 
@@ -856,9 +856,9 @@ VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 	    }
 
 	    ThrowIf ((* vp)->getOutputs().empty(),
-	             String::format ("Visibility processor %s has no outputs.", (* vp)->getName().c_str()));
+	             casacore::FormatString ("Visibility processor %s has no outputs.", (* vp)->getName().c_str()));
 	    ThrowIf ((* vp2)->getInputs().empty(),
-	             String::format ("Visibility processor %s has no inputs.", (* vp2)->getName().c_str()));
+	             casacore::FormatString ("Visibility processor %s has no inputs.", (* vp2)->getName().c_str()));
 
 	    connect (* vp, (* vp)->getOutputs().front().getName(),
 	             * vp2, (* vp2)->getInputs().front().getName());
@@ -868,7 +868,7 @@ VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 	// Connect up containers input to the input of the first VP
 
 	ThrowIf (vps_p.front()->getInputs().empty(),
-	         String::format ("First node in sequence, %s, has no inputs",
+	         casacore::FormatString ("First node in sequence, %s, has no inputs",
 	                 vps_p.front()->getName().c_str()));
 
 	connect (getInputs().front().getName(),
@@ -1044,7 +1044,7 @@ VpContainer::orderContents ()
         // If no nodes were found then there must be a cycle and the loop will never
         // terminate!
 
-        ThrowIf (nextClass.size() == 0, String::format ("VpContainer %s contains a cycle", getName().c_str()));
+        ThrowIf (nextClass.size() == 0, casacore::FormatString ("VpContainer %s contains a cycle", getName().c_str()));
 
     }
 
@@ -1061,7 +1061,7 @@ VpContainer::processingStartImpl ()
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during processingStart for container '%s' VP '%s'",
+        Rethrow (e, casacore::FormatString ("Error during processingStart for container '%s' VP '%s'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 }
@@ -1089,7 +1089,7 @@ VpContainer::remapPorts (VpData & data, const VisibilityProcessor * vp)
         }
         else{
             ThrowIf (true,
-                     String::format ("Vp '%s' produced unused output '%s'",
+                     casacore::FormatString ("Vp '%s' produced unused output '%s'",
                              vp->getFullName().c_str(), oldPort->getName().c_str()));
         }
     }
@@ -1113,7 +1113,7 @@ VpContainer::validateImpl()
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during validate for container '%s' VP '%s'",
+        Rethrow (e, casacore::FormatString ("Error during validate for container '%s' VP '%s'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 
@@ -1140,7 +1140,7 @@ void
 VpData::add (const VpPort & port, VbPtr vb)
 {
     ThrowIf (utilj::containsKey (port, * this),
-            String::format ("VpData::add: data already present for port %s.", port.getFullName ().c_str()));
+            casacore::FormatString ("VpData::add: data already present for port %s.", port.getFullName ().c_str()));
 
     (* this) [port] = vb;
 }
@@ -1248,7 +1248,7 @@ VpEngine::process (VisibilityProcessor & processor,
                    const String & inputPortName)
 {
     ThrowIf (! processor.getInputs ().contains (inputPortName),
-             String::format ("VisibilityProcessor %s does not have an input port '%s'",
+             casacore::FormatString ("VisibilityProcessor %s does not have an input port '%s'",
                             processor.getName().c_str(), inputPortName.c_str()));
 
     process (processor, vi, processor.getInput (inputPortName));
@@ -1273,7 +1273,7 @@ VpEngine::process (VisibilityProcessor & processor,
         VpPorts inputs = processor.getInputs ();
 
         ThrowIf (inputs.size() != 1,
-                 String::format ("Vp '%s' must have exactly one input or an input must be specified explicitly",
+                 casacore::FormatString ("Vp '%s' must have exactly one input or an input must be specified explicitly",
                          processor.getName().c_str()));
 
         inputPort = inputs.front();
@@ -1399,7 +1399,7 @@ VpPort::getFullName () const
         vpName = getVp()->getFullName();
     }
 
-    return String::format ("%s:%s", vpName.c_str(), getName().c_str());
+    return casacore::FormatString ("%s:%s", vpName.c_str(), getName().c_str());
 }
 
 String
@@ -1517,7 +1517,7 @@ WriterVp::WriterVp (const String & name,
   vi_p (vi)
 {
     ThrowIf (advanceVi_p && vi == NULL,
-             String::format ("Parameter advanceVi can only be true if a VI is provided for WriterVp '%s',",
+             casacore::FormatString ("Parameter advanceVi can only be true if a VI is provided for WriterVp '%s',",
                      name.c_str()));
 }
 
@@ -1533,7 +1533,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
     VpPort inputPort = getInputs () [0];
 
     ThrowIf (! utilj::containsKey (inputPort, inputData),
-             String::format ("Input data not found for port '%s' in VP '%s'",
+             casacore::FormatString ("Input data not found for port '%s' in VP '%s'",
                      inputPort.getName().c_str(),
                      getName().c_str()));
 
@@ -1549,7 +1549,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
     }
 
 
-    ThrowIf (vi == NULL, String::format ("No writable VI found in VP '%s'", getName().c_str()));
+    ThrowIf (vi == NULL, casacore::FormatString ("No writable VI found in VP '%s'", getName().c_str()));
 
     // Write out the data to the VI
 
@@ -1575,7 +1575,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("While '%s' writing VB to disk", getName().c_str()));
+        Rethrow (e, casacore::FormatString ("While '%s' writing VB to disk", getName().c_str()));
     }
 
     inputData [inputPort] -> dirtyComponentsClear();

@@ -116,7 +116,7 @@ String ZenithDelayJones::applyinfo() {
   o << typeName();
   o << ": clockdelays=" << clockdelay0_ << "," << clockdelay1_;
   o << ": zenithdelays=" << zenithdelay_;
-  return String(o);
+  return String(o.str());
 }
 
 // ZenithDelayJones needs zenith angle (old VB version)

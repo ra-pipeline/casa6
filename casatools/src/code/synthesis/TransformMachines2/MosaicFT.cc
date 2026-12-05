@@ -353,17 +353,17 @@ void MosaicFT::makeFlatConvFunc(){
   const IPosition shp=convFunc.shape();
   if(shp(0) != shp(1))
     throw(AipsError("MosaicFT::makeFlatConvFunc: psfmode='flat' needs a square "
-		    "convolution function; got "+String::toString(shp(0))+"x"+
-		    String::toString(shp(1))));
+		    "convolution function; got "+casacore::String(casacore::ValueToString(shp(0)))+"x"+
+		    casacore::String(casacore::ValueToString(shp(1)))));
   // PSTerm is non-zero only inside nu=r*psScale < 1, i.e. a radius of
   // 3*convSampling kernel samples about the centre at nx/2. A narrower
   // convolution function would truncate the kernel and corrupt the PSF wings,
   // silently. Refuse rather than grid a wrong PSF.
   if(shp(0) < 6*convSampling)
     throw(AipsError("MosaicFT::makeFlatConvFunc: psfmode='flat' needs a convolution "
-		    "function of at least "+String::toString(6*convSampling)+
-		    " samples for convSampling="+String::toString(convSampling)+
-		    "; got "+String::toString(shp(0))+
+		    "function of at least "+casacore::String(casacore::ValueToString(6*convSampling))+
+		    " samples for convSampling="+casacore::String(casacore::ValueToString(convSampling))+
+		    "; got "+casacore::String(casacore::ValueToString(shp(0)))+
 		    ". Use psfmode='pbweighted', or a larger image."));
   Matrix<Complex> plane(shp(0), shp(1));
   plane=Complex(0.0);

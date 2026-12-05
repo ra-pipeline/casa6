@@ -892,11 +892,11 @@ record* regionmanager::frombcs(
     	}
     	String myControl = stokescontrol;
     	CasacRegionManager::StokesControl sControl;
-    	myControl.upcase();
-    	if (myControl.startsWith("A")) {
+        casacore::ToUpperCaseInPlace(myControl);
+        if (myControl.starts_with("A")) {
     		sControl = CasacRegionManager::USE_ALL_STOKES;
     	}
-    	else if (myControl.startsWith("F")) {
+        else if (myControl.starts_with("F")) {
     		sControl = CasacRegionManager::USE_FIRST_STOKES;
     	}
     	else {

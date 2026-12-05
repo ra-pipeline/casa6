@@ -79,12 +79,12 @@ MSCalPatchKey::MSCalPatchKey(Int obs,Int scan,Int fld,Int ent,Int spw,Int ant) :
 
 // text output
 String MSCalPatchKey::print() const {
-  return "obs="+(obs_<0 ? "*" : String::toString(obs_))+" "
-    "scan="+(scan_<0 ? "*" : String::toString(scan_))+" "
-    "fld="+(fld_<0 ? "*" : String::toString(fld_))+" "
-    "intent="+(ent_<0 ? "*" : String::toString(ent_))+" "
-    "spw="+(spw_<0 ? "*" : String::toString(spw_))+" "
-    "ant="+(ant_<0 ? "*" : String::toString(ant_));
+  return "obs="+(obs_<0 ? "*" : casacore::String(casacore::ValueToString(obs_)))+" "
+    "scan="+(scan_<0 ? "*" : casacore::String(casacore::ValueToString(scan_)))+" "
+    "fld="+(fld_<0 ? "*" : casacore::String(casacore::ValueToString(fld_)))+" "
+    "intent="+(ent_<0 ? "*" : casacore::String(casacore::ValueToString(ent_)))+" "
+    "spw="+(spw_<0 ? "*" : casacore::String(casacore::ValueToString(spw_)))+" "
+    "ant="+(ant_<0 ? "*" : casacore::String(casacore::ValueToString(ant_)));
 }
 
 
@@ -95,12 +95,12 @@ CTCalPatchKey::CTCalPatchKey(Int clsl,Int obs,Int scan,Int fld,Int spw,Int ant) 
 
 // text output
 String CTCalPatchKey::print() const {
-  return "cl="+(clsl_<0 ? "*" : String::toString(clsl_))+" "
-    "obs="+(obs_<0 ? "*" : String::toString(obs_))+" "
-    "scan="+(scan_<0 ? "*" : String::toString(scan_))+" "
-    "fld="+(fld_<0 ? "*" : String::toString(fld_))+" "
-    "spw="+(spw_<0 ? "*" : String::toString(spw_))+" "
-    "ant="+(ant_<0 ? "*" : String::toString(ant_));
+  return "cl="+(clsl_<0 ? "*" : casacore::String(casacore::ValueToString(clsl_)))+" "
+    "obs="+(obs_<0 ? "*" : casacore::String(casacore::ValueToString(obs_)))+" "
+    "scan="+(scan_<0 ? "*" : casacore::String(casacore::ValueToString(scan_)))+" "
+    "fld="+(fld_<0 ? "*" : casacore::String(casacore::ValueToString(fld_)))+" "
+    "spw="+(spw_<0 ? "*" : casacore::String(casacore::ValueToString(spw_)))+" "
+    "ant="+(ant_<0 ? "*" : casacore::String(casacore::ValueToString(ant_)));
 }
 
 
@@ -550,7 +550,7 @@ String CalLibSlice::state() {
     << "         antmap=" << antmap.vmap()
     << endl;
 
-  return String(o);
+  return String(o.str());
 }
 
 
@@ -721,7 +721,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       // Apply thisCTobs selection to the CT
       //   (only if a meaningful obsid is specified)
       if (thisCTobs!=-1)
-	this->selectOnCT(obsselCT,ct_,String::toString(thisCTobs),"","","","");
+	this->selectOnCT(obsselCT,ct_,casacore::ValueToString(thisCTobs),"","","","");
 
       // The MS obss to be calibrated by thisCTobs (limited by the req superset)
       //  (could be [-1], which means all)
@@ -746,7 +746,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	// Apply thisCTscan selection to the CT
 	//   (only if a meaningful scan is specified)
 	if (thisCTscan!=-1)
-	  this->selectOnCT(scanselCT,ct_,"",String::toString(thisCTscan),"","","");
+	  this->selectOnCT(scanselCT,ct_,"",casacore::ValueToString(thisCTscan),"","","");
 
 	// The MS scans to be calibrated by thisCTscan (limited by the req superset)
 	//  (could be [-1], which means all)
@@ -773,7 +773,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	  // Apply thisCTfld selection to the CT
 	  if (thisCTfld!=-1)
-	    this->selectOnCT(fldselCT,obsselCT,"","",String::toString(thisCTfld),"","");
+	    this->selectOnCT(fldselCT,obsselCT,"","",casacore::ValueToString(thisCTfld),"","");
 
 
 	  // The MS flds to be calibrated by thisCTfld
@@ -798,7 +798,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    if (thisCTspw<0) thisCTspw=thisMSspw; // MUST BE DEFINITE!
 
 	    // Apply thisCTspw selection to CT
-	    this->selectOnCT(spwselCT,fldselCT,"","","",String::toString(thisCTspw),"");
+	    this->selectOnCT(spwselCT,fldselCT,"","","",casacore::ValueToString(thisCTspw),"");
 
 	    // Create time-dep interp result container
 	    CTCalPatchKey iclTres(icls,thisCTobs,-1,thisCTfld,thisMSspw,-1);
@@ -811,7 +811,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	      if (thisCTant<0) thisCTant=thisMSant;
 
 	      // Apply thisCTant selection to CT
-	      this->selectOnCT(antselCT,spwselCT,"","","","",String::toString(thisCTant));
+	      this->selectOnCT(antselCT,spwselCT,"","","","",casacore::ValueToString(thisCTant));
 
 	      //  (if null, warn and continue, or throw?)
 
@@ -821,7 +821,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	      //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	      if (ci_.count(ici1)<1) {
-		ciname_[ici1]=ici0.print()+" rows="+String::toString(antselCT.nrow());
+		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
 		Array<Float> r(clTres_[iclTres].result(thisMSant));
 		Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -963,7 +963,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   for (uInt ikey=0;ikey<nkey;++ikey) {
 
     // CalTable name might be needed below (eg, for log messages)
-    String ctname=Path(ct_.getPartNames()[0]).baseName().before(".tempMemCalTable");
+    String ctname=casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable")));
 
     // Ignore non-Record members in the callib
     if (callib.type(ikey)!=TpRecord)
@@ -1090,7 +1090,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       //   (only if a meaningful obsid is specified)
       try {
 	if (thisCTobs!=-1) 
-	  this->selectOnCT(obsselCT,ct0,String::toString(thisCTobs),"","","","");
+	  this->selectOnCT(obsselCT,ct0,casacore::ValueToString(thisCTobs),"","","","");
       }
       catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1120,7 +1120,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	//   (only if a meaningful scanid is specified)
 	try {
 	  if (thisCTscan!=-1) 
-	    this->selectOnCT(scanselCT,obsselCT,"",String::toString(thisCTscan),"","","");
+	    this->selectOnCT(scanselCT,obsselCT,"",casacore::ValueToString(thisCTscan),"","","");
 	}
 	catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1151,7 +1151,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	  // Apply thisCTfld selection to the CT
 	  try {
 	    if (thisCTfld!=-1)
-	      this->selectOnCT(fldselCT,scanselCT,"","",String::toString(thisCTfld),"","");
+	      this->selectOnCT(fldselCT,scanselCT,"","",casacore::ValueToString(thisCTfld),"","");
 	  }
 	  catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1173,7 +1173,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	    // Apply thisCTspw selection to CT
 	    try {
-	      this->selectOnCT(spwselCT,fldselCT,"","","",String::toString(thisCTspw),"");
+	      this->selectOnCT(spwselCT,fldselCT,"","","",casacore::ValueToString(thisCTspw),"");
 	    }
 	    catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1203,7 +1203,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	      // Apply thisCTant selection to CT
 	      try {
-		this->selectOnCT(antselCT,spwselCT,"","","","",String::toString(thisCTant));
+		this->selectOnCT(antselCT,spwselCT,"","","","",casacore::ValueToString(thisCTant));
 	      }
 	      catch ( MSSelectionNullSelection x ) {
 		// Log a warning about the missing antenna
@@ -1220,7 +1220,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	      //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	      if (ci_.count(ici1)<1) {
-		ciname_[ici1]=ici0.print()+" rows="+String::toString(antselCT.nrow());
+		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
 		Array<Float> r(clTres_[iclTres].result(thisMSant));
 		Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -1426,7 +1426,7 @@ CLPatchPanel::~CLPatchPanel() {
   if (!passcal_.empty()) {
     logsink_ << " " << endl << LogIO::POST;
     logsink_ << LogIO::WARN << "The cal library instructions for caltable = " << endl;
-    logsink_ << ct_.keywordSet().asString("VisCal") << ": " << Path(ct_.tableName()).baseName().before(".tempMem") << endl;
+    logsink_ << ct_.keywordSet().asString("VisCal") << ": " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMem"))) << endl;
     logsink_ << "...excluded calibration instructions for the following joint data selection(s):" << LogIO::POST;
     for (std::map<MSCalPatchKey,String>::iterator it=passcal_.begin(); it!=passcal_.end(); ++it)
       logsink_ << LogIO::WARN << "   " << it->second << LogIO::POST;
@@ -1540,7 +1540,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(ires)==0) {
     throw(AipsError("No calibration arranged for "+ires.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
   }
 
   // If result_ is at a new address (cf last time, this spw), treat as new
@@ -1587,7 +1587,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(ires)==0) {
     throw(AipsError("No calibration arranged for "+ires.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
   }
 
   // If result_ is at a new address (cf last time, this msspw), treat as new
@@ -1649,7 +1649,7 @@ Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(mskey)==0)
     throw(AipsError("(CLPP::getTresult) No calibration arranged for "+mskey.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
 
   // Reference the requested Cube
   resultR.reference(msTres_[mskey].result_);
@@ -1843,7 +1843,7 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 
 
   // Handle chan-dep flags
-  if (finterp.contains("flag")) {
+  if (casacore::StringContains(finterp, "flag")) {
 
     InterpolateArray1D<Double,Float>::InterpolationMethod interpMeth=this->ftype(finterp);
 
@@ -1948,13 +1948,13 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 }
 
 InterpolateArray1D<Double,Float>::InterpolationMethod CLPatchPanel::ftype(String& strtype) {
-  if (strtype.contains("nearest"))
+  if (casacore::StringContains(strtype, "nearest"))
     return InterpolateArray1D<Double,Float>::nearestNeighbour;
-  if (strtype.contains("linear"))
+  if (casacore::StringContains(strtype, "linear"))
     return InterpolateArray1D<Double,Float>::linear;
-  if (strtype.contains("cubic"))
+  if (casacore::StringContains(strtype, "cubic"))
     return InterpolateArray1D<Double,Float>::cubic;
-  if (strtype.contains("spline"))
+  if (casacore::StringContains(strtype, "spline"))
     return InterpolateArray1D<Double,Float>::spline;
 
   //  cout << "Using linear for freq interpolation as last resort." << endl;

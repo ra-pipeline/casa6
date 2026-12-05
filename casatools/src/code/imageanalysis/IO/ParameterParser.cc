@@ -101,45 +101,45 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 	vector<uInt> ranges(0);
 
 	for (uInt i=0; i<parts.size(); i++) {
-		parts[i].trim();
+		casacore::TrimInPlace(parts[i]);
 		uInt min = 0;
 		uInt max = 0;
-		if (parts[i].matches(regexuInt)) {
+		if (casacore::RegexMatches(parts[i], regexuInt)) {
 			// just one channel
-			min = String::toInt(parts[i]);
+			min = casacore::StringToInt(parts[i]);
 			max = min;
 		}
-		else if(parts[i].matches(regexRange)) {
+		else if(casacore::RegexMatches(parts[i], regexRange)) {
 			// a range of channels
 			Vector<String> values = stringToVector(parts[i], '~');
 			ThrowIf(
 				values.size() != 2,
 				"Incorrect specification for channel range " + parts[i]
 			);
-			values[0].trim();
-			values[1].trim();
+			casacore::TrimInPlace(values[0]);
+			casacore::TrimInPlace(values[1]);
 			for(uInt j=0; j < 2; j++) {
 				ThrowIf(
-					! values[j].matches(regexuInt),
+					! casacore::RegexMatches(values[j], regexuInt),
 					"For channel specification " + values[j]
 					+ " is not a non-negative integer in "
 					+ parts[i]
 				);
 			}
-			min = String::toInt(values[0]);
-			max = String::toInt(values[1]);
+			min = casacore::StringToInt(values[0]);
+			max = casacore::StringToInt(values[1]);
 		}
-		else if (parts[i].matches(regexLT)) {
-			String maxs = parts[i].matches(regexLTEq) ? parts[i].substr(2) : parts[i].substr(1);
-			maxs.trim();
+		else if (casacore::RegexMatches(parts[i], regexLT)) {
+			String maxs = casacore::RegexMatches(parts[i], regexLTEq) ? parts[i].substr(2) : parts[i].substr(1);
+			casacore::TrimInPlace(maxs);
 			ThrowIf(
-				! maxs.matches(regexuInt),
+				! casacore::RegexMatches(maxs, regexuInt),
 				"In channel specification, " + maxs
 					+ " is not a non-negative integer in " + parts[i]
 			);
 			min = 0;
-			max = String::toInt(maxs);
-			if (! parts[i].matches(regexLTEq)) {
+			max = casacore::StringToInt(maxs);
+			if (! casacore::RegexMatches(parts[i], regexLTEq)) {
 				ThrowIf(
 					max == 0,
 					"In channel specification, max channel cannot "
@@ -148,25 +148,25 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 				max--;
 			}
 		}
-		else if (parts[i].matches(regexGT)) {
-			String mins = parts[i].matches(regexGTEq)
+		else if (casacore::RegexMatches(parts[i], regexGT)) {
+			String mins = casacore::RegexMatches(parts[i], regexGTEq)
 	         	? parts[i].substr(2)
 	         	: parts[i].substr(1);
-			mins.trim();
+			casacore::TrimInPlace(mins);
 			ThrowIf(
-				! mins.matches(regexuInt),
+				! casacore::RegexMatches(mins, regexuInt),
 				"In channel specification, " + mins
 					+ " is not an integer in " + parts[i]
 			);
 			max = nChannels - 1;
-			min = String::toInt(mins);
-			if(! parts[i].matches(regexGTEq)) {
+			min = casacore::StringToInt(mins);
+			if(! casacore::RegexMatches(parts[i], regexGTEq)) {
 				min++;
 			}
 			ThrowIf(
 				min > nChannels - 1,
 				"Min channel cannot be greater than the (zero-based) number of channels ("
-				+ String::toString(nChannels - 1) + ") in the image"
+				+ casacore::String(casacore::ValueToString(nChannels - 1)) + ") in the image"
 			);
 		}
 		else {
@@ -177,14 +177,14 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 		}
 		ThrowIf(
 			min > max,
-			"Min channel " + String::toString(min) + " cannot be greater than max channel "
-			+ String::toString(max) + " in " + parts[i]
+			"Min channel " + casacore::String(casacore::ValueToString(min)) + " cannot be greater than max channel "
+			+ casacore::String(casacore::ValueToString(max)) + " in " + parts[i]
 		);
 		ThrowIf(
 			max >= nChannels,
-			"Zero-based max channel " + String::toString(max)
+			"Zero-based max channel " + casacore::String(casacore::ValueToString(max))
 			+ " must be less than the total number of channels ("
-			+ String::toString(nChannels) + ") in the channel specification " + parts[i]
+			+ casacore::String(casacore::ValueToString(nChannels)) + ") in the channel specification " + parts[i]
 		);
 		ranges.push_back(min);
 		ranges.push_back(max);
@@ -196,10 +196,10 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 std::vector<String> ParameterParser::stokesFromString(
 	String& specification
 ) {
-	specification.trim();
-	specification.ltrim('[');
-	specification.rtrim(']');
-	specification.upcase();
+	casacore::TrimInPlace(specification);
+	casacore::LTrimInPlace(specification, '[');
+	casacore::RTrimInPlace(specification, ']');
+	casacore::ToUpperCaseInPlace(specification);
 
 	Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
 	Vector<String> polNames = Stokes::allNames(false);
@@ -218,16 +218,16 @@ std::vector<String> ParameterParser::stokesFromString(
 	Vector<String> sortedNames(nNames);
 	for (uInt i=0; i<nNames; i++) {
 		sortedNames[i] = polNames[idx[i]];
-		sortedNames[i].upcase();
+		casacore::ToUpperCaseInPlace(sortedNames[i]);
 	}
 	vector<String> myStokes;
 	for (uInt i=0; i<parts.size(); i++) {
 		String part = parts[i];
-		part.trim();
+		casacore::TrimInPlace(part);
 		Vector<String>::iterator iter = sortedNames.begin();
 		vector<Int> stokes;
 		while (iter != sortedNames.end() && ! part.empty()) {
-			if (part.startsWith(*iter)) {
+			if (part.starts_with(*iter)) {
 				myStokes.push_back(*iter);
 				// consume the string
 				part = part.substr(iter->length());

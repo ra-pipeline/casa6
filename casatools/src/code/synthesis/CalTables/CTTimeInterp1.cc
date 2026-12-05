@@ -102,7 +102,7 @@ CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
   // Get fiducial frequency
 
   // Get cycles, if nec.
-  if (timetype.contains("PD")) {
+  if (casacore::StringContains(timetype, "PD")) {
     Int spw=mcols_p->spwId()(0);
     MSSpWindowColumns spwcol(ct_.spectralWindow());
     Int nChan=spwcol.numChan()(spw);
@@ -155,14 +155,14 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
   // Update interpolator coeffs if new registr. and not nearest
   if (newReg || (!exact && lastWasExact_)) {
     // Only bother if not 'nearest' nor exact...
-    if (!timeType().contains("nearest") && !exact) { 
-      if (timeType().contains("linear")) {
+    if (!casacore::StringContains(timeType(), "nearest") && !exact) {
+      if (casacore::StringContains(timeType(), "linear")) {
 	ScalarSampledFunctional<Float> xf(timelist_(Slice(newIdx,2)));
 	Vector<uInt> rows(2); indgen(rows); rows+=uInt(newIdx);
 	Array<Float> ya(mcols_p->fparamArray("",rows));
 	ArraySampledFunctional<Array<Float> > yf(ya);
 	tInterpolator_p->setData(xf,yf,true);
-      } else if (timeType().contains("cubic")) { // Added for CAS-10787 (16/2/2018 WK)
+      } else if (casacore::StringContains(timeType(), "cubic")) { // Added for CAS-10787 (16/2/2018 WK)
 	Int newIdxCubic(newIdx-1);
 	if (newIdxCubic < 0) {
 	  newIdxCubic = 0;
@@ -180,11 +180,11 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
   }
   else
     // Escape if registration unchanged and 'nearest' or exact
-    if (timeType().contains("nearest") || exact) return false;  // no change
+    if (casacore::StringContains(timeType(), "nearest") || exact) return false;  // no change
 
   // Now calculate the interpolation result
 
-  if (timeType().contains("nearest") || exact) {
+  if (casacore::StringContains(timeType(), "nearest") || exact) {
     if (CTTIMEINTERPVERB1) cout << " nearest or exact" << endl;
     Cube<Float> r(mcols_p->fparamArray("",Vector<uInt>(1,newIdx)));
     result_=r.xyPlane(0);
@@ -212,7 +212,7 @@ Bool CTTimeInterp1::interpolate(Double newtime, Double freq) {
 
   Bool newcal=this->interpolate(newtime);
 
-  if (newcal && timeType().contains("PD"))
+  if (newcal && casacore::StringContains(timeType(), "PD"))
     applyPhaseDelay(freq);
 
   return newcal;
@@ -240,19 +240,19 @@ void CTTimeInterp1::state(Bool verbose) {
 void CTTimeInterp1::setInterpType(String strtype) {
   timeType_=strtype;
   currTime_=-999.0; // ensure force refreshed calculation
-  if (strtype.contains("nearest")) {
+  if (casacore::StringContains(strtype, "nearest")) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::nearestNeighbour);
     return;
   }
-  if (strtype.contains("linear")) {
+  if (casacore::StringContains(strtype, "linear")) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::linear);
     return;
   }
-  if (strtype.contains("cubic")) {
+  if (casacore::StringContains(strtype, "cubic")) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::cubic);
     return;
   }
-  if (strtype.contains("spline")) {
+  if (casacore::StringContains(strtype, "spline")) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::spline);
     return;
   }
@@ -297,7 +297,7 @@ Bool CTTimeInterp1::findTimeRegistration(Int& idx,Bool& exact,Float newtime) {
       if (idx>0) idx--;
 
       // If nearest, fine-tune slot to actual nearest:
-      if ( timeType().contains("nearest") ) {
+      if ( casacore::StringContains(timeType(), "nearest") ) {
 	//        exact=true;   // Nearest behaves like exact match
         if (idx!=(ntime-1) && 
             (timelist_(idx+1)-newtime) < (newtime-timelist_(idx)) )

@@ -131,11 +131,11 @@ void DJones::setSolve(const Record& solvepar) {
   // Determine if we are solving for source pol or not
   if (solvepar.isDefined("type")) {
     String type = solvepar.asString("type");
-    if (type.contains("QU")) {
+    if (casacore::StringContains(type, "QU")) {
       solvePol_=2;
       logSink() << "Will solve for source polarization (Q,U)" << LogIO::POST;
     }
-    else if (type.contains("X")) {
+    else if (casacore::StringContains(type, "X")) {
       solvePol_=1;
       logSink() << "Will solve for source polarization position angle correction" << LogIO::POST;
     }

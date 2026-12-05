@@ -62,8 +62,8 @@ template<class T> SPIIT ImageRebinner<T>::rebin() const {
     casacore::uInt ndim = image->ndim();
     ThrowIf(
         ndim != _factors.size(),
-        "You have provided " + casacore::String::toString(_factors.size())
-        + " factors. You must provide exactly " + casacore::String::toString(ndim)
+        "You have provided " + casacore::String(casacore::ValueToString(_factors.size()))
+        + " factors. You must provide exactly " + casacore::String(casacore::ValueToString(ndim))
         + (
             this->_getDropDegen()
                 ? ". If you wish to drop degenerate axes, specify binning factors of 1 for them"

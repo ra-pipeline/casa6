@@ -46,7 +46,7 @@ template<class T> RFlagWord RFChunkStats::getCorrMask ( const casacore::Vector<T
     if( type == casacore::Stokes::Undefined ){
       std::ostringstream oss;
       oss << corrspec(i);
-      throw(casacore::AipsError( casacore::String("Unknown correlation type: ")+ casacore::String(oss)));
+      throw(casacore::AipsError( casacore::String("Unknown correlation type: ")+ casacore::String(oss.str())));
     }
     // find this type in current corrarizations
     casacore::Int icorr = findCorrType(type,corrtypes);

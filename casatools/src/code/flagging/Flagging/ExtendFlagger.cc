@@ -263,7 +263,7 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
          fid.spw = ableSpw(flagids(i).spw);
       }
       else {
-         fid.spw = String::toString(flagids(i).spw);
+         fid.spw = casacore::ValueToString(flagids(i).spw);
       }
 
       //set correlation
@@ -282,9 +282,9 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
          fid.bl = "";
       }
       else {
-         fid.bl = String::toString(flagids(i).ant1) +
+         fid.bl = casacore::String(casacore::ValueToString(flagids(i).ant1)) +
                   String("&") +
-                  String::toString(flagids(i).ant2);
+                  casacore::String(casacore::ValueToString(flagids(i).ant2));
       }
 
       //set time
@@ -346,7 +346,7 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
       //set time
       setTime(usFlag.time);
 
-      setField(String::toString(usFlag.field));
+      setField(casacore::ValueToString(usFlag.field));
 
       selectdata();
       setmanualflags(unflag);
@@ -383,7 +383,7 @@ Bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
           chanstr = "";
       }
 
-      String spwstr = String::toString(flagids(i).spw);
+      String spwstr = casacore::ValueToString(flagids(i).spw);
       if (!upcase(extendSpw).compare("ALL")) {
          spwstr = ableSpw(flagids(i).spw);
       }
@@ -410,9 +410,9 @@ Bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
 
       //set baseline
       // flagids.ant1 is the ant id, we need ant name
-      //String blstr = String::toString(flagids(i).ant1) +
+      //String blstr = casacore::String(casacore::ValueToString(flagids(i).ant1)) +
       //                String("&") +
-      //                String::toString(flagids(i).ant2);
+      //                casacore::String(casacore::ValueToString(flagids(i).ant2));
 
       //const MSAntennaColumns & antColumn  = ms.antenna();
       //const ScalarColumn<String> antNames = antColumn.name();
@@ -445,7 +445,7 @@ Bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
          setTime(timestr);
       }
 
-      setField(String::toString(flagids(i).field));
+      setField(casacore::ValueToString(flagids(i).field));
 
       selectdata();
       setmanualflags(unflag);
@@ -610,10 +610,10 @@ String ExtendFlagger::ableSpw(const Int spw) {
       Int nchan = chanNum[spw];
       for (Int i = 0; i < nspw; i++) {
          if (chanNum[i] == nchan) {
-            ex += String(";") + String::toString(i);
+            ex += String(";") + casacore::String(casacore::ValueToString(i));
          }
       }
-      return ex.after(";");
+      return casacore::String(std::string(casacore::GetStringAfter(ex, ";")));
    }
    return "";
 }

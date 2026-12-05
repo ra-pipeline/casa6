@@ -360,7 +360,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     
     //	for(uInt taylor=0;taylor<nterms_p;taylor++)
-    //  storeAsImg("flattenedModel_"+String::toString(taylor) , *(modelImageVec[taylor]) );
+    //  storeAsImg("flattenedModel_"+casacore::String(casacore::ValueToString(taylor)) , *(modelImageVec[taylor]) );
     
     if(PSOURCE) cout << "------ model, after de-gridding norm : " << modelImageVec[0]->getAt(psource) << "," << modelImageVec[1]->getAt(psource) << endl;
     
@@ -657,7 +657,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Float rmaxval = maxval;
       cout << "Normalizing pb : " << taylor << " by peak of zeroth : " << rmaxval << endl;
       
-      sensitivitymaps_p[taylor] = new PagedImage<Float>( (weightImageVec[taylor])->shape() , (weightImageVec[taylor])->coordinates() , cacheDir_p+"/sensitivityPB_"+String::toString(taylor)  );
+      sensitivitymaps_p[taylor] = new PagedImage<Float>( (weightImageVec[taylor])->shape() , (weightImageVec[taylor])->coordinates() , cacheDir_p+"/sensitivityPB_"+casacore::String(casacore::ValueToString(taylor))  );
       sensitivitymaps_p[taylor]->copyData( (LatticeExpr<Float>) ( (*(weightImageVec[taylor]))/rmaxval ) );
       }
       }
@@ -686,10 +686,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Record subFTContainer;
 	String elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+String("_term_")+String::toString(tix);
+	  elimage=diskimage+String("_term_")+casacore::String(casacore::ValueToString(tix));
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+String::toString(tix),subFTContainer);
+	outRec.defineRecord("subftm_"+casacore::String(casacore::ValueToString(tix)),subFTContainer);
       }
     
     //    Record subFTContainer;
@@ -717,7 +717,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     subftms_p.resize(nterms_p);
     for(uInt tix=0;tix<nterms_p;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+String::toString(tix));
+	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));    
       }
     
@@ -940,7 +940,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	for(uInt taylor=0;taylor<2*nterms_p-1;taylor++)
 	  {
-	    storeImg( cacheDir_p+"/sensitivityPB_"+String::toString(taylor) , *weightImageVec[taylor] );
+	    storeImg( cacheDir_p+"/sensitivityPB_"+casacore::String(casacore::ValueToString(taylor)) , *weightImageVec[taylor] );
 	  }
 	
 	/// Just read from weightimage, instead of sensitivity images...
@@ -994,7 +994,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    pbcoeffs_p[taylor1]->copyData(LatticeExpr<Float> (iif( abs(len)<pblimit_p*pblimit_p , 0.0 , len   )) );
 	    ///pbcoeffs_p[taylor1]->copyData(LatticeExpr<Float> (len) );
-	    storeImg(cacheDir_p+"/coeffPB_"+String::toString(taylor1) , *(pbcoeffs_p[taylor1]) );
+	    storeImg(cacheDir_p+"/coeffPB_"+casacore::String(casacore::ValueToString(taylor1)) , *(pbcoeffs_p[taylor1]) );
 	  }// for taylor1
 */
 	
@@ -1024,7 +1024,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	if( saveImagePrefix.length() > 0 )
 	  {
-	    storeImg(cacheDir_p+saveImagePrefix+String::toString(taylor1) , *(outvec[taylor1]) );
+	    storeImg(cacheDir_p+saveImagePrefix+casacore::String(casacore::ValueToString(taylor1)) , *(outvec[taylor1]) );
 	  }
       }// for taylor1
     

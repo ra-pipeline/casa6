@@ -165,7 +165,7 @@ Condition::wait (Mutex & mutex, int milliseconds)
         gotWait = false;
     }
     else{
-        ThrowIfError (code, String::format ("Condition::wait (%d)", milliseconds));
+        ThrowIfError (code, casacore::FormatString ("Condition::wait (%d)", milliseconds));
     }
 
     return gotWait;
@@ -274,7 +274,7 @@ Logger::log (const char * format, ...)
             threadNameText = String (" [") + (threadName->second) + "] : ";
         }
         else{
-            threadNameText = String::format (" [0x%08x] : ", tid);
+            threadNameText = casacore::FormatString (" [0x%08x] : ", tid);
         }
     }
 
@@ -505,7 +505,7 @@ Mutex::lock (Int milliseconds)
         gotLock = false;
     }
     else{
-        ThrowIfError (code, String::format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (code, casacore::FormatString ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotLock;
@@ -577,7 +577,7 @@ Semaphore::Semaphore (int initialValue)
 
         ++ i;
 
-        name_p = String::format ("/CasaAsync_%03d", i);
+        name_p = casacore::FormatString ("/CasaAsync_%03d", i);
         impl_p->semaphore_p = sem_open (name_p.c_str(), O_CREAT | O_EXCL, 0700, initialValue);//new sem_t;
         code = (impl_p->semaphore_p == SEM_FAILED) ? errno : 0;
 
@@ -670,7 +670,7 @@ Semaphore::wait (int milliseconds)
     } else if (errno == ETIMEDOUT){
         gotSemaphore = false;
     } else {
-        ThrowIfError (errno, String::format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (errno, casacore::FormatString ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotSemaphore;

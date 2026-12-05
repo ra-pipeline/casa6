@@ -472,7 +472,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
     const VisBufferImpl2 * other = dynamic_cast<const VisBufferImpl2 *> (& otherRaw);
 
     ThrowIf (other == 0,
-             String::format ("Copy between %s and VisBufferImpl2 not implemented.",
+             casacore::FormatString ("Copy between %s and VisBufferImpl2 not implemented.",
                              typeid (otherRaw).name()));
 
     if (! hasShape()){
@@ -514,7 +514,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
             }
             catch (AipsError & e){
 
-                String m =  String::format ("While copying %s",
+                String m =  casacore::FormatString ("While copying %s",
                                             VisBufferComponents2::name ((* src)->getComponent()).c_str());
                 Rethrow (e, m);
             }
@@ -767,7 +767,7 @@ IPosition
 VisBufferImpl2::getValidShape (Int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validShapes_p.nelements(),
-             String::format ("Invalid shape requested: %d", i));
+             casacore::FormatString ("Invalid shape requested: %d", i));
 
     return state_p->validShapes_p (i);
 }
@@ -776,7 +776,7 @@ Vector<IPosition>
 VisBufferImpl2::getValidVectorShapes (Int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validVectorShapes_p.nelements(),
-             String::format ("Invalid shape requested: %d", i));
+             casacore::FormatString ("Invalid shape requested: %d", i));
 
     return state_p->validVectorShapes_p (i);
 }

@@ -2180,7 +2180,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
       // TESTOO
       //{
       //   PagedImage<Complex> goo(shp, csysPlane,
-      //   "BEAM_IMAGE_"+String::toString(k)+".im"); goo.copyData(pbim);
+      //   "BEAM_IMAGE_"+casacore::String(casacore::ValueToString(k))+".im"); goo.copyData(pbim);
       // }
       /////
       if (beamfov > 2 * imfov) {

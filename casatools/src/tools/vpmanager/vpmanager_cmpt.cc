@@ -768,8 +768,8 @@ vpmanager::getvps(const std::string& telescope,
 
 	  // store the records in the output record
 	  for(uInt i=0; i<out_rec_list.size(); i++){
-	    String bnum = String::toString(i);
-	    bnum.trim();
+	    String bnum = casacore::ValueToString(i);
+	    casacore::TrimInPlace(bnum);
 	    rec.defineRecord(String("uniquebeam_")+bnum, out_rec_list[i]);
 	  }
 

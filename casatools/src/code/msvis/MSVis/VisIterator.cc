@@ -563,7 +563,7 @@ ROVisIteratorImpl::setTileCache()
         dataManType="";
       }
 
-      if(dataManType.contains("Tiled") &&
+      if(casacore::StringContains(dataManType, "Tiled") &&
          !String(cdesc.dataManagerGroup()).empty()){
         try {
           ROTiledStManAccessor tacc=ROTiledStManAccessor(thems,

@@ -247,7 +247,7 @@ vlafiller::fill(const std::string& msname,
          }
       } else {
            String online(inputfile);
-           online.downcase();
+           casacore::ToLowerCaseInPlace(online);
            in = new VLALogicalRecord(new VLAOnlineInput(online, useday));
       }
       Double freqtol2(0.0);

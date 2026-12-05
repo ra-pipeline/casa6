@@ -127,7 +127,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 	static String my_colNameStr = "";
 	static Vector<MS::PredefinedColumns> my_colNameVect;
 
-	col.upcase();
+	casacore::ToUpperCaseInPlace(col);
 	if(col == my_colNameStr && col != "")
 	{
 		return my_colNameVect;
@@ -141,7 +141,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 
 	uInt nNames;
 
-	if(col.contains("ALL"))
+	if(casacore::StringContains(col, "ALL"))
 	{
 		nNames = 3;
 		my_colNameVect.resize(nNames);
@@ -196,7 +196,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 	// Data columns to pick up if present.
 	Vector<MS::PredefinedColumns> wanted;
 
-	col.upcase();
+	casacore::ToUpperCaseInPlace(col);
 
 	// This version of parseColumnNames does not reuse results of previous calls
 	// but always checks the given columns because it cannot be certain that msref
@@ -212,7 +212,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 	// Are we choosy?
-	const bool doAny = col.contains("ALL") || col.contains("ANY");
+	const bool doAny = casacore::StringContains(col, "ALL") || casacore::StringContains(col, "ANY");
 
 	uInt nPoss;
 	if (doAny)
@@ -293,7 +293,7 @@ uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::Pre
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 	String tmpNames(col);
 	Vector<String> tokens;
-	tmpNames.upcase();
+	casacore::ToUpperCaseInPlace(tmpNames);
 
 	// split name string into individual names
 	char * pch;
@@ -3220,7 +3220,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	std::vector<String> ephemerides;
 	for (uInt i = 0; i < inkws.nfields(); ++i)
 	{
-		if (inkws.type(i) == TpTable && inkws.name(i).contains("EPHEM"))
+		if (inkws.type(i) == TpTable && casacore::StringContains(inkws.name(i), "EPHEM"))
 		{
 			ephemerides.push_back(inkws.name(i));
 		}

@@ -1389,7 +1389,7 @@ namespace casac {
             s=name_;
         }
 
-        s.trim(); s.upcase();
+        casacore::TrimInPlace(s); casacore::ToUpperCaseInPlace(s);
         map<std::string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
 
         MDirection::Types directionReference = (iter == string2MDirection.end()) ? MDirection::J2000 : iter->second;
@@ -1794,7 +1794,7 @@ namespace casac {
             cout << "SOURCE table: directionCode doesn't exist or is empty. Will assume J2000." << endl;
             s="J2000";
         }
-        s.trim(); s.upcase();
+        casacore::TrimInPlace(s); casacore::ToUpperCaseInPlace(s);
         map<std::string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
 
         MDirection directionMD;

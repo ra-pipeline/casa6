@@ -244,7 +244,7 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
         String unit = _allConvolvedPeakIntensities[i].getUnit();
         peak.define("unit", unit);
         peak.define("error", _allConvolvedPeakIntensityErrors[i].getValue());
-        String compString = "component" + String::toString(i);
+        String compString = "component" + casacore::String(casacore::ValueToString(i));
         Record sub = allConvolved.asRecord(compString);
         sub.defineRecord("peak", peak);
         Record sum;
@@ -697,14 +697,14 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 ).getValue("");
                 baseFac = M_SQRT2/overallSNR;
             }
-            _peakIntensityErrors[i] = _fixed[i].contains("f")
+            _peakIntensityErrors[i] = casacore::StringContains(_fixed[i], "f")
                 ? Quantity(0, _peakIntensities[i].getUnit())
                 : baseFac*abs(_peakIntensities[i]);
             _allConvolvedPeakIntensities.push_back(_peakIntensities[i]);
             _allConvolvedPeakIntensityErrors.push_back(_peakIntensityErrors[i]);
         }
         Double cor1 = ! _correlatedNoise
-            || (_fixed[i].contains("a") && _fixed[i].contains("x"))
+            || (casacore::StringContains(_fixed[i], "a") && casacore::StringContains(_fixed[i], "x"))
             ? 0
             : M_SQRT2/_correlatedOverallSNR(
                 i, 2.5, 0.5, signalToNoise
@@ -713,8 +713,8 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         // and the axial ratio (b) are fixed
         Double cor2 = ! _correlatedNoise
             || (
-                _fixed[i].contains("a") && _fixed[i].contains("b")
-                && _fixed[i].contains("y") && _fixed[i].contains("p")
+                casacore::StringContains(_fixed[i], "a") && casacore::StringContains(_fixed[i], "b")
+                && casacore::StringContains(_fixed[i], "y") && casacore::StringContains(_fixed[i], "p")
             )
             ? 0
             : M_SQRT2/_correlatedOverallSNR(
@@ -725,7 +725,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         );
         {
             // major and minor axes and position angle errors
-            if (_fixed[i].contains("a")) {
+            if (casacore::StringContains(_fixed[i], "a")) {
                 _majorAxisErrors[i] = Quantity(0, _majorAxes[i].getUnit());
             }
             else {
@@ -735,7 +735,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 _majorAxisErrors[i] = baseFac*_majorAxes[i];
             }
             // b means keep the *axial ratio* fixed
-            if (_fixed[i].contains("b") && _fixed[i].contains("a")) {
+            if (casacore::StringContains(_fixed[i], "b") && casacore::StringContains(_fixed[i], "a")) {
                 // both major and minor axes fixed
                 _minorAxisErrors[i] = Quantity(0, _minorAxes[i].getUnit());
             }
@@ -745,7 +745,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 }
                 _minorAxisErrors[i] = baseFac*_minorAxes[i];
             }
-            if (_fixed[i].contains("p")) {
+            if (casacore::StringContains(_fixed[i], "p")) {
                 _positionAngleErrors[i] = Quantity(0, "rad");
             }
             else {
@@ -766,7 +766,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         }
         {
             // x and y errors
-            Bool fixFullPos = _fixed[i].contains("x") && _fixed[i].contains("y");
+            Bool fixFullPos = casacore::StringContains(_fixed[i], "x") && casacore::StringContains(_fixed[i], "y");
             Quantity sigmaX0, sigmaY0;
             if (fixFullPos) {
                 sigmaX0 = Quantity(0, "arcsec");
@@ -786,13 +786,13 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             Double cp = fixFullPos ? 0 : cos(pr);
             Double sp = fixFullPos ? 0 : sin(pr);
             Quantity longErr(0, "arcsec");
-            if (! _fixed[i].contains("x")) {
+            if (! casacore::StringContains(_fixed[i], "x")) {
                 Double xc = (sigmaX0*cp).getValue("arcsec");
                 Double ys = (sigmaY0*sp).getValue("arcsec");
                 longErr.setValue(sqrt(xc*xc + ys*ys));
             }
             Quantity latErr(0, "arcsec");
-            if (! _fixed[i].contains("y")) {
+            if (! casacore::StringContains(_fixed[i], "y")) {
                 Double xs = (sigmaX0*sp).getValue("arcsec");
                 Double yc = (sigmaY0*cp).getValue("arcsec");
                 latErr.setValue(sqrt(xs*xs + yc*yc));
@@ -812,8 +812,8 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 );
             }
             else {
-                _fluxDensityErrors[i] = _fixed[i].contains("f") && _fixed[i].contains("a")
-                    && _fixed[i].contains("b")
+                _fluxDensityErrors[i] = casacore::StringContains(_fixed[i], "f") && casacore::StringContains(_fixed[i], "a")
+                    && casacore::StringContains(_fixed[i], "b")
                     ? 0 : baseFac*_fluxDensities[i];
             }
         }
@@ -977,7 +977,7 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
         Vector<String> angUnits(2, "beam");
         angUnits[1] = "pixel";
         for (uInt i=0; i<angUnits.size(); i++) {
-            if (_bUnit.contains(angUnits[i])) {
+            if (casacore::StringContains(_bUnit, angUnits[i])) {
                 UnitMap::putUser(angUnits[i], UnitVal(1,String("rad2")));
                 if (
                     Quantity(1, _bUnit).isConform("Jy/rad2")
@@ -1254,8 +1254,8 @@ template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) c
     }
     size << " ---" << endl;
     if (
-        _fixed[compNumber].contains("b")
-        && ! _fixed[compNumber].contains("a")
+        casacore::StringContains(_fixed[compNumber], "b")
+        && ! casacore::StringContains(_fixed[compNumber], "a")
     ) {
         size << "       AXIAL RATIO WAS HELD FIXED DURING THE FIT" << endl;
     }

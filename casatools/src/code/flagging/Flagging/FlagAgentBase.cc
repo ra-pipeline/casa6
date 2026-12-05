@@ -1257,7 +1257,7 @@ FlagAgentBase::setAgentParameters(Record config)
 			dataColumn_p = "fparam";
 		}
 
-		dataColumn_p.upcase();
+		casacore::ToUpperCaseInPlace(dataColumn_p);
 
 		// Check if dataColumn_p is one of the supported columns (or residues)
 		if (dataColumn_p.compare("DATA") == 0)
@@ -1381,7 +1381,7 @@ FlagAgentBase::setAgentParameters(Record config)
 		if (expression_p.compare("") == 0)
 			expression_p = "ALL";
 
-		expression_p.upcase();
+		casacore::ToUpperCaseInPlace(expression_p);
 
 		// These are the float columns that do not support complex operators
 		// It should fall back to the default REAL
@@ -1405,9 +1405,9 @@ FlagAgentBase::setAgentParameters(Record config)
 
 				String new_expression;
 				if (expression_p.find("_") != std::string::npos)
-					new_expression = expression_p.after("_");
+					new_expression = casacore::String(std::string(casacore::GetStringAfter(expression_p, "_")));
 				else
-					new_expression = expression_p.after(" ");
+					new_expression = casacore::String(std::string(casacore::GetStringAfter(expression_p, " ")));
 
 				expression_p = "REAL " + new_expression;
 			}
@@ -1482,7 +1482,7 @@ FlagAgentBase::setAgentParameters(Record config)
 			}
 		}
 
-		expression_p.upcase();
+		casacore::ToUpperCaseInPlace(expression_p);
 
 		*logger_p << logLevel_p << " Visibility expression is " << expression_p << LogIO::POST;
 

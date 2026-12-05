@@ -327,9 +327,9 @@ void SDMSManager::setIterationApproach() {
 
   // list of columns that may be added/removed depending on the value of timespan_p
   std::array<CheckItem, 3> const checkList {{
-    {MS::SCAN_NUMBER, "SCAN_NUMBER", "scan", timespan_p.contains("scan")},
-    {MS::STATE_ID, "STATE_ID", "state", timespan_p.contains("state")},
-    {MS::FIELD_ID, "FIELD_ID", "field", timespan_p.contains("field")},
+    {MS::SCAN_NUMBER, "SCAN_NUMBER", "scan", casacore::StringContains(timespan_p, "scan")},
+    {MS::STATE_ID, "STATE_ID", "state", casacore::StringContains(timespan_p, "state")},
+    {MS::FIELD_ID, "FIELD_ID", "field", casacore::StringContains(timespan_p, "field")},
   }};
 
   // remove columns from userSortColsList if necessary

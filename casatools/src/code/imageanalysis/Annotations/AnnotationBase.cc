@@ -230,13 +230,13 @@ void AnnotationBase::_init() {
 }
 
 void AnnotationBase::_initParams() {
-	_params[LINEWIDTH] = String::toString(_linewidth);
+	_params[LINEWIDTH] = casacore::ValueToString(_linewidth);
 	_params[LINESTYLE] = lineStyleToString(_linestyle);
-	_params[SYMSIZE] = String::toString(_symbolsize);
-	_params[SYMTHICK] = String::toString(_symbolthickness);
+	_params[SYMSIZE] = casacore::ValueToString(_symbolsize);
+	_params[SYMTHICK] = casacore::ValueToString(_symbolthickness);
 	_params[COLOR] = getColorString();
 	_params[FONT] = _font;
-	_params[FONTSIZE] = String::toString(_fontsize);
+	_params[FONTSIZE] = casacore::ValueToString(_fontsize);
 	_params[FONTSTYLE] = fontStyleToString(_fontstyle);
 	_params[USETEX] = _usetex ? "true" : "false";
 	if (! _label.empty()) {
@@ -495,8 +495,8 @@ AnnotationBase::Type AnnotationBase::typeFromString(
 		_initTypeMap();
 	}
 	String cType = type;
-	cType.downcase();
-	cType.trim();
+	casacore::ToLowerCaseInPlace(cType);
+	casacore::TrimInPlace(cType);
 	if (_typeMap.find(cType) == _typeMap.end()) {
 		throw AipsError(type + " is not a supported annotation type");
 	}
@@ -518,7 +518,7 @@ String AnnotationBase::typeToString(const AnnotationBase::Type type) {
 	}
 	throw AipsError(
 		_class + "::" + __FUNCTION__ + ": Logic error. Type "
-		+ String::toString(type) + " not handled"
+		+ casacore::String(casacore::ValueToString(type)) + " not handled"
 	);
 }
 
@@ -531,7 +531,7 @@ AnnotationBase::LineStyle AnnotationBase::lineStyleFromString(const String& ls) 
 		_lineStyleMap[":"] = DOTTED;
 	}
 	String cls = ls;
-	cls.trim();
+	casacore::TrimInPlace(cls);
 	if (cls.empty()) {
 		return DEFAULT_LINESTYLE;
 	}
@@ -546,8 +546,8 @@ AnnotationBase::LineStyle AnnotationBase::lineStyleFromString(const String& ls) 
 AnnotationBase::FontStyle
 AnnotationBase::fontStyleFromString(const String& fs) {
 	String cfs = fs;
-	cfs.downcase();
-	cfs.trim();
+	casacore::ToLowerCaseInPlace(cfs);
+	casacore::TrimInPlace(cfs);
 	// FIXME when nothing to do and feeling anal, turn this into
 	// a static map
 	if (cfs.empty()) {
@@ -618,12 +618,12 @@ Bool AnnotationBase::_isRGB(const AnnotationBase::RGB& rgb) {
 
 AnnotationBase::RGB AnnotationBase::_colorStringToRGB(const String& s) {
     String c = s;
-    c.trim();
-    c.downcase();
+    casacore::TrimInPlace(c);
+    casacore::ToLowerCaseInPlace(c);
     if (_colors.find(c) != _colors.end()) {
     	return _colors.find(c)->second;
     }
-    else if (c.find(rgbHexRegex) != String::npos) {
+    else if (casacore::RegexIndex(c, rgbHexRegex) != String::npos) {
     	RGB rgb(3);
     	for (uInt i=0; i<3; i++) {
     		String comp = s.substr(2*i, 2);
@@ -678,7 +678,7 @@ String AnnotationBase::colorToString(const AnnotationBase::RGB& color) {
 			<< hex << std::setw(2) << std::setfill('0') << (Int)floor(color[1] + 0.5)
 			<< hex << std::setw(2) << std::setfill('0') << (Int)floor(color[2] + 0.5);
 		String rgbString = oss.str();
-		rgbString.downcase();
+		casacore::ToLowerCaseInPlace(rgbString);
 		return rgbString;
 	}
 }
@@ -718,7 +718,7 @@ AnnotationBase::LineStyle AnnotationBase::getLineStyle() const {
 
 void AnnotationBase::setLineWidth(const uInt s) {
 	_linewidth = s;
-	_params[LINEWIDTH] = String::toString(_linewidth);
+	_params[LINEWIDTH] = casacore::ValueToString(_linewidth);
 }
 
 uInt AnnotationBase::getLineWidth() const {
@@ -727,7 +727,7 @@ uInt AnnotationBase::getLineWidth() const {
 
 void AnnotationBase::setSymbolSize(const uInt s) {
 	_symbolsize = s;
-	_params[SYMSIZE] = String::toString(_symbolsize);
+	_params[SYMSIZE] = casacore::ValueToString(_symbolsize);
 }
 
 uInt AnnotationBase::getSymbolSize() const {
@@ -736,7 +736,7 @@ uInt AnnotationBase::getSymbolSize() const {
 
 void AnnotationBase::setSymbolThickness(const uInt s) {
 	_symbolthickness = s;
-	_params[SYMTHICK] = String::toString(_symbolthickness);
+	_params[SYMTHICK] = casacore::ValueToString(_symbolthickness);
 }
 
 uInt AnnotationBase::getSymbolThickness() const {
@@ -754,7 +754,7 @@ String AnnotationBase::getFont() const {
 
 void AnnotationBase::setFontSize(const uInt s) {
 	_fontsize = s;
-	_params[FONTSIZE] = String::toString(_fontsize);
+	_params[FONTSIZE] = casacore::ValueToString(_fontsize);
 }
 
 uInt AnnotationBase::getFontSize() const {
@@ -785,8 +785,8 @@ String AnnotationBase::getLabelPosition() const {
 
 void AnnotationBase::setLabelPosition(const String& position) {
 	String c = position;
-	c.trim();
-	c.downcase();
+	casacore::TrimInPlace(c);
+	casacore::ToLowerCaseInPlace(c);
 	if (
 		c != "top" && c != "bottom"
 		&& c != "left" && c != "right"
@@ -805,11 +805,11 @@ void AnnotationBase::setLabelOffset(const vector<Int>& offset) {
 		throw AipsError(
 			_class + "::" + __FUNCTION__
 				+ ": Number of elements in label offset must be exactly 2, not "
-				+ String(offset.size())
+				+ String(1, offset.size())
 		);
 	}
 	_labelOff = offset;
-	_params[LABELOFF] = "[" + String::toString(offset[0]) + ", " + String::toString(offset[1]) + "]";
+	_params[LABELOFF] = "[" + casacore::String(casacore::ValueToString(offset[0])) + ", " + casacore::String(casacore::ValueToString(offset[1])) + "]";
 }
 
 vector<Int> AnnotationBase::getLabelOffset() const {
@@ -858,7 +858,7 @@ String AnnotationBase::keywordToString(
 	default:
 		throw AipsError(
 			_class + "::" + __FUNCTION__
-			+ ": Logic error: No string representation for Keyword " + String(key)
+			+ ": Logic error: No string representation for Keyword " + String(1, key)
 		);
 	}
 }
@@ -874,7 +874,7 @@ String AnnotationBase::lineStyleToString(
 	default:
 		ThrowCc(
 			"Logic error: No string representation for LineStyle "
-			+ String::toString(style)
+			+ casacore::String(casacore::ValueToString(style))
 		);
 	}
 }
@@ -919,7 +919,7 @@ ostream& AnnotationBase::print(
 			}
 			String quote = key == LABEL
 				|| (
-					iter->second.contains(' ')
+					(iter->second.find(' ') != std::string::npos)
 					&& (key != RANGE && key != CORR && key != LABELOFF)
 				)
 				? "\"" : "";

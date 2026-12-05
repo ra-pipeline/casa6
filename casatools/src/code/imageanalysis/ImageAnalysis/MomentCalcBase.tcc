@@ -483,7 +483,7 @@ void MomentCalcBase<T>::setPosLabel (casacore::String& title,
    std::ostringstream oss;
 
    oss << "Position = " << pos+1;
-   casacore::String temp(oss);
+   casacore::String temp(oss.str());
    title = temp;
 }
 

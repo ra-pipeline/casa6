@@ -233,8 +233,8 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
         ThrowIf(
             nUnknowns >= _subImage->shape()[_fitAxis],
             "There are not enough points ("
-            + String::toString(_subImage->shape()[_fitAxis])
-            + ") along the fit axis to fit " + String::toString(nUnknowns)
+            + casacore::String(casacore::ValueToString(_subImage->shape()[_fitAxis]))
+            + ") along the fit axis to fit " + casacore::String(casacore::ValueToString(nUnknowns))
             + " unknowns"
         );
         if (_sigma.get()) {
@@ -515,7 +515,7 @@ void ImageProfileFitter::setAbscissaDivisor(Double d) {
             << "will have no effect in the fitting process." << LogIO::POST;
     }
     _abscissaDivisor = d;
-    _abscissaDivisorForDisplay = String::toString(d)
+    _abscissaDivisorForDisplay = casacore::String(casacore::ValueToString(d))
         + _getImage()->coordinates().worldAxisUnits()[_fitAxis];
 }
 
@@ -533,7 +533,7 @@ void ImageProfileFitter::setAbscissaDivisor(const Quantity& q) {
             << LogIO::POST;
     }
     _abscissaDivisor = q.getValue(fitAxisUnit);
-    _abscissaDivisorForDisplay = String::toString(q);
+    _abscissaDivisorForDisplay = casacore::ValueToString(q);
 }
 
 std::vector<OutputDestinationChecker::OutputStruct> ImageProfileFitter::_getOutputStruct() {
@@ -574,9 +574,9 @@ void ImageProfileFitter::_finishConstruction() {
     _isSpectralIndex = _nPLPCoeffs + _nLTPCoeffs > 0;
     ThrowIf(
         _fitAxis >= (Int)_getImage()->ndim(),
-        "Specified fit axis " + String::toString(_fitAxis)
+        "Specified fit axis " + casacore::String(casacore::ValueToString(_fitAxis))
         + " must be less than the number of image axes ("
-        + String::toString(_getImage()->ndim()) + ")"
+        + casacore::String(casacore::ValueToString(_getImage()->ndim())) + ")"
     )
     if (_fitAxis < 0) {
         if (! _getImage()->coordinates().hasSpectralAxis()) {

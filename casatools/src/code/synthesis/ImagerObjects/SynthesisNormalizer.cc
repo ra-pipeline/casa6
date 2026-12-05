@@ -261,7 +261,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// if( modelNames.nelements() > 1 ) 
 	//   {
 	//     for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
-	//       modelNames[nt] = itsImages->getName()+".model.tt" + String::toString(nt);
+	//       modelNames[nt] = itsImages->getName()+".model.tt" + casacore::String(casacore::ValueToString(nt));
 	//   }
 
 
@@ -270,7 +270,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( itsImages->getType()=="multiterm" ) 
 	  {
 	    for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
-	      modelNames[nt] = itsImages->getName()+".model.tt" + String::toString(nt);
+	      modelNames[nt] = itsImages->getName()+".model.tt" + casacore::String(casacore::ValueToString(nt));
 	  }
 	
 	
@@ -885,25 +885,25 @@ void SynthesisNormalizer::gatherWeightDensity(){
      std::vector<Int> val2add;
      for (uInt k = 0; k < partsize; ++k){
       String key;
-      partinfo.get("key" + String::toString(k), key);
+      partinfo.get("key" + casacore::String(casacore::ValueToString(k)), key);
       Bool hasKey = False;
       for (uInt j = 0; j < mapsize; ++j) {
         String imkey;
-        outinfo.get("key" + String::toString(j), imkey);
+        outinfo.get("key" + casacore::String(casacore::ValueToString(j)), imkey);
         hasKey = hasKey || (imkey == key);
       }  
       if (!hasKey) {
           key2add.push_back(key);
           Int val;
-          partinfo.get("val" + String::toString(k), val);
+          partinfo.get("val" + casacore::String(casacore::ValueToString(k)), val);
           val2add.push_back(val);
         }
        }
      if (key2add.size() > 0) {
        for (uInt k = mapsize; k < (mapsize + key2add.size()); ++k) {
-         String key = "key" + String::toString(k);
+         String key = "key" + casacore::String(casacore::ValueToString(k));
         outinfo.define(key, key2add[k - mapsize]);
-        String val = "val" + String::toString(k);
+        String val = "val" + casacore::String(casacore::ValueToString(k));
         outinfo.define(val, val2add[k - mapsize]);
       }
       mapsize += key2add.size();

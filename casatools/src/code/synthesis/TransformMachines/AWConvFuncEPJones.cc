@@ -158,7 +158,7 @@ namespace casa{
       if (vb.msColumns().observation().nrow() > 0) {
 	tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
       }
-      if (tel.length() == 0 || !tel.contains("VLA") ||
+      if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
    	  Int ant1=vb.antenna1()(0);

@@ -165,7 +165,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    catch(AipsError &x){
 	      
 	      String mes=x.getMesg();
-	      if(mes.contains("FilebufIO::readBlock") || mes.contains("SOURCE")){
+	      if(casacore::StringContains(mes, "FilebufIO::readBlock") || casacore::StringContains(mes, "SOURCE")){
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	      }
@@ -193,7 +193,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    cout << "**************** usescr : " << useScratch_p << "     readonly : " << readOnly_p << endl;
     //if you want to use scratch col...make sure they are there
     ///Need to clear this in first pass only...child processes or loops for cube ///should skip it
-    if(!(impars_p.mode.contains("cube")) || ((impars_p.mode.contains("cube")) && doingCubeGridding_p)){
+    if(!(casacore::StringContains(impars_p.mode, "cube")) || ((casacore::StringContains(impars_p.mode, "cube")) && doingCubeGridding_p)){
       if(selpars.usescratch && !selpars.readonly){
 	VisSetUtil::addScrCols(thisms, true, false, true, false);
 	refim::VisModelData::clearModel(thisms);
@@ -421,11 +421,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //// Set the data column on which to operate
     // TT: added checks for the requested data column existace 
     //    cout << "Using col : " << selpars.datacolumn << endl;
-    if( selpars.datacolumn.contains("data") || selpars.datacolumn.contains("obs") ) 
+    if( casacore::StringContains(selpars.datacolumn, "data") || casacore::StringContains(selpars.datacolumn, "obs") )
       {    if( thisms.tableDesc().isColumn("DATA") ) { datacol_p = FTMachine::OBSERVED; }
            else { os << LogIO::SEVERE <<"DATA column does not exist" << LogIO::EXCEPTION;}
       }
-    else if( selpars.datacolumn.contains("corr") ) { datacol_p = FTMachine::CORRECTED; }
+    else if( casacore::StringContains(selpars.datacolumn, "corr") ) { datacol_p = FTMachine::CORRECTED; }
     else { os << LogIO::WARN << "Invalid data column : " << selpars.datacolumn << ". Using corrected (or observed if corrected doesn't exist)" << LogIO::POST;  datacol_p =  FTMachine::CORRECTED;}
 
 
@@ -669,8 +669,8 @@ Bool SynthesisImagerVi2::defineImage(
 
 	itsVpTable=gridpars.vpTable;
 
-	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
-                     (gridpars.ftmachine.at(0,3)=="awp") )?False:True;
+	itsMakeVP= ( casacore::StringContains(gridpars.ftmachine, "mosaicft") ||
+                     (gridpars.ftmachine.substr(0, 3)=="awp") )?False:True;
 
 	//cerr << "DEFINEimage " << impars_p.toRecord() << endl; 				 
 					 
@@ -714,8 +714,8 @@ Bool SynthesisImagerVi2::defineImage(
 	//For now as awproject does not work with the c++ mpi cube gridding make sure it works the old way as mfs
 	//if(gridparsVec_p[0].ftmachine.contains("awproject"))
 	 //  setCubeGridding(False);
-    itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
-                     (gridparsVec_p[0].ftmachine.at(0,3)=="awp") )?False:True;
+    itsMakeVP= ( casacore::StringContains(gridparsVec_p[0].ftmachine, "mosaicft") ||
+                     (gridparsVec_p[0].ftmachine.substr(0, 3)=="awp") )?False:True;
 
     return true;
   }
@@ -749,8 +749,8 @@ Bool SynthesisImagerVi2::defineImage(std::shared_ptr<SIImageStore> imstor, Synth
     }
 
     itsVpTable = gridpars.vpTable;
-    itsMakeVP = (  gridpars.ftmachine.contains("mosaicft") or
-                  (gridpars.ftmachine.at(0,3) == "awp")
+    itsMakeVP = (  casacore::StringContains(gridpars.ftmachine, "mosaicft") or
+                  (gridpars.ftmachine.substr(0, 3) == "awp")
                 ) ? False : True;
     std::shared_ptr<refim::FTMachine> ftm, iftm;
 
@@ -1011,7 +1011,7 @@ Bool SynthesisImagerVi2::defineImage(std::shared_ptr<SIImageStore> imstor,
 		  //Construct imwgt_p with old vi for now if old vi is in use as constructing with vi2 is slower
 		  //Determine if any image is cube
 		  if(useCubeBriggs){
-		    String outstr=String("Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ String::toString(noise.getValue())+noise.getUnit()  : "")); 
+		    String outstr=String("Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ casacore::String(casacore::ValueToString(noise.getValue()))+noise.getUnit()  : ""));
 		    os << outstr << LogIO::POST;
 		    //VisImagingWeight nat("natural");
 		    //vi_p->useImagingWeight(nat);
@@ -1234,8 +1234,8 @@ void SynthesisImagerVi2::appendToMapperList(
     else {
       throw (
         AipsError(
-          "Error in requesting " + String::toString(facets) +
-          " facets on a side with " + String::toString(chanchunks) +
+          "Error in requesting " + casacore::String(casacore::ValueToString(facets)) +
+          " facets on a side with " + casacore::String(casacore::ValueToString(chanchunks)) +
           " channel chunks."
           "  Support for faceting along with channel chunking"
           " is not yet available."
@@ -1314,7 +1314,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
         else if(imshape[3] < (applicator.numProcs()-1)){
 		nsubcube=imshape[3]; 
         }
-        if(gridpars_p.ftmachine.at(0,4)=="awph")
+        if(gridpars_p.ftmachine.substr(0, 4)=="awph")
           nsubcube=imshape[3];
         
 	Int chunksize=imshape[3]/nsubcube;
@@ -1433,7 +1433,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 	SynthesisUtilMethods::getResource("After initGrid for all mappers");
         ////Under some peculiar selection criterion and low channel ms  vb2 seems to return more channels than in spw
         
-        if (gridparsVec_p[0].ftmachine.at(0,3) != "awp")
+        if (gridparsVec_p[0].ftmachine.substr(0, 3) != "awp")
         {
           vi_p->originChunks();
           vi_p->origin();
@@ -1587,7 +1587,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
        {
 	 os << "Running major cycle for chunk : " << gmap << LogIO::POST;
 
-	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+String::toString(gmap));
+	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
 	 std::shared_ptr<vi::FrequencySelections> copyFsels(fselections_p->clone());
 	 ///CAS-12132  create a new visiter for each chunk
 	 createVisSet(writeAccess_p);
@@ -1619,7 +1619,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 	itsMappers.initializeGrid(*vi_p,dopsf, gmap);
 		//itsMappers.getMapper(gmap)->initializeGrid(*vb,dopsf);
 
-	SynthesisUtilMethods::getResource("After initialize for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("After initialize for mapper"+casacore::String(casacore::ValueToString(gmap)));
 	Int iterNum=0;
 
 	
@@ -1659,7 +1659,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
     	//cerr << "IN SYNTHE_IMA" << endl;
     	//VisModelData::listModel(rvi_p->getMeasurementSet());
 
-	SynthesisUtilMethods::getResource("Before finalize for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("Before finalize for mapper"+casacore::String(casacore::ValueToString(gmap)));
 	
     	if(!dopsf) 
 	  {
@@ -1672,7 +1672,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 	//	itsMappers.getMapper(gmap)->releaseImageLocks();
 	itsMappers.getMapper(gmap)->imageStore()->releaseComplexGrids();        
 	
-	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
 	fselections_p=copyFsels;
        }// end of mapper loop
     ///CAS-12132  create a new visiter for each chunk
@@ -1797,7 +1797,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 		Vector<Int>vecRange(2);
 		for (uInt k = 0; k < dataSel_p.nelements(); ++k) {
 			Record selparsRec = dataSel_p[k].toRecord();
-			vecSelParsRec.defineRecord(String::toString(k), selparsRec);
+			vecSelParsRec.defineRecord(casacore::ValueToString(k), selparsRec);
 		}
 		for (uInt k=0; k < imparsVec_p.nelements(); ++k){
 			Record imparsRec = imparsVec_p[k].toRecord();
@@ -1814,8 +1814,8 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 			gridparsRec.defineRecord("ftmachine", ftmrec);
 			gridparsRec.defineRecord("iftmachine", iftmrec);
 			*/
-			vecImParsRec.defineRecord(String::toString(k), imparsRec);
-			vecGridParsRec.defineRecord(String::toString(k), gridparsRec);
+			vecImParsRec.defineRecord(casacore::ValueToString(k), imparsRec);
+			vecGridParsRec.defineRecord(casacore::ValueToString(k), gridparsRec);
 		}
 		String workingdir="";
 		//Int numchan=(dopsf) ? imstor->psf()->shape()[3] : imstor->residual()->shape() [3];
@@ -1950,7 +1950,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
           std::ostringstream oss;
           oss << "One or more  of the cube section failed in de/gridding. Return values for "
               "the sections: " << retvals;
-          throw(AipsError(oss));
+          throw(AipsError(oss.str()));
         }
         if(!dopsf && normpars_p.isDefined("pblimit") && (normpars_p.asFloat("pblimit") > 0.0) ){
           try{
@@ -1960,7 +1960,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
             (itsMappers.imageStore(0))->pb()->unlock();
           }
           catch(AipsError &x) {
-            if(!String(x.getMesg()).contains("T/F"))
+            if(!casacore::StringContains(String(x.getMesg()), "T/F"))
               throw(AipsError(x.getMesg()));
 	    else{
 	      logger << LogIO::WARN << "Error : " << x.getMesg() << LogIO::POST;
@@ -2150,7 +2150,7 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
     if(complexImage=="") {
       cImageName=imageName+".compleximage";
     }
-    Bool keepComplexImage=(complexImage!="")||(type.contains("holography"));
+    Bool keepComplexImage=(complexImage!="")||(casacore::StringContains(type, "holography"));
     //cerr << "name " << (itsMappers.getFTM2(whichModel))->name() << endl;
  if(((itsMappers.getFTM2(whichModel))->name())!="MultiTermFTNew"){
    ////Non multiterm case    
@@ -2199,10 +2199,10 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
    Vector<std::shared_ptr<ImageInterface<Complex> > >cImageImage(ntaylor);
    Vector<std::shared_ptr<Matrix<Float> > >weight(ntaylor);
    for (Int taylor=0; taylor < ntaylor; ++taylor){
-     theImage[taylor].reset(new PagedImage<Float>((itsMappers.imageStore(whichModel))->getShape(), (itsMappers.imageStore(whichModel))->getCSys(), imagename+".tt"+String::toString(taylor)));
+     theImage[taylor].reset(new PagedImage<Float>((itsMappers.imageStore(whichModel))->getShape(), (itsMappers.imageStore(whichModel))->getCSys(), imagename+".tt"+casacore::String(casacore::ValueToString(taylor))));
      cImageImage[taylor].reset(new PagedImage<Complex> (theImage[taylor]->shape(),
 						  theImage[taylor]->coordinates(),
-						  cImageName+".tt"+String::toString(taylor)));
+						  cImageName+".tt"+casacore::String(casacore::ValueToString(taylor))));
       if(!keepComplexImage)
 	static_cast<PagedImage<Complex> *> (cImageImage[taylor].get())->table().markForDelete();
       weight[taylor].reset(new Matrix<Float>());
@@ -2248,7 +2248,7 @@ void SynthesisImagerVi2::makeComplexCubeImage(const String& cimage, const refim:
 		Record vecSelParsRec;
 		for (uInt k = 0; k < dataSel_p.nelements(); ++k) {
 			Record selparsRec = dataSel_p[k].toRecord();
-			vecSelParsRec.defineRecord(String::toString(k), selparsRec);
+			vecSelParsRec.defineRecord(casacore::ValueToString(k), selparsRec);
 		}
 		Record imparsRec = imparsVec_p[whichmodel].toRecord();
 		//cerr << "which model " << whichmodel << " record " << imparsRec << endl;
@@ -2558,7 +2558,7 @@ void SynthesisImagerVi2::unlockMSs()
                          useAutocorr, useDoublePrec, rotatePAStep,
                          stokes, conjBeams);
     } 
-    else if ((ftname.at(0,3)=="awp") || (ftname== "mawprojectft") || (ftname == "protoft")) {
+    else if ((ftname.substr(0, 3)=="awp") || (ftname== "mawprojectft") || (ftname == "protoft")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
 			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
@@ -2903,7 +2903,7 @@ void SynthesisImagerVi2::unlockMSs()
    refim::VPSkyJones* vps= nullptr;
    //cerr << "rec " << rec << " kpb " << kpb << endl;
    //cerr <<  "createMOs ftname " <<  gridpars_p.ftmachine <<  endl;
-   if (!gridpars_p.ftmachine.contains("mos")) {
+   if (!casacore::StringContains(gridpars_p.ftmachine, "mos")) {
      //cerr <<  "PASTERP " <<  rotatePAStep <<  "   " <<  gridpars_p.computePAStep <<  endl;
      bool dosquint = (gridpars_p.computePAStep < 180);       //anything beneath 180 deg ...you are not serious about squint correction  
     //  TESTOO
@@ -3273,8 +3273,8 @@ void SynthesisImagerVi2::unlockMSs()
       // useful to extend it to other projection FTMs -- but later.
       // String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
 
-      if ( !(ftmName.at(0,3)=="awp") &&
-	  !ftmName.contains("multitermftnew")) return;
+      if ( !(ftmName.substr(0, 3)=="awp") &&
+	  !casacore::StringContains(ftmName, "multitermftnew")) return;
       //if (!ftmName.contains("awproject")) return;
       
       os << "---------------------------------------------------- fillCFCache ---------------------------------------------" << LogIO::POST;
@@ -3365,7 +3365,7 @@ void SynthesisImagerVi2::unlockMSs()
       // MultiTermFTM if it is constructed with AWP.
       //
       std::shared_ptr<refim::CFCache> cfc;
-      if (ftm->name().contains("MultiTerm")) cfc = ftm->getFTM2(true)->getCFCache();
+      if (casacore::StringContains(ftm->name(), "MultiTerm")) cfc = ftm->getFTM2(true)->getCFCache();
       else                                   cfc = ftm->getCFCache();
       cfc->setLazyFill((refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1));
       cfc->initCache2();
@@ -3467,7 +3467,7 @@ void SynthesisImagerVi2::unlockMSs()
       return False;
     String ftmname=itsMappers.getFTM2(0)->name();
     //cerr << "########Trying to load PB" << endl;
-    if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
+    if(casacore::StringContains(ftmname, "Mosaic") || casacore::StringContains(ftmname, "AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       if(donesumwt){
@@ -3735,7 +3735,7 @@ void SynthesisImagerVi2::unlockMSs()
   }
   std::shared_ptr<refim::FTMachine> SynthesisImagerVi2::getFTM(const Int fid, Bool ift){
 	if(itsMappers.nMappers() <=fid)
-		throw(AipsError("Mappers have not been set for field "+String::toString(fid)));
+		throw(AipsError("Mappers have not been set for field "+casacore::String(casacore::ValueToString(fid))));
 	return (itsMappers.getFTM2(fid, ift));
 	  
   }

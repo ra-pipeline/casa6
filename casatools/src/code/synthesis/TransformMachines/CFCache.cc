@@ -77,7 +77,7 @@ namespace casa{
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
 	ifstream aux;
 	Bool readFromFile=false;
@@ -743,7 +743,7 @@ namespace casa{
 	    miscinfo.define("Ysupport",yConvSupport);
 	    miscinfo.define("sampling", convSampling);
 	    miscinfo.define("ParallacticAngle",pa);
-	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	    thisScreen.setMiscInfo(miscinfo);
 	    Array<Complex> buf;
 	    buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -875,7 +875,7 @@ namespace casa{
     Name << Dir <<"/avgPB" << qualifier;
     try
       {
-	storeImg(Name, avgPB);
+	storeImg(Name.str(), avgPB);
 	avgPBReady_p=true;
 	avgPBReadyQualifier_p = qualifier;
       }

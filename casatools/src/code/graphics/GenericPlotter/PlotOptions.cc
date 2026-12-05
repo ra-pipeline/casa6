@@ -747,7 +747,7 @@ String PlotExportFormat::exportFormat(Type t) {
 }
 
 PlotExportFormat::Type PlotExportFormat::exportFormat(String t, bool* ok) {
-    t.downcase();
+    casacore::ToLowerCaseInPlace(t);
     
     if(ok != NULL) *ok = true;
     if(t == "png")                     return PNG;
@@ -774,16 +774,15 @@ String PlotExportFormat::extensionFor(Type t) {
 }
 
 PlotExportFormat::Type PlotExportFormat::typeForExtension(String f, bool* ok) {
-    f.downcase();
-    unsigned int n = f.size();
+    casacore::ToLowerCaseInPlace(f);
     if(ok != NULL) *ok = true;
-    if(f.matches("png", n - 3))      return PNG;
-    else if(f.matches("jpg", n - 3) || f.matches("jpeg", n - 4))
+    if(f.ends_with("png"))      return PNG;
+    else if(f.ends_with("jpg") || f.ends_with("jpeg"))
                                      return JPG;
-    else if(f.matches("ps", n - 2))  return PS;
-    else if(f.matches("pdf", n - 3)) return PDF;
-    else if(f.matches("txt", n - 3) || f.matches("text", n - 4) ||
-            f.matches("csv", n - 3))
+    else if(f.ends_with("ps"))  return PS;
+    else if(f.ends_with("pdf")) return PDF;
+    else if(f.ends_with("txt") || f.ends_with("text") ||
+            f.ends_with("csv"))
                                      return TEXT;
     
     // error

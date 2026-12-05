@@ -1,4 +1,5 @@
 #include <string>
+#include <algorithm>
 #include <memory>
 // -*- C++ -*-
 //# Framework independent implementation file for ms..
@@ -493,7 +494,7 @@ ms::fromfits(const std::string& msfile, const std::string &fitsfile,
                 << LogIO::NORMAL3 << "Opening fits file " << fitsfile << LogIO::POST;
 
         String namescheme(antnamescheme);
-        namescheme.downcase();
+        casacore::ToLowerCaseInPlace(namescheme);
 
         MSFitsInput msfitsin(String(msfile), String(fitsfile), (namescheme=="new"));
         msfitsin.readFitsFile(obstype);
@@ -827,7 +828,7 @@ ms::summary(
             // Restore cout's buffer
             cout.rdbuf(backup);
             String str(ostr.str());
-            Int count = str.freq('\n') + 1;
+            Int count = std::count(str.begin(), str.end(), '\n') + 1;
             String *s = new String[count];
             static const Regex regx(".*\tINFO\t[+]?\t");
             casacore::split(str, s, count, "\n");
@@ -837,7 +838,11 @@ ms::summary(
             for (Int i = 0; i < count; ++i) {
                 // Remove the extra fields (time, severity) from the output string
                 // Write output string to a file
-                file << s[i].after(regx);
+                int matchLength = 0;
+                const auto position = regx.search(s[i].c_str(), s[i].size(), matchLength);
+                if (position != String::npos) {
+                    file << s[i].substr(position + matchLength);
+                }
                 if (i < count - 1) {
                     file << "\n";
                 }
@@ -921,7 +926,7 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
 
             String error;
             String colname(dircolname);
-            colname.upcase();
+            casacore::ToUpperCaseInPlace(colname);
 
             casacore::MSFieldColumns msfc(itsMS->field());
             casacore::MDirection d;
@@ -945,9 +950,9 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
             }
 
             String f(format);
-            f.downcase();
-            if (f.startsWith("s")) {
-                return new variant(String::toString(d));
+            casacore::ToLowerCaseInPlace(f);
+            if (f.starts_with("s")) {
+                return new variant(casacore::ValueToString(d));
             }
 
             MeasureHolder out(d);
@@ -1266,7 +1271,7 @@ ms::statisticsold(const std::string& column,
                 sel_p = itsMS;
             }
 
-            String mycolumn(upcase(column).before("_DATA"));
+            String mycolumn(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA"))));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags << LogIO::POST;
@@ -1873,7 +1878,7 @@ ms::statistics(
                 sel_p = itsMS;
             }
 
-            String mycolumn(upcase(column).before("_DATA"));
+            String mycolumn(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA"))));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags <<
@@ -2527,7 +2532,7 @@ ms::selectinit(const long datadescid, const bool resetsel)
                 initSel_p = false;
             }
             else {
-                String selDDID = String::toString(datadescid);
+                String selDDID = casacore::ValueToString(datadescid);
                 String ddidTaql = "DATA_DESC_ID IN [" + selDDID + "]";
                 Record taqlSelRec(Record::Variable);
                 taqlSelRec.define("taql", ddidTaql);
@@ -2604,7 +2609,7 @@ ms::select(const ::casac::record& items)
 
               for (uInt field = 0; field < selRecord->nfields(); ++field) {
                 String fieldStr = selRecord->name(field);
-                fieldStr.upcase();
+                casacore::ToUpperCaseInPlace(fieldStr);
 
                 if (fieldStr=="ANTENNA1" || 
                     fieldStr=="ANTENNA2" || 
@@ -2634,11 +2639,11 @@ ms::select(const ::casac::record& items)
                     for (uInt nums = 0; nums < ifrNums.nelements(); ++nums) {
                         Int ant1 = ifrNums(nums) / 1000;
                         Int ant2 = ifrNums(nums) % 1000;
-                        String bslnExpr = String::toString(ant1) + "&" + String::toString(ant2);
+                        String bslnExpr = casacore::String(casacore::ValueToString(ant1)) + "&" + casacore::String(casacore::ValueToString(ant2));
                         antennaExpr += bslnExpr + ";";
                     }
 
-                    antennaExpr.rtrim(';'); // remove trailing ';'
+                    casacore::RTrimInPlace(antennaExpr, ';'); // remove trailing ';'
                     antSelRec.define("baseline", antennaExpr);
                     ::casac::record* casacRec = fromRecord(antSelRec);
                     retval = retval & doMSSelection(*casacRec);
@@ -2679,9 +2684,9 @@ ms::select(const ::casac::record& items)
                             uvwStr += "3]";
                         }
 
-                        String taqlStr = uvwStr + ">=" + String::toString(uvw[0]);
+                        String taqlStr = uvwStr + ">=" + casacore::String(casacore::ValueToString(uvw[0]));
                         taqlStr += " && ";
-                        taqlStr += uvwStr + "<=" + String::toString(uvw[1]);
+                        taqlStr += uvwStr + "<=" + casacore::String(casacore::ValueToString(uvw[1]));
                         retval = retval & selecttaql(taqlStr);
                     } else {
                         *itsLog << LogIO::WARN << "Illegal value for uvdist range selection: two element numeric vector required" << LogIO::POST;
@@ -2693,7 +2698,7 @@ ms::select(const ::casac::record& items)
 
                     if (uvdist.nelements() == 2) {
                         Record uvdistSelRec(Record::Variable);
-                        String uvdistExpr = String::toString(uvdist[0]) + "~" + String::toString(uvdist[1]);
+                        String uvdistExpr = casacore::String(casacore::ValueToString(uvdist[0])) + "~" + casacore::String(casacore::ValueToString(uvdist[1]));
                         uvdistSelRec.define("uvdist", uvdistExpr);
                         std::unique_ptr<::casac::record> casacRec(fromRecord(uvdistSelRec));
                         retval = retval & doMSSelection(*casacRec);
@@ -2764,7 +2769,7 @@ ms::selecttaql(const std::string& taqlstr)
     try {
         if (!detached()) {
             Record taqlSelRec(Record::Variable);
-            String taqlExpr = String::toString(taqlstr);
+            String taqlExpr = casacore::ValueToString(taqlstr);
             taqlSelRec.define("taql", taqlExpr);
             std::unique_ptr<::casac::record> casacRec(fromRecord(taqlSelRec));
             retval = doMSSelection(*casacRec);
@@ -2773,7 +2778,7 @@ ms::selecttaql(const std::string& taqlstr)
     catch (const AipsError& x) {
         *itsLog << LogOrigin("ms", "selecttaql");
 
-        if (x.getMesg().contains("zero rows")) {
+        if (casacore::StringContains(x.getMesg(), "zero rows")) {
             *itsLog << LogIO::WARN << x.getMesg() << LogIO::POST;
         } else {
             *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -2832,7 +2837,7 @@ ms::getSpwExpr()
             if (spwIdx > 0) {
                 spwExpr += ";";
             }
-            spwExpr += String::toString(selSpws(spwIdx));
+            spwExpr += casacore::String(casacore::ValueToString(selSpws(spwIdx)));
         }
         spwExpr += " : ";
     }
@@ -2878,9 +2883,9 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                     }
 
                     // convert chan vector to chan range string
-                    chanSelStr += String::toString(selChans(0));
+                    chanSelStr += casacore::String(casacore::ValueToString(selChans(0)));
                     if (selChans.size() > 1) {
-                        chanSelStr += "~" + String::toString(selChans(selChans.size()-1));
+                        chanSelStr += "~" + casacore::String(casacore::ValueToString(selChans(selChans.size()-1)));
                     }
                     firstchan += inc;
                 }
@@ -4106,7 +4111,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 else {
                     // Need to get averaged data
                     if (average && itemIsData(name)) {
-                        itemnames(it).prepend("avg_");
+                        itemnames(it).insert(0, "avg_");
                     }
                 }
             }
@@ -4133,7 +4138,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 bool needAvgData(false);
 
                 for (uInt it = 0; it < itemnames.size(); ++it) {
-                    if (itemnames(it).startsWith("avg_")) {
+                    if (itemnames(it).starts_with("avg_")) {
                         needAvgData = true;
                         break;
                     }
@@ -4392,7 +4397,7 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
         String recname(field);
 
         // remove "avg_" from fieldname for switch but keep it in recname
-        if (!field.empty() && field.startsWith("avg_")) {
+        if (!field.empty() && field.starts_with("avg_")) {
             field = field.substr(4, field.size() - 4);
         }
 
@@ -4990,10 +4995,10 @@ ms::getIfrAxis()
         ifrnames(i) = name1 + "-" + name2;
         // shortname
         std::string::size_type name1size = name1.size();
-        if (name1size>2) shortname1 = name1.from(name1size-2);
+        if (name1size>2) shortname1 = name1.substr(std::min<std::string::size_type>(name1size-2, name1.size()));
         else shortname1=name1;
         std::string::size_type name2size = name2.size();
-        if (name2size>2) shortname2 = name2.from(name2size-2);
+        if (name2size>2) shortname2 = name2.substr(std::min<std::string::size_type>(name2size-2, name2.size()));
         else shortname2=name2;
         ifrshortnames(i) = shortname1 + "-" + shortname2;
         // baseline
@@ -5034,7 +5039,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
     Bool fieldExists = outputRec.isDefined(itemname);
 
     MSS::Field fld;
-    if (itemname.startsWith("avg_")) {
+    if (itemname.starts_with("avg_")) {
         // Get data field for requested column:
         // data is averaged before applying amp/phase/real/imag
         fld = MSS::field(getbaseitem(itemname));
@@ -5775,7 +5780,7 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
 
     MSS::Field fld;
-    if (itemname.startsWith("avg_")) {
+    if (itemname.starts_with("avg_")) {
         // Get data field for requested column:
         // data is averaged before applying amp/phase/real/imag
         fld = MSS::field(getbaseitem(itemname));
@@ -6103,7 +6108,7 @@ ms::getbaseitem(String itemname)
     String baseItem("data");
 
     // remove "avg_"
-    if (itemname.startsWith("avg_")) {
+    if (itemname.starts_with("avg_")) {
         derivedItem = itemname.substr(4, itemname.size() - 4);
     }
 
@@ -7641,7 +7646,7 @@ ms::asdmref(const std::string& abspath)
                         }
                         else {
                             String absPath(abspath);
-                            if (absPath.lastchar() != '/') {
+                            if (absPath.at(absPath.size() - 1) != '/') {
                                 absPath += "/";
                             }
 
@@ -7852,7 +7857,7 @@ ms::hanningsmooth(const std::string& datacolumn)
         Matrix<Int> allChannels;
         Double intrvl = 0;
         String dcol(datacolumn);
-        dcol.downcase();
+        casacore::ToLowerCaseInPlace(dcol);
         // don't add scratch columns if they don't exist already
         // and the requested output column is == "data" or "all"
         Bool addScratch = !(dcol == "data") && !(dcol == "all");
@@ -8373,7 +8378,7 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
 
         for (Int i = 0; i < nItems; i++) {
             String item(items[i]);
-            item.downcase();
+            casacore::ToLowerCaseInPlace(item);
             MSS::Field fld=MSS::field(item);
 
             switch (fld) {

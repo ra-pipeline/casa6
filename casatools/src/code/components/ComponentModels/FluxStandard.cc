@@ -183,7 +183,7 @@ Bool FluxStandard::compute(const String& sourceName,
     if (interpmethod_p=="") {
       std::ostringstream oss;
       oss << "Unset interpmethod. Please set the method first";
-      throw(AipsError(String(oss)));
+      throw(AipsError(String(oss.str())));
     }
   }
   else if(itsFluxScale == SCAIFE_HEALD_2012)
@@ -196,7 +196,7 @@ Bool FluxStandard::compute(const String& sourceName,
     if (interpmethod_p=="") {
       std::ostringstream oss;
       oss << "Unset interpmethod. Please set the method first";
-      throw(AipsError(String(oss)));
+      throw(AipsError(String(oss.str())));
     }
   }
   else{
@@ -282,7 +282,7 @@ Bool FluxStandard::computeCL(const String& sourceName,
       for(uInt spw = 0; spw < nspws; ++spw){
         clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                          values[spw], point,
-					 prefix + "spw" + String::toString(spw) + "_");
+					 prefix + "spw" + casacore::String(casacore::ValueToString(spw)) + "_");
       }
       success = true;
     }
@@ -311,7 +311,7 @@ Bool FluxStandard::computeCL(const String& sourceName,
 
           clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                            values[spw], disk,
-					   prefix + "spw" + String::toString(spw) + "_");
+					   prefix + "spw" + casacore::String(casacore::ValueToString(spw)) + "_");
           success = true;
           break;
         }
@@ -319,7 +319,7 @@ Bool FluxStandard::computeCL(const String& sourceName,
         std::ostringstream oss;
 
         oss << ComponentType::name(cmpshape) << " is not a supported component type.";
-        throw(AipsError(String(oss)));
+        throw(AipsError(String(oss.str())));
       }
       }
     }
@@ -330,22 +330,22 @@ Bool FluxStandard::computeCL(const String& sourceName,
 void FluxStandard::setInterpMethod(const String& interpmethod)
 {
   LogIO os(LogOrigin("FluxStandard", "setInterpMode"));
-  if(interpmethod.contains("nearest")) {
+  if(casacore::StringContains(interpmethod, "nearest")) {
     interpmethod_p = "nearestNeighbour";
   }
-  else if(interpmethod.contains("linear")) {
+  else if(casacore::StringContains(interpmethod, "linear")) {
     interpmethod_p = "linear";
   }
-  else if(interpmethod.contains("cubic")) {
+  else if(casacore::StringContains(interpmethod, "cubic")) {
     interpmethod_p = "cubic"; 
   }
-  else if(interpmethod.contains("spline")) {
+  else if(casacore::StringContains(interpmethod, "spline")) {
     interpmethod_p = "spline";
   }
   else {
     std::ostringstream oss;
     oss << interpmethod << " is not a supported interpolation method";
-    throw(AipsError(String(oss)));
+    throw(AipsError(String(oss.str())));
   }  
 }
 
@@ -396,7 +396,7 @@ String FluxStandard::makeComponentList(const String& sourceName,
       << mfreq.get("GHz").getValue() << "GHz";
   //  String datetime;  // to nearest minute.
   oss << mtime.get("d").getValue() << "d.cl";
-  String clpath(oss);
+  String clpath(oss.str());
   // allow space as a part of the path
   //uInt nspaces = clpath.gsub(" ", "_");
 
@@ -454,56 +454,56 @@ Bool FluxStandard::matchStandard (const String& name,
 
   // Local lowercase copy of input string
   String lname = name;
-  lname.downcase();
+  casacore::ToLowerCaseInPlace(lname);
   Bool matched = true;
 
   // Case input string match of:
   //
   // Perley (1990)
-  if (lname.contains("perley") && 
-      (lname.contains("90") || lname.contains("1990"))) {
+  if (casacore::StringContains(lname, "perley") &&
+      (casacore::StringContains(lname, "90") || casacore::StringContains(lname, "1990"))) {
     stdEnum = FluxStandard::PERLEY_90;
   }
   // Perley-Taylor (1995)
-  else if (lname.contains("perley") && lname.contains("taylor") &&
-      (lname.contains("95") || lname.contains("1995"))) {
+  else if (casacore::StringContains(lname, "perley") && casacore::StringContains(lname, "taylor") &&
+      (casacore::StringContains(lname, "95") || casacore::StringContains(lname, "1995"))) {
     stdEnum = FluxStandard::PERLEY_TAYLOR_95;
   }
   // Perley-Taylor (1999)
-  else if (lname.contains("perley") && lname.contains("taylor") &&
-      (lname.contains("99") || lname.contains("1999"))) {
+  else if (casacore::StringContains(lname, "perley") && casacore::StringContains(lname, "taylor") &&
+      (casacore::StringContains(lname, "99") || casacore::StringContains(lname, "1999"))) {
     stdEnum = FluxStandard::PERLEY_TAYLOR_99;
   }
   // Perley-Butler (2010)
-  else if (lname.contains("perley") && lname.contains("butler") &&
-      (lname.contains("10") || lname.contains("2010"))) {
+  else if (casacore::StringContains(lname, "perley") && casacore::StringContains(lname, "butler") &&
+      (casacore::StringContains(lname, "10") || casacore::StringContains(lname, "2010"))) {
     stdEnum = FluxStandard::PERLEY_BUTLER_2010;
   }
   // Perley-Butler (2013)
-  else if (lname.contains("perley") && lname.contains("butler") &&
-      (lname.contains("13") || lname.contains("2013"))) {
+  else if (casacore::StringContains(lname, "perley") && casacore::StringContains(lname, "butler") &&
+      (casacore::StringContains(lname, "13") || casacore::StringContains(lname, "2013"))) {
     stdEnum = FluxStandard::PERLEY_BUTLER_2013;
   }
   // Perley-Butler (2017)
-  else if (lname.contains("perley") && lname.contains("butler") &&
-      (lname.contains("17") || lname.contains("2017"))) {
+  else if (casacore::StringContains(lname, "perley") && casacore::StringContains(lname, "butler") &&
+      (casacore::StringContains(lname, "17") || casacore::StringContains(lname, "2017"))) {
     stdEnum = FluxStandard::PERLEY_BUTLER_2017;
   }
   // Scaife & Heald (2012)
-  else if (lname.contains("scaife") && lname.contains("heald") &&
-      (lname.contains("12") || lname.contains("2012"))) {
+  else if (casacore::StringContains(lname, "scaife") && casacore::StringContains(lname, "heald") &&
+      (casacore::StringContains(lname, "12") || casacore::StringContains(lname, "2012"))) {
     stdEnum = FluxStandard::SCAIFE_HEALD_2012;
   }
   // Stevens-Reynolds (2016)
-  else if (lname.contains("stevens") && lname.contains("reynolds") &&
-        (lname.contains("16") || lname.contains("2016"))) {
+  else if (casacore::StringContains(lname, "stevens") && casacore::StringContains(lname, "reynolds") &&
+        (casacore::StringContains(lname, "16") || casacore::StringContains(lname, "2016"))) {
     stdEnum = FluxStandard::STEVENS_REYNOLDS_2016;
   }
   // Baars
-  else if (lname.contains("baars")) {
+  else if (casacore::StringContains(lname, "baars")) {
     stdEnum = FluxStandard::BAARS;
   }
-  else if(lname.contains("jpl") || lname.contains("horizons")){
+  else if(casacore::StringContains(lname, "jpl") || casacore::StringContains(lname, "horizons")){
     stdEnum = FluxStandard::SS_JPL_BUTLER;
   }
   else

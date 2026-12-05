@@ -641,7 +641,7 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
   // note:  these bands are fairly fast and loose,
   // and owe a lot to the fact that the band coverage is sparse!
   Double freqGHz = freq.getValue("GHz");
-  if (telescope(0,3)=="VLA") {
+  if (telescope.substr(0, 3)=="VLA") {
     if (freqGHz > 35.0 && freqGHz < 55.0) {
       whichPB = PBMath::VLA_Q;
       band = "Q";
@@ -673,13 +673,13 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::VLA_NVSS;
       band = "UNKNOWN";
     }
-  } else if(telescope(0,4)=="EVLA") {
+  } else if(telescope.substr(0, 4)=="EVLA") {
        whichPB = PBMath::EVLA;
        band = "UNKNOWN";
-  } else if(telescope(0,5)=="NGVLA") {
+  } else if(telescope.substr(0, 5)=="NGVLA") {
     whichPB = PBMath::NGVLA;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="WSRT") {
+  } else if (telescope.substr(0, 4)=="WSRT") {
     if (freqGHz > 3.0 && freqGHz < 6.0) {
       whichPB = PBMath::WSRT;
       band = "C";
@@ -696,7 +696,7 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::WSRT;
       band = "UNKNOWN";
     }
-  } else if (telescope(0,4)=="ATCA") {
+  } else if (telescope.substr(0, 4)=="ATCA") {
     if (freqGHz >= 7.0 && freqGHz < 12.5) {
       whichPB = PBMath::ATCA_X;
       band = "X";
@@ -719,57 +719,57 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::ATCA_L1;
       band = "UNKNOWN";
     }
-    if (telescope(0,9)=="ATCA_C_RI") {
+    if (telescope.substr(0, 9)=="ATCA_C_RI") {
       // Remy Indebetouw measured PB at 5.5GHz 2011/10/20
       whichPB = PBMath::ATCA_C_RI;
     }
     os << "Selecting primary beam for ATCA band: "+band<<LogIO::NORMAL;
-  } else if (telescope(0,8)=="HATCREEK") {
+  } else if (telescope.substr(0, 8)=="HATCREEK") {
     whichPB = PBMath::HATCREEK;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="BIMA") {  // BIMA is a synonym for HATCREEK
+  } else if (telescope.substr(0, 4)=="BIMA") {  // BIMA is a synonym for HATCREEK
     whichPB = PBMath::HATCREEK;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="GBT") {
+  } else if (telescope.substr(0, 3)=="GBT") {
     whichPB = PBMath::GBT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="GMRT") {
+  } else if (telescope.substr(0, 4)=="GMRT") {
     whichPB = PBMath::GMRT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="OVRO") {
+  } else if (telescope.substr(0, 4)=="OVRO") {
     whichPB = PBMath::OVRO;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="NRAO12M") {
+  } else if (telescope.substr(0, 7)=="NRAO12M") {
     whichPB = PBMath::NRAO12M;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="IRAMPDB" || (telescope.contains("IRAM") && telescope.contains("PDB"))) {
+  } else if (telescope.substr(0, 7)=="IRAMPDB" || (casacore::StringContains(telescope, "IRAM") && casacore::StringContains(telescope, "PDB"))) {
     whichPB = PBMath::IRAMPDB;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="IRAM30M") {
+  } else if (telescope.substr(0, 7)=="IRAM30M") {
     whichPB = PBMath::IRAM30M;
     band = "UNKNOWN";
-  } else if (telescope(0,9)=="NRAO140FT") {
+  } else if (telescope.substr(0, 9)=="NRAO140FT") {
     whichPB = PBMath::NRAO140FT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="ALMA") {
+  } else if (telescope.substr(0, 4)=="ALMA") {
     whichPB = PBMath::ALMA;
     band = "UNKNOWN";
-  } else if (telescope(0,6)=="ALMASD") {
+  } else if (telescope.substr(0, 6)=="ALMASD") {
     whichPB = PBMath::ALMASD;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="ACA") {
+  } else if (telescope.substr(0, 3)=="ACA") {
     whichPB = PBMath::ACA;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="SMA"){
+  } else if (telescope.substr(0, 3)=="SMA"){
     whichPB = PBMath::SMA;
     band= "UNKNOWN";
-  } else if (telescope(0,3)=="ATA") {
+  } else if (telescope.substr(0, 3)=="ATA") {
     whichPB = PBMath::ATA;
     band = "UNKNOWN"; 
-  } else if (telescope(0,3)=="ATF") {
+  } else if (telescope.substr(0, 3)=="ATF") {
     whichPB = PBMath::ALMA;
     band = "UNKNOWN"; 
-  } else if (telescope(0,4)=="NONE") {
+  } else if (telescope.substr(0, 4)=="NONE") {
     whichPB = PBMath::NONE;
     band = "UNKNOWN";
   } else {

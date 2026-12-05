@@ -1094,8 +1094,8 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
         gui_state->antenna2_p = antenna2Name;
     }
 
-	String scanRange = (scanStart_p!=scanEnd_p)?String::toString(scanStart_p)+"~"+String::toString(scanEnd_p) : String::toString(scanStart_p);
-	String spwName = String::toString(visBuffer.spectralWindows()(0));
+	String scanRange = (scanStart_p!=scanEnd_p)?casacore::String(casacore::ValueToString(scanStart_p))+"~"+casacore::String(casacore::ValueToString(scanEnd_p)) : casacore::String(casacore::ValueToString(scanStart_p));
+	String spwName = casacore::ValueToString(visBuffer.spectralWindows()(0));
 
 	// Get Frequency List
 	freqList_p.resize(nChannels);
@@ -1106,10 +1106,10 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
     // Read current Field name, SPW id, and correlation string from visBuffer Info.
     uInt fieldId_p = visBuffer.fieldId();
     String fieldName = visBuffer.msColumns().field().name().getColumn()[fieldId_p];
-    String spwName = String::toString(visBuffer.spectralWindow());
+    String spwName = casacore::ValueToString(visBuffer.spectralWindow());
     Int scanstart = visBuffer.scan()[0];
     int scanend = visBuffer.scan()[ (visBuffer.scan().nelements())-1 ];
-    String scanRange = (scanstart!=scanend)?String::toString(scanstart)+"~"+String::toString(scanend) : String::toString(scanstart);
+    String scanRange = (scanstart!=scanend)?casacore::String(casacore::ValueToString(scanstart))+"~"+casacore::String(casacore::ValueToString(scanend)) : casacore::String(casacore::ValueToString(scanstart));
 	 */
 
 	// Get Polarization Maps
@@ -1400,7 +1400,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 						oneRep.get( RecordFieldId("ylabel") , ylabel );
 
 						Array<Float> data;
-						oneRep.get( RecordFieldId("data"+String::toString(0)) , data );
+						oneRep.get( RecordFieldId("data"+casacore::String(casacore::ValueToString(0))) , data );
 
                         std::vector<float> flatdata(data.begin(),data.end());
 
@@ -1422,17 +1422,17 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 						{
 							Vector<Float> xdata,ydata,error;
 							String legendlabel,plottype="line",errortype="";
-							oneRep.get( RecordFieldId("xdata"+String::toString(datid)) , xdata );
-							oneRep.get( RecordFieldId("ydata"+String::toString(datid)) , ydata );
-							oneRep.get( RecordFieldId("label"+String::toString(datid)) , legendlabel );
-							oneRep.get( RecordFieldId("plottype"+String::toString(datid)) , plottype );
+							oneRep.get( RecordFieldId("xdata"+casacore::String(casacore::ValueToString(datid))) , xdata );
+							oneRep.get( RecordFieldId("ydata"+casacore::String(casacore::ValueToString(datid))) , ydata );
+							oneRep.get( RecordFieldId("label"+casacore::String(casacore::ValueToString(datid))) , legendlabel );
+							oneRep.get( RecordFieldId("plottype"+casacore::String(casacore::ValueToString(datid))) , plottype );
 
 							///reportplotter_p->line(dbus::af(xdata), dbus::af(ydata),(datid%2)?String("red"):String("blue"),legendlabel, report_panels_p[0].getInt());
 
-							if ( oneRep.isDefined( "error"+String::toString(datid)  ) )
+							if ( oneRep.isDefined( "error"+casacore::String(casacore::ValueToString(datid))  ) )
 							{
-								oneRep.get( RecordFieldId("error"+String::toString(datid)) , error );
-								oneRep.get( RecordFieldId("errortype"+String::toString(datid)) , errortype );
+								oneRep.get( RecordFieldId("error"+casacore::String(casacore::ValueToString(datid))) , error );
+								oneRep.get( RecordFieldId("errortype"+casacore::String(casacore::ValueToString(datid))) , errortype );
 							}
 
 							DisplayLineScatterError(reportplotter_p , plottype, xdata, ydata, errortype, error, legendlabel, plotColours_p[datid%plotColours_p.nelements()], report_panels_p[0] );

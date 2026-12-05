@@ -783,7 +783,7 @@ void SimpleSimVi2::feed1 (Vector<Int> & fd1) const { fd1.resize(nRows()); fd1.se
 void SimpleSimVi2::feed2 (Vector<Int> & fd2) const { fd2.resize(nRows()); fd2.set(0); }
 void SimpleSimVi2::fieldIds (Vector<Int>& fieldids) const { fieldids.resize(nRows()); fieldids.set(thisField_); }
 void SimpleSimVi2::arrayIds (Vector<Int>& arrayids) const { arrayids.resize(nRows()); arrayids.set(0); }
-String SimpleSimVi2::fieldName () const {return "Field"+String(thisField_); }
+String SimpleSimVi2::fieldName () const {return "Field"+String(1, thisField_); }
 
 void SimpleSimVi2::flag (Cube<Bool> & flags) const {
   // unflagged
@@ -807,7 +807,7 @@ void SimpleSimVi2::observationId (Vector<Int> & obsids) const { obsids.resize(nR
 Int SimpleSimVi2::polarizationId () const { return 0; }
 void SimpleSimVi2::processorId (Vector<Int> & procids) const { procids.resize(nRows()); procids.set(0); }
 void SimpleSimVi2::scan (Vector<Int> & scans) const { scans.resize(nRows()); scans.set(thisScan_); }
-String SimpleSimVi2::sourceName () const { return "Source"+String(thisField_); }
+String SimpleSimVi2::sourceName () const { return "Source"+String(1, thisField_); }
 void SimpleSimVi2::stateId (Vector<Int> & stateids) const { stateids.resize(nRows()); stateids.set(0); }
 
   Int SimpleSimVi2::polFrame () const { return 0; } // SSVi2NotYetImplemented() }

@@ -89,12 +89,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	Int startIndex, endIndex;
 	if (ascending){
 		if (endVal < specVals(0)){
-			msg = String("Start value: ") + String::toString(endVal) + String(" is smaller than all spectral values!");
+			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(" is smaller than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(specVals.size()-1)){
-			msg = String("End value: ") + String::toString(startVal) + String(" is larger than all spectral values!");
+			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(" is larger than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -108,12 +108,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	}
 	else {
 		if (endVal < specVals(specVals.size()-1)){
-			msg = String("Start value: ") + String::toString(endVal) + String(" is smaller than all spectral values!");
+			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(" is smaller than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(0)){
-			msg = String("End value: ") + String::toString(startVal) + String(" is larger than all spectral values!");
+			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(" is larger than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -127,10 +127,10 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	}
 
 	String chanInp;
-	chanInp = String::toString(startIndex) + "~" + String::toString(endIndex);
+	chanInp = casacore::String(casacore::ValueToString(startIndex)) + "~" + casacore::String(casacore::ValueToString(endIndex));
 
 	String wcsInp;
-	wcsInp = String::toString(startVal) + "~" + String::toString(endVal) + unit_;
+	wcsInp = casacore::String(casacore::ValueToString(startVal)) + "~" + casacore::String(casacore::ValueToString(endVal)) + unit_;
 
 	if (startIndex > endIndex){
 		msg = String("Spectral window ") + wcsInp + String(" too narrow!");
@@ -520,9 +520,9 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 
 	// strip ".fits" or ".img"
 	if ((int)imgName.find(".fits") > -1)
-		imgName = imgName(0, imgName.find(".fits"));
+		imgName = imgName.substr(0, imgName.find(".fits"));
 	else if ((int)imgName.find(".img") > -1)
-		imgName = imgName(0, imgName.find(".img"));
+		imgName = imgName.substr(0, imgName.find(".img"));
 
 	// build a new name
 	imgName += "_" + wcsInp;
@@ -534,9 +534,9 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	// make sure the name is unique
 	Int index=1;
 	while (imgFile.exists() || imgFileData.exists() || imgFileError.exists()){
-		imgFile = File(collImgName.absoluteName() + "(" + String::toString(index)+ ")");
-		imgFileData = File(collImgName.absoluteName() + "DATA(" + String::toString(index)+ ")");
-		imgFileError = File(collImgName.absoluteName() + "ERROR(" + String::toString(index)+ ")");
+		imgFile = File(collImgName.absoluteName() + "(" + casacore::String(casacore::ValueToString(index))+ ")");
+		imgFileData = File(collImgName.absoluteName() + "DATA(" + casacore::String(casacore::ValueToString(index))+ ")");
+		imgFileError = File(collImgName.absoluteName() + "ERROR(" + casacore::String(casacore::ValueToString(index))+ ")");
 		index++;
 	}
 

@@ -1324,7 +1324,7 @@ Vector<Int> BJonesPoly::spwIdsInGroup (const String& freqGrpName)
 //
   // Open a SPECTRAL_WINDOW sub-table index
   if (!vs_p) throw(AipsError("Error in BJones::spwIdsInGroup"));
-  MeasurementSet ms(vs_p->msName().before("/SELECTED"));
+  MeasurementSet ms(casacore::String(std::string(casacore::GetStringUpToExcluding(vs_p->msName(), "/SELECTED"))));
   MSSpWindowIndex spwIndex(ms.spectralWindow());
   return spwIndex.matchFreqGrpName(freqGrpName);
 }
@@ -1581,10 +1581,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
 */
       pg.sci(1); pg.sch(1.5);
       pg.lab(" ", "Phase (deg)", " ");
-      pg.mtxt("T",0.75,0.5,0.5,titlelab);
+      pg.mtxt("T",0.75,0.5,0.5,titlelab.str());
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,phadeg);
-      pg.mtxt("B",-1.5,0.95,1.0,pharms);
+      pg.mtxt("T",-1.5,0.95,1.0,phadeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,pharms.str());
 
 
       // plot amp in upper half
@@ -1607,10 +1607,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sls(1);
 */
       pg.sci(1) ; pg.sch(1.5);
-      pg.lab(xlab, "Amp", " ");
+      pg.lab(xlab.str(), "Amp", " ");
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,ampdeg);
-      pg.mtxt("B",-1.5,0.95,1.0,amprms);
+      pg.mtxt("T",-1.5,0.95,1.0,ampdeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,amprms.str());
 
 
     } else {
@@ -1620,7 +1620,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sch(2.0);
       std::ostringstream oos;
       oos << "No data for baseline " << ant1idx(ibl) << " & " << ant2idx(ibl);
-      pg.ptxt(0.5,0.5,0.0,0.5,oos);
+      pg.ptxt(0.5,0.5,0.0,0.5,oos.str());
       pg.sch(1.0);
     }
   }

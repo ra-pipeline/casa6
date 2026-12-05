@@ -89,13 +89,13 @@ template <class T> Bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         "This image is not writable; metadata may not be added to it"
     );
     String c = key;
-    c.downcase();
+    casacore::ToLowerCaseInPlace(c);
     ThrowIf(
-        c.startsWith(ImageMetaDataConstants::_CDELT)
-        || c.startsWith(ImageMetaDataConstants::_CRPIX)
-        || c.startsWith(ImageMetaDataConstants::_CRVAL)
-        || c.startsWith(ImageMetaDataConstants::_CTYPE)
-        || c.startsWith(ImageMetaDataConstants::_CUNIT),
+        c.starts_with(ImageMetaDataConstants::_CDELT)
+        || c.starts_with(ImageMetaDataConstants::_CRPIX)
+        || c.starts_with(ImageMetaDataConstants::_CRVAL)
+        || c.starts_with(ImageMetaDataConstants::_CTYPE)
+        || c.starts_with(ImageMetaDataConstants::_CUNIT),
         key + " pertains to a "
         + "coordinate system axis attribute. It may be "
         + "modified if it exists, but it may not be added."
@@ -194,7 +194,7 @@ template <class T> Bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         ThrowIf(
             _getRestFrequency().getValue() > 0,
             "The rest frequency ("
-            + key + "=" + String::toString(_getRestFrequency().getValue())
+            + key + "=" + casacore::String(casacore::ValueToString(_getRestFrequency().getValue()))
             + _getRestFrequency().getUnit()
             + ") already exists. It may be modified but not added "
             + "by this application. If you wish to append a rest frequency "
@@ -250,13 +250,13 @@ template <class T> Bool ImageMetaDataRW<T>::remove(const String& key) {
     String c = key;
     auto log = this->_getLog();
     log << _ORIGINA;
-    c.downcase();
+    casacore::ToLowerCaseInPlace(c);
     ThrowIf(
-        c.startsWith(ImageMetaDataConstants::_CDELT)
-        || c.startsWith(ImageMetaDataConstants::_CRPIX)
-        || c.startsWith(ImageMetaDataConstants::_CRVAL)
-        || c.startsWith(ImageMetaDataConstants::_CTYPE)
-        || c.startsWith(ImageMetaDataConstants::_CUNIT),
+        c.starts_with(ImageMetaDataConstants::_CDELT)
+        || c.starts_with(ImageMetaDataConstants::_CRPIX)
+        || c.starts_with(ImageMetaDataConstants::_CRVAL)
+        || c.starts_with(ImageMetaDataConstants::_CTYPE)
+        || c.starts_with(ImageMetaDataConstants::_CUNIT),
         key + " pertains to a "
         "coordinate system axis attribute. It may be "
         "modified, but it may not be removed."
@@ -532,7 +532,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
         "This image is not writable; metadata may not be modified in it"
     );
     String c = key;
-    c.downcase();
+    casacore::ToLowerCaseInPlace(c);
     ValueHolder old;
     if (c == ImageMetaDataConstants::_BUNIT) {
         auto v = _getString(key, value);
@@ -545,11 +545,11 @@ template <class T> Bool ImageMetaDataRW<T>::set(
         }
     }
     else if (
-        c.startsWith(ImageMetaDataConstants::_CDELT)
-        || c.startsWith(ImageMetaDataConstants::_CRPIX)
-        || c.startsWith(ImageMetaDataConstants::_CRVAL)
-        || c.startsWith(ImageMetaDataConstants::_CTYPE)
-        || c.startsWith(ImageMetaDataConstants::_CUNIT)
+        c.starts_with(ImageMetaDataConstants::_CDELT)
+        || c.starts_with(ImageMetaDataConstants::_CRPIX)
+        || c.starts_with(ImageMetaDataConstants::_CRVAL)
+        || c.starts_with(ImageMetaDataConstants::_CTYPE)
+        || c.starts_with(ImageMetaDataConstants::_CUNIT)
     ) {
         _setCoordinateValue(c, value);
     }
@@ -560,7 +560,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
             "coordinate and so a direction projection cannot be added."
         );
         String v = _getString(key, value);
-        v.upcase();
+        casacore::ToUpperCaseInPlace(v);
         MDirection::Types type;
         ThrowIf(
             !MDirection::getType(type, v),
@@ -647,7 +647,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
             "This image does not have a direction "
             "coordinate and so a direction projection cannot be added."
         );
-        v.upcase();
+        casacore::ToUpperCaseInPlace(v);
         Projection::Type ptype = Projection::type(v);
         ThrowIf(
             ptype == Projection::N_PROJ,
@@ -675,7 +675,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
             "This image does not have a spectral coordinate"
             "and so a velocity reference frame cannot be added."
         );
-        v.upcase();
+        casacore::ToUpperCaseInPlace(v);
         MFrequency::Types type;
         ThrowIf(
             ! MFrequency::getType(type, v),
@@ -898,7 +898,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             qinc.setUnit(oldUnit);
         }
         old = ValueHolder(
-            String::toString(increments[n-1]) + oldUnit
+            casacore::String(casacore::ValueToString(increments[n-1])) + oldUnit
         );
         increments[n-1] = qinc.getValue(_getAxisUnits()[n-1]);
         csys.setIncrement(increments);
@@ -914,7 +914,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
         DataType t = value.dataType();
         Double x = 0;
         if (t == TpString) {
-            x = String::toDouble(value.asString(), true);
+            x = casacore::StringToDouble(value.asString(), true);
         }
         else if (
             t == TpInt || t == TpInt64
@@ -953,7 +953,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             if (dType == TpString) {
                 ThrowIf(
                     nStokes > 1,
-                    "There are " + String::toString(nStokes)
+                    "There are " + casacore::String(casacore::ValueToString(nStokes))
                     + " polarization values, "
                     "so a string array of that length is needed"
                 );
@@ -962,7 +962,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             else if (dType == TpArrayString) {
                 ThrowIf(
                     value.asArrayString().size() != nStokes,
-                    "There are " + String::toString(nStokes)
+                    "There are " + casacore::String(casacore::ValueToString(nStokes))
                     + " polarization values, "
                     "so a string array of that length is needed"
                 );
@@ -992,7 +992,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             if (qval.getUnit().empty()) {
                 qval.setUnit(oldUnit);
             }
-            old = ValueHolder(String::toString(refval[n-1]) + oldUnit);
+            old = ValueHolder(casacore::String(casacore::ValueToString(refval[n-1])) + oldUnit);
             refval[n-1] = qval.getValue(_getAxisUnits()[n-1]);
             csys.setReferenceValue(refval);
             if (! _refVal.empty()) {

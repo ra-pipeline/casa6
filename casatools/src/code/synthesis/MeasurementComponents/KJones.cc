@@ -784,11 +784,11 @@ void KJones::setCallib(const Record& callib,
 
   // Catch spwmap that is too long
   if (spwMap().nelements()>uInt(nSpw()))
-    throw(AipsError("Specified spwmap has more elements ("+String::toString(spwMap().nelements())+") than the number of spectral windows in the MS ("+String::toString(nSpw())+")."));
+    throw(AipsError("Specified spwmap has more elements ("+casacore::String(casacore::ValueToString(spwMap().nelements()))+") than the number of spectral windows in the MS ("+casacore::String(casacore::ValueToString(nSpw()))+")."));
 
   // Catch spwmap indices not available in the caltable
   if (spwMap().nelements()>0 && max(spwMap())>=nCTSpw)
-    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+String::toString(nCTSpw)+". "));
+    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+casacore::String(casacore::ValueToString(nCTSpw))+". "));
   
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
@@ -1920,7 +1920,7 @@ void KAntPosJones::specify(const Record& specify) {
   Matrix<Double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
     String caltype=upcase(specify.asString("caltype"));
-    if (upcase(caltype).contains("VLA")) {
+    if (casacore::StringContains(upcase(caltype), "VLA")) {
       doVLARot=true;
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);
@@ -2146,7 +2146,7 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
   //  MUST be VLA
   Vector<String> obsnames(msmc().msmd().getObservatoryNames());
   for (Int iobs=0;iobs<nobs;++iobs)
-    if (!obsnames(iobs).contains("VLA")) return false;
+    if (!casacore::StringContains(obsnames(iobs), "VLA")) return false;
   
   // Reach here only if all obs are VLA
 
@@ -2236,12 +2236,12 @@ void KAntPosJones::initTrDelCorr() {
 
   // Apply user-supplied factor from keyword
   if (userEterm_!=1.0) {
-    logSink() << "Applying user-supplied scalefactor="+String::toString<Double>(userEterm_)+" to the trop delay correction."
+    logSink() << "Applying user-supplied scalefactor="+casacore::String(casacore::ValueToString(static_cast<Double>(userEterm_)))+" to the trop delay correction."
 	      << LogIO::WARN << LogIO::POST;
     eterm_*=userEterm_;
   }
 
-  logSink() << "Tropospheric delay error correction coefficient="+String::toString<Double>(eterm_/1e-12)+" (ps/m)"
+  logSink() << "Tropospheric delay error correction coefficient="+casacore::String(casacore::ValueToString(static_cast<Double>(eterm_/1e-12)))+" (ps/m)"
 	    << LogIO::WARN << LogIO::POST;
 
   losDist_.resize(nAnt());  // distance from center
@@ -2256,17 +2256,17 @@ void KAntPosJones::initTrDelCorr() {
   for (int iant=0;iant<nAnt();++iant) {
 
     String pre("");
-    if (sta(iant).startsWith("EVLA:")) pre="EVLA:";
-    if (sta(iant).startsWith("VLA:")) pre="VLA:";
+    if (sta(iant).starts_with("EVLA:")) pre="EVLA:";
+    if (sta(iant).starts_with("VLA:")) pre="VLA:";
 
     // Set VLA arm Az (deg)
-    if (sta(iant).contains(pre+"N")) {
+    if (casacore::StringContains(sta(iant), pre+"N")) {
       armAz_(iant) = 355.0;
     }
-    else if (sta(iant).contains(pre+"E")) {
+    else if (casacore::StringContains(sta(iant), pre+"E")) {
       armAz_(iant) = 115.0;
     }
-    else if (sta(iant).contains(pre+"W")) {
+    else if (casacore::StringContains(sta(iant), pre+"W")) {
       armAz_(iant) = 236.0;
     }
 

@@ -37,7 +37,7 @@ String toCasaString(const casac::variant& var){
     out=String(var.toString());
   }
   // [] protection
-  if (out.length()>1 && out.firstchar()=='[' && out.lastchar()==']')
+  if (out.length()>1 && out.at(std::string::size_type(0))=='[' && out.at(out.size() - 1)==']')
     out = out.substr(1,out.length()-2);
 
   return out;
@@ -167,9 +167,9 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   theQuants.resize(lesStrings.nelements());
   for (uInt k=0; k < lesStrings.nelements(); ++k){
     //Drat QuantumHolder does not handle pix
-    if(lesStrings[k].contains("pix")){
-      lesStrings[k]=lesStrings[k].before("pix");
-      Double value=atof(lesStrings[k].chars());
+    if(casacore::StringContains(lesStrings[k], "pix")){
+      lesStrings[k]=casacore::String(std::string(casacore::GetStringUpToExcluding(lesStrings[k], "pix")));
+      Double value=atof(lesStrings[k].c_str());
       theQuants[k]=casacore::Quantity(value, "pix");
     }
     else{
@@ -860,7 +860,7 @@ Bool casaMDirection(const ::casac::variant& theVar,
       casacore::Quantity val1=qh.asQuantity();
       qh.fromString(error, str[2]);
       casacore::Quantity val2=qh.asQuantity();
-      if(val2.getFullUnit()==Unit("deg") && str[2].contains(":")){
+      if(val2.getFullUnit()==Unit("deg") && casacore::StringContains(str[2], ":")){
 	std::ostringstream oss;
 	oss << "NOTE: you provided the Declination/Latitude value \""<< str[2]
 	    << "\" which is understood to be in units of hours.\n"
@@ -882,7 +882,7 @@ Bool casaMDirection(const ::casac::variant& theVar,
       casacore::Quantity val1=qh.asQuantity();
       qh.fromString(error, str[1]);
       casacore::Quantity val2=qh.asQuantity();
-      if(val2.getFullUnit()==Unit("deg") && str[1].contains(":")){
+      if(val2.getFullUnit()==Unit("deg") && casacore::StringContains(str[1], ":")){
 	std::ostringstream oss;
 	oss << "NOTE: you provided the Declination/Latitude value \""<< str[2]
 	    << "\" which is understood to be in units of hours.\n"
@@ -947,7 +947,7 @@ Bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
   try{
     //hms, dms, deg, rad, +deg.
     casacore::String form(format);
-    form.downcase();
+    casacore::ToLowerCaseInPlace(form);
 
     Int ndig=6+precision;
 
@@ -1134,7 +1134,7 @@ Bool casaMPosition(const ::casac::variant& theVar,
     }
     else if(str.nelements()==1){
       //must be an observatory string hopefully
-      str[0].upcase();
+      casacore::ToUpperCaseInPlace(str[0]);
       if(casacore::MeasTable::Observatory(theMeas, str[0])){
 	return true;
       }
@@ -1285,11 +1285,11 @@ Int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
     Int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
-    if((nsep=oneStr.freq(",")) > 0){
+    if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
     else {
-      nsep=oneStr.freq(" ");
+      nsep=casacore::SubStringCount(oneStr, " ");
       sep=" ";
     }
     if(nsep == 0){
@@ -1325,7 +1325,7 @@ Int sepCommaToVectorStrings(Vector<String>& lesStrings,
     casacore::String oneStr=String(str);
     // decide if its comma seperated or empty space seperated
     String sep=",";
-    Int nsep=oneStr.freq(sep);
+    Int nsep=casacore::SubStringCount(oneStr, sep);
     if(nsep == 0){
       lesStrings.resize(1);
       lesStrings=oneStr;

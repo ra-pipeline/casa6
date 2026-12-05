@@ -32,7 +32,7 @@
 
 #include <iostream>
 
-#define _ORIGIN  String("PowerLogPolynomialSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  String("PowerLogPolynomialSpectralElement::") + __FUNCTION__ + ":" + casacore::String(casacore::ValueToString(__LINE__)) + ": "
 
 
 using namespace casacore;

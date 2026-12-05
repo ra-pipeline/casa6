@@ -92,7 +92,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 		for(Int anew=0; anew<(Int) additionalAntennas_p.nfields(); anew++)
 		{
 			// Extract the record.
-			Record arec = additionalAntennas_p.subRecord(RecordFieldId(String::toString(anew)));
+			Record arec = additionalAntennas_p.subRecord(RecordFieldId(casacore::ValueToString(anew)));
 
 			if( ! arec.isDefined("diameter") ||
 					( arec.type(arec.fieldNumber("diameter")) != casacore::TpFloat &&
@@ -100,7 +100,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 							arec.type(arec.fieldNumber("diameter")) != casacore::TpDouble  ) )
 			{
 				validants=false;
-				errorReason += String("Input Record [") + String::toString(anew) + ("] needs a field 'diameter' of type <double> \n");
+				errorReason += String("Input Record [") + casacore::String(casacore::ValueToString(anew)) + ("] needs a field 'diameter' of type <double> \n");
 			}
 
 			if( ! arec.isDefined("position") ||
@@ -109,7 +109,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 							arec.type(arec.fieldNumber("position")) != casacore::TpArrayDouble  ) )
 			{
 				validants=false;
-				errorReason += String("Input Record [") + String::toString(anew) + ("] needs a field 'position' of type Array<double>\n");
+				errorReason += String("Input Record [") + casacore::String(casacore::ValueToString(anew)) + ("] needs a field 'position' of type Array<double>\n");
 			}
 			else
 			{
@@ -118,7 +118,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 				if(tpos.shape() != IPosition(1,3))
 				{
 					validants=false;
-					errorReason += String("'position' for Record [") + String::toString(anew)+ ("] must be a vector of 3 floats or doubles\n");
+					errorReason += String("'position' for Record [") + casacore::String(casacore::ValueToString(anew))+ ("] must be a vector of 3 floats or doubles\n");
 				}
 			}
 
@@ -153,7 +153,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 	for(Int antid=0;antid<nNewAnts;antid++)
 	{
 		// Extract the record.
-		Record arec = additionalAntennas_p.subRecord(RecordFieldId(String::toString(antid)));
+		Record arec = additionalAntennas_p.subRecord(RecordFieldId(casacore::ValueToString(antid)));
 
 		// Extract and add new positions
 		Array<Double> aposarr;

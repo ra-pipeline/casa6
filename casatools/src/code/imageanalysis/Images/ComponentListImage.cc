@@ -604,7 +604,7 @@ void ComponentListImage::_cacheCoordinateInfo(const CoordinateSystem& csys) {
             else {
                 ThrowCc(
                     "Unsupported stokes value " + mystokes + " at pixel "
-                    + String::toString(s)
+                    + casacore::String(casacore::ValueToString(s))
                 );
             }
         }

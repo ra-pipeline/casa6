@@ -109,7 +109,7 @@ variant* functional::f(const variant& v) {
 		case variant::DOUBLE:
 			if (_functional->ndim() > 1) {
 				throw AipsError(
-					"Functional has " + String::toString(_functional->ndim())
+					"Functional has " + casacore::String(casacore::ValueToString(_functional->ndim()))
 					+ " dimensions and so value must be an array of at least this many values"
 				);
 			}
@@ -121,7 +121,7 @@ variant* functional::f(const variant& v) {
 			vector<double> x = v.toDoubleVec();
 			if (x.size() % _functional->ndim() != 0) {
 				throw AipsError(
-					"Functional has " + String::toString(_functional->ndim())
+					"Functional has " + casacore::String(casacore::ValueToString(_functional->ndim()))
 				+ " dimensions and so value must be an array with length of an integral multiple of many values"
 				);
 			}

@@ -1254,7 +1254,7 @@ Bool CTRateAwareTimeInterp1::interpolate(Double newtime) {
   if (CTTimeInterp1::interpolate(newtime)) {
     // Only if generic yields new calibration
     // NB: lastWasExact_=exact in generic
-    applyPhaseRate(timeType().contains("nearest") || lastWasExact_);
+    applyPhaseRate(casacore::StringContains(timeType(), "nearest") || lastWasExact_);
     return true;
   }
   else
@@ -1852,8 +1852,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
     }
     // Copy the results to the second polarisation for combined pols
-    if (corrcomb().contains("stokes") ||
-        corrcomb().contains("parallel")) {
+    if (casacore::StringContains(corrcomb(), "stokes") ||
+        casacore::StringContains(corrcomb(), "parallel")) {
         logSink() << "Correlations combined: Copying results to other correlation" << LogIO::POST;
         for (Int iant=0; iant != nAnt(); iant++) {
             for (Int i=0; i !=4; i++) {

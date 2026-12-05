@@ -477,7 +477,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
         String dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = (dataManType.contains("Tiled"));
+        Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
         Bool simpleTiling = false;
 
         if (!tiled || !simpleTiling) {

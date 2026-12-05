@@ -269,7 +269,7 @@ void SkyEquation::predictComponents(Bool& incremental, Bool& initialized,  MS::P
 	    Record clrec;
 	    //cerr << "in componentlist saving" << endl;
 	    if(anyGT(Int(Stokes::RR), vb->corrType())){
-	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+String::toString(vb->dataDescriptionId()) ));
+	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+casacore::String(casacore::ValueToString(vb->dataDescriptionId())) ));
 	    } 
 	    if(!sm_->componentList().toRecord(err, clrec))
 	      throw(AipsError("Error saving componentlist: "+err));
@@ -368,7 +368,7 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : predicting coherences";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over all visibilities
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
@@ -511,7 +511,7 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
       std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming residuals";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -635,7 +635,7 @@ void SkyEquation::makeComplexXFRs()
       std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming to PSF";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -1347,7 +1347,7 @@ ImageInterface<Complex>& SkyEquation::applySkyJones(const VisBuffer& vb,
   StokesImageUtil::From(out, in);
 
   // Now apply the SkyJones as needed
-  if(!isPSFWork_p  && (!(ift_->name().contains("MosaicFT")))){
+  if(!isPSFWork_p  && (!(casacore::StringContains(ift_->name(), "MosaicFT")))){
     if(ej_) ej_->apply(out,out,vb,row,true);
     if(dj_) dj_->apply(out,out,vb,row,true);
     if(tj_) tj_->apply(out,out,vb,row,true);

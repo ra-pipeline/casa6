@@ -54,7 +54,7 @@ AnnSymbol::AnnSymbol(
 	_init(x, y);
 	if ((_symbol = charToSymbol(symbolChar)) == UNKNOWN) {
 		throw AipsError(
-			String(symbolChar)
+			String(1, symbolChar)
 				+ " does not correspond to a known symbol"
 		);
 	}

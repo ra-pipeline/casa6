@@ -116,10 +116,10 @@ void ComponentImager::modify(Bool verbose) {
     LatticeExpr<Float> expr;
 	const auto& imageUnitName = subImage->units().getName();
 	static const Unit solidAngleUnit("arcsec.arcsec");
-	if (imageUnitName.contains("pixel")) {
+	if (casacore::StringContains(imageUnitName, "pixel")) {
 	    // nothing needs to be done
 	}
-	else if (imageUnitName.contains("beam")) {
+	else if (casacore::StringContains(imageUnitName, "beam")) {
 	    const auto& imageInfo = subImage->imageInfo();
 	    const auto& csys = subImage->coordinates();
 	    const auto& dc = csys.directionCoordinate();
@@ -293,14 +293,14 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 		);
 		// redefine is required to reset Unit Cache
 		const Unit pixel("pixel");
-		if (imageUnitName.contains("pixel")) {
+		if (casacore::StringContains(imageUnitName, "pixel")) {
 			// Get the new definition of the imageUnit which uses the new
 			// definition of the pixels unit.
 			imageUnit = image.units();
 			fluxUnits.setValue(imageUnit.getValue() * pixel.getValue());
 			fluxUnits.setName(imageUnitName + String(".") + pixel.getName());
 		}
-		else if (imageUnitName.contains("beam")) {
+		else if (casacore::StringContains(imageUnitName, "beam")) {
 			const ImageInfo imageInfo = image.imageInfo();
 			// FIXME this needs to support multiple beams
 			const GaussianBeam beam = imageInfo.restoringBeam();

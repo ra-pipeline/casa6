@@ -714,7 +714,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        std::string sNumIter( String::toString(uiNumIter).c_str() );
+        std::string sNumIter( casacore::ValueToString(uiNumIter).c_str() );
         poRecord->insert( sNumIter, oRecIter );
 
         uiNumIter++;
@@ -844,7 +844,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        std::string sNumIter( String::toString(uiNumIter).c_str() );
+        std::string sNumIter( casacore::ValueToString(uiNumIter).c_str() );
         poRecord->insert( sNumIter, oRecIter );
 
         uiNumIter++;
@@ -996,7 +996,7 @@ Bool calanalysis::parseField( const ::casac::variant& field,
   // "*" if it is equal to ""
 
   String oFieldString( toCasaString( field ) );
-  oFieldString.trim();
+  casacore::TrimInPlace(oFieldString);
 
   if ( oFieldString == String("") ) oFieldString = String( "*" );
 
@@ -1049,7 +1049,7 @@ Bool calanalysis::parseAntenna( const ::casac::variant& antenna,
   // "*" if it is equal to ""
 
   String oAntennaString( toCasaString( antenna ) );
-  oAntennaString.trim();
+  casacore::TrimInPlace(oAntennaString);
 
   if ( oAntennaString == String("") ) oAntennaString = String( "*" );
 
@@ -1111,7 +1111,7 @@ Bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
   // Convert the input variant to a String instance and trim it
 
   String oTimeRangeString( toCasaString( timerange ) );
-  oTimeRangeString.trim();
+  casacore::TrimInPlace(oTimeRangeString);
 
 
   // Get the start time and stop time selections
@@ -1177,7 +1177,7 @@ Bool calanalysis::parseSPW( const ::casac::variant& spw,
   // "*" if it is equal to ""
 
   String oSPWString( toCasaString( spw ) );
-  oSPWString.trim();
+  casacore::TrimInPlace(oSPWString);
 
   if ( oSPWString == String("") ) oSPWString = String( "*" );
 
@@ -1265,7 +1265,7 @@ Bool calanalysis::parseFeed( const ::casac::variant& feed,
   // Convert the input variant to a String instance and trim it
 
   String oFeedString( toCasaString( feed ) );
-  oFeedString.trim();
+  casacore::TrimInPlace(oFeedString);
 
 
   // If the input is the String("") default, get all feeds
@@ -1292,7 +1292,7 @@ Bool calanalysis::parseFeed( const ::casac::variant& feed,
     Vector<String> oFeedTemp( uiNumFeed );
 
     for ( uInt f=0; f<uiNumFeed; f++ ) {
-      aoFeed[f].trim(); aoFeed[f].upcase();
+      casacore::TrimInPlace(aoFeed[f]); casacore::ToUpperCaseInPlace(aoFeed[f]);
       if ( !CalAnalysis::exists<String>( aoFeed[f], poCA->feed() ) ) {
         delete [] aoFeed;
         oFeed.resize();
@@ -1338,9 +1338,9 @@ Bool calanalysis::parseAxis( const std::string& axis,
   // Convert the input string to an uppercase CASA string of length 1
 
   String axisTemp( toCasaString( axis ) );
-  axisTemp.trim();
+  casacore::TrimInPlace(axisTemp);
   if ( axisTemp == "" ) axisTemp = "T";
-  axisTemp.upcase(); axisTemp = axisTemp[0];
+  casacore::ToUpperCaseInPlace(axisTemp); axisTemp = axisTemp[0];
 
 
   // Get the user-defined iteration axis
@@ -1369,9 +1369,9 @@ Bool calanalysis::parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP ) {
   // Convert the input string to an uppercase CASA string of length 1
 
   String apTemp( toCasaString( ap ) );
-  apTemp.trim();
+  casacore::TrimInPlace(apTemp);
   if ( apTemp == "" ) apTemp = "A";
-  apTemp.upcase(); apTemp = apTemp[0];
+  casacore::ToUpperCaseInPlace(apTemp); apTemp = apTemp[0];
 
 
   // Get the (real, amplitude, phase) RAP
@@ -1468,9 +1468,9 @@ Bool calanalysis::parseOrder( const std::string& order,
   // Convert the input string to an uppercase CASA string of length 1
 
   String orderTemp( toCasaString( order ) );
-  orderTemp.trim();
+  casacore::TrimInPlace(orderTemp);
   if ( orderTemp == "" ) orderTemp = "A";
-  orderTemp.upcase(); orderTemp = orderTemp[0];
+  casacore::ToUpperCaseInPlace(orderTemp); orderTemp = orderTemp[0];
 
 
   // Get the fit order
@@ -1502,9 +1502,9 @@ Bool calanalysis::parseType( const std::string& type,
   // Convert the input string to an uppercase CASA string of length 1
 
   String typeTemp( toCasaString( type ) );
-  typeTemp.trim();
+  casacore::TrimInPlace(typeTemp);
   if ( typeTemp == "" ) typeTemp = "L";
-  typeTemp.upcase(); typeTemp = typeTemp[0];
+  casacore::ToUpperCaseInPlace(typeTemp); typeTemp = typeTemp[0];
 
 
   // Get the fit type

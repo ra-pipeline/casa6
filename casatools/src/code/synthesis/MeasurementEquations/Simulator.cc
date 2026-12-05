@@ -1,4 +1,5 @@
 #include <memory>
+#include <algorithm>
 //# newsimulator.cc: Simulation  program
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -432,7 +433,7 @@ String Simulator::state()
   if(doVP_p) {
     os << "  Primary beam correction is enabled" << endl;
   }
-  return String(os);
+  return String(os.str());
 }
 
 Bool Simulator::summary()
@@ -895,7 +896,7 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 	    oos << sourcename << "_" << k ;
   
 
-           setfield(String(oos), newdir, calcode, distance); 
+           setfield(String(oos.str()), newdir, calcode, distance);
     
             ++k;
           }
@@ -1109,7 +1110,7 @@ Bool Simulator::setnoise(const String& mode,
     // RI todo setnoise2 if tau0 is not defined, use freqdep
 
     String caltbl=caltable;
-    caltbl.trim();
+    casacore::TrimInPlace(caltbl);
     string::size_type strlen;
     strlen=caltbl.length();
     if (strlen>3) 
@@ -1191,7 +1192,7 @@ Bool Simulator::setnoise(const String& mode,
 
       if (pwv.getValue("mm")>0.) {
 	if (pwv.getValue("mm")>100.) 
-	  throw(AipsError(" you input PWV="+String::toString(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
+	  throw(AipsError(" you input PWV="+casacore::String(casacore::ValueToString(pwv.getValue("mm")))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
@@ -1402,7 +1403,7 @@ Bool Simulator::settrop(const String& mode,
       simpar.define ("combine", "");
 
       if(simintsec>0.){
-	simpar.define ("simint", String::toString(simintsec)+"s");
+	simpar.define ("simint", casacore::String(casacore::ValueToString(simintsec))+"s");
       }
 
       simpar.define ("seed", seed_p);
@@ -1720,7 +1721,7 @@ Bool Simulator::create_corrupt(Record& simpar)
     makeVisSet();
     
     String upType=simpar.asString("type");
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     os << LogIO::NORMAL << "Creating "<< upType <<" Calibration structure for data corruption." << LogIO::POST;
     
     svc = createSolvableVisCal(upType,*vs_p);
@@ -1807,7 +1808,7 @@ Bool Simulator::setapply(const String& type,
       upType = calTableType(table);
 
     // Must be upper case
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     
     os << LogIO::NORMAL
        << "Arranging to CORRUPT with:"
@@ -2704,7 +2705,7 @@ String Simulator::formatDirection(const MDirection& direction) {
   oss.width(14);
   oss << mvDec.string(MVAngle::DIG2,8);
   oss << "     " << MDirection::showType(direction.getRefPtr()->getType());
-  return String(oss);
+  return String(oss.str());
 }
 
 String Simulator::formatTime(const Double time) {
@@ -2799,7 +2800,7 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
     }
     {
       Int len = msSelect.length();
-      Int nspace = msSelect.freq (' ');
+      Int nspace = std::count(msSelect.begin(), msSelect.end(), ' ');
       Bool nullSelect=(msSelect.empty() || nspace==len);
       if (!nullSelect) {
 	os << "Now applying selection string " << msSelect << LogIO::POST;

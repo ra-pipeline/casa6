@@ -223,14 +223,14 @@ casacore::Vector<casacore::Int> MomentsBase<T>::toMethodTypes (const casacore::S
    casacore::Vector<casacore::Int> methodTypes(3);
    if (!methods.empty()) {
       casacore::String tMethods = methods;
-      tMethods.upcase();
+      casacore::ToUpperCaseInPlace(tMethods);
 
       casacore::Int i = 0;
-      if (tMethods.contains("WIN")) {
+      if (casacore::StringContains(tMethods, "WIN")) {
          methodTypes(i) = WINDOW;
          i++;
       }
-      if (tMethods.contains("FIT")) {
+      if (casacore::StringContains(tMethods, "FIT")) {
          methodTypes(i) = FIT;
          i++;
       }

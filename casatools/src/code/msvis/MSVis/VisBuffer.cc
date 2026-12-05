@@ -1087,8 +1087,8 @@ void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
+                    String(1, nChanOut) + " channels!"));
 
   Vector<Int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -1141,8 +1141,8 @@ void VisBuffer::chanAveFlagCategory(Array<Bool>& flagcat, const Int nChanOut)
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
+                    String(1, nChanOut) + " channels!"));
 
   Vector<Int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -2473,7 +2473,7 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
   {
 	  CheckVisIter1 (" (Model)");
       modelVisCubeOK_p = true;
-	  String modelkey; //=String("definedmodel_field_")+String::toString(fieldId());
+	  String modelkey; //=String("definedmodel_field_")+casacore::String(casacore::ValueToString(fieldId()));
 	  Int snum;
 	  Bool hasmodkey = False;
 	  if (not (visModelData_p == nullptr)) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
@@ -3083,7 +3083,7 @@ VbDirtyComponents::exceptThese (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + String::toString (c));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::String(casacore::ValueToString (c)));
 
         dirtyComponents.set_p.erase (c);
         c = (VisBufferComponents::EnumType) va_arg (vaList, Int);
@@ -3157,7 +3157,7 @@ VbDirtyComponents::these (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + String::toString (c));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::String(casacore::ValueToString (c)));
 
         dirtyComponents.set_p.insert (c);
         c = (VisBufferComponents::EnumType ) va_arg (vaList, Int);

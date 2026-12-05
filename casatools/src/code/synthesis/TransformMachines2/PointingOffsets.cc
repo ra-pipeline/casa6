@@ -251,7 +251,7 @@ namespace casa{
 	    tel = vb.subtableColumns().observation().telescopeName()
 	      (mscol.observationId()(0));
 	  }
-	if (tel.length() == 0 || !tel.contains("VLA") ||  
+	if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 	    !MeasTable::Observatory(pos,tel)) 
 	  {
 	    // unknown observatory, use first antenna

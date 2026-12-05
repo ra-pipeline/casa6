@@ -23,7 +23,7 @@ template<class T> void Image1DSmoother<T>::setAxis(casacore::uInt n) {
         n >= ndim,
         "The axis number along which the smoothing "
         "is to occur must be less than the number of "
-        "axes in the image which is " + casacore::String::toString(ndim)
+        "axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
     );
     _axis = n;
 }
@@ -39,7 +39,7 @@ template<class T> SPIIT Image1DSmoother<T>::smooth() const {
     ThrowIf(
         subImage->shape()[_axis] < _nMinPixels,
         "The selected region of the image must have at least "
-        + casacore::String::toString(_nMinPixels)
+        + casacore::String(casacore::ValueToString(_nMinPixels))
     	+ " pixels along the axis to be smoothed."
     );
     if (subImage->isMasked() || subImage->hasPixelMask()) {

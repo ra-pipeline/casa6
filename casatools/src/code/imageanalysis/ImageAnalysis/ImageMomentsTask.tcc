@@ -167,9 +167,9 @@ template<class T> void ImageMomentsTask<T>::_deleteTempImage(
 template<class T> void ImageMomentsTask<T>::setAxis(Int axis) {
     ThrowIf(
         axis >= (Int)this->_getImage()->ndim(),
-        "Axis " + String::toString(axis) + " doesn't exist."
+        "Axis " + casacore::String(casacore::ValueToString(axis)) + " doesn't exist."
         "Image has only "
-        + String::toString(this->_getImage()->ndim()) + " dimensions"
+        + casacore::String(casacore::ValueToString(this->_getImage()->ndim())) + " dimensions"
     );
     _axis = axis;
 }
@@ -202,8 +202,8 @@ template<class T> void ImageMomentsTask<T>::setSmoothAxes(
     auto mymax = *max_element(axes.begin(), axes.end());
     ThrowIf(
         mymax >= this->_getImage()->ndim(),
-        "Axis " + String::toString(mymax) + " doesn't exist."
-        "Image has only " + String::toString(this->_getImage()->ndim())
+        "Axis " + casacore::String(casacore::ValueToString(mymax)) + " doesn't exist."
+        "Image has only " + casacore::String(casacore::ValueToString(this->_getImage()->ndim()))
         + " dimensions"
     );
     _smoothAxes = axes;

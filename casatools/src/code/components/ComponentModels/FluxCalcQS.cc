@@ -101,7 +101,7 @@ FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const String& srcName) const
   for(std::map<FCQS::Source, Vector<String> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
     for(Int i = it->second.nelements(); i--;){
-      if(srcName.contains(it->second[i])){
+      if(casacore::StringContains(srcName, it->second[i])){
         srcEnum = it->first;
         break;
       }

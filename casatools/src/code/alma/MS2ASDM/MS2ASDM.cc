@@ -851,7 +851,7 @@ namespace casa {
 	  Matrix<casacore::Complex> dat;
 	  Matrix<Bool> flagsm;
 	  String dataColumn(datacolumn);
-	  dataColumn.upcase();
+	  casacore::ToUpperCaseInPlace(dataColumn);
 	  if(dataColumn == "MODEL"){
 	    dat.reference(modelData()(iRow));
 	  }
@@ -3332,7 +3332,7 @@ namespace casa {
       String sbsUid("uid://SAFFEC0C0/X1/X1");
       std::ostringstream oss;
       oss << sbKey;
-      sbsUid = sbsUid + String(oss);
+      sbsUid = sbsUid + String(oss.str());
       EntityRef sbSummaryUID(sbsUid.c_str(), "", "ASDM", asdmVersion_p); // will be reset later when linking the ASDM to an APDM 
       EntityRef projectUID("uid://SAFFEC0C0/X1/X2", "", "ASDM", asdmVersion_p); // dto.
       EntityRef obsUnitSetId("uid://SAFFEC0C0/X1/X3", "", "ASDM", asdmVersion_p); // dto. 
@@ -3698,7 +3698,7 @@ namespace casa {
     // check if datacolumn exists
     
     String dataColumn(datacolumn);
-    dataColumn.upcase();
+    casacore::ToUpperCaseInPlace(dataColumn);
 
     if( (dataColumn == "CORRECTED" && !ms_p.tableDesc().isColumn("CORRECTED_DATA"))
 	|| (dataColumn == "MODEL" && !ms_p.tableDesc().isColumn("MODEL_DATA"))
@@ -4430,7 +4430,7 @@ namespace casa {
     case Stokes::Pangle:  	return StokesParameterMod::PANGLE; 
     case Stokes::Undefined:
     default:    
-      throw(AipsError("Undefined stokes parameter."+String((Int)s)) );
+      throw(AipsError("Undefined stokes parameter."+String(1, (Int)s)) );
     }
   }
 

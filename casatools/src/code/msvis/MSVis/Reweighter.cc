@@ -304,7 +304,7 @@ MS::PredefinedColumns Reweighter::dataColStrToEnum(const String& col)
   LogIO os(LogOrigin("Reweighter", "dataColStrToEnum()"));
   String tmpName(col);
 
-  tmpName.upcase();
+  casacore::ToUpperCaseInPlace(tmpName);
 
   MS::PredefinedColumns result = MS::DATA;
 	    
@@ -563,9 +563,9 @@ Bool Reweighter::shouldWatch(Bool& conflict, const String& col,
                              const String& uncombinable,
                              const Bool verbose) const
 {
-  Bool wantWatch = !combine_p.contains(col);
+  Bool wantWatch = !casacore::StringContains(combine_p, col);
 
-  if(!wantWatch && uncombinable.contains(col)){
+  if(!wantWatch && casacore::StringContains(uncombinable, col)){
     conflict = true;
     wantWatch = false;
 

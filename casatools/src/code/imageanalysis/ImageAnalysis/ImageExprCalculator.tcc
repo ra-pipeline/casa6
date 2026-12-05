@@ -273,10 +273,10 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
         image->setMiscInfo(imCoord->miscInfo());
         image->setImageInfo(imCoord->imageInfo());
     }
-    if (_expr.contains("spectralindex")) {
+    if (casacore::StringContains(_expr, "spectralindex")) {
         image->setUnits("");
     }
-    else if (_expr.contains(casacore::Regex("pa\\(*"))) {
+    else if ((casacore::RegexIndex(_expr, casacore::Regex("pa\\(*")) != std::string::npos)) {
         image->setUnits("deg");
         casacore::Vector<casacore::Int> newstokes(1);
         newstokes = casacore::Stokes::Pangle;

@@ -192,7 +192,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	Quantity fluxDensity = _fluxDensities[compNumber];
 	Quantity fluxDensityError = _fluxDensityErrors[compNumber];
 	Vector<String> polarization = _convolvedList.getStokes(compNumber);
-	Quantity intensityToFluxConversion = _bUnit.contains("/beam")
+	Quantity intensityToFluxConversion = casacore::StringContains(_bUnit, "/beam")
 	    ? Quantity(1.0, "beam")
 	    : Quantity(1.0, "pixel");
 	String baseUnit = "Jy";
@@ -231,8 +231,8 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 		fluxes << std::fixed << std::setprecision(precision);
 		fluxes << "       --- Integrated:   " << fluxDensity.getValue();
 		if (
-			_fixed[compNumber].contains("f") && _fixed[compNumber].contains("a")
-			&& _fixed[compNumber].contains("b")
+			casacore::StringContains(_fixed[compNumber], "f") && casacore::StringContains(_fixed[compNumber], "a")
+			&& casacore::StringContains(_fixed[compNumber], "b")
 		) {
 			fluxes << " " << fluxDensity.getUnit() << " (fixed)" << endl;
 		}
@@ -264,7 +264,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	precision = precisionForValueErrorPairs(pi, Vector<Double>());
 	fluxes << std::fixed << std::setprecision(precision);
 	fluxes << "       --- Peak:         " << peakIntensity.getValue();
-	if (_fixed[compNumber].contains("f")) {
+	if (casacore::StringContains(_fixed[compNumber], "f")) {
 		fluxes << " " << peakIntensity.getUnit() << " (fixed)" << endl;
 	}
 	else {

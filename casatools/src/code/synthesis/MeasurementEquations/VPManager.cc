@@ -1343,7 +1343,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 
 	    String beamCalcedImagePath = "./BeamCalcTmpImage_"+telescope+"_"+antennatype+"_"
-	      +String::toString(refFreqHz/1E6)+"MHz";
+	      +casacore::String(casacore::ValueToString(refFreqHz/1E6))+"MHz";
 	  
 	    // calculate the beam
 	    
@@ -1568,7 +1568,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	String antennatype=AntennaNames[k];
 	if(telescope=="ALMA" || telescope=="ACA" || telescope=="OSF"){
-	  antennatype=antennatype(0,2);
+	  antennatype=antennatype.substr(0, 2);
 	}
 	//else {} // warning is given above, outside of the loop
 

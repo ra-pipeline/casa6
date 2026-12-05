@@ -406,7 +406,7 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
   configure_param.define("inputms", msname_);
   configure_param.define("outputms", out_ms_name);
   String in_name(in_column_name);
-  in_name.upcase();
+  casacore::ToUpperCaseInPlace(in_name);
   configure_param.define("datacolumn", in_name);
   // merge averaging parameters
   configure_param.merge(average_);
@@ -506,7 +506,7 @@ void SingleDishMS::format_selection(Record &selection) {
       os << ant1Vec[i] << ", ";
       if (autoCorrSel != "")
         autoCorrSel += ";";
-      autoCorrSel += String::toString(ant1Vec[i]) + "&&&";
+      autoCorrSel += casacore::String(casacore::ValueToString(ant1Vec[i])) + "&&&";
     }
     os << LogIO::POST;
   }

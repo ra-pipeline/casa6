@@ -87,7 +87,7 @@ inline casacore::String toString(casacore::Vector<T> const &v) {
     delimiter = ",";
   }
   oss << "]";
-  return casacore::String(oss);
+  return casacore::String(oss.str());
 }
 
 inline casacore::String selectOnSourceAutoCorr(
@@ -102,7 +102,7 @@ casacore::MeasurementSet const &ms) {
   oss << "SELECT FROM $1 WHERE ANTENNA1 == ANTENNA2 && STATE_ID IN "
       << toString(stateIdList)
       << " ORDER BY FIELD_ID, ANTENNA1, FEED1, DATA_DESC_ID, TIME";
-  return casacore::String(oss);
+  return casacore::String(oss.str());
 }
 
 class DataColumnAccessor {
@@ -147,7 +147,7 @@ inline bool isEphemeris(casacore::String const &name) {
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
-  capital_name.upcase();
+  casacore::ToUpperCaseInPlace(capital_name);
 
   for (auto i = start_extra; i < nall; ++i) {
     if (capital_name == types[i]) {
@@ -239,7 +239,7 @@ String SDDoubleCircleGainCal::solveinfo() {
     o << " (half of primary beam will be used)";
   }
   o << endl;
-  return String(o);
+  return String(o.str());
 }
 
 void SDDoubleCircleGainCal::globalPostSolveTinker() {

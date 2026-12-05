@@ -75,7 +75,7 @@ std::vector<size_t> getAntParsV(const casacore::String &s,
       {
 	// should be an antenna number
 	try {
-	  int n=casacore::String::toInt(thisant, true);
+	  int n=casacore::StringToInt(thisant, true);
 	  if ( std::accumulate( anames.begin(),
 				anames.end(), false,
 				[=](bool acc, const aname_t::value_type &p) {
@@ -342,7 +342,7 @@ void statTimeMask(const casacore::MeasurementSet &ms,
       {
 	try 
 	  {
-	    size_t n=casacore::String::toInt(fields[0], true);
+	    size_t n=casacore::StringToInt(fields[0], true);
 	    fselect.insert(n);
 	  }
 	catch (casacore::AipsError x)
@@ -452,7 +452,7 @@ std::vector<std::set<size_t> >  tiedIDs(const std::vector<std::set<std::string> 
     {	
       try
       {
-	int srcid=casacore::String::toInt(*j, true);
+	int srcid=casacore::StringToInt(*j, true);
 	std::map<size_t, std::string>::const_iterator it = srcmap.find(srcid);
 	if(it == srcmap.end()) { // id does not exist
 	  *itsLog << LogIO::WARN << "Parameter 'tie': The source id " << *j << " is an integer but not a valid numerical Source ID. Will try to interpret it as a name ..." << LogIO::POST;

@@ -743,7 +743,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	    try{
 
-	      if( action.matches("blank") )
+	      if( (action == "blank") )
 		{
 
                   //cerr << "blank MODEL image shape " << modelimage.shape() << "  " << nextmodelimage.shape() << endl;

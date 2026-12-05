@@ -344,8 +344,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     String observatory=vb.msColumns().observation().telescopeName()(0);
-    if(observatory.contains("ATCA") || observatory.contains("DRAO")
-       || observatory.contains("WSRT")){
+    if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "DRAO")
+       || casacore::StringContains(observatory, "WSRT")){
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(phaseCenterTime_p), mFrame_p, 
 				  true, false);
     }
@@ -854,7 +854,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	
 	String observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
 	    	//Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(phasecenter, vb.phaseCenter(phaseCenterTime_p), mFrame_p,
@@ -961,7 +961,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	
 	String observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
 	    	//Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(phasecenter, vb.phaseCenter(phaseCenterTime_p), mFrame_p,
@@ -1748,14 +1748,14 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   void FTMachine::setFreqInterpolation(const String& method){
     
     String meth=method;
-    meth.downcase();
-    if(meth.contains("linear")){
+    casacore::ToLowerCaseInPlace(meth);
+    if(casacore::StringContains(meth, "linear")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
     }
-    else if(meth.contains("splin")){
+    else if(casacore::StringContains(meth, "splin")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;  
     }	    
-    else if(meth.contains("cub")){
+    else if(casacore::StringContains(meth, "cub")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
     }
     else{
@@ -1839,7 +1839,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
   void FTMachine::setPointingDirColumn(const String& column){
     pointingDirCol_p=column;
-    pointingDirCol_p.upcase();
+    casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
       
       //basically at this stage you don't know what you're doing...so you get the default
@@ -2152,7 +2152,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      }
 	      break;
 	    default:
-	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+String::toString(normtype)));
+	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::String(casacore::ValueToString(normtype))));
 	    }
 	}
 	else{

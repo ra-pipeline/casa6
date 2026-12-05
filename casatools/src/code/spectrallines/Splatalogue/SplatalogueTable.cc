@@ -118,18 +118,18 @@ String SplatalogueTable::list() const {
 		<< SMU2 << "      " << LOGA << "        "
 		<< EL  << "        " << EU << "  " << LINELIST << endl;
     for (uInt i=0; i<nrow(); i++) {
-    	sprintf(cspecies, "%-14.14s", species.asString(i).chars());
+        sprintf(cspecies, "%-14.14s", species.asString(i).c_str());
     	rec = recommended.asBool(i) ? "*" : " ";
-    	sprintf(crec, "%10.10s", rec.chars());
-    	sprintf(cchemName, "%-20.20s", chemName.asString(i).chars());
+        sprintf(crec, "%10.10s", rec.c_str());
+        sprintf(cchemName, "%-20.20s", chemName.asString(i).c_str());
     	sprintf(cfreq, "%11.6f", freq.asdouble(i));
-    	sprintf(cqns, "%-20.20s", qns.asString(i).chars());
+        sprintf(cqns, "%-20.20s", qns.asString(i).c_str());
     	sprintf(cintensity, "%9.5f", intensity.asfloat(i));
     	sprintf(csmu2, "%9.5f", smu2.asfloat(i));
     	sprintf(clogA, "%9.5f", logA.asfloat(i));
     	sprintf(cel, "%9.5f", el.asfloat(i));
     	sprintf(ceu, "%9.5f", eu.asfloat(i));
-    	sprintf(clinelist, "%-10.10s", linelist.asString(i).chars());
+        sprintf(clinelist, "%-10.10s", linelist.asString(i).c_str());
 
     	os << cspecies << " " << crec << " " << cchemName
     		<< " " << cfreq << " " << cqns << " " << cintensity
@@ -224,7 +224,7 @@ Record SplatalogueTable::toRecord() const {
 		qeu.define(RECORD_VALUE, eu(idx));
 		line.defineRecord(RECORD_EU, qeu);
 		line.define(RECORD_LINE_LIST, linelist(idx));
-		rec.defineRecord("*" + String::toString(i), line);
+		rec.defineRecord("*" + casacore::String(casacore::ValueToString(i)), line);
 	}
 	return rec;
 }
@@ -321,7 +321,7 @@ void SplatalogueTable::_addKeywords() {
 	MVTime mv(now);
 	mv.setFormat(MVTime::YMD, 3);
 	String timeString = mv.string();
-	timeString = String(timeString.before(timeString.size() - 1));
+	timeString = String(timeString.substr(0, timeString.size() - 1));
 	// These are required by the standard measures loading code.
 	rwKeywordSet().define("VS_CREATE", timeString);
 	rwKeywordSet().define("VS_DATE", timeString);

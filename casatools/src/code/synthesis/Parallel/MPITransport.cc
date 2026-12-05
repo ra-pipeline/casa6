@@ -257,7 +257,7 @@ Int MPITransport::put(const String &s){
       // Send the length of the string
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the characters
-   MPI_Send((void *)s.chars(), ndim,  MPI_CHAR, sendTo, myOp,
+   MPI_Send((void *)s.c_str(), ndim,  MPI_CHAR, sendTo, myOp,
             MPI_COMM_WORLD);
    return(0);
 }

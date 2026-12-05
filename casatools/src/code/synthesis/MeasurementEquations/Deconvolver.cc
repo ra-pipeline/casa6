@@ -501,7 +501,7 @@ String Deconvolver::state() const
     dirty_p->table().unlock();
     psf_p->table().unlock();
   } 
-  return String(os);
+  return String(os.str());
 }
 
 // Restore: at least one model must be supplied
@@ -920,20 +920,20 @@ Bool Deconvolver::clarkclean(const Int niter,
     std::ostringstream oos;
     oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	<<threshold;                              ;
-    os << String(oos) << LogIO::POST;
+    os << String(oos.str()) << LogIO::POST;
   }
   {
     std::ostringstream oos;
     oos << "nHhistBins = "
 	<<histBins << ", maxExtPsf = "<<maxExtPsf<<", psfPatchSize = "
 	<<psfPatchSize<<", maxNumPix = "<<maxNumPix;
-    os << String(oos) << LogIO::POST;
+    os << String(oos.str()) << LogIO::POST;
   }
   {
     std::ostringstream oos;
     oos << "Speedup Factor = "<<speedUp<<", maxMajorCycles = "
 	<< maxNumMajorCycles<<", maxMinorIterations = "<<maxNumMinorIterations;
-    os << String(oos) << LogIO::POST;
+    os << String(oos.str()) << LogIO::POST;
   }
   
   os << "Cleaning image using Clark Clean algorithm" << LogIO::POST;
@@ -1209,7 +1209,7 @@ Bool Deconvolver::clean(const String& algorithm, const Int niter,
       std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold << ", Algorithm " << algorithm ;
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     PagedImage<Float> modelImage(imagename);
@@ -1281,7 +1281,7 @@ Bool Deconvolver::naclean(const Int niter,
       std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold ;
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     PagedImage<Float> modelImage(imagename);
@@ -1400,7 +1400,7 @@ Bool Deconvolver::mem(const String& entropy, const Int niter,
 	", TargetFlux = "  <<targetFlux << 
 	", ConstrainTargetFlux = "  <<constrainTargetFlux << 
 	", Entropy = " << entropy;
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     if(entropy=="entropy") {
@@ -1722,7 +1722,7 @@ Bool Deconvolver::makeprior(const String& prior, const String& templatename,
       oos <<"   Clip Above = "  << highClipFrom.getValue("Jy") << 
 	", Replace with = "  << highClipTo.getValue("Jy") << endl; 
       // oos <<"   blc = " << blc <<", trc = " << trc << endl;
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     priorImage.set(lowClipTo.getValue("Jy"));
@@ -1789,7 +1789,7 @@ Bool Deconvolver::clipimage(const String& clippedImageName, const String& inputI
       std::ostringstream oos;
       oos << "Clipped Image = "<<clippedImageName2<<", Input Image = "<< inputImageName << endl;
       oos << "Clip with Stokes I below = "  << threshold.getValue("Jy");
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     IPosition trc = inputImage.shape() - 1;
@@ -1847,7 +1847,7 @@ Bool Deconvolver::boxmask(const String& boxmask,
       oos << "BoxMask = "<<boxname<<
 	", blc = " << blc(0) << " " << blc(1)<<
 	", trc = " << trc(0) << " " << trc(1);
-      os << String(oos) << LogIO::POST;
+      os << String(oos.str()) << LogIO::POST;
     }
 
     boxImage.set(externalValue.getValue("Jy"));

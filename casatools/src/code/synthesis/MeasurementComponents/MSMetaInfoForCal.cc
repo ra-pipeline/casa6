@@ -189,20 +189,20 @@ String MSMetaInfoForCal::antennaName(uInt iant) const {
     else {
       throw(AipsError(
 		      "Specified iant="+
-		      String::toString(iant)+
+		      casacore::String(casacore::ValueToString(iant))+
 		      " > nAnt="+
-		      String::toString(nAnt)));
+		      casacore::String(casacore::ValueToString(nAnt))));
     }
   }
   else {
     if (iant < nAnt_)
-      return "AntennaId"+String::toString(iant);
+      return "AntennaId"+casacore::String(casacore::ValueToString(iant));
     else {
       throw(AipsError(
 		      "Specified iant="+
-		      String::toString(iant)+
+		      casacore::String(casacore::ValueToString(iant))+
 		      " > nAnt="+
-		      String::toString(nAnt_)));
+		      casacore::String(casacore::ValueToString(nAnt_))));
     }
   }
 }
@@ -217,7 +217,7 @@ void MSMetaInfoForCal::antennaNames(Vector<String>& antnames) const {
   else {
     antnames.resize(nAnt_);
     for (uInt iant=0;iant<nAnt_;++iant)
-      antnames[iant]="AntennaId"+String::toString(iant);
+      antnames[iant]="AntennaId"+casacore::String(casacore::ValueToString(iant));
   }
 }
 
@@ -231,20 +231,20 @@ String MSMetaInfoForCal::spwName(uInt ispw) const {
     else {
       throw(AipsError(
 		      "Specified ispw="+
-		      String::toString(ispw)+
+		      casacore::String(casacore::ValueToString(ispw))+
 		      " > nSpw="+
-		      String::toString(nSpw)));
+		      casacore::String(casacore::ValueToString(nSpw))));
     }
   }
   else
     if (ispw<nSpw_)
-      return "SpwId"+String::toString(ispw);
+      return "SpwId"+casacore::String(casacore::ValueToString(ispw));
     else {
       throw(AipsError(
 		      "Specified ispw="+
-		      String::toString(ispw)+
+		      casacore::String(casacore::ValueToString(ispw))+
 		      " > nSpw="+
-		      String::toString(nSpw_)));
+		      casacore::String(casacore::ValueToString(nSpw_))));
     }
 
 }
@@ -261,20 +261,20 @@ String MSMetaInfoForCal::fieldName(uInt ifld) const {
     else {
       throw(AipsError(
 		      "Specified ifld="+
-		      String::toString(ifld)+
+		      casacore::String(casacore::ValueToString(ifld))+
 		      " > nFld="+
-		      String::toString(nFld)));
+		      casacore::String(casacore::ValueToString(nFld))));
     }
   }
   else
     if (ifld<nFld_)
-      return "FieldId"+String::toString(ifld);
+      return "FieldId"+casacore::String(casacore::ValueToString(ifld));
     else {
       throw(AipsError(
 		      "Specified ifld="+
-		      String::toString(ifld)+
+		      casacore::String(casacore::ValueToString(ifld))+
 		      " > nFld="+
-		      String::toString(nFld_)));
+		      casacore::String(casacore::ValueToString(nFld_))));
     }
 
 }
@@ -287,7 +287,7 @@ void MSMetaInfoForCal::fieldNames(Vector<String>& fldnames) const {
   else {
     fldnames.resize(nFld_);
     for (uInt ifld=0;ifld<nFld_;++ifld)
-      fldnames[ifld]="FieldId"+String::toString(ifld);
+      fldnames[ifld]="FieldId"+casacore::String(casacore::ValueToString(ifld));
   }
 }
 

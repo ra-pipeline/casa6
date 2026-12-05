@@ -71,8 +71,8 @@ void CubeMajorCycleAlgorithm::get() {
 	dataSel_p.resize(vecSelParsRec.nfields());
 	/// Fill the private variables
 	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
-		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(String::toString(k)));
-	//	cerr << k << "datasel " << vecSelParsRec.asRecord(String::toString(k)) << endl;
+		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(casacore::ValueToString(k)));
+	//	cerr << k << "datasel " << vecSelParsRec.asRecord(casacore::ValueToString(k)) << endl;
 	}
 	//imsel and gridsel should be the same numbers (number of image fields)
 	Int nmajorcycles=0;
@@ -91,7 +91,7 @@ void CubeMajorCycleAlgorithm::get() {
 	//MPI_Comm_rank(MPI_COMM_WORLD, &CPUID);
 	//////////////////
 	for (uInt k=0; k < imSel_p.nelements(); ++k){
-		Record imSelRec=vecImParsRec.asRecord(String::toString(k));
+		Record imSelRec=vecImParsRec.asRecord(casacore::ValueToString(k));
 		//cerr << k << " imsel " << imSelRec << endl;
 		if(imSelRec.isDefined("polrep"))
 			imSelRec.get("polrep", polRep_p[k]);
@@ -106,7 +106,7 @@ void CubeMajorCycleAlgorithm::get() {
 		//have to do that as fromRecord check does not like to have both model and startmodel on disk !
 		imSelRec.define("startmodel", Vector<String>(0));
 		(imSel_p[k]).fromRecord(imSelRec);
-		Record recGridSel=vecGridParsRec.asRecord(String::toString(k));
+		Record recGridSel=vecGridParsRec.asRecord(casacore::ValueToString(k));
 		(gridSel_p[k]).fromRecord(recGridSel);
 		if(!recGridSel.isDefined("ftmachine")){
 			ftmRec_p.resize();
@@ -552,13 +552,13 @@ String&	CubeMajorCycleAlgorithm::name(){
   
   std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const Int imId){
 	uInt nterms=0;
-	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+String::toString(nterms);
+	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
 	while (Table::isReadable(sumwgtname)){
 		++nterms;
-		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+String::toString(nterms);
+		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
 	}
 	if(nterms==0){
-		throw(AipsError("outlier "+String::toString(imId)+" field weight image is not defined"));
+		throw(AipsError("outlier "+casacore::String(casacore::ValueToString(imId))+" field weight image is not defined"));
 	}
 	nterms=(nterms+1)/2;
         nterms_p[imId]=nterms;
@@ -643,7 +643,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	catch(AipsError &x){
           im=nullptr;
 	  String mes=x.getMesg();
-	  if(mes.contains("FilebufIO::readBlock") ){
+	  if(casacore::StringContains(mes, "FilebufIO::readBlock") ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }
@@ -688,7 +688,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	catch(AipsError &x){
           
 	  String mes=x.getMesg();
-	  if(mes.contains("FilebufIO::readBlock") ){
+	  if(casacore::StringContains(mes, "FilebufIO::readBlock") ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }

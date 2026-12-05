@@ -352,7 +352,7 @@ std::pair<String, String> SkyComponent::_axisLabels(
 		Vector<String> names = dc->worldAxisNames();
 		for (uInt i=0; i<2; i++) {
 			String label;
-			names[i].downcase();
+			casacore::ToLowerCaseInPlace(names[i]);
 			if (names[i] == "right ascension") {
 				label = "ra:";
 			}

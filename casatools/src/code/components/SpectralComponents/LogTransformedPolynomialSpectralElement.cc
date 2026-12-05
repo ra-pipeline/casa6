@@ -30,7 +30,7 @@
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
 
-#define _ORIGIN  String("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  String("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + casacore::String(casacore::ValueToString(__LINE__)) + ": "
 
 
 using namespace casacore;

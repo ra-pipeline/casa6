@@ -122,7 +122,7 @@ template<class T> void ImageInputProcessor::_setRegion(
 		casacore::Regex otherImage("(.*)+:(.*)+");
 		try {
 			casacore::String imagename;
-			if (regionName.matches(otherImage)) {
+			if (casacore::RegexMatches(regionName, otherImage)) {
 				casacore::String res[2];
 				casacore::split(regionName, res, 2, ":");
 				imagename = res[0];

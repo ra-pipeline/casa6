@@ -26,29 +26,29 @@ using namespace casacore;
 namespace {
 Double queryAntennaDiameter(String const &name) {
   String capitalized = name;
-  capitalized.upcase();
+  casacore::ToUpperCaseInPlace(capitalized);
   Double diameter = 0.0;
-  if (capitalized.matches(Regex(".*(DV|DA|PM)[0-9]+$"))) {
+  if (casacore::RegexMatches(capitalized, Regex(".*(DV|DA|PM)[0-9]+$"))) {
     diameter = 12.0;
-  } else if (capitalized.matches(Regex(".*CM[0-9]+$"))) {
+  } else if (casacore::RegexMatches(capitalized, Regex(".*CM[0-9]+$"))) {
     diameter = 7.0;
-  } else if (capitalized.contains("GBT")) {
+  } else if (casacore::StringContains(capitalized, "GBT")) {
     diameter = 104.9;
-  } else if (capitalized.contains("MOPRA")) {
+  } else if (casacore::StringContains(capitalized, "MOPRA")) {
     diameter = 22.0;
-  } else if (capitalized.contains("PKS") || capitalized.contains("PARKS")) {
+  } else if (casacore::StringContains(capitalized, "PKS") || casacore::StringContains(capitalized, "PARKS")) {
     diameter = 64.0;
-  } else if (capitalized.contains("TIDBINBILLA")) {
+  } else if (casacore::StringContains(capitalized, "TIDBINBILLA")) {
     diameter = 70.0;
-  } else if (capitalized.contains("CEDUNA")) {
+  } else if (casacore::StringContains(capitalized, "CEDUNA")) {
     diameter = 30.0;
-  } else if (capitalized.contains("HOBART")) {
+  } else if (casacore::StringContains(capitalized, "HOBART")) {
     diameter = 26.0;
-  } else if (capitalized.contains("APEX")) {
+  } else if (casacore::StringContains(capitalized, "APEX")) {
     diameter = 12.0;
-  } else if (capitalized.contains("ASTE")) {
+  } else if (casacore::StringContains(capitalized, "ASTE")) {
     diameter = 10.0;
-  } else if (capitalized.contains("NRO")) {
+  } else if (casacore::StringContains(capitalized, "NRO")) {
     diameter = 45.0;
   }
 
@@ -666,7 +666,7 @@ Bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   String header_antenna_name = obs_header_.SITE0;
   std::ostringstream oss;
   oss << header_antenna_name << "-BEAM" << beam_id_counter_;
-  record.name = String(oss);
+  record.name = String(oss.str());
   record.mount = "ALT-AZ";
   record.dish_diameter = queryAntennaDiameter(header_antenna_name);
   record.type = "GROUND-BASED";

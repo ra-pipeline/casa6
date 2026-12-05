@@ -97,7 +97,7 @@ public:
 	// set the interpolation method
 	void setInterpolationMethod(const casacore::String& method) {
 	    _method = method;
-	    _method.upcase();
+	    casacore::ToUpperCaseInPlace(_method);
 	}
 
 	void setReplicate(casacore::Bool b) { _replicate = b; }

@@ -333,7 +333,7 @@ Quantity AnnRegion::_lengthToAngle(
 	}
 	else if (! quantity.isConform("rad")) {
 		throw AipsError (
-			"Quantity " + String::toString(quantity)
+			"Quantity " + casacore::String(casacore::ValueToString(quantity))
 			+ " is not an angular measure nor is it in pixel units."
 		);
 	}

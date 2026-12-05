@@ -341,7 +341,7 @@ using namespace casa::vi;
         //First convert to HA-DEC or AZEL for parallax correction
         MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
         MDirection tmphadec;
-	if (upcase(movingDir_p.getRefString()).contains("APP")) {
+	if (casacore::StringContains(upcase(movingDir_p.getRefString()), "APP")) {
           //cerr << "phaseCenterTime_p " << phaseCenterTime_p << endl;
 	  tmphadec = MDirection::Convert((vbutil_p->getEphemDir(vb, phaseCenterTime_p > 0.0 ? phaseCenterTime_p : firstTime)), outref1)();
 	  MeasComet mcomet(Path((romscol_p->field()).ephemPath(vb.fieldId()(0))).absoluteName());
@@ -349,7 +349,7 @@ using namespace casa::vi;
 	    mFrame_p.resetComet(mcomet);
 	  else
 	    mFrame_p.set(mcomet);
-	} else if (upcase(movingDir_p.getRefString()).contains("COMET")) {
+	} else if (casacore::StringContains(upcase(movingDir_p.getRefString()), "COMET")) {
 	  MeasComet mcomet(Path(ephemTableName_p).absoluteName());
 	  if (mFrame_p.comet())
 	    mFrame_p.resetComet(mcomet);
@@ -513,8 +513,8 @@ using namespace casa::vi;
 	    observatory=(vb.subtableColumns().observation()).telescopeName()(0);
     else
 	    throw(AipsError("Cannot define frame because of no access to OBSERVATION table"));
-    if(observatory.contains("ATCA") || observatory.contains("DRAO")
-        || observatory.contains("WSRT")){
+    if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "DRAO")
+        || casacore::StringContains(observatory, "WSRT")){
         uvwMachine_p=new casacore::UVWMachine(mImage_p, vbutil_p->getPhaseCenter(vb, phaseCenterTime_p), mFrame_p,
   				  true, false);
     } else {
@@ -1107,7 +1107,7 @@ using namespace casa::vi;
       //First convert to HA-DEC or AZEL for parallax correction
 	MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
 	MDirection tmphadec;
-	if(upcase(movingDir_p.getRefString()).contains("APP")){
+	if(casacore::StringContains(upcase(movingDir_p.getRefString()), "APP")){
 	  tmphadec=MDirection::Convert((vbutil_p->getEphemDir(vb, phaseCenterTime_p)), outref1)();
 	}
 	else{
@@ -1130,7 +1130,7 @@ using namespace casa::vi;
 
 	String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
 	    	//Use the safest way  for now.
 	  uvwMachine_p=new UVWMachine(inFieldPhaseCenter, vbutil_p->getPhaseCenter(vb, phaseCenterTime_p), mFrame_p,
@@ -1227,7 +1227,7 @@ using namespace casa::vi;
 	  //First convert to HA-DEC or AZEL for parallax correction
 	  MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
 	  MDirection tmphadec;
-	  if(upcase(movingDir_p.getRefString()).contains("APP")){
+	  if(casacore::StringContains(upcase(movingDir_p.getRefString()), "APP")){
 	    tmphadec=MDirection::Convert((vbutil_p->getEphemDir(vb, phaseCenterTime_p)), outref1)();
 	  }
 	  else{
@@ -1253,7 +1253,7 @@ using namespace casa::vi;
 
 	  String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
   	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-  	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+        if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
   		//Tangent specified is being wrongly used...it should be for a
   	    	//Use the safest way  for now.
 	  uvwMachine_p=new UVWMachine(phasecenter, vbutil_p->getPhaseCenter(vb, phaseCenterTime_p), mFrame_p,
@@ -1842,7 +1842,7 @@ using namespace casa::vi;
       if (lastMSId_p != vb.msId()) {
         refreshMSColumns(vb);
         //if ms changed ...reset ephem table
-        if (upcase(movingDir_p.getRefString()).contains("APP")) {
+        if (casacore::StringContains(upcase(movingDir_p.getRefString()), "APP")) {
           MeasComet mcomet(Path((romscol_p->field()).ephemPath(vb.fieldId()(0))).absoluteName());
           mFrame_p.resetComet(mcomet);
         }
@@ -2143,14 +2143,14 @@ using namespace casa::vi;
   void FTMachine::setFreqInterpolation(const String& method){
 
     String meth=method;
-    meth.downcase();
-    if(meth.contains("linear")){
+    casacore::ToLowerCaseInPlace(meth);
+    if(casacore::StringContains(meth, "linear")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
     }
-    else if(meth.contains("splin")){
+    else if(casacore::StringContains(meth, "splin")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;
     }
-    else if(meth.contains("cub")){
+    else if(casacore::StringContains(meth, "cub")){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
     }
     else{
@@ -2238,7 +2238,7 @@ using namespace casa::vi;
 
   void FTMachine::setPointingDirColumn(const String& column){
     pointingDirCol_p=column;
-    pointingDirCol_p.upcase();
+    casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
 
       //basically at this stage you don't know what you're doing...so you get the default
@@ -2461,7 +2461,7 @@ using namespace casa::vi;
 	      }
 	      break;
 	    default:
-	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+String::toString(normtype)));
+	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::String(casacore::ValueToString(normtype))));
 	    }
 	}
 	else{

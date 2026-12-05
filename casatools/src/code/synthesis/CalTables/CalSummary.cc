@@ -298,9 +298,9 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
                 // FieldName
                 os.output().setf(ios::left, ios::adjustfield);
                 if (fieldname.length()>20)
-                  fieldname.replace(19,1,'*');
+                  fieldname.replace(19, 1, 1, '*');
                 os.output().width(width_fieldname);
-                os << fieldname.at(0,20);
+                os << fieldname.substr(0, 20);
                 // nRows
                 os.output().width(width_nrow);
                 os.output().setf(ios::left, ios::adjustfield);
@@ -503,7 +503,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
             if (antId != maxAnt)  line = line + ", ";
             if (line.length() > 55 || antId == maxAnt) {
                 // This line is finished, dump it after the line leader
-                leader = String::toString(lastIdInLine+1) + "-" + String::toString(antId) +": ";
+                leader = casacore::String(casacore::ValueToString(lastIdInLine+1)) + "-" + casacore::String(casacore::ValueToString(antId)) +": ";
                 os << "   ID=";
                 os.output().setf(ios::right, ios::adjustfield);
                 os.output().width(8); os << leader;
@@ -598,7 +598,7 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
               if (name.length()>20) 
                 name.replace(19,1,"*");
               os.output().width(widthCode);  os << codes(fieldId);
-              os.output().width(widthName);  os << name.at(0,20);
+              os.output().width(widthName);  os << name.substr(0, 20);
               os.output().width(widthRA);    os << mvRa(0.0).string(MVAngle::TIME,12);
               os.output().width(widthDec);   os << mvDec.string(MVAngle::DIG2,11);
               os.output().width(widthType);
@@ -773,7 +773,7 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
         os << "   Tables (rows):    (-1 = table absent)" << endl;
         for (uInt i=0; i<nTables; i++) {
             casacore::String tableinfo = tableStrings(i) + " (" +
-                casacore::String::toString(tableRows(i)) + ")";
+                casacore::String(casacore::ValueToString(tableRows(i))) + ")";
             os.output().setf(ios::left, ios::adjustfield);
             casacore::Int infowidth = 15;
             if (i==1 || i==4) infowidth = 25;

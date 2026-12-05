@@ -448,7 +448,7 @@ void MSTransformManager::parseMsSpecParams(Record &configuration)
 			configuration.get (exists, makeVirtualModelColReal_p);
 			if (makeVirtualModelColReal_p)
 			{
-				if (datacolumn_p.contains("ALL") or datacolumn_p.contains("MODEL"))
+				if (casacore::StringContains(datacolumn_p, "ALL") or casacore::StringContains(datacolumn_p, "MODEL"))
 				{
 					logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 							<< "MODEL column will be made real in the output MS "
@@ -880,23 +880,23 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	{
 		configuration.get (exists, interpolationMethodPar_p);
 
-		if (interpolationMethodPar_p.contains("nearest"))
+		if (casacore::StringContains(interpolationMethodPar_p, "nearest"))
 		{
 			interpolationMethod_p = MSTransformations::nearestNeighbour;
 		}
-		else if (interpolationMethodPar_p.contains("linear"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "linear"))
 		{
 			interpolationMethod_p = MSTransformations::linear;
 		}
-		else if (interpolationMethodPar_p.contains("cubic"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "cubic"))
 		{
 			interpolationMethod_p = MSTransformations::cubic;
 		}
-		else if (interpolationMethodPar_p.contains("spline"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "spline"))
 		{
 			interpolationMethod_p = MSTransformations::spline;
 		}
-		else if (interpolationMethodPar_p.contains("fftshift"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "fftshift"))
 		{
 			fftShiftEnabled_p = true;
 			interpolationMethod_p = MSTransformations::linear;
@@ -1114,7 +1114,7 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 		{
 			configuration.get (exists, timespan_p);
 
-			if (!timespan_p.contains("scan") and !timespan_p.contains("state") and !timespan_p.contains("field"))
+			if (!casacore::StringContains(timespan_p, "scan") and !casacore::StringContains(timespan_p, "state") and !casacore::StringContains(timespan_p, "field"))
 			{
 				timespan_p = String("");
 			}
@@ -1126,14 +1126,14 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 		}
 
 		// CAS-4850 (jagonzal): For ALMA each bdf is limited to 30s, so we need to combine across state (i.e. su-scan)
-		if (timeAverage_p && (timeBin_p > 30.0) and !timespan_p.contains("state"))
+		if (timeAverage_p && (timeBin_p > 30.0) and !casacore::StringContains(timespan_p, "state"))
 		{
 			MeasurementSet tmpMs(inpMsName_p,Table::Old);
 			MSObservation observationTable = tmpMs.observation();
 			MSObservationColumns observationCols(observationTable);
 			String telescopeName = observationCols.telescopeName()(0);
 
-			if (telescopeName.contains("ALMA"))
+			if (casacore::StringContains(telescopeName, "ALMA"))
 			{
 			        logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 						<< "Operating with ALMA data, automatically adding state to timespan "<< endl
@@ -5123,7 +5123,7 @@ void MSTransformManager::checkDataColumnsToFill()
 	bool mainColSet=false;
 	timeAvgOptions_p = vi::AveragingOptions(vi::AveragingOptions::Nothing);
 
-	if (datacolumn_p.contains("ALL"))
+	if (casacore::StringContains(datacolumn_p, "ALL"))
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5209,7 +5209,7 @@ void MSTransformManager::checkDataColumnsToFill()
 			// timeAvgOptions_p |= vi::AveragingOptions::AverageLagData;
 		}
 	}
-	else if (datacolumn_p.contains("DATA,MODEL,CORRECTED"))
+	else if (casacore::StringContains(datacolumn_p, "DATA,MODEL,CORRECTED"))
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5267,7 +5267,7 @@ void MSTransformManager::checkDataColumnsToFill()
 			}
 		}
 	}
-	else if (datacolumn_p.contains("FLOAT_DATA,DATA"))
+	else if (casacore::StringContains(datacolumn_p, "FLOAT_DATA,DATA"))
 	{
 
 		if (dataColumnAvailable_p)
@@ -5307,7 +5307,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"FLOAT_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("FLOAT_DATA"))
+	else if (casacore::StringContains(datacolumn_p, "FLOAT_DATA"))
 	{
 		if (floatDataColumnAvailable_p)
 		{
@@ -5327,7 +5327,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"FLOAT_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("LAG_DATA,DATA"))
+	else if (casacore::StringContains(datacolumn_p, "LAG_DATA,DATA"))
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5367,7 +5367,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"LAG_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("LAG_DATA"))
+	else if (casacore::StringContains(datacolumn_p, "LAG_DATA"))
 	{
 		if (lagDataColumnAvailable_p)
 		{
@@ -5388,7 +5388,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"LAG_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("DATA"))
+	else if (casacore::StringContains(datacolumn_p, "DATA"))
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5409,7 +5409,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("CORRECTED"))
+	else if (casacore::StringContains(datacolumn_p, "CORRECTED"))
 	{
 		if (correctedDataColumnAvailable_p)
 		{
@@ -5431,7 +5431,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"CORRECTED_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("MODEL"))
+	else if (casacore::StringContains(datacolumn_p, "MODEL"))
 	{
 
 		if (modelDataColumnAvailable_p)
@@ -5453,7 +5453,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"MODEL_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("NONE") and userBufferMode_p)
+	else if (casacore::StringContains(datacolumn_p, "NONE") and userBufferMode_p)
 	{
 		logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 					<< "No datacolumn selected in buffer mode"
@@ -5542,9 +5542,9 @@ void MSTransformManager::setIterationApproach()
 {
 	uInt nSortColumns = 7;
 
-	if (timespan_p.contains("scan")) nSortColumns -= 1;
-	if (timespan_p.contains("state")) nSortColumns -= 1;
-	if (timespan_p.contains("field")) nSortColumns -= 1;
+	if (casacore::StringContains(timespan_p, "scan")) nSortColumns -= 1;
+	if (casacore::StringContains(timespan_p, "state")) nSortColumns -= 1;
+	if (casacore::StringContains(timespan_p, "field")) nSortColumns -= 1;
 	if ((combinespws_p) || (spwAverage_p)) nSortColumns -= 1;
 
 	sortColumns_p = Block<Int>(nSortColumns);
@@ -5556,7 +5556,7 @@ void MSTransformManager::setIterationApproach()
 	sortColumns_p[1] = MS::ARRAY_ID;
 	sortColumnIndex += 1;
 
-	if (!timespan_p.contains("scan"))
+	if (!casacore::StringContains(timespan_p, "scan"))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::SCAN_NUMBER;
 		sortColumnIndex += 1;
@@ -5567,7 +5567,7 @@ void MSTransformManager::setIterationApproach()
 				<< "Combining data through scans for time average " << LogIO::POST;
 	}
 
-	if (!timespan_p.contains("state"))
+	if (!casacore::StringContains(timespan_p, "state"))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::STATE_ID;
 		sortColumnIndex += 1;
@@ -5578,7 +5578,7 @@ void MSTransformManager::setIterationApproach()
 				<< "Combining data through state for time average" << LogIO::POST;
 	}
 
-	if (!timespan_p.contains("field"))
+	if (!casacore::StringContains(timespan_p, "field"))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::FIELD_ID;
 		sortColumnIndex += 1;
@@ -6016,8 +6016,8 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
                          << "new central frequency at current (input SPW) time - new "
                          << "central frequency "
                          << "at reference (output SPW) time\nAbsolute shift: "
-                         << current
-                         << " - " << reference
+                         << current.str()
+                         << " - " << reference.str()
                          << " = " << absoluteShift << ", bandwidth " << bandwidth
                          << ", relative shift: " << fftShift_p << LogIO::POST;
 
@@ -6088,10 +6088,10 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
     transformAndWriteReindexableVector(vb->arrayId(),tmpVectorInt,true,
                                        inputOutputArrayIndexMap_p,
                                        outputMsCols_p->arrayId(),absoluteRefRows);
-    transformAndWriteReindexableVector(vb->fieldId(),tmpVectorInt,!timespan_p.contains("field"),
+    transformAndWriteReindexableVector(vb->fieldId(),tmpVectorInt,!casacore::StringContains(timespan_p, "field"),
                                        inputOutputFieldIndexMap_p,
                                        outputMsCols_p->fieldId(),absoluteRefRows);
-    transformAndWriteReindexableVector(vb->stateId(),tmpVectorInt,!timespan_p.contains("state"),
+    transformAndWriteReindexableVector(vb->stateId(),tmpVectorInt,!casacore::StringContains(timespan_p, "state"),
                                        inputOutputScanIntentIndexMap_p,
                                        outputMsCols_p->stateId(),absoluteRefRows);
     transformAndWriteReindexableVector(vb->antenna1(),tmpVectorInt,false,
@@ -6102,7 +6102,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
                                        outputMsCols_p->antenna2(),absoluteRefRows);
 
     // Not Re-indexable Columns
-    transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!timespan_p.contains("scan"),outputMsCols_p->scanNumber(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!casacore::StringContains(timespan_p, "scan"),outputMsCols_p->scanNumber(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->processorId(),tmpVectorInt,false,outputMsCols_p->processorId(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->feed1(),tmpVectorInt,false,outputMsCols_p->feed1(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->feed2(),tmpVectorInt,false,outputMsCols_p->feed2(),absoluteRefRows);

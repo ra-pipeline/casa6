@@ -151,12 +151,12 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 	os << LogOrigin("HetArrConvFunc", "findAntennaSizes")  << LogIO::NORMAL;
             ////////We'll be using dish diameter as key
             for (uInt k=0; k < dishDiam.nelements(); ++k) {
-                if( (diamIndex !=0) && antDiam2IndexMap_p.find(String::toString(dishDiam(k))) != antDiam2IndexMap_p.end( ) ) {
-                    antIndexToDiamIndex_p(k)=antDiam2IndexMap_p[String::toString(dishDiam(k))];
+                if( (diamIndex !=0) && antDiam2IndexMap_p.find(casacore::ValueToString(dishDiam(k))) != antDiam2IndexMap_p.end( ) ) {
+                    antIndexToDiamIndex_p(k)=antDiam2IndexMap_p[casacore::ValueToString(dishDiam(k))];
                 }
                 else {
                     if(dishDiam[k] > 0.0) { //there may be stations with no dish on
-                        antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(String::toString(dishDiam(k)), diamIndex));
+                        antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(casacore::ValueToString(dishDiam(k)), diamIndex));
                         antIndexToDiamIndex_p(k)=diamIndex;
                         antMath_p.resize(diamIndex+1);
                         if(pbClass_p== PBMathInterface::AIRY) {
@@ -323,11 +323,11 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 	else if(vpTable_p != String("")){
 	  ////When we get vpmanager to give beams on antenna name we
 	  //should change this key to antenna name and loop over all antenna names
-      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+String::toString(dishDiam(0))) != antDiam2IndexMap_p.end( ) ) {
-	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+String::toString(dishDiam(0))]);
+      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( ) ) {
+	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
 	  }
 	  else{
-		 antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+String::toString(dishDiam(0)), diamIndex));
+		 antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
 		 antIndexToDiamIndex_p.set(diamIndex);
 	     VPManager *vpman=VPManager::Instance();
 	     vpman->loadfromtable(vpTable_p);
@@ -344,11 +344,11 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
             ///Have to use telescop part as string as in multims case different
             //telescopes may have same dish size but different commonpb
             // VLA and EVLA for e.g.
-            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+String::toString(dishDiam(0))) != antDiam2IndexMap_p.end( )) {
-                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+String::toString(dishDiam(0))]);
+            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )) {
+                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
             }
             else {
-                antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+String::toString(dishDiam(0)), diamIndex));
+                antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
                 antIndexToDiamIndex_p.set(diamIndex);
                 antMath_p.resize(diamIndex+1);
                 antMath_p[diamIndex].reset(PBMath::pbMathInterfaceForCommonPB(whichPB, True));
@@ -440,7 +440,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     }
     /////TESTOO elkey
-    String elkey=String::toString(vb.msId())+String("_")+String::toString(vb.spectralWindows()[0])+String("_")+String::toString(visFreq.nelements());
+    String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.spectralWindows()[0]))+String("_")+casacore::String(casacore::ValueToString(visFreq.nelements()));
 
     /////////////////
     actualConvIndex_p=convIndex(vb, visFreq.nelements());
@@ -842,7 +842,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	if((nchan_p == 1) && getConjConvFunc) {
 	  fillConjConvFunc(beamFreqs);
 	  /////////////////////////TESTOOO
-	  /*PagedImage<Complex> SCREEN2(TiledShape(convFunctions_p[actualConvIndex_p]->shape()), TMP, "CONJU"+String::toString(actualConvIndex_p));
+	  /*PagedImage<Complex> SCREEN2(TiledShape(convFunctions_p[actualConvIndex_p]->shape()), TMP, "CONJU"+casacore::String(casacore::ValueToString(actualConvIndex_p)));
 	  SCREEN2.put(*convFunctionsConjFreq_p[actualConvIndex_p]  );
 	  */
 	  ////////////////////////
@@ -869,9 +869,9 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     ////////////////TESTOOO
     //		 CoordinateSystem TMP = coords;
     //	  CoordinateUtil::addLinearAxes(TMP, Vector<String>(1,"gulu"), IPosition(1,nBeamChans)); 
-    //	  PagedImage<Complex> SCREEN(TiledShape(convFunctions_p[actualConvIndex_p]->shape()), TMP, "NONCONJUVI2"+String::toString(actualConvIndex_p));
+    //	  PagedImage<Complex> SCREEN(TiledShape(convFunctions_p[actualConvIndex_p]->shape()), TMP, "NONCONJUVI2"+casacore::String(casacore::ValueToString(actualConvIndex_p)));
     //	  SCREEN.put(*convFunctions_p[actualConvIndex_p]  );
-    //	   PagedImage<Complex> SCREEN3(TiledShape(convWeights_p[actualConvIndex_p]->shape()), TMP, "FTWEIGHTVI2"+String::toString(actualConvIndex_p));
+    //	   PagedImage<Complex> SCREEN3(TiledShape(convWeights_p[actualConvIndex_p]->shape()), TMP, "FTWEIGHTVI2"+casacore::String(casacore::ValueToString(actualConvIndex_p)));
     //	  SCREEN3.put(*convWeights_p[actualConvIndex_p]  );
 	
     /////////////////
@@ -1145,12 +1145,12 @@ Bool HetArrayConvFunc::toRecord(RecordInterface& rec) {
         //rec.define("convfunctionmap", convFunctionMap_p);
         std::map<String, Int>::iterator it=vbConvIndex_p.begin();
         for (Int64 k=0; k < numConv; ++k) {
-            rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-            rec.define("convweights"+String::toString(k), *(convWeights_p[k]));
-            rec.define("convsizes"+String::toString(k), *(convSizes_p[k]));
-            rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
-            rec.define(String("key")+String::toString(k), it->first);
-            rec.define(String("val")+String::toString(k), it->second);
+            rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+            rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+            rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
+            rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+            rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
+            rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
             it++;
         }
         rec.define("actualconvindex",  actualConvIndex_p);
@@ -1186,14 +1186,14 @@ Bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, Bool 
             convWeights_p[k].reset(new Array<Complex>());
             convSizes_p[k].reset(new Vector<Int>());
             convSupportBlock_p[k].reset(new Vector<Int>());
-            rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-            rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
-            rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
-            rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+            rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+            rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+            rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
+            rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
             String key;
             Int val;
-            rec.get(String("key")+String::toString(k), key);
-            rec.get(String("val")+String::toString(k), val);
+            rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
+            rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
             vbConvIndex_p[key]=val;
         }
         //Now that we are calculating all phase gradients on the fly ..
@@ -1465,7 +1465,7 @@ Int HetArrayConvFunc::checkPBOfField(const vi::VisBuffer2& vb,
         //cout << "in pix de point off " << pixdepoint << endl;
         return 2;
     }
-    String pointingid=String::toString(pixdepoint(0))+"_"+String::toString(pixdepoint(1));
+    String pointingid=casacore::String(casacore::ValueToString(pixdepoint(0)))+"_"+casacore::String(casacore::ValueToString(pixdepoint(1)));
     String msid=vb.msName(true);
 
    

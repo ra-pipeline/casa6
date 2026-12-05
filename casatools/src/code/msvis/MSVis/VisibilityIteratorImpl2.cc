@@ -367,9 +367,9 @@ public:
 				for (uInt j = 0; j < subslicer.nelements(); j++) {
 
 					const Slice & slice = subslicer.getSlice(j);
-					result += String::format(
+					result += casacore::String(casacore::FormatString(
 						"(st=%d, len=%d, inc=%d)",
-						slice.start(), slice.length(), slice.inc());
+						slice.start(), slice.length(), slice.inc()));
 				}
 
 				result += " }";
@@ -751,7 +751,7 @@ public:
 		{
 
 			ThrowIf(channel < 0 || channel >= (int) size(),
-			        String::format("Channel %d not in range [0,%d])", channel,
+			        casacore::FormatString("Channel %d not in range [0,%d])", channel,
 			                       size()-1));
 
 			double result = at(channel).getFrequency();
@@ -764,7 +764,7 @@ public:
 		{
 
 			ThrowIf(channel < 0 || channel >= (int) size(),
-			        String::format("Channel %d not in range [0,%d])", channel,
+			        casacore::FormatString("Channel %d not in range [0,%d])", channel,
 			                       size()-1));
 
 			double result = at(channel).getWidth();
@@ -915,7 +915,7 @@ Subchunk::noMoreData()
 String
 Subchunk::toString() const
 {
-	return String::format("(%d,%d)", first, second);
+	return casacore::FormatString("(%d,%d)", first, second);
 }
 
 template <typename T>
@@ -2669,7 +2669,7 @@ Int
 VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
 {
     ThrowIf(msId != this->msId(),
-        String::format("Requested MS number is %d but current is %d", msId,
+        casacore::FormatString("Requested MS number is %d but current is %d", msId,
                        this->msId()));
 
     auto & ddCols = subtableColumns_p->dataDescription();
@@ -2690,7 +2690,7 @@ VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
         return polID;
 
     // spectralWindowId is not present in subtables
-    ThrowIf(true, String::format(
+    ThrowIf(true, casacore::FormatString(
             "Could not find entry for spectral window id"
             "%d in spectral_window in MS #%d", spectralWindowId, msId));
 
@@ -2918,7 +2918,7 @@ VisibilityIteratorImpl2::findChannelsInRange(
     const vi::SpectralWindowChannels & spectralWindowChannels) const
 {
     ThrowIf(spectralWindowChannels.empty(),
-            String::format(
+            casacore::FormatString(
             "No spectral window channel info for  ms=%d", msId()));
 
     return spectralWindowChannels.getIntersection(lowerFrequency, upperFrequency);
@@ -2997,7 +2997,7 @@ VisibilityIteratorImpl2::getSpectralWindowChannels(
 	for (Int i = 1; i <(int) frequencies.nelements(); i++) {
 		ThrowIf(
 			abs((*result)[i].getChannel() -(*result)[i-1].getChannel()) != 1,
-			String::format(
+			casacore::FormatString(
 				"Spectral window %d in MS #%d has random ordered frequencies",
 				spectralWindowId, msId));
 	}
@@ -3283,7 +3283,7 @@ VisibilityIteratorImpl2::usesTiledDataManager(
 		String dataManType =
 			RODataManAccessor(theMs, columnName, true).dataManagerType();
 
-		usesTiles = dataManType.contains("Tiled");
+		usesTiles = casacore::StringContains(dataManType, "Tiled");
 	}
 
 	return usesTiles;
@@ -3945,7 +3945,7 @@ void
 VisibilityIteratorImpl2::setReportingFrameOfReference(Int frame)
 {
 	ThrowIf(frame < 0 || frame >= MFrequency::N_Types,
-	        String::format("Unknown frame: id=%d", frame));
+	        casacore::FormatString("Unknown frame: id=%d", frame));
 
 	reportingFrame_p = frame;
 }
@@ -4442,7 +4442,7 @@ VisibilityIteratorImpl2::writeBackChanges(VisBuffer2 * vb)
 	     dirtyComponent++) {
 
 		ThrowIf(backWriters_p.find(* dirtyComponent) == backWriters_p.end(),
-		        String::format(
+		        casacore::FormatString(
 			        "No writer defined for VisBuffer component %d",
 			        *dirtyComponent));
 		BackWriter * backWriter = backWriters_p[ * dirtyComponent];
@@ -4452,7 +4452,7 @@ VisibilityIteratorImpl2::writeBackChanges(VisBuffer2 * vb)
 		} catch(AipsError & e) {
 			Rethrow(
 				e,
-				String::format(
+				casacore::FormatString(
 					"Error while writing back VisBuffer component %d",
 					*dirtyComponent));
 		}
@@ -4592,7 +4592,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 	// The model is virtual if there is no model column or there is a virtual
 	// model defined in the MS.
 
-	String modelKey = "definedmodel_field_" + String::toString(vb_p->fieldId());
+	String modelKey = "definedmodel_field_" + casacore::String(casacore::ValueToString(vb_p->fieldId()));
 	Int sourceRow;
 	Bool hasModelKey= !(modelDataGenerator_p == 0) &&
 		modelDataGenerator_p->isModelDefinedI(vb_p->fieldId()(0), ms(),

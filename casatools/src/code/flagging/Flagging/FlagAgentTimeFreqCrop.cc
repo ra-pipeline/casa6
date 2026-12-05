@@ -99,7 +99,7 @@ void FlagAgentTimeFreqCrop::setAgentParameters(Record config)
 
 		if ((maxNPieces_p<1) or (maxNPieces_p>9))
 		{
-		  throw ( AipsError (" Unsupported maxnpieces : " + String::toString(maxNPieces_p) + ". Supported values: 1-9") );
+		  throw ( AipsError (" Unsupported maxnpieces : " + casacore::String(casacore::ValueToString(maxNPieces_p)) + ". Supported values: 1-9") );
 		}
 	}
 	else
@@ -188,7 +188,7 @@ void FlagAgentTimeFreqCrop::setAgentParameters(Record config)
 
 		if ((halfWin_p < 1) or (halfWin_p > 3))
 		{
-		         throw ( AipsError ("Unsupported halfwin: " + String::toString(halfWin_p) +". Supported values : 1,2,3" ) );
+		         throw ( AipsError ("Unsupported halfwin: " + casacore::String(casacore::ValueToString(halfWin_p)) +". Supported values : 1,2,3" ) );
 		}
 	}
 	else

@@ -220,8 +220,8 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	casacore::Int ny = inShape(1);
 	ThrowIf(
 		ny <= w,
-		"Need at least " + casacore::String::toString(w+1)
-   	   	+ " rows in image. Found only " + casacore::String::toString(ny)
+		"Need at least " + casacore::String(casacore::ValueToString(w+1))
+                + " rows in image. Found only " + casacore::String(casacore::ValueToString(ny))
 	);
 	casacore::IPosition inSliceShape(2, nx, 1);
 	casacore::Block<casacore::COWPtr<casacore::Array<T> > > inPtr(w);

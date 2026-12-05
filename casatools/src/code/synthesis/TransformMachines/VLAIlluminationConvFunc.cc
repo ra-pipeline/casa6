@@ -548,12 +548,12 @@ namespace casa{
     reName << "re" << fileName;
     imName << "im" << fileName;
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
       LatticeExpr<Float> le(abs(theImg));
       tmp.copyData(le);
     }
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
       LatticeExpr<Float> le(arg(theImg));
       tmp.copyData(le);
     }
@@ -573,7 +573,7 @@ namespace casa{
       Name << "re" << fileName;
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
       LatticeExpr<Float> le(real(convFunc_p));
       tmp.copyData(le);
@@ -584,7 +584,7 @@ namespace casa{
       
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
       LatticeExpr<Float> le(imag(convFunc_p));
       tmp.copyData(le);

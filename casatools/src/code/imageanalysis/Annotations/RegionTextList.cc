@@ -188,7 +188,7 @@ AsciiAnnotationFileLine RegionTextList::lineAt(
 }
 
 ostream& RegionTextList::print(ostream& os) const {
-    const auto vString = String::toString(RegionTextParser::CURRENT_VERSION);
+    const auto vString = casacore::ValueToString(RegionTextParser::CURRENT_VERSION);
     os << "#CRTFv" + vString
         << " CASA Region Text Format version "
         << vString << endl;
@@ -199,9 +199,9 @@ ostream& RegionTextList::print(ostream& os) const {
         if (
             iter == _lines.cbegin()
             && iter->getType() == AsciiAnnotationFileLine::COMMENT
-            && iter->getComment().contains(
+            && (casacore::RegexIndex(iter->getComment(),
                 Regex(RegionTextParser::MAGIC.regexp() + "v[0-9]+")
-            )
+            ) != std::string::npos)
         ) {
             // skip writing header line if it already exists, we write
             // our own here to avoid clashes with previous spec versions

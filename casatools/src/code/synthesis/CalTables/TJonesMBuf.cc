@@ -256,8 +256,8 @@ Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
       // Check if the polynomial mode needs to be updated
       String currMode = polyMode()(row);
-      if ((currMode.contains("AMP") && sPolyMode.contains("PHAS")) ||
-	  (currMode.contains("PHAS") && sPolyMode.contains("AMP"))) {
+      if ((casacore::StringContains(currMode, "AMP") && casacore::StringContains(sPolyMode, "PHAS")) ||
+	  (casacore::StringContains(currMode, "PHAS") && casacore::StringContains(sPolyMode, "AMP"))) {
 	polyMode()(row) = "A&P";
       } else {
 	polyMode()(row) = sPolyMode;

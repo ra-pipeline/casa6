@@ -19,7 +19,7 @@ template<class T> void TwoPointCorrelator<T>::setAxes(const casacore::IPosition&
 	ThrowIf(
 		! axes.empty() && *max_element(axes.begin(), axes.end()) >= (casacore::Int)ndim,
 		"All axes must be less than the number of "
-		"axes in the image which is " + casacore::String::toString(ndim)
+		"axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
 	);
 	_axes.resize(0);
 	_axes = axes;

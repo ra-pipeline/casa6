@@ -256,7 +256,7 @@ RFA::IterMode RFADiffBase::endDry ()
   Float dmax =   rowclipper.updateSigma(ifrmax,itmax, true, false);
   
   dprintf(os,"Max diff (%f) at ifr %d (%s), it %d: new sigma is %f\n",
-      dmax,ifrmax,chunk.ifrString(ifrmax).chars(),itmax,rowclipper.sigma0(ifrmax,itmax));
+      dmax,ifrmax,chunk.ifrString(ifrmax).c_str(),itmax,rowclipper.sigma0(ifrmax,itmax));
 
 // no significant change this pass? Then we're really through with it.
   if( dmax <= RFA_AAD_CHANGE )

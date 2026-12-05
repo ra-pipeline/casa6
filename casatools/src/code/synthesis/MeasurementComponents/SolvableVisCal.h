@@ -196,10 +196,10 @@ public:
   inline casacore::Float&       closureThreshold()  { return closurethreshold_; };
 
   inline casacore::String&      combine()        { return combine_; };
-  inline casacore::Bool         combspw()        { return upcase(combine_).contains("SPW"); };
-  inline casacore::Bool         combfld()        { return upcase(combine_).contains("FIELD"); };
-  inline casacore::Bool         combscan()       { return upcase(combine_).contains("SCAN"); };
-  inline casacore::Bool         combobs()        { return upcase(combine_).contains("OBS"); };
+  inline casacore::Bool         combspw()        { return casacore::StringContains(upcase(combine_), "SPW"); };
+  inline casacore::Bool         combfld()        { return casacore::StringContains(upcase(combine_), "FIELD"); };
+  inline casacore::Bool         combscan()       { return casacore::StringContains(upcase(combine_), "SCAN"); };
+  inline casacore::Bool         combobs()        { return casacore::StringContains(upcase(combine_), "OBS"); };
 
   // Total number of (complex) parameters per solve
   //  (specialize to jive with ant- or bln-basedness, etc.)

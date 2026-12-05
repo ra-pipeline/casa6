@@ -65,7 +65,7 @@ namespace casa{
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
 	ifstream aux;
 	Bool readFromFile=false;
@@ -179,7 +179,7 @@ namespace casa{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -266,7 +266,7 @@ namespace casa{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cfWt(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -434,7 +434,7 @@ namespace casa{
     try
       {
 	IPosition newShape(avgPB.shape());
-	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name);
+	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name.str());
 	
 	LatticeExpr<Float> le(avgPB);
 	tmp.copyData(le);

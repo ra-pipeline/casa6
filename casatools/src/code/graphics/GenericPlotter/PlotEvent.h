@@ -256,7 +256,7 @@ public:
         }
     }    
     static Modifier modifier(casacore::String f) {
-        f.downcase();
+        casacore::ToLowerCaseInPlace(f);
         
         if(f == "ctrl" || f == "control") return CONTROL;
         if(f == "shift") return SHIFT;

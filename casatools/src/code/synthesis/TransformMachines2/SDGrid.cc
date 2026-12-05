@@ -482,7 +482,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
       std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o) << LogIO::EXCEPTION;
+      logIO_p << String(o.str()) << LogIO::EXCEPTION;
     }
 
     MEpoch epoch(Quantity(vb.time()(row), "s"));
@@ -1997,12 +1997,12 @@ Bool SDGrid::getXYPos(const vi::VisBuffer2& vb, Int row) {
     //via HADEC or AZEL for parallax of near sources
     MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
     MDirection tmphadec;
-    if (upcase(movingDir_p.getRefString()).contains("APP")) {
+    if (casacore::StringContains(upcase(movingDir_p.getRefString()), "APP")) {
       tmphadec = MDirection::Convert(
         vbutil_p->getEphemDir(vb, phaseCenterTime_p),
         outref1
       )();
-    } else if (upcase(movingDir_p.getRefString()).contains("COMET")) {
+    } else if (casacore::StringContains(upcase(movingDir_p.getRefString()), "COMET")) {
       MeasComet mcomet(Path(ephemTableName_p).absoluteName());
       mFrame_p.set(mcomet);
       tmphadec = MDirection::Convert(movingDir_p, outref1)();
@@ -2286,7 +2286,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
         return name[static_cast<size_t>(convertFirst)];
     default:
         String errMsg {"Illegal ConvertFirst enum: "};
-        errMsg += String::toString(static_cast<Int>(convertFirst));
+        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(convertFirst)));
         throw AipsError(
             errMsg,
             __FILE__,

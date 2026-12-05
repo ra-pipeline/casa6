@@ -229,7 +229,7 @@ Bool FluxStdPerleyButler2013::setSourceCoeffs()
       std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2013," <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
-      throw(AipsError(String(oss)));
+      throw(AipsError(String(oss.str())));
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;
   LogIO os(LogOrigin("FluxStdPerleyButler2013", "setSourceCoeffs", WHERE));
@@ -289,7 +289,7 @@ Bool FluxStdScaifeHeald2012::setSourceCoeffs()
       std::ostringstream oss;
       oss << "The coefficient data for Scaife-Heald 2012," <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
-      throw(AipsError(String(oss)));
+      throw(AipsError(String(oss.str())));
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;
   LogIO os(LogOrigin("FluxStdScaifeHeald2012", "setSourceCoeffs", WHERE));
@@ -363,7 +363,7 @@ Bool FluxStdPerleyButler2017::setSourceCoeffs()
       std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2017, " <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
-      throw(AipsError(String(oss)));
+      throw(AipsError(String(oss.str())));
   }
   LogIO os(LogOrigin("FluxStdPerleyButler2017", "setSourceCoeffs", WHERE));
    os << LogIO::NORMAL2

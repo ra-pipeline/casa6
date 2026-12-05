@@ -251,7 +251,7 @@ Bool MultiTermMatrixCleaner::setpsf(int order, Matrix<Float> & psf)
 	fftcomplex.fft0(vecPsfFT_p[order],psf,false);
         //fftcomplex.flip(vecPsfFT_p[order],false,false);
 	//        Matrix<Float> temp(real(vecPsfFT_p[order]));
-	//        writeMatrixToDisk("psfFT_"+String::toString(order), temp);
+	//        writeMatrixToDisk("psfFT_"+casacore::String(casacore::ValueToString(order)), temp);
         return true;
 }
 
@@ -468,7 +468,7 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
 
   /* Write out the multiscale model images - to disk */ 
   //  for(Int scale=0;scale<nscales_p;scale++)
-  //  writeMatrixToDisk("modelimage_scale_"+String::toString(scale) , vecScaleModel_p[scale]);
+  //  writeMatrixToDisk("modelimage_scale_"+casacore::String(casacore::ValueToString(scale)) , vecScaleModel_p[scale]);
 
 
   // At this stage, vecDirty_p contains the original residual images from the start of minorcycle iterations,
@@ -707,7 +707,7 @@ Int MultiTermMatrixCleaner::setupUserMask()
 	        }
         }
 	
-	//	       writeMatrixToDisk("scalemask."+String::toString(scale), vecScaleMasks_p[scale]);
+	//	       writeMatrixToDisk("scalemask."+casacore::String(casacore::ValueToString(scale)), vecScaleMasks_p[scale]);
       }// end of for scale
 
           /* TO DO... maybe :
@@ -775,7 +775,7 @@ Int MultiTermMatrixCleaner::setupUserMask()
       LCBox::verify(blc1,trc1,inc1,vecScaleMasks_p[scale].shape());
       (vecScaleMasks_p[scale])(blc1,trc1) = 0.0;
 
-      //      writeMatrixToDisk("maskforscale_"+String::toString(scale),vecScaleMasks_p[scale]);
+      //      writeMatrixToDisk("maskforscale_"+casacore::String(casacore::ValueToString(scale)),vecScaleMasks_p[scale]);
   }
 
    return 0;
@@ -902,7 +902,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 	    fftcomplex.fft0( cubeA_p[IND4(taylor1,taylor2,scale1,scale2)]  , cWork_p , false  );
 	  }
 	
-	//writeMatrixToDisk("psfconv_t_"+String::toString(taylor1)+"-"+String::toString(taylor2)+"_s_"+String::toString(scale1)+"-"+String::toString(scale2)+".im", cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] );
+	//writeMatrixToDisk("psfconv_t_"+casacore::String(casacore::ValueToString(taylor1))+"-"+casacore::String(casacore::ValueToString(taylor2))+"_s_"+casacore::String(casacore::ValueToString(scale1))+"-"+casacore::String(casacore::ValueToString(scale2))+".im", cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] );
       }	  
 
       // Construct A, invA for each scale.
@@ -1027,7 +1027,7 @@ Int MultiTermMatrixCleaner::computeRHS()
                 fftcomplex.fft0( matR_p[IND2(taylor,scale)] , cWork_p , false );
                 fftcomplex.flip(  matR_p[IND2(taylor,scale)] , false , false );
 	   }
-	   //	   writeMatrixToDisk("resid_"+String::toString(taylor)+".im", matR_p[IND2(taylor,0)] );
+	   //	   writeMatrixToDisk("resid_"+casacore::String(casacore::ValueToString(taylor))+".im", matR_p[IND2(taylor,0)] );
 	}
 	
 	return 0;

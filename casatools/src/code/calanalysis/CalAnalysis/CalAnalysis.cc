@@ -1331,7 +1331,7 @@ String CalAnalysis::polBasisGet( const String& oTableName ) {
   uInt uiIndex = oR.fieldNumber( String( "PolBasis" ) );
   String poPolBasis = RecordFieldPtr<String>(oR,uiIndex).get();
 
-  poPolBasis.upcase();
+  casacore::ToUpperCaseInPlace(poPolBasis);
   poPolBasis.operator=( poPolBasis.operator[](0) );
 
   return poPolBasis;

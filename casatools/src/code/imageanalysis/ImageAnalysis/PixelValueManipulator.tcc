@@ -123,14 +123,14 @@ template<class T> void PixelValueManipulator<T>::setAxes(
     ThrowIf(
         axes.nelements() > ndim,
         "Too many axes, image only has "
-        + casacore::String::toString(ndim)
+        + casacore::String(casacore::ValueToString(ndim))
         + " dimensions"
     );
     if (! axes.empty()) {
         casacore::Vector<casacore::Int> t = axes.asVector();
         ThrowIf(
             max(t) >= (casacore::Int)ndim,
-            "image does not have axis " + casacore::String::toString(max(t))
+            "image does not have axis " + casacore::String(casacore::ValueToString(max(t)))
         );
         ThrowIf(
             min(t) < 0, "Axis cannot be negative"
@@ -186,16 +186,16 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
 ) {
     SPIIT collapsed;
     Operator op = NONE;
-    if (function.contains("+")) {
+    if (casacore::StringContains(function, "+")) {
         op = ADDITION;
     }
-    else if (function.contains("-")) {
+    else if (casacore::StringContains(function, "-")) {
         op = SUBTRACTION;
     }
-    else if (function.contains("*")) {
+    else if (casacore::StringContains(function, "*")) {
         op = MULTIPLICATION;
     }
-    else if (function.contains("/")) {
+    else if (casacore::StringContains(function, "/")) {
         op = DIVISION;
     }
     if (op == NONE) {
@@ -218,7 +218,7 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
     ret.define("yUnit", collapsed->units().getName());
     ret.define("npix", _npts(axis));
     auto tunit = unit;
-    tunit.downcase();
+    casacore::ToLowerCaseInPlace(tunit);
     Vector<Double> pix(collapsed->ndim(), 0);
     auto outputRef = collapsed->coordinates().toWorld(pix);
     auto inputRef = this->_getImage()->coordinates().referenceValue();
@@ -228,7 +228,7 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
     auto length = values.shape()[0];
     Vector<Double> coords = indgen(length, count, 1.0);
     ret.define("planes", coords);
-    if (tunit.startsWith("pix")) {
+    if (tunit.starts_with("pix")) {
         ret.define("coords", coords);
         ret.define("xUnit", "pixel");
     }
@@ -240,10 +240,10 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
     if (this->_getLogFile()) {
         auto axisName = this->_getImage()->coordinates().worldAxisNames()[axis];
         auto cAxis = axisName;
-        cAxis.downcase();
+        casacore::ToLowerCaseInPlace(cAxis);
         Quantity xunit(1, ret.asString("xUnit"));
         if (
-            cAxis.startsWith("freq") && xunit.isConform(Unit("m/s"))
+            cAxis.starts_with("freq") && xunit.isConform(Unit("m/s"))
         ) {
             axisName = "Velocity";
         }
@@ -286,10 +286,10 @@ template<class T> SPIIT PixelValueManipulator<T>::_doComposite(
                 : "/";
     // have to make a copy, because after not const :(
     auto f = function;
-    casacore::String func0 = f.before(x);
-    func0.trim();
-    casacore::String func1 = f.after(x);
-    func1.trim();
+    casacore::String func0 = casacore::String(std::string(casacore::GetStringUpToExcluding(f, x)));
+    casacore::TrimInPlace(func0);
+    casacore::String func1 = casacore::String(std::string(casacore::GetStringAfter(f, x)));
+    casacore::TrimInPlace(func1);
     auto im0 = _doSingle(axis, func0);
     auto im1 = func0 == func1 ? im0 : _doSingle(axis, func1);
     SPIIT ret(new TempImage<T>(im0->shape(), im0->coordinates()));
@@ -761,7 +761,7 @@ template<class T> Bool PixelValueManipulator<T>::putRegion(
                     << ") including inc, does not"
                     << " match the shape of the region bounding box ("
                     << latRegionShape << ")" << endl;
-                ThrowCc(casacore::String(oss));
+                ThrowCc(casacore::String(oss.str()));
             }
         }
     }

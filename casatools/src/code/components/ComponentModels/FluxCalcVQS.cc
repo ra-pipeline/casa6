@@ -212,13 +212,13 @@ void FluxCalcVQS::interpolate(const String& interpmethod)
 
 Interpolate1D<Double,Float>::Method FluxCalcVQS::getInterpMethod_p(const String& interpmethod)
 {
-  if (interpmethod.contains("nearest"))
+  if (casacore::StringContains(interpmethod, "nearest"))
     return Interpolate1D<Double,Float>::nearestNeighbour;
-  if (interpmethod.contains("linear"))
+  if (casacore::StringContains(interpmethod, "linear"))
     return Interpolate1D<Double,Float>::linear;
-  if (interpmethod.contains("cubic")) 
+  if (casacore::StringContains(interpmethod, "cubic"))
     return Interpolate1D<Double,Float>::cubic;
-  if (interpmethod.contains("spline"))
+  if (casacore::StringContains(interpmethod, "spline"))
     return Interpolate1D<Double,Float>::spline;
   throw(AipsError("Unknown interpolation method: "+interpmethod));
 }

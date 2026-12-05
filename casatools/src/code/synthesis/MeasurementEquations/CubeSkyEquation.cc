@@ -1094,7 +1094,7 @@ void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm,
     if(memtot < 512000){
       std::ostringstream oss;
       oss << "The amount of memory reported " << memtot << " kB is too small to work with" << endl;
-      throw(AipsError(String(oss))); 
+      throw(AipsError(String(oss.str())));
 
     }
     Long pixInMem=(memtot/8)*1024;

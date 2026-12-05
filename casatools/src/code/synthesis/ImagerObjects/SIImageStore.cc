@@ -608,7 +608,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			{
 			  /// Implement an exception to get CAS-9977 to work. Modify the current coordsys to match the parent.
 			  /// "The DirectionCoordinates have differing latpoles"
-			  if( itsParentCoordSys.errorMessage().contains("differing latpoles") )
+			  if( casacore::StringContains(itsParentCoordSys.errorMessage(), "differing latpoles") )
 			    {
 			      DirectionCoordinate dcord = itsParentCoordSys.directionCoordinate();
 			      //cout << "Latpole from parent : " << dcord.longLatPoles() << endl;
@@ -642,7 +642,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    else // table exists but not writeable
 	      {
 		if(dbg)cout << "Table exists but not writeable : " << imagenamefull << "  --- Open : " << Table::isOpened( imagenamefull ) << endl;
-		throw( AipsError("Image exists but not able to open for writes :"+imagenamefull+ ". Opened elsewhere : " + String::toString(Table::isOpened(imagenamefull))) );
+		throw( AipsError("Image exists but not able to open for writes :"+imagenamefull+ ". Opened elsewhere : " + casacore::String(casacore::ValueToString(Table::isOpened(imagenamefull)))) );
 	      }
 	  }// open existing image
       }// if image exists
@@ -1007,7 +1007,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Directory immodel( modelname ); //  +String(".model") );
     if( !immodel.exists() ) 
       {
-	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?String(" for term")+String::toString(nterm) :"") << LogIO::POST;
+	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?String(" for term")+casacore::String(casacore::ValueToString(nterm)) :"") << LogIO::POST;
 	return;
       }
 
@@ -1069,12 +1069,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  // Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	  if( (newmodel->shape() != model(nterm)->shape()) ||  (! itsCoordSys.near(newmodel->coordinates() )) )
 	    {
-	      os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"") << LogIO::POST;
+	      os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+casacore::String(casacore::ValueToString(nterm)) :"") << LogIO::POST;
 	      regridToModelImage( maskmodel, nterm );
 	    }
 	  else
 	    {
-	      os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"")  << LogIO::POST;
+	      os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+casacore::String(casacore::ValueToString(nterm)) :"")  << LogIO::POST;
 	      model(nterm)->copyData( LatticeExpr<Float> (maskmodel) );
 	    }
 	  
@@ -1090,12 +1090,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	if( (newmodel->shape() != model(nterm)->shape()) ||  (! itsCoordSys.near(newmodel->coordinates() )) )
 	  {
-	    os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"") << LogIO::POST;
+	    os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+casacore::String(casacore::ValueToString(nterm)) :"") << LogIO::POST;
 	    regridToModelImage( *newmodel, nterm );
 	  }
 	else
 	  {
-	    os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"")  << LogIO::POST;
+	    os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+casacore::String(casacore::ValueToString(nterm)) :"")  << LogIO::POST;
 	    model(nterm)->copyData( LatticeExpr<Float> (*newmodel) );
 	  }
       }//nomask
@@ -1141,7 +1141,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cerr << "ACCIM itsptr" << ptr.get() << " parent " << parentptr.get() << " label " << label << endl;
     
     Bool sw=False;
-    if( label.contains(imageExts(SUMWT)) ) sw=True;
+    if( casacore::StringContains(label, imageExts(SUMWT)) ) sw=True;
     
     if( !ptr )
       {
@@ -1175,7 +1175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  { //no facets of chanchunks
 	    if(!parentptr){
 	    ///coordsys for psf can be different ...shape should be the same.
-	      ptr = openImage(itsImageName+label , itsOverWrite, sw, 1, !(label.contains(imageExts(PSF)))); }
+	      ptr = openImage(itsImageName+label , itsOverWrite, sw, 1, !(casacore::StringContains(label, imageExts(PSF)))); }
 	    else{
 	      ptr=parentptr;
 	    }
@@ -1606,7 +1606,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
     try
       {
-	if( (inimage->getDefaultMask()).matches("mask0") ) // input mask exists.
+	if( ((inimage->getDefaultMask()) == "mask0") ) // input mask exists.
 	  {LatticeLocker lock1(*outimage, FileLocker::Write);
 	    removeMask(outimage);
 	    
@@ -1742,7 +1742,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	  {
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
-		os << LogIO::NORMAL1 << "Scale factor for [C" +String::toString(chan) + ":P" + String::toString(pol) + "] to keep the model image w.r.to a PB of max=1 is " << getPbMax(pol,chan) << LogIO::POST;
+		os << LogIO::NORMAL1 << "Scale factor for [C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] to keep the model image w.r.to a PB of max=1 is " << getPbMax(pol,chan) << LogIO::POST;
 	      }//chan
 	  }//pol
 
@@ -1762,7 +1762,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
     auto logTemplate = [&](Int const &chan, Int const &pol, string const &normalizer, string const &result) {
       os << LogIO::NORMAL1
-         << "[C" + String::toString(chan) + ":P" + String::toString(pol) + "] "
+         << "[C" + casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] "
          << "Dividing " << itsImageName + String(".residual") << " by "
          << "[ " << normalizer << " ] "
          << "to get " << result << "." << LogIO::POST;
@@ -1795,7 +1795,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
             if (normtype == "flatnoise") {
               logTemplate(chan, pol,
-                          "sqrt(weightimage) * " + String::toString(itsPBScaleFactor),
+                          "sqrt(weightimage) * " + casacore::String(casacore::ValueToString(itsPBScaleFactor)),
                           "flat noise with unit pb peak");
 
               LatticeExpr<Float> deno =  itsPBScaleFactor * sqrt(abs(LatticeExpr<Float>(*(wtsubim))));
@@ -1804,7 +1804,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
             } else if (normtype == "pbsquare") {
               logTemplate(chan, pol,
-                          String::toString(itsPBScaleFactor),
+                          casacore::ValueToString(itsPBScaleFactor),
                           "optimal noise with unit pb peak");
 
               Float deno = itsPBScaleFactor * itsPBScaleFactor;
@@ -1849,7 +1849,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
       copyMask(pb(), residual());
     }
 
-    if ((pblimit < 0.0) && (residual()->getDefaultMask()).matches("mask0")) {
+    if ((pblimit < 0.0) && ((residual()->getDefaultMask()) == "mask0")) {
       removeMask(residual());
     }
 
@@ -1878,7 +1878,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
       copyMask(pb(), residual());
     }
 
-    if ((pblimit < 0.0) && (residual()->getDefaultMask()).matches("mask0")) {
+    if ((pblimit < 0.0) && ((residual()->getDefaultMask()) == "mask0")) {
       removeMask(residual());
     }
 
@@ -1923,7 +1923,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 									   pol, itsImageShape[2], 
 									   *model() ));
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 		  os <<" ] to get to flat sky model before prediction" << LogIO::POST;
@@ -1978,7 +1978,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 									   pol, itsImageShape[2], 
 									   *model() ));
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ (weight) / " << itsPBScaleFactor ;
 		  os <<" ] to restore to optimal sky model before prediction" << LogIO::POST;
@@ -2053,7 +2053,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -2096,7 +2096,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -2193,7 +2193,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	else
 	  {
 	    //	    os << LogIO::WARN << "[Chan" << chanid << ":Pol" << polid << "] PSF is blank. Setting null restoring beam." << LogIO::POST ;
-	    blankpsfs += "[C" +String::toString(chanid) + ":P" + String::toString(polid) + "] ";
+	    blankpsfs += "[C" +casacore::String(casacore::ValueToString(chanid)) + ":P" + casacore::String(casacore::ValueToString(polid)) + "] ";
 	  }
 
       }// end of pol loop
@@ -2272,7 +2272,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     if(begChan > endChan || begChan <0)
       throw(AipsError("Inconsistent slice of beam in channel requested"));
     if(bs.shape()[0] < (endChan-1))
-      throw(AipsError("beam of channel "+String::toString(endChan)+" does not exist"));
+      throw(AipsError("beam of channel "+casacore::String(casacore::ValueToString(endChan))+" does not exist"));
     IPosition blc(2, begChan, 0);
     IPosition trc(2, endChan, bs.shape()[1]-1);
     Matrix<GaussianBeam> sliceBeam=bs.getBeams()(blc, trc);
@@ -2479,7 +2479,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	  }
 	catch(AipsError &x)
 	  {
-	    throw( AipsError("Restoration Error in chan" + String::toString(chanid) + ":pol" + String::toString(polid) + " : " + x.getMesg() ) );
+	    throw( AipsError("Restoration Error in chan" + casacore::String(casacore::ValueToString(chanid)) + ":pol" + casacore::String(casacore::ValueToString(polid)) + " : " + x.getMesg() ) );
 	  }
 	
       }// end of pol loop
@@ -2490,7 +2490,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	//MSK//
 	if( hasPB() )
 	  {
-	    if( (image(term)->getDefaultMask()).matches("mask0") ) removeMask( image(term) );
+	    if( ((image(term)->getDefaultMask()) == "mask0") ) removeMask( image(term) );
 	    copyMask(residual(term),image(term));
 	  }
 

@@ -869,14 +869,14 @@ String PlotTrackerTool::formattedString(const String& format, double x,
 
         if(token == FORMAT_X) {
             PlotAxisScale scale = canvas->axisScale(xAxis);
-            String format(canvas->dateFormat()); format.gsub("\n", " ");
+            String format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
             if(scale == DATE_MJ_SEC || scale == DATE_MJ_DAY)
                 ss << Plotter::formattedDateString(format, x, scale);
             else ss << x;
             
         } else if(token == FORMAT_Y) {
             PlotAxisScale scale = canvas->axisScale(yAxis);
-            String format(canvas->dateFormat()); format.gsub("\n", " ");
+            String format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
             if(scale == DATE_MJ_SEC || scale == DATE_MJ_DAY)
                 ss << Plotter::formattedDateString(format, y, scale);
             else ss << y;

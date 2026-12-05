@@ -152,9 +152,9 @@ SPIIF ImageFactory::fromASCII(
         if (nl > 0) {
             ThrowIf(
                 nl != nx,
-                "Length of line " + String::toString(iline)
-                + " is " + String::toString(nl) + " but should be "
-                + String::toString(nx)
+                "Length of line " + casacore::String(casacore::ValueToString(iline))
+                + " is " + casacore::String(casacore::ValueToString(nl)) + " but should be "
+                + casacore::String(casacore::ValueToString(nx))
             );
             for (uInt i = 0; i < nx; i++) {
                 a[idx + i] = atof(line2[i].c_str());
@@ -291,7 +291,7 @@ ITUPLE ImageFactory::fromFile(const String& infile, Bool cache) {
     auto imageF = std::get<0>(imagePtrs);
     if (
         imageF
-        && imageF->imageType().contains(ComponentListImage::IMAGE_TYPE)
+        && casacore::StringContains(imageF->imageType(), ComponentListImage::IMAGE_TYPE)
     ) {
         std::dynamic_pointer_cast<ComponentListImage>(imageF)->setCache(cache);
     }
@@ -552,10 +552,10 @@ SPIIF ImageFactory::testImage(
 ) {
     // setup image name relative to the data root...
     String testname;
-    if (imagetype.contains("cube")) {
+    if (casacore::StringContains(imagetype, "cube")) {
         testname = "demo/Images/test_imageFloat.fits";
     }
-    else if (imagetype.contains("2d")) {
+    else if (casacore::StringContains(imagetype, "2d")) {
         testname = "demo/Images/imagetestimage.fits";
     }
     else {

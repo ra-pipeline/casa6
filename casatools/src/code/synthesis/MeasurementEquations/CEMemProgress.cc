@@ -169,7 +169,7 @@ if(itsPgplotter){
     std::ostringstream oos;
     oos << "Sigma ";
     itsPgplotter->text(0.85*xMax,
-                       (0.9*itsCurrentSigmaScale), oos);
+                       (0.9*itsCurrentSigmaScale), oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(itsIterationNumbers, itsSigmas, 2);
@@ -186,7 +186,7 @@ if(itsPgplotter){
     std::ostringstream oos;
     oos << "MaxRes ";
     itsPgplotter->text(0.85*xMax,
-		       (0.9*itsCurrentMaxResidualScale), oos);
+		       (0.9*itsCurrentMaxResidualScale), oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(itsIterationNumbers, itsMaxResiduals, 2);
@@ -202,7 +202,7 @@ if(itsPgplotter){
     std::ostringstream oos;
     oos << "Total Flux ";
     itsPgplotter->text(0.85*xMax,
-		       (0.9*itsCurrentFluxScale), oos);
+		       (0.9*itsCurrentFluxScale), oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(itsIterationNumbers, itsTotalFluxes, 2);

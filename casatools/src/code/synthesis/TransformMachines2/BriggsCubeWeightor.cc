@@ -627,8 +627,8 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   Int nIndices = 0;
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
-      String key = String::toString(vb->msId()) + "_" +
-                   String::toString(vb->fieldId()(0));
+      String key = casacore::String(casacore::ValueToString(vb->msId())) + "_" +
+                   casacore::String(casacore::ValueToString(vb->fieldId()(0)));
       Int index = 0;
       if (multiField_p) {
         // find how many indices will be needed
@@ -646,7 +646,7 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   vi.originChunks();
   vi.origin();
   String key =
-      String::toString(vb->msId()) + "_" + String::toString(vb->fieldId()(0));
+      casacore::String(casacore::ValueToString(vb->msId())) + "_" + casacore::String(casacore::ValueToString(vb->fieldId()(0)));
   IPosition shp = templateimage.shape();
   nx_p = shp[0];
   ny_p = shp[1];
@@ -684,8 +684,8 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
 
-        key = String::toString(vb->msId()) + "_" +
-              String::toString(vb->fieldId()(0));
+        key = casacore::String(casacore::ValueToString(vb->msId())) + "_" +
+              casacore::String(casacore::ValueToString(vb->fieldId()(0)));
 
         // cerr << "key and index "<< key << "   " << index << "   " <<
         // multiFieldMap_p[key] << endl;
@@ -760,7 +760,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
   if (multiFieldMap_p.size() == 0)
     throw(AipsError("BriggsCubeWeightor has not been initialized"));
   String key =
-      String::toString(vb.msId()) + "_" + String::toString(vb.fieldId()(0));
+      casacore::String(casacore::ValueToString(vb.msId())) + "_" + casacore::String(casacore::ValueToString(vb.fieldId()(0)));
   Int index = multiFieldMap_p[key];
   Vector<Int> chanMap = ft_p[0]->channelMap(vb);
   // cerr << "weightuniform chanmap " << chanMap << endl;
@@ -997,12 +997,12 @@ void BriggsCubeWeightor::initializeFTMachine(
         "BriggsCubeWeightor could not get movingdir_rec from the state of the ftmachine:" +
         error));
   MDirection movingdir=mh.asMDirection();
-  if (inRec.isDefined("ephemeristable") && movingdir.getRefString().contains("COMET")) {
+  if (inRec.isDefined("ephemeristable") && casacore::StringContains(movingdir.getRefString(), "COMET")) {
      String ephemtabname;
      inRec.get("ephemeristable", ephemtabname);
      ft_p[index]->setMovingSource(ephemtabname);
   }
-  else if(movingdir.getRefString().contains("APP")){
+  else if(casacore::StringContains(movingdir.getRefString(), "APP")){
     ft_p[index]->setMovingSource("TRACKFIELD");
   }
   // remember to make the stokes I

@@ -241,17 +241,17 @@ SPIIT ImageConcatenator<T>::concatenate() {
 
 template <class T> void ImageConcatenator<T>::setMode(const casacore::String& mymode) {
     auto m = mymode;
-    m.downcase();
-    if (m.startsWith("m")) {
+    casacore::ToLowerCaseInPlace(m);
+    if (m.starts_with("m")) {
         _mode = MOVEVIRTUAL;
     }
-    else if (m.startsWith("c")) {
+    else if (m.starts_with("c")) {
         _mode = COPYVIRTUAL;
     }
-    else if (m.startsWith("n")) {
+    else if (m.starts_with("n")) {
         _mode = NOMOVEVIRTUAL;
     }
-    else if (m.startsWith("p")) {
+    else if (m.starts_with("p")) {
         _mode = PAGED;
     }
     else {

@@ -9,21 +9,21 @@ Bool calanalysis::writeInput( const CalAnalysis::OUTPUT<T>& oOutput,
   // Write the field
 
   unsigned int uiField = oOutput.uiField;
-  std::string oFieldString( casacore::String::toString(uiField).c_str() );
+  std::string oFieldString( casacore::ValueToString(uiField).c_str() );
   oRecIter.insert( std::string("field"), oFieldString );
 
 
   // Write the antenna 1
 
   unsigned int uiAntenna1 = oOutput.uiAntenna1;
-  std::string oAntenna1String( casacore::String::toString(uiAntenna1).c_str() );
+  std::string oAntenna1String( casacore::ValueToString(uiAntenna1).c_str() );
   oRecIter.insert( std::string("antenna1"), oAntenna1String );
 
 
   // Write the antenna 2
 
   int iAntenna2 = oOutput.iAntenna2;
-  std::string oAntenna2String( casacore::String::toString(iAntenna2).c_str() );
+  std::string oAntenna2String( casacore::ValueToString(iAntenna2).c_str() );
   oRecIter.insert( std::string("antenna2"), oAntenna2String );
 
 

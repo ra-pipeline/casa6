@@ -58,15 +58,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 EVLASwPow::SPType EVLASwPow::sptype(const String name) {
   String utype=upcase(name);
-  if (utype.contains("SWP/RQ"))
+  if (casacore::StringContains(utype, "SWP/RQ"))
     return EVLASwPow::SWPOVERRQ;
-  if (utype.contains("SWPOW"))
+  if (casacore::StringContains(utype, "SWPOW"))
     return EVLASwPow::SWPOW;
-  if (utype.contains("EVLAGAIN"))
+  if (casacore::StringContains(utype, "EVLAGAIN"))
     return EVLASwPow::SWPOW;
-  if (utype.contains("RQ"))
+  if (casacore::StringContains(utype, "RQ"))
     return EVLASwPow::RQ;
-  if (utype.contains("SWPWTS"))
+  if (casacore::StringContains(utype, "SWPWTS"))
     return EVLASwPow::SWPWTS;
 
   // Only get here if name unrecognized

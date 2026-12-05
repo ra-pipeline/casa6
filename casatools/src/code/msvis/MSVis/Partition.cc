@@ -164,7 +164,7 @@ Bool Partition::selectSpw(const String& spwstr)
 	// Partitioning by definition requires the output subtables to be the same as
 	// the subset ones, with the side-effect that channel selection is not
 	// allowed.  spw selection is OK, though, so frisk spwstr for colons.
-	if(spwstr.contains(":")){
+	if(casacore::StringContains(spwstr, ":")){
 		os << LogIO::SEVERE
 				<< "Partitioning does not permit selecting by channel.  (Selecting by spw is OK)\n"
 				<< LogIO::POST;
@@ -378,7 +378,7 @@ Bool Partition::makePartition(String& msname, String& colname,
 			String dataManType = cdesc.dataManagerType();
 			String dataManGroup = cdesc.dataManagerGroup();
 
-			Bool tiled = (dataManType.contains("Tiled"));
+			Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
 
 			if (tiled) {
 				ROTiledStManAccessor tsm(mssel_p, dataManGroup);
@@ -1280,9 +1280,9 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 	// Already separated by the chunking.
 	//const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
 
-	const Bool watch_scan(!combine_p.contains("scan"));
-	const Bool watch_state(!combine_p.contains("state"));
-	const Bool watch_obs(!combine_p.contains("obs"));
+	const Bool watch_scan(!casacore::StringContains(combine_p, "scan"));
+	const Bool watch_state(!casacore::StringContains(combine_p, "state"));
+	const Bool watch_obs(!casacore::StringContains(combine_p, "obs"));
 	uInt n_cols_to_watch = 4;     // At least.
 
 	if(watch_scan)

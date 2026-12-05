@@ -72,7 +72,7 @@ SubChunkPair::noMoreData ()
 String
 SubChunkPair::toString () const
 {
-    return String::format ("(%d,%d)", first, second);
+    return casacore::FormatString ("(%d,%d)", first, second);
 }
 
 VisibilityIteratorReadImpl::VisibilityIteratorReadImpl ()
@@ -935,7 +935,7 @@ VisibilityIteratorReadImpl::usesTiledDataManager (const String & columnName,
     if (! noData){
         String dataManType = RODataManAccessor (theMs, columnName, true).dataManagerType ();
 
-        usesTiles = dataManType.contains ("Tiled");
+        usesTiles = casacore::StringContains(dataManType, "Tiled");
     }
 
     return usesTiles;
@@ -3437,13 +3437,13 @@ VisibilityIteratorWriteImpl::writeBack (VisBuffer * vb)
          dirtyComponent ++) {
 
         ThrowIf (backWriters_p.find (* dirtyComponent) == backWriters_p.end (),
-                 String::format ("No writer defined for VisBuffer component %d", * dirtyComponent));
+                 casacore::FormatString ("No writer defined for VisBuffer component %d", * dirtyComponent));
         BackWriter * backWriter = backWriters_p [ * dirtyComponent];
 
         try {
             (* backWriter) (this, vb);
         } catch (AipsError & e) {
-            Rethrow (e, String::format ("Error while writing back VisBuffer component %d", * dirtyComponent));
+            Rethrow (e, casacore::FormatString ("Error while writing back VisBuffer component %d", * dirtyComponent));
         }
     }
 }

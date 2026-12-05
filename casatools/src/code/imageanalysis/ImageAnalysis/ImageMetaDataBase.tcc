@@ -117,7 +117,7 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
     auto types = _getAxisNames();
     header.merge(_getStatistics());
     for (uInt i=0; i<cdelt.size(); ++i) {
-        auto iString = String::toString(i + 1);
+        auto iString = casacore::String(casacore::ValueToString(i + 1));
         auto delt = ImageMetaDataConstants::_CDELT + iString;
         header.define(delt, cdelt[i].getValue());
         auto unit = ImageMetaDataConstants::_CUNIT + iString;
@@ -154,13 +154,13 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
     for (const auto& axis: pixelAxes) {
         ThrowIf (
             axis < 0 || axis >= nPixelAxes,
-            "Specified zero-based pixel axis " + String::toString(axis)
+            "Specified zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
             + " is not a valid pixel axis"
         );
         cSys.findPixelAxis(coord, axisInCoord, uInt(axis));
         ThrowIf(
             coord < 0,
-            "Zero-based pixel axis " + String::toString(axis)
+            "Zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
             + " has been removed"
         );
         coordinates(coord)++;
@@ -186,7 +186,7 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
             ThrowIf(
                 worldAxis < 0,
                 "World axis corresponding to zero-based pixel axis "
-                + String::toString(axis) + " has been removed"
+                + casacore::String(casacore::ValueToString(axis)) + " has been removed"
             );
             keepList(j++) = worldAxisMap(worldAxis);
         }
@@ -238,15 +238,15 @@ template <class T> Record* ImageMetaDataBase<T>::getBoundingBox(
 
 template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& key) const {
     String c = key;
-    c.downcase();
+    casacore::ToLowerCaseInPlace(c);
     const TableRecord info = _miscInfo();
     if (c == ImageMetaDataConstants::_BUNIT) {
         return ValueHolder(_getBrightnessUnit());
     }
     else if (
-        c.startsWith(ImageMetaDataConstants::_CDELT) || c.startsWith(ImageMetaDataConstants::_CRPIX)
-        || c.startsWith(ImageMetaDataConstants::_CRVAL) || c.startsWith(ImageMetaDataConstants::_CTYPE)
-        || c.startsWith(ImageMetaDataConstants::_CUNIT)
+        c.starts_with(ImageMetaDataConstants::_CDELT) || c.starts_with(ImageMetaDataConstants::_CRPIX)
+        || c.starts_with(ImageMetaDataConstants::_CRVAL) || c.starts_with(ImageMetaDataConstants::_CTYPE)
+        || c.starts_with(ImageMetaDataConstants::_CUNIT)
     ) {
         String prefix = c.substr(0, 5);
         uInt n = _getAxisNumber(c);
@@ -416,8 +416,8 @@ template <class T> uInt ImageMetaDataBase<T>::_getAxisNumber(
     uInt n = 0;
     string sre = key.substr(0, 5) + "[0-9]+";
     Regex myre(Regex::makeCaseInsensitive(sre));
-    if (key.find(myre) != String::npos) {
-        n = String::toInt(key.substr(5));
+    if (casacore::RegexIndex(key, myre) != String::npos) {
+        n = casacore::StringToInt(key.substr(5));
         uInt ndim = _ndim();
         ThrowIf(
             n == 0,
@@ -427,7 +427,7 @@ template <class T> uInt ImageMetaDataBase<T>::_getAxisNumber(
         );
         ThrowIf(
             n > ndim,
-            "This image only has " + String::toString(ndim)
+            "This image only has " + casacore::String(casacore::ValueToString(ndim))
             + " axes."
         );
     }
@@ -536,7 +536,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     uInt i = 1;
     _log << LogIO::NORMAL << "axes --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = casacore::ValueToString(i);
         String key = ImageMetaDataConstants::_CTYPE + iString;
         if (! header.isDefined(key)) {
             break;
@@ -549,7 +549,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRPIX << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = casacore::ValueToString(i);
         String key = ImageMetaDataConstants::_CRPIX + iString;
         if (! header.isDefined(key)) {
             break;
@@ -562,7 +562,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRVAL << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = casacore::ValueToString(i);
         String key = ImageMetaDataConstants::_CRVAL + iString;
         if (! header.isDefined(key)) {
             break;
@@ -600,7 +600,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CDELT << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = casacore::ValueToString(i);
         String key = ImageMetaDataConstants::_CDELT + iString;
         if (! header.isDefined(key)) {
             break;
@@ -630,7 +630,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << "units --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = casacore::ValueToString(i);
         String key = ImageMetaDataConstants::_CUNIT + iString;
         if (! header.isDefined(key)) {
             break;
@@ -864,9 +864,9 @@ template <class T> Record ImageMetaDataBase<T>::toWorld(
     Vector<Double> world;
     Record rec;
     String dFrame = dirFrame;
-    dFrame.upcase();
+    casacore::ToUpperCaseInPlace(dFrame);
     String fFrame = freqFrame;
-    fFrame.upcase();
+    casacore::ToUpperCaseInPlace(fFrame);
     MDirection::Types dirType = csys.hasDirectionCoordinate()
         ? csys.directionCoordinate().directionType(dFrame == "CL")
         : MDirection::J2000;
@@ -957,10 +957,10 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
     }
     AlwaysAssert(world.size() == units.size(),AipsError);
     Record rec;
-    if (ct.contains("N")) {
+    if (casacore::StringContains(ct, "N")) {
         rec.define("numeric", world);
     }
-    if (ct.contains("Q")) {
+    if (casacore::StringContains(ct, "Q")) {
         String error;
         Record recQ1, recQ2;
         for (uInt i = 0; i < world.size(); ++i) {
@@ -971,7 +971,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         }
         rec.defineRecord("quantity", recQ2);
     }
-    if (ct.contains("S")) {
+    if (casacore::StringContains(ct, "S")) {
         Vector<Int> worldAxes;
         if (c < 0) {
             worldAxes.resize(world.size());
@@ -1007,7 +1007,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         }
         rec.define("string", fs);
     }
-    if (ct.contains(String("M"))) {
+    if (casacore::StringContains(ct, String("M"))) {
         Record recM = _worldVectorToMeasures(
             csys, world, c, isAbsolute, doVelocity,
             dirFrame, freqFrame

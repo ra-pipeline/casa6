@@ -1518,7 +1518,7 @@ measures::asbaseline(const ::casac::record& pos)
     String tp;
     Record outRec;
     pPos->get(RecordFieldId("type"), tp);
-    tp.downcase();
+    casacore::ToLowerCaseInPlace(tp);
     if ((tp != downcase(casacore::MPosition::showMe())) && (tp != downcase(MBaseline::showMe()))) {
       *itsLog << LogIO::WARN << "Non-position type for asbaseline input"
 	      << LogIO::POST;
@@ -1639,9 +1639,9 @@ Bool measures::measure(String &error, MeasureHolder &out,
       casacore::MEpoch::Types tp;
       String x = outref;
       Bool raze = false;
-      if (x.before(2) == "r_" || x.before(2) == "R_") {
+      if (x.substr(0, 2) == "r_" || x.substr(0, 2) == "R_") {
 	raze = true;
-	x = x.from(2);
+	x = x.substr(std::min<std::string::size_type>(2, x.size()));
       };
       if (casacore::MEpoch::getType(tp, x)) {
 	if (raze) outRef.setType(tp | casacore::MEpoch::RAZE);

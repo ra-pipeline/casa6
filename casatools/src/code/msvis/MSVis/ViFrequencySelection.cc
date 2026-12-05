@@ -43,7 +43,7 @@ FrequencySelection::frameName (Int referenceFrame)
     }
     else{
 
-        ThrowIf (true, String::format ("Unknown frame of reference: id=%d", referenceFrame));
+        ThrowIf (true, casacore::FormatString ("Unknown frame of reference: id=%d", referenceFrame));
     }
 
     return result;
@@ -288,17 +288,17 @@ FrequencySelectionUsingChannels::size () const
 String
 FrequencySelectionUsingChannels::toString () const
 {
-    String s = String::format ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    String s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();
          e ++){
 
-        s += String::format ("(spw=%d, 1st=%d, n=%d, inc=%d)",
+        s += casacore::String(casacore::FormatString ("(spw=%d, 1st=%d, n=%d, inc=%d)",
                             e->spectralWindow_p,
                             e->firstChannel_p,
                             e->nChannels_p,
-                            e->increment_p);
+                            e->increment_p));
     }
     s += "}}";
 
@@ -395,17 +395,17 @@ FrequencySelectionUsingFrame::Element::getSpectralWindow () const
 String
 FrequencySelectionUsingFrame::toString () const
 {
-    String s = String::format ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    String s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();
          e ++){
 
-        s += String::format ("(spw=%d, 1st=%g, n=%g, inc=%g)",
+        s += casacore::String(casacore::FormatString ("(spw=%d, 1st=%g, n=%g, inc=%g)",
                              e->spectralWindow_p,
                              e->beginFrequency_p,
                              e->endFrequency_p,
-                             e->increment_p);
+                             e->increment_p));
     }
 
     s += "}}";
@@ -485,13 +485,13 @@ FrequencySelections::add (const FrequencySelection & selection)
 {
     if (! selections_p.empty()){
         ThrowIf (getFrameOfReference() != selection.getFrameOfReference(),
-                 String::format ("Frequency selection #%d has incompatible frame of reference %d:%s "
+                 casacore::String(casacore::FormatString ("Frequency selection #%d has incompatible frame of reference %d:%s "
                                 "(!= %d:%s)",
                                 selections_p.size() + 1,
                                 selection.getFrameOfReference(),
                                 FrequencySelection::frameName (selection.getFrameOfReference()).c_str(),
                                 getFrameOfReference(),
-                                FrequencySelection::frameName (getFrameOfReference()).c_str()));
+                                FrequencySelection::frameName (getFrameOfReference()).c_str())));
     }
 
     selections_p.push_back (selection.clone());
@@ -518,7 +518,7 @@ FrequencySelections::get (Int msIndex) const
     }
 
     ThrowIf (msIndex < 0 || msIndex >= (int) selections_p.size(),
-             String::format ("MS index, %d, out of bounds [0,%d]", msIndex, selections_p.size() - 1));
+             casacore::FormatString ("MS index, %d, out of bounds [0,%d]", msIndex, selections_p.size() - 1));
 
     return * selections_p [msIndex];
 }

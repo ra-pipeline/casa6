@@ -186,9 +186,9 @@ VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, Double fre
   itsZeroEpochWarned(false)
 {
   String antscheme=antnamescheme;
-  antscheme.downcase();
+  casacore::ToLowerCaseInPlace(antscheme);
   itsNewAntName=false;
-  if(antscheme.contains("new"))
+  if(casacore::StringContains(antscheme, "new"))
     itsNewAntName=true;
   itsKeepAutoCorr=autocorr;
   checkStop = false;
@@ -470,7 +470,7 @@ Bool VLAFiller::fillOne() {
   const uInt subArray = sda.subArray() - 1;
   { // Keep track of which projects have been copied.
     const String thisProject = sda.obsId();
-    if (!itsProject.contains(thisProject)) {
+    if (!casacore::StringContains(itsProject, thisProject)) {
       if (itsProject.length() != 0) itsProject += String(" ");
       itsProject += thisProject;
     }
@@ -2129,7 +2129,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
 	<< "*" << std::setprecision(3) << qChanWidth
 	<< " channels @ " << qRefFreq 
 	<< " (" << refFreq.getRefString() << ")";
-    spw.name().put(newRow, String(str));
+    spw.name().put(newRow, String(str.str()));
   }
   if (sda.smoothed() || nChan == 1) {
     // the effective resolution is just the channel width
@@ -2158,7 +2158,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     freqGroupId = max(spw.freqGroup().getColumn()) + 1;
   }
   spw.freqGroup().put(newRow, freqGroupId);
-  spw.freqGroupName().put(newRow, "Group " + String::toString(freqGroupId));
+  spw.freqGroupName().put(newRow, "Group " + casacore::String(casacore::ValueToString(freqGroupId)));
   curMSRows = nrow();
   return newRow;
 
@@ -2422,14 +2422,14 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
       {
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(0))=String(newname);
+	name(nameMatches(0))=String(newname.str());
 	fldcol.name().put(nameMatches(0),name(nameMatches(0)));
       }
       for (Int imatch=1;imatch<nMatch;++imatch) {
 	suffix++;
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(imatch))=String(newname);
+	name(nameMatches(imatch))=String(newname.str());
 	fldcol.name().put(nameMatches(imatch),name(nameMatches(imatch)));
       }
     }

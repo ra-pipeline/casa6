@@ -160,7 +160,7 @@ template <class T> SPIIT Image2DConvolver<T>::convolve() {
     ThrowIf(
         _axes(0) < 0 || _axes(0) >= nDim
         || _axes(1) < 0 || _axes(1) >= nDim,
-        "The pixel axes " + casacore::String::toString(_axes) + " are illegal"
+        "The pixel axes " + casacore::String(casacore::ValueToString(_axes)) + " are illegal"
     );
     ThrowIf(
         nDim < 2, "The image axes must have at least 2 pixel axes"
@@ -214,12 +214,12 @@ template <class T> void Image2DConvolver<T>::_convolve(
         );
     }
     const auto& cSys = imageIn.coordinates();
-    if (_major.getUnit().startsWith("pix")) {
+    if (_major.getUnit().starts_with("pix")) {
         auto inc = cSys.increment()[_axes[0]];
         auto unit = cSys.worldAxisUnits()[_axes[0]];
         originalParms[0] = _major.getValue()*casacore::Quantity(abs(inc), unit);
     }
-    if (_minor.getUnit().startsWith("pix")) {
+    if (_minor.getUnit().starts_with("pix")) {
         auto inc = cSys.increment()[_axes[1]];
         auto unit = cSys.worldAxisUnits()[_axes[1]];
         originalParms[1] = _minor.getValue()*casacore::Quantity(abs(inc), unit);
@@ -238,8 +238,8 @@ template <class T> void Image2DConvolver<T>::_convolve(
     auto autoScale = _scale <= 0;
     if (autoScale) {
         auto bunitUp = brightnessUnit.getName();
-        bunitUp.upcase();
-        logFactors = bunitUp.contains("/BEAM");
+        casacore::ToUpperCaseInPlace(bunitUp);
+        logFactors = casacore::StringContains(bunitUp, "/BEAM");
         if (logFactors) {
             pixelArea = cSys.directionCoordinate().getPixelArea().getValue(
                 "arcsec*arcsec"
@@ -685,7 +685,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
         casacore::Quantity y(inc[1], unit[1]);
         auto diag = sqrt(x*x + y*y);
         auto minAx = parameters[1];
-        if (minAx.getUnit().startsWith("pix")) {
+        if (minAx.getUnit().starts_with("pix")) {
             minAx.setValue(minAx.getValue()*x.getValue());
             minAx.setUnit(x.getUnit());
         }
@@ -730,7 +730,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
     double scaleFactor = 1;
     brightnessUnitOut = brightnessUnitIn.getName();
     auto autoScale = _scale <= 0;
-    if (hasSky && bUnitIn.contains("/PIXEL")) {
+    if (hasSky && casacore::StringContains(bUnitIn, "/PIXEL")) {
         // Easy case.  Peak of convolution kernel must be unity
         // and output units are Jy/beam.  All other cases require
         // numerical convolution of beams
@@ -846,9 +846,9 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
                 beamOut, pixelParameters, cSys, _axes, false
             );
             if (
-                ! brightnessUnitIn.getName().contains(
+                ! (casacore::RegexIndex(brightnessUnitIn.getName(),
                     casacore::Regex(Regex::makeCaseInsensitive("beam"))
-                )
+                ) != std::string::npos)
             ) {
                 scaleFactor *= beamIn.getArea("arcsec2")
                     /beamOut.getArea("arcsec2");

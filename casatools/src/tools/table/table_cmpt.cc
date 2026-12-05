@@ -228,11 +228,11 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     String storageManagerType = String(storage);
     Int whichHDU = whichhdu;
     String conv=String(convention);
-    conv.downcase();
+    casacore::ToLowerCaseInPlace(conv);
     
-    Bool sdfits = conv.contains("sdfi");
+    Bool sdfits = casacore::StringContains(conv, "sdfi");
 
-    storageManagerType.downcase();
+    casacore::ToLowerCaseInPlace(storageManagerType);
 
     Bool useIncrSM;
     if (storageManagerType == String("incremental")) {
@@ -274,7 +274,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     if (sdfits) {
       Vector<String> cols(td.columnNames());
       for (uInt i=0;i<cols.nelements();i++) {
-	if (cols(i).matches(Regex("^TDIM.*"))) {
+	if (casacore::RegexMatches(cols(i), Regex("^TDIM.*"))) {
 	  td.removeColumn(cols(i));
 	}
       }
@@ -864,22 +864,22 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
         for (uInt i=0; i< result.node().nrow(); i++) {
 	  switch (result.node().dataType()) {
 	  case TpBool:
-	    outrec.define(String::toString(i), result.node().getArrayBool(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayBool(i));
 	    break;
 	  case TpInt:
-	    outrec.define(String::toString(i), result.node().getArrayInt(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayInt(i));
 	    break;
 	  case TpInt64:
-	    outrec.define(String::toString(i), result.node().getArrayInt(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayInt(i));
 	    break;
 	  case TpDouble:
-	    outrec.define(String::toString(i), result.node().getArrayDouble(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayDouble(i));
 	    break;
 	  case TpDComplex:
-	    outrec.define(String::toString(i), result.node().getArrayDComplex(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayDComplex(i));
 	    break;
 	  case TpString:
-	    outrec.define(String::toString(i), result.node().getArrayString(i));
+	    outrec.define(casacore::ValueToString(i), result.node().getArrayString(i));
 	    break;
 	  default:
 	    *itsLog << LogIO::SEVERE << "Don't know how to interprete result row " << i << LogIO::POST;
@@ -1018,10 +1018,10 @@ table::summary(const bool recurse)
            case TpString :
              {
                String theString = tabkeys.asString(i);
-               if(theString.contains("Table:")){
+               if(casacore::StringContains(theString, "Table:")){
                  table *subtab = new table;
                  record dummy;
-                 subtab->open(std::string(theString.from((size_t)7).chars()),
+                 subtab->open(std::string(theString.substr(std::min<std::string::size_type>((size_t)7, theString.size())).c_str()),
                               dummy);
                  subtab->summary(false);
                  subtab->close();
@@ -1386,7 +1386,7 @@ void table::_checkCorner(
     const auto lt0 = [](long x) {return x < 0;};
     ThrowIf(
         ndim != corner.size(),
-        name + " must have length of " + String::toString(ndim)
+        name + " must have length of " + casacore::String(casacore::ValueToString(ndim))
     );
     ThrowIf(
         find_if(corner.begin(), corner.end(), lt0) != corner.end(),
@@ -1395,8 +1395,8 @@ void table::_checkCorner(
     for (uint i=0; i<ndim; ++i) {
         ThrowIf(
             corner[i] >= shape[i],
-            "Element " + String::toString(i) + " of " + name + " must be less "
-            "than " + String::toString(shape[i])
+            "Element " + casacore::String(casacore::ValueToString(i)) + " of " + name + " must be less "
+            "than " + casacore::String(casacore::ValueToString(shape[i]))
         );
     }
     if (blctrc) {
@@ -1466,7 +1466,7 @@ casac::variant* table::getcellslice(
         else {
             ThrowIf(
                 ndim != incrCopy.size(),
-                "incr must have length of " + String::toString(ndim)
+                "incr must have length of " + casacore::String(casacore::ValueToString(ndim))
             );
             const auto lt0 = [](long x) {return x <= 0;};
             ThrowIf(
@@ -2188,7 +2188,7 @@ table::getLockOptions(casac::record &lockoptions){
 	TableLock::LockOption opt = TableLock::AutoLocking;
 	if( lockoptions.find("option") != lockoptions.end()){
 	    String str = lockoptions["option"].toString();
-            str.downcase();
+            casacore::ToLowerCaseInPlace(str);
 	    if (str == "default") {
 	        opt = TableLock::DefaultLocking;
 	    } else if (str == "auto") {
@@ -2261,7 +2261,7 @@ void test_record(Record &/*myRecord*/)
     for (int i=0;i<2;i++){
 	row=new Record();
 	row->define("scanNumber",i);
-	head.defineRecord(tableName.toString(i),*row);
+	head.defineRecord(casacore::ValueToString(i),*row);
     }
     //cout << head << endl;
 

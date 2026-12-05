@@ -526,7 +526,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
 
 		TabularCoordinate tab(pixW, wVals, "m", "W");
 		fiveAxis.addCoordinate(tab);
-		PagedImage<Complex> noo((awConvs_p->getConvFunc()).shape(), fiveAxis, "AWConvVals_"+String::toString(validspw));
+		PagedImage<Complex> noo((awConvs_p->getConvFunc()).shape(), fiveAxis, "AWConvVals_"+casacore::String(casacore::ValueToString(validspw)));
 		noo.put((awConvs_p->getConvFunc()));
 	
 	}*/

@@ -707,7 +707,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    }
 
    /////
-   //	 String index=String::toString(vb.time()(vbrow))+String("_")+String::toString(antid);
+   //	 String index=casacore::String(casacore::ValueToString(vb.time()(vbrow)))+String("_")+casacore::String(casacore::ValueToString(antid));
    // std::ostringstream oss;
    // oss.precision(13);
    // oss << vb.time()(vbrow) << "_" << antid  ;
@@ -753,7 +753,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	     if (vb.subtableColumns().observation().nrow() > 0) {
 	       tel =vb.subtableColumns().observation().telescopeName()(msc.observationId()(0));
 	     }
-	     if (tel.length() == 0 || !tel.contains("VLA") ||
+	     if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 		 !MeasTable::Observatory(pos,tel)) {
 	       // unknown observatory, use first antenna
 	       Int ant1=vb.antenna1()(0);
@@ -833,7 +833,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	   }
 
 	   /////
-	   //	 String index=String::toString(vb.time()(vbrow))+String("_")+String::toString(antid);
+	   //	 String index=casacore::String(casacore::ValueToString(vb.time()(vbrow)))+String("_")+casacore::String(casacore::ValueToString(antid));
 	   /* std::ostringstream oss;
 	   oss.precision(13);
 	   oss << vb.time()(vbrow) << "_" << antid  ;

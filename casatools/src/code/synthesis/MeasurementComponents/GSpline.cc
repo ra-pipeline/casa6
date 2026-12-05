@@ -199,8 +199,8 @@ void GJonesSpline::setSolve(const Record& solvepar)
 
   // Interpret mode for SPLINE case
   //  (apmode now set in SVC::setsolve)
-  solveAmp_p = (apmode().contains("A"));
-  solvePhase_p = (apmode().contains("P"));
+  solveAmp_p = (casacore::StringContains(apmode(), "A"));
+  solvePhase_p = (casacore::StringContains(apmode(), "P"));
 
   //  cout << "solveAmp_p = " << solveAmp_p << endl;
   //  cout << "solvePhase_p = " << solvePhase_p << endl;
@@ -851,7 +851,7 @@ void GJonesSpline::calcPar() {
       //      cout << "freqRatio = " << freqRatio << endl;
 
       // Compute amplitude polynomial
-      if (mode.contains("AMP") || mode.contains("A&P")) {
+      if (casacore::StringContains(mode, "AMP") || casacore::StringContains(mode, "A&P")) {
 	// Extract amplitude spline polynomial knots
 	IPosition ampKnotsPos = calBuffer_p->splineKnotsAmp().shape();
 	ampKnotsPos = 0;
@@ -889,7 +889,7 @@ void GJonesSpline::calcPar() {
       };
 
       // Compute phase polynomial
-      if (mode.contains("PHAS") || mode.contains("A&P")) {
+      if (casacore::StringContains(mode, "PHAS") || casacore::StringContains(mode, "A&P")) {
 
 	  // Extract phase spline polynomial knots
 	  IPosition phaseKnotsPos = calBuffer_p->splineKnotsPhase().shape();
@@ -1307,12 +1307,12 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       if(phasesoln){
 	oos << "G SPLINE phase for baseline " << ant1+1 << " & " << ant2+1 ;
 	pg.lab("Time in s", "Phase in deg", " ");
-	pg.mtxt("T",0.75,0.5,0.5,oos);
+	pg.mtxt("T",0.75,0.5,0.5,oos.str());
       }
       else{
 	oos << "G SPLINE amplitude for baseline " << ant1+1 << " & " << ant2+1 ;
 	pg.lab("Time in s", "Amplitude", " ");
-	pg.mtxt("T",0.75,0.5,0.5,oos);
+	pg.mtxt("T",0.75,0.5,0.5,oos.str());
       }
       pg.sch(0.75);
       pg.sci(2);
@@ -1510,7 +1510,7 @@ Double GJonesSpline::getRawPhase(Int ant1, Int ant2, Double time){
 void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln){
 
   Int numAnt=coeff.shape().asVector()(0);
-  const char* fil=filename.chars();
+  const char* fil=filename.c_str();
   ofstream outLog(fil);
 
   if(phasesoln){

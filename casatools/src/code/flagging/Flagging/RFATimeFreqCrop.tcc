@@ -594,7 +594,7 @@ void RFATimeFreqCrop :: FitCleanBandPass(casacore::uInt pl, casacore::uInt bs)
 	  /*	  else
 		  {
 		  Ants(bs,&a1,&a2);
-                  emptylist += casacore::String::toString(a1)+"-"+casacore::String::toString(a2)+" ";
+                  emptylist += casacore::String(casacore::ValueToString(a1))+"-"+casacore::String(casacore::ValueToString(a2))+" ";
 		  // 	         cout << "meanBP is filled with zeros : baseline : " << a1 << "-" << a2 << endl;
 		  }
 	  */
@@ -1532,7 +1532,7 @@ void RFATimeFreqCrop :: Plot_ds9(casacore::Int dim, casacore::Vector<casacore::F
   cmd = "echo '";
   for(i=0;i<dim;i++)
     {
-      cmd +=  casacore::String::toString(i) + " " + casacore::String::toString(data2[i]) + " " ;
+      cmd +=  casacore::String(casacore::ValueToString(i)) + " " + casacore::String(casacore::ValueToString(data2[i])) + " " ;
     }
   cmd += "\n' | xpaset ds9 plot flagger data xy\n";
   cmd += "xpaset -p ds9 plot flagger color linear blue\n";
@@ -1542,7 +1542,7 @@ void RFATimeFreqCrop :: Plot_ds9(casacore::Int dim, casacore::Vector<casacore::F
   cmd = "echo '";
   for(i=0;i<dim;i++)
     {
-      cmd +=  casacore::String::toString(i) + " " + casacore::String::toString(data1[i]) + " " ;
+      cmd +=  casacore::String(casacore::ValueToString(i)) + " " + casacore::String(casacore::ValueToString(data1[i])) + " " ;
     }
   cmd += "\n' | xpaset ds9 plot flagger data xy\n";
   cmd += "xpaset -p ds9 plot flagger color linear red\n";

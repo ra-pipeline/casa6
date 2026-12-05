@@ -817,7 +817,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       g_startTimestamp = timestr;
     }
 
-    return String("casa.synthesis.imager.memprofile." + String::toString(pid) +
+    return String("casa.synthesis.imager.memprofile." + casacore::String(casacore::ValueToString(pid)) +
 		  "." + g_hostname + "." + g_startTimestamp + ".txt");
   }
 
@@ -1067,7 +1067,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Modify each sub-record according to partition id.
     for (uInt msID=0;msID<selpars.nfields();msID++)
       {
-	Record thisMS= selpars.subRecord(RecordFieldId("ms"+String::toString(msID)));
+	Record thisMS= selpars.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
 	String msName = thisMS.asString("msname");
 	timeSelPerPart[msID].resize(npart,true);
 	//
@@ -1153,12 +1153,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	thisPart.assign(selpars);
 	for (uInt msID=0; msID<selpars.nfields(); msID++)	  
 	  {
-	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+String::toString(msID)));
+	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
 
 	    thisMS.define("taql",timeSelPerPart[msID][iPart]);
-	    thisPart.defineRecord(RecordFieldId("ms"+String::toString(msID)) , thisMS);
+	    thisPart.defineRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))) , thisMS);
 	  }
-	allparts.defineRecord(RecordFieldId(String::toString(iPart)), thisPart);
+	allparts.defineRecord(RecordFieldId(casacore::ValueToString(iPart)), thisPart);
       }
     //    cerr << allparts << endl;
     return allparts;
@@ -1173,12 +1173,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 	// WARNING : This is special-case code for two specific datasets
     // 	for ( uInt msid=0; msid<selpars.nfields(); msid++)
     // 	  {
-    // 	    Record onems = onepart.subRecord( RecordFieldId("ms"+String::toString(msid)) );
+    // 	    Record onems = onepart.subRecord( RecordFieldId("ms"+casacore::String(casacore::ValueToString(msid))) );
     // 	    String msname = onems.asString("msname");
     // 	    String spw = onems.asString("spw");
     // 	    if(msname.matches("DataTest/twopoints_twochan.ms"))
     // 	      {
-    // 		onems.define("spw", spw+":"+String::toString(part));
+    // 		onems.define("spw", spw+":"+casacore::String(casacore::ValueToString(part)));
     // 	      }
     // 	    if(msname.matches("DataTest/point_twospws.ms"))
     // 	      {
@@ -1188,11 +1188,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 	      {
     // 		onems.define("scan", (((Bool)part)?("1~17"):("18~35"))  );
     // 	      }
-    // 	    onepart.defineRecord( RecordFieldId("ms"+String::toString(msid)) , onems );
+    // 	    onepart.defineRecord( RecordFieldId("ms"+casacore::String(casacore::ValueToString(msid))) , onems );
     // 	  }// end ms loop
     // 	//-------------------------------------------------
 
-    // 	allparts.defineRecord( RecordFieldId(String::toString(part)), onepart );
+    // 	allparts.defineRecord( RecordFieldId(casacore::ValueToString(part)), onepart );
 
     //   }// end partition loop
 
@@ -1258,8 +1258,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      //os << "freqStart="<<freqStart<<" freqend="<<freqEnd<< "eltype="<<eltype<<LogIO::POST;
      Record rec=cubeDataPartition(selpars, freqStart, freqEnd, eltype);
      for (Int k=0; k < npart ; ++k){
-       outCsys[k].save(rec.asrwRecord(String::toString(k)), "coordsys");
-       rec.asrwRecord(String::toString(k)).define("nchan", outnChan[k]);
+       outCsys[k].save(rec.asrwRecord(casacore::ValueToString(k)), "coordsys");
+       rec.asrwRecord(casacore::ValueToString(k)).define("nchan", outnChan[k]);
      }
      return rec;
   }
@@ -1272,8 +1272,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Int nms=selpars.nfields();
       Record partRec;
       for(Int j=0; j < nms; ++j){
-    	  if(selpars.isDefined(String("ms"+String::toString(j)))){
-    		  Record msRec=selpars.asRecord(String("ms"+String::toString(j)));
+          if(selpars.isDefined(String("ms"+casacore::String(casacore::ValueToString(j))))){
+                  Record msRec=selpars.asRecord(String("ms"+casacore::String(casacore::ValueToString(j))));
     		  if(!msRec.isDefined("msname"))
     			  throw(AipsError("No msname key in ms record"));
     		  String msname=msRec.asString("msname");
@@ -1326,11 +1326,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  //String newspw=mergeSpwSel(freqSpw, freqStart, freqNchan, spwsel);
 		  if(newspw=="") newspw="-1";
     		  msRec.define("spw", newspw);
-    		  partRec.defineRecord(String("ms"+String::toString(j)),msRec);
+                  partRec.defineRecord(String("ms"+casacore::String(casacore::ValueToString(j))),msRec);
     	  }
 
       }
-      retRec.defineRecord(String::toString(k), partRec);
+      retRec.defineRecord(casacore::ValueToString(k), partRec);
     }
 
 
@@ -1355,7 +1355,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  if(cstart < spwsel(j,1)) cstart=spwsel(j,1);
 			  if(cend > spwsel(j,2)) cend= spwsel(j,2);
   				if(!retval.empty()) retval=retval+(",");
-  				retval=retval+String::toString(fspw[k])+":"+String::toString(cstart)+"~"+String::toString(cend);
+                                retval=retval+casacore::String(casacore::ValueToString(fspw[k]))+":"+casacore::String(casacore::ValueToString(cstart))+"~"+casacore::String(casacore::ValueToString(cend));
   			}
   		  }
   	  }
@@ -1383,7 +1383,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// WARNING : This is special-case code for two specific datasets
 	for ( uInt imfld=0; imfld<impars.nfields(); imfld++)
 	  {
-	    Record onefld = onepart.subRecord( RecordFieldId(String::toString(imfld)) );
+	    Record onefld = onepart.subRecord( RecordFieldId(casacore::ValueToString(imfld)) );
 	    Int nchan = onefld.asInt("nchan");
 	    //String freqstart = onems.asString("freqstart");
 
@@ -1391,13 +1391,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    onefld.define("freqstart", (((Bool)part)?("1.2GHz"):("1.0GHz"))  );
 
 	    String imname = onefld.asString("imagename");
-	    onefld.define("imagename", imname+".n"+String::toString(part));
+	    onefld.define("imagename", imname+".n"+casacore::String(casacore::ValueToString(part)));
 
-	    onepart.defineRecord( RecordFieldId( String::toString(imfld) ), onefld );
+	    onepart.defineRecord( RecordFieldId( casacore::ValueToString(imfld) ), onefld );
 	  }// end ms loop
 	//-------------------------------------------------
 
-	allparts.defineRecord( RecordFieldId(String::toString(part)), onepart );
+	allparts.defineRecord( RecordFieldId(casacore::ValueToString(part)), onepart );
 
       }// end partition loop
 
@@ -1419,7 +1419,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
     oos << "     "
         << MDirection::showType(direction.getRefPtr()->getType());
-    return String(oos);
+    return String(oos.str());
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1596,7 +1596,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	casacore::Quantity::read(tmpQRA, tmpRA);
 	casacore::Quantity::read(tmpQDEC, tmpDEC);
 
-	if(tmpQDEC.getFullUnit()==Unit("deg") && tmpDEC.contains(":")){
+	if(tmpQDEC.getFullUnit()==Unit("deg") && casacore::StringContains(tmpDEC, ":")){
 	  LogIO os( LogOrigin("SynthesisParams","stringToMDirection",WHERE) );
 	  os << LogIO::WARN 
 	     << "You provided the Declination/Latitude value \""<< tmpDEC
@@ -1685,7 +1685,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          rec.get("value",val);
          rec.get("unit",unit);
        }
-     return String::toString(val) + unit;
+     return casacore::String(casacore::ValueToString(val)) + unit;
   } 
 
 
@@ -2019,7 +2019,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         //// stokes
       err += readVal(inrec, String("stokes"), stokes);
-      if (stokes.matches("pseudoI")) {
+      if ((stokes == "pseudoI")) {
         stokes = "I";
         pseudoi = true;
       } else {
@@ -2065,7 +2065,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               String pstr;
               inrec.get("projection", pstr);
               try {
-                  if (pstr.matches("NCP")) {
+                  if ((pstr == "NCP")) {
                       pstr = "SIN";
                       useNCP = true;
                   }
@@ -2093,14 +2093,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (inrec.isDefined("start")) {
         if (inrec.dataType("start") == TpInt) {
           err += readVal(inrec, String("start"), chanStart);
-          start = String::toString(chanStart);
+          start = casacore::ValueToString(chanStart);
           startType = "chan";
         } else if (inrec.dataType("start") == TpString) {
             err += readVal(inrec, String("start"), start);
-            if (start.contains("Hz")) {
+            if (casacore::StringContains(start, "Hz")) {
               stringToQuantity(start, freqStart);
               startType = "freq";
-            } else if (start.contains("m/s")) {
+            } else if (casacore::StringContains(start, "m/s")) {
               stringToQuantity(start, velStart);
               startType = "vel";
             }
@@ -2139,15 +2139,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   start = recordQMToString(startRecord);
                   stringToQuantity(start, velStart);
                   startRecord.get(String("refer"), mveltype);
-                  mveltype.downcase();
+                  casacore::ToLowerCaseInPlace(mveltype);
                   startType = "vel";
               }
             } else {
                 start = recordQMToString(startRecord);
-                if (start.contains("Hz")) {
+                if (casacore::StringContains(start, "Hz")) {
                     stringToQuantity(start, freqStart);
                     startType = "freq";
-                } else if (start.contains("m/s")) {
+                } else if (casacore::StringContains(start, "m/s")) {
                     stringToQuantity(start, velStart);
                     startType = "vel";
                 } else {
@@ -2163,14 +2163,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (inrec.isDefined("width")) {
         if (inrec.dataType("width") == TpInt) {
           err += readVal(inrec, String("width"), chanStep);
-          step = String::toString(chanStep);
+          step = casacore::ValueToString(chanStep);
           widthType = "chan";
         } else if (inrec.dataType("width") == TpString) {
           err += readVal(inrec, String("width"), step);
-          if (step.contains("Hz")) {
+          if (casacore::StringContains(step, "Hz")) {
             stringToQuantity(step, freqStep);
             widthType = "freq";
-          } else if (step.contains("m/s")) {
+          } else if (casacore::StringContains(step, "m/s")) {
             stringToQuantity(step, velStep);
             widthType = "vel";
           }
@@ -2208,15 +2208,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               step = recordQMToString(stepRecord);
               stringToQuantity(step, velStep);
               startRecord.get(String("refer"), mveltype);
-              mveltype.downcase();
+              casacore::ToLowerCaseInPlace(mveltype);
               widthType = "vel";
             }
           } else {
             step = recordQMToString(stepRecord);
-            if (step.contains("Hz")) {
+            if (casacore::StringContains(step, "Hz")) {
               stringToQuantity(step, freqStep);
               widthType = "freq";
-            } else if (step.contains("m/s")) {
+            } else if (casacore::StringContains(step, "m/s")) {
               stringToQuantity(step, velStep);
               widthType = "vel";
             } else {
@@ -2251,7 +2251,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             }
           } else {
             reffreqstr = recordQMToString(reffreqRecord);
-            if (reffreqstr.contains("Hz")) {
+            if (casacore::StringContains(reffreqstr, "Hz")) {
               stringToQuantity(reffreqstr, refFreq);
             } else {
               err += String("Unrecognized Quantity unit for reffreq, must contain Hz\n");
@@ -2271,7 +2271,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         } else if (inrec.dataType("sysvel") == TpRecord) {
           sysvelRecord = inrec.subRecord("sysvel");
           sysvel = recordQMToString(sysvelRecord);
-          if (sysvel == "" || !sysvel.contains("m/s")) {
+          if (sysvel == "" || !casacore::StringContains(sysvel, "m/s")) {
             err += String("Unrecognized Quantity unit for sysvel, must contain m/s\n");
           }
         } else {
@@ -2290,7 +2290,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           if (restfreqRecord.isDefined("0")) {
             rfreqs.resize(restfreqRecord.nfields());
             for (uInt fr = 0; fr < restfreqRecord.nfields(); fr++) {
-              restfreqSubRecord = restfreqRecord.subRecord(String::toString(fr));
+              restfreqSubRecord = restfreqRecord.subRecord(casacore::ValueToString(fr));
               rfreqs[fr] = recordQMToString(restfreqSubRecord);
             }
           }
@@ -2397,7 +2397,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         MDoppler dop(Quantity(val,unit), mdType);
         MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
         Double velval = mRadVel.get("m/s").getValue();
-        return start = String::toString(velval) + String("m/s");
+        return start = casacore::String(casacore::ValueToString(velval)) + String("m/s");
       }
       else { return String("");}
     }
@@ -2427,18 +2427,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  {err += "Cannot have more than one channel with ntaylorterms>1\n";}
 
     if((mode=="mfs") && nchan > 1){
-      err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";
+      err += "specmode=mfs cannot have nchan="+casacore::String(casacore::ValueToString(nchan))+" (must be 1)\n";
     }
 
-    if(! stokes.matches("I") && ! stokes.matches("Q") && 
-       ! stokes.matches("U") && ! stokes.matches("V") && 
-       ! stokes.matches("RR") && ! stokes.matches("LL") && 
-       ! stokes.matches("XX") && ! stokes.matches("YY") && 
-       ! stokes.matches("IV") && ! stokes.matches("IQ") && 
-       ! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
-       ! stokes.matches("QU") && ! stokes.matches("UV") && 
-       ! stokes.matches("IQU") && ! stokes.matches("IUV") && 
-       ! stokes.matches("IQUV")){
+    if(! (stokes == "I") && ! (stokes == "Q") &&
+       ! (stokes == "U") && ! (stokes == "V") &&
+       ! (stokes == "RR") && ! (stokes == "LL") &&
+       ! (stokes == "XX") && ! (stokes == "YY") &&
+       ! (stokes == "IV") && ! (stokes == "IQ") &&
+       ! (stokes == "RRLL") && ! (stokes == "XXYY") &&
+       ! (stokes == "QU") && ! (stokes == "UV") &&
+       ! (stokes == "IQU") && ! (stokes == "IUV") &&
+       ! (stokes == "IQUV")){
 
       err += "Stokes " + stokes + " is an unsupported option \n";
     }
@@ -2481,14 +2481,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if((imxnew != imsize[0] || imynew != imsize[1]) && isSingleDish == False){
       LogIO os(LogOrigin("SynthesisParamsImage","fromRecord",WHERE));
       if( imxnew != imsize[0] ) {
-        os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+
+        os << LogIO::WARN << "imsize with "+casacore::String(casacore::ValueToString(imsize[0]))+
         " pixels is not an efficient imagesize. Try "+
-        String::toString(imxnew)+" instead." << LogIO::POST;
+        casacore::String(casacore::ValueToString(imxnew))+" instead." << LogIO::POST;
       }
       if( imsize[0] != imsize[1] && imynew != imsize[1] ){
-        os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+
+        os << LogIO::WARN << "imsize with "+casacore::String(casacore::ValueToString(imsize[1]))+
         " pixels is not an efficient imagesize. Try "+
-        String::toString(imynew)+" instead." << LogIO::POST;
+        casacore::String(casacore::ValueToString(imynew))+" instead." << LogIO::POST;
       }
     }
     return err;
@@ -2571,8 +2571,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // start and step can be one of these types
     if( start!="" )
       { 
-        if( !start.contains("Hz") && !start.contains("m/s") && 
-           String::toInt(start) == chanStart )
+        if( !casacore::StringContains(start, "Hz") && !casacore::StringContains(start, "m/s") &&
+           casacore::StringToInt(start) == chanStart )
           {
             impar.define("start",chanStart); 
           }
@@ -2590,8 +2590,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     if( step!="" )
       {
-        if( !step.contains("Hz") && !step.contains("m/s") && 
-           String::toInt(step) == chanStep )
+        if( !casacore::StringContains(step, "Hz") && !casacore::StringContains(step, "m/s") &&
+           casacore::StringToInt(step) == chanStep )
           {
             impar.define("width", chanStep);
           }
@@ -2814,7 +2814,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
           if(result == std::end(sourceMsWithStartFreq)){
-            throw(AipsError("Reorder the input list of MSs so that MS "+String::toString( sourceMsWithStartFreq[0])+ "is first to match startfreq you provided"));
+            throw(AipsError("Reorder the input list of MSs so that MS "+casacore::String(casacore::ValueToString( sourceMsWithStartFreq[0]))+ "is first to match startfreq you provided"));
           }
         }
     MeasurementSet msobj = *mss[minfmsid];
@@ -3082,7 +3082,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dataChanWidth=mdop.shiftFrequency(dataChanWidth);
       if (std::isnan(dataChanFreq[0]) || std::isnan(dataChanFreq[dataChanFreq.nelements()-1])) {
 	throw(AipsError("The Doppler shift correction of the data channel frequencies resulted in 'NaN' using the radial velocity = "+
-              String::toString(sysvelvalue)+". Typically this indicates a problem in the ephemeris data being used.")); 
+              casacore::String(casacore::ValueToString(sysvelvalue))+". Typically this indicates a problem in the ephemeris data being used."));
       }
     }
     
@@ -3093,9 +3093,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     Bool nonLinearFreq(false);
     String veltype_p=veltype;
-    veltype_p.upcase(); 
-    if(veltype_p.contains("OPTICAL") || veltype_p.matches("Z") || veltype_p.contains("BETA") ||
-         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA")) 
+    casacore::ToUpperCaseInPlace(veltype_p);
+    if(casacore::StringContains(veltype_p, "OPTICAL") || (veltype_p == "Z") || casacore::StringContains(veltype_p, "BETA") ||
+         casacore::StringContains(veltype_p, "RELATI") || casacore::StringContains(veltype_p, "GAMMA"))
       {
         nonLinearFreq= true;
       }
@@ -3413,8 +3413,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Bool nonLinearFreq(false);
     String veltype_p=veltype;
     veltype_p.upcase(); 
-    if(veltype_p.contains("OPTICAL") || veltype_p.matches("Z") || veltype_p.contains("BETA") ||
-         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA")) 
+    if(casacore::StringContains(veltype_p, "OPTICAL") || veltype_p.matches("Z") || casacore::StringContains(veltype_p, "BETA") ||
+         casacore::StringContains(veltype_p, "RELATI") || casacore::StringContains(veltype_p, "GAMMA"))
       {
         nonLinearFreq= true;
       }
@@ -3549,7 +3549,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Bool descendingfreq(false);
     Bool descendingoutfreq(false);
 
-    if( mode.contains("cube") )
+    if( casacore::StringContains(mode, "cube") )
       { 
         String restfreq=QuantityToString(qrestfreq);
         // use frame from input start or width in MFreaquency or MRadialVelocity
@@ -3560,24 +3560,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         inStep = step;
         if( specmode=="channel" ) 
           {
-            inStart = String::toString(chanStart);
-            inStep = String::toString(chanStep); 
+            inStart = casacore::ValueToString(chanStart);
+            inStep = casacore::ValueToString(chanStep);
             // negative step -> descending channel indices 
-            if (inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if ((casacore::RegexIndex(inStep, casacore::Regex("^-")) != std::string::npos)) descendingfreq=true;
             // input frame is the data frame
             //freqframe = MFrequency::showType(dataFrame);
           }
         else if( specmode=="frequency" ) 
           {
             //if ( freqStart.getValue("Hz") == 0 && freqStart.getUnit() != "" ) { // default start
-            //start = String::toString( freqmin ) + freqStart.getUnit();
+            //start = casacore::String(casacore::ValueToString( freqmin )) + freqStart.getUnit();
             //}
             //else {
-            //start = String::toString( freqStart.getValue(freqStart.getUnit()) )+freqStart.getUnit();  
+            //start = casacore::String(casacore::ValueToString( freqStart.getValue(freqStart.getUnit()) ))+freqStart.getUnit();
             //}
-            //step = String::toString( freqStep.getValue(freqStep.getUnit()) )+freqStep.getUnit();  
+            //step = casacore::String(casacore::ValueToString( freqStep.getValue(freqStep.getUnit()) ))+freqStep.getUnit();
             // negative freq width -> descending freq ordering
-            if(inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if((casacore::RegexIndex(inStep, casacore::Regex("^-")) != std::string::npos)) descendingfreq=true;
           }
         else if( specmode=="velocity" ) 
           {
@@ -3586,11 +3586,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             //  start = "";
             //}
             //else { 
-            //  start = String::toString( velStart.getValue(velStart.getUnit()) )+velStart.getUnit();  
+            //  start = casacore::String(casacore::ValueToString( velStart.getValue(velStart.getUnit()) ))+velStart.getUnit();
             //}
-            //step = String::toString( velStep.getValue(velStep.getUnit()) )+velStep.getUnit();  
+            //step = casacore::String(casacore::ValueToString( velStep.getValue(velStep.getUnit()) ))+velStep.getUnit();
             // positive velocity width -> descending freq ordering
-            if (!inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if (!(casacore::RegexIndex(inStep, casacore::Regex("^-")) != std::string::npos)) descendingfreq=true;
           }
 
       if (inStep=='0') inStep="";
@@ -3640,7 +3640,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          << LogIO::POST;
       std::ostringstream ostr;
       ostr << " phaseCenter='" << phaseCenter;
-      os << String(ostr)<<"' ";
+      os << String(ostr.str())<<"' ";
 
       Double dummy; // dummy variable  - weightScale is not used here
       Bool rst=MSTransformRegridder::calcChanFreqs(os,
@@ -3734,7 +3734,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Double SynthesisParamsImage::getCubeImageStartFreq(){
     Double inStartFreq=-1.0;
     String checkspecmode("");
-    if(mode.contains("cube")) {
+    if(casacore::StringContains(mode, "cube")) {
       checkspecmode = findSpecMode(mode);
     } 
     if(checkspecmode!="") {
@@ -3764,7 +3764,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     String specmode;
     specmode="channel";
-    if ( mode.contains("cube") ) {
+    if ( casacore::StringContains(mode, "cube") ) {
       // if velstart or velstep is defined -> specmode='vel'
       // else if freqstart or freqstep is defined -> specmode='freq'
       // velocity: assume unset if velStart => 0.0 with no unit
@@ -3827,7 +3827,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imsize[0]<=0 || imsize[1]<=0 || nStokes<=0 || nchan<=0 )
       {
-	throw(AipsError("Internal Error : Image shape is invalid : [" + String::toString(imsize[0]) + "," + String::toString(imsize[1]) + "," + String::toString(nStokes) + "," + String::toString(nchan) + "]" )); 
+	throw(AipsError("Internal Error : Image shape is invalid : [" + casacore::String(casacore::ValueToString(imsize[0])) + "," + casacore::String(casacore::ValueToString(imsize[1])) + "," + casacore::String(casacore::ValueToString(nStokes)) + "," + casacore::String(casacore::ValueToString(nchan)) + "]" ));
       }
 
     return IPosition( 4, imsize[0], imsize[1], nStokes, nchan );
@@ -3852,8 +3852,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                Record dirRec = newimpar.subRecord("direction0");
                Vector<Double> cdelta = dirRec.asArrayDouble("cdelt");
                Vector<String> cells(2);
-               cells[0] = String::toString(-1*cdelta[0]) + "rad";
-               cells[1] = String::toString(-1*cdelta[1]) + "rad";
+               cells[0] = casacore::String(casacore::ValueToString(-1*cdelta[0])) + "rad";
+               cells[1] = casacore::String(casacore::ValueToString(-1*cdelta[1])) + "rad";
                newimpar.define("cell", cells );
              } 
            if ( newimpar.isDefined("stokes1") )
@@ -3877,7 +3877,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                  {
                    Vector<Double> restfs = specRec.asArrayDouble("restfreqs");
                    Vector<String> restfstrs(restfs.nelements());
-                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = String::toString(restfs[restf]) + "Hz";}
+                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::String(casacore::ValueToString(restfs[restf])) + "Hz";}
                    newimpar.define("restfreq",restfstrs);
                  }
                //reffreq?
@@ -3957,7 +3957,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
       else{
         ftmachine=gridder;
-        ftmachine.downcase();
+        casacore::ToLowerCaseInPlace(ftmachine);
         
       }
 
@@ -4051,7 +4051,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     if( (ftmachine != "gridft") && (ftmachine != "wprojectft") &&
-	(ftmachine != "mosaicft") && (ftmachine.at(0,3) != "awp") &&
+	(ftmachine != "mosaicft") && (ftmachine.substr(0, 3) != "awp") &&
 	(ftmachine != "mawprojectft")  &&
 	(ftmachine != "sd"))
      {
@@ -4379,7 +4379,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   {
                     // maskthreshold is sigma ( * rms = threshold) 
                     //
-                    maskThreshold=String::toString(fracOfPeak);
+                    maskThreshold=casacore::ValueToString(fracOfPeak);
                     fracOfPeak=0.0;
                   }
               }
@@ -4632,7 +4632,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // FIXME ! usebeam.length() == 0 is a poorly formed conditional, it
           // probably needs simplification or parenthesis, the compiler is
           // compaining about it
-		  if( (! usebeam.matches("common")) && usebeam.length()!=0 )
+		  if( (! (usebeam == "common")) && usebeam.length()!=0 )
 		    {
 		      Quantity bsize;
 		      err += readVal( inrec, String("restoringbeam"), bsize );

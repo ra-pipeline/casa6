@@ -162,7 +162,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // virtual void setMiscInfo(const casacore::Int qualifier)
     // {sensitivityPatternQualifier_p=qualifier;}
-    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::String::toString(qualifier_p)+"_";};
+    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::String(casacore::ValueToString(qualifier_p))+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected) {};
     virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);

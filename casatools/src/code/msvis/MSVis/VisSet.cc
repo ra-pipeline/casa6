@@ -503,7 +503,7 @@ void VisSet::selectChannel(const Matrix<Int>& chansel) {
     std::ostringstream os;
     os << ".  Spw " << spw << ":" << start << "~" << end 
        << " (" << nchan << " channels, step by " << step << ")";
-    message.message(os);
+    message.message(os.str());
     logSink.post(message);
     
     this->selectChannel(1,start,nchan,step,spw,false);
@@ -517,7 +517,7 @@ void VisSet::selectAllChans() {
   LogMessage message(LogOrigin("VisSet","selectAllChans"));
   std::ostringstream os;
   os << ".  Selecting all channels in selected spws.";
-  message.message(os);
+  message.message(os.str());
   logSink.post(message);
 
   MSSpWindowColumns msSpW(ms_p.spectralWindow());
@@ -607,7 +607,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress, Bool doModelData) {
         String dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = (dataManType.contains("Tiled"));
+        Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
         Bool simpleTiling = false;
   
 
@@ -859,7 +859,7 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress, Bool doModelData) {
       String dataManGroup = cdesc.dataManagerGroup();
       
       IPosition dataTileShape;
-      Bool tiled = (dataManType.contains("Tiled"));
+      Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
       Bool simpleTiling = false;
       
       

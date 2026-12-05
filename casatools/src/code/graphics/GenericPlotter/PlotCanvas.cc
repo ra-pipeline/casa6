@@ -73,7 +73,7 @@ String PlotCanvas::legendPosition(LegendPosition p) {
 }
 
 PlotCanvas::LegendPosition PlotCanvas::legendPosition(String p, bool* ok) {
-    p.downcase();
+    casacore::ToLowerCaseInPlace(p);
     if(ok != NULL) *ok = true;
     if(p == "upper right")      return INT_URIGHT;
     else if(p == "upper left")  return INT_ULEFT;

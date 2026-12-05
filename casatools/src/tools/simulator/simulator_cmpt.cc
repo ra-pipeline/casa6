@@ -563,7 +563,7 @@ Bool rstat(false);
      MFrequency::Types freqType;
      if (!refcode.empty()) {
        String code = refcode;
-       code.upcase();
+       casacore::ToUpperCaseInPlace(code);
        if (!MFrequency::getType(freqType, code)) {
 	 *itsLog << "Invalid frequency reference '" << code
 		 << "'" << LogIO::EXCEPTION;

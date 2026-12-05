@@ -740,7 +740,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 	// Define "beam" units if needed
 	// ugh this gets confusing because of the static nature of UnitMap. In some
 	// cases elsewhere beam and pixel are dimensionless
-	if (brightnessUnitIn.getName().contains("beam")) {
+	if (casacore::StringContains(brightnessUnitIn.getName(), "beam")) {
 		if (! restoringBeam.isNull()) {
 			// GaussianBeam rB = restoringBeam;
 			// Double fac = M_PI / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));

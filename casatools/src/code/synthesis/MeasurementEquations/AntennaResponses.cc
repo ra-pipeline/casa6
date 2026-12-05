@@ -231,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     paths_p.resize(nPaths+1, true);
     String tempS = path;
-    while(tempS.lastchar()=='/' && tempS.size()>1){ // don't want trailing "/"
+    while(tempS.at(tempS.size() - 1)=='/' && tempS.size()>1){ // don't want trailing "/"
       tempS.erase(tempS.size()-1,1);
     }
     paths_p(nPaths) = path;
@@ -432,7 +432,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else{
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
@@ -474,7 +474,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else{
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
@@ -517,7 +517,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // 	}
 //       }
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);

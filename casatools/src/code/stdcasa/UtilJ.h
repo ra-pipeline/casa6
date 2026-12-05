@@ -145,7 +145,7 @@ template <typename F, typename S>
 FirstFunctor<F,S> firstFunctor () { return FirstFunctor<F,S> ();}
 
 
-//DEPRECATED (casacore::String format (const char * formatString, ...) /* "Use casacore::String::format"*/);
+//DEPRECATED (casacore::String format (const char * formatString, ...) /* "Use casacore::FormatString"*/);
 casacore::String formatV (const casacore::String & formatString, va_list vaList);
 
 template<typename T>

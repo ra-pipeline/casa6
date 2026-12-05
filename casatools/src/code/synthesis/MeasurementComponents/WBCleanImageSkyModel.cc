@@ -964,8 +964,8 @@ Bool WBCleanImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool increment
 	  //cout << "Max Residual : " << LEN.getFloat() << "  Max ggS : " << len2.getFloat() << endl;
 
 
-	  //storeAsImg(String("Weight.")+String::toString(thismodel)+String(".")+String::toString(taylor),ggS(index));
-	  //storeAsImg(String("TstResidual.")+String::toString(thismodel)+String(".")+String::toString(taylor),residual(index));
+	  //storeAsImg(String("Weight.")+casacore::String(casacore::ValueToString(thismodel))+String(".")+casacore::String(casacore::ValueToString(taylor)),ggS(index));
+	  //storeAsImg(String("TstResidual.")+casacore::String(casacore::ValueToString(thismodel))+String(".")+casacore::String(casacore::ValueToString(taylor)),residual(index));
 	}
     }
   modified_p=false;
@@ -1028,8 +1028,8 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se, Bool writeToDisk)
 	      //need unique name as multiple processes can be running in the 
 	      //same workingdir
 	      String tmpName=image_p[thismodel]->name();
-	      tmpName.del(String(".model.tt0"), 0);
-	      storeAsImg(tmpName+String(".TempPsf.")+String::toString(taylor),PSF(index));
+	      casacore::EraseStringFrom(tmpName, String(".model.tt0"), 0);
+	      storeAsImg(tmpName+String(".TempPsf.")+casacore::String(casacore::ValueToString(taylor)),PSF(index));
 	    }
 	}
       

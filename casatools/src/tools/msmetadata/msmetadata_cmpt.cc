@@ -179,7 +179,7 @@ record* msmetadata::antennadiameter(const variant& antenna) {
                 QuantumHolder qh(casacore::Quantity(diam, unit));
                 Record rec1;
                 qh.toRecord(rec1);
-                rec.defineRecord(String::toString(i), rec1);
+                rec.defineRecord(casacore::ValueToString(i), rec1);
                 ++i;
             }
         }
@@ -817,8 +817,8 @@ record* msmetadata::exposuretime(
         ThrowIf(
             ddidMap.find(mykey) == ddidMap.end(),
             "MS has no data description ID for spectral window ID "
-            + String::toString(spwid) + " and polarization ID "
-            + String::toString(polid)
+            + casacore::String(casacore::ValueToString(spwid)) + " and polarization ID "
+            + casacore::String(casacore::ValueToString(polid))
         );
         uInt dataDescID = ddidMap[mykey];
         map<ScanKey COMMA MSMetaData::FirstExposureTimeMap> map2
@@ -830,9 +830,9 @@ record* msmetadata::exposuretime(
         ThrowIf(
             map2.find(scanKey) == map2.end()
             || map2[scanKey].find(dataDescID) == map2[scanKey].end(),
-            "MS has no records for scan number " + String::toString(scan)
-            + ", spectral window ID " + String::toString(spwid)
-            + ", and polarization ID " + String::toString(polid)
+            "MS has no records for scan number " + casacore::String(casacore::ValueToString(scan))
+            + ", spectral window ID " + casacore::String(casacore::ValueToString(spwid))
+            + ", and polarization ID " + casacore::String(casacore::ValueToString(polid))
         );
         return fromRecord(
             QuantumHolder(map2[scanKey][dataDescID].second).toRecord()
@@ -1029,7 +1029,7 @@ record* msmetadata::fieldsforsources(bool asnames) {
             auto mymap = _msmd->getFieldNamesForSourceMap();
             for (const auto& p: mymap) {
                 ret->insert(
-                    String::toString(p.first), _setStringToVectorString(p.second)
+                    casacore::ValueToString(p.first), _setStringToVectorString(p.second)
                 );
             }
         }
@@ -1037,7 +1037,7 @@ record* msmetadata::fieldsforsources(bool asnames) {
             auto mymap = _msmd->getFieldsForSourceMap();
             for (const auto& p: mymap) {
                 ret->insert(
-                    String::toString(p.first), _setIntToVectorInt(p.second)
+                    casacore::ValueToString(p.first), _setIntToVectorInt(p.second)
                 );
             }
         }
@@ -1424,7 +1424,7 @@ variant* msmetadata::polidfordatadesc(long ddid) {
             return new variant(pols);
         }
         int nddids = pols.size();
-        ThrowIf(ddid >= nddids, "ddid must be less than " + String::toString(nddids));
+        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::String(casacore::ValueToString(nddids)));
         return new variant(pols[ddid]);
     )
     return NULL;
@@ -1451,7 +1451,7 @@ record* msmetadata::propermotions() {
             q1.toRecord(v[1]);
             subrec.defineRecord("longitude", v[0]);
             subrec.defineRecord("latitude", v[1]);
-            rec.defineRecord(casacore::String::toString(i), subrec);
+            rec.defineRecord(casacore::ValueToString(i), subrec);
         }
         return fromRecord(rec);
     )
@@ -1527,8 +1527,8 @@ variant* msmetadata::restfreqs(long sourceid, long spw) {
         ThrowIf (
             mymap.find(key) == mymap.end(),
             "SOURCE table does not contain a row with SOURCE_ID="
-            + String::toString(sourceid) + " and SPECTRAL_WINDOW_ID="
-            + String::toString(spw)
+            + casacore::String(casacore::ValueToString(sourceid)) + " and SPECTRAL_WINDOW_ID="
+            + casacore::String(casacore::ValueToString(spw))
         );
         std::shared_ptr<vector<MFrequency>> ptr = mymap[key];
         if (ptr) {
@@ -1538,7 +1538,7 @@ variant* msmetadata::restfreqs(long sourceid, long spw) {
             for (const auto& freq : *ptr) {
                 MeasureHolder mh(freq);
                 mh.toRecord(mr);
-                r.defineRecord(casacore::String::toString(i), mr);
+                r.defineRecord(casacore::ValueToString(i), mr);
                 ++i;
             }
             return new variant(fromRecord(r));
@@ -1645,7 +1645,7 @@ record* msmetadata::scansforfields(long obsid, long arrayid) {
                 scanNums.insert(scan.scan);
             }
             ret->insert(
-                String::toString(i), _setUIntToVectorInt(scanNums)
+                casacore::ValueToString(i), _setUIntToVectorInt(scanNums)
             );
         }
         return ret.release();
@@ -1708,7 +1708,7 @@ record* msmetadata::scansforspws(long obsid, long arrayid) {
                 scanNums.insert(scan.scan);
             }
             ret->insert(
-                String::toString(i), _setUIntToVectorInt(scanNums)
+                casacore::ValueToString(i), _setUIntToVectorInt(scanNums)
             );
         }
         return ret.release();
@@ -1769,7 +1769,7 @@ record* msmetadata::sourcedirs() {
         while (iter != end) {
             MeasureHolder mh(*iter);
             mh.toRecord(mr);
-            r.defineRecord(casacore::String::toString(i), mr);
+            r.defineRecord(casacore::ValueToString(i), mr);
             ++iter;
             ++i;
         }
@@ -1787,7 +1787,7 @@ record* msmetadata::sourcetimes() {
         for (const auto& t: times->getValue()) {
             casacore::Quantity q(t, u);
             QuantumHolder qh(q);
-            r.defineRecord(String::toString(i), qh.toRecord());
+            r.defineRecord(casacore::ValueToString(i), qh.toRecord());
             ++i;
         }
         return fromRecord(r);
@@ -1826,7 +1826,7 @@ variant* msmetadata::spwfordatadesc(long ddid) {
             return new variant(spws);
         }
         int nddids = spws.size();
-        ThrowIf(ddid >= nddids, "ddid must be less than " + String::toString(nddids));
+        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::String(casacore::ValueToString(nddids)));
         return new variant(spws[ddid]);
     )
     return NULL;
@@ -1835,15 +1835,15 @@ variant* msmetadata::spwfordatadesc(long ddid) {
 variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
     _FUNC(
         String mode = sqldmode;
-        mode.downcase();
+        casacore::ToLowerCaseInPlace(mode);
         MSMetaData::SQLDSwitch sqld;
-        if (mode.startsWith("i")) {
+        if (mode.starts_with("i")) {
             sqld = MSMetaData::SQLD_INCLUDE;
         }
-        else if (mode.startsWith("e")) {
+        else if (mode.starts_with("e")) {
             sqld = MSMetaData::SQLD_EXCLUDE;
         }
-        else if (mode.startsWith("o")) {
+        else if (mode.starts_with("o")) {
             sqld = MSMetaData::SQLD_ONLY;
         }
         else {
@@ -1869,7 +1869,7 @@ variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
                 iter!=end; iter++
             ) {
                 vector<long> v = _setUIntToVectorInt(iter->second);
-                out.insert(String::toString(iter->first), variant(v));
+                out.insert(casacore::ValueToString(iter->first), variant(v));
             }
             return new variant(out);
         }
@@ -1919,7 +1919,7 @@ record* msmetadata::spwsforfields() {
         record* ret = new record();
         for (const auto& elem: mymap) {
             ret->insert(
-                String::toString(elem.first),
+                casacore::ValueToString(elem.first),
                 vector<unsigned long>(elem.second.begin(), elem.second.end())
             );
         }
@@ -2010,7 +2010,7 @@ record* msmetadata::spwsforscans(long obsid, long arrayid) {
         auto scans = filter(allScans, ak);
         for (const auto& sk : scans) {
             ret->insert(
-                String::toString(sk.scan), _setUIntToVectorInt(scanToSpws[sk])
+                casacore::ValueToString(sk.scan), _setUIntToVectorInt(scanToSpws[sk])
             );
         }
         return ret.release();
@@ -2160,7 +2160,7 @@ variant* msmetadata::timesforscan(long scan, long obsid, long arrayid, bool pers
             }
             for (const auto& kv : spwToTimes) {
                 ret.define(
-                    casacore::String::toString(kv.first) COMMA
+                    casacore::ValueToString(kv.first) COMMA
                     Vector<Double>(_setDoubleToVectorDouble(kv.second)
                     )
                 );
@@ -2241,7 +2241,7 @@ variant* msmetadata::timesforspws(const variant& spws) {
             ThrowIf(
                 max(test) >= nspw,
                 "Values in spws array must all be less than the number "
-                "of spectral windows, which is " + String::toString(nspw)
+                "of spectral windows, which is " + casacore::String(casacore::ValueToString(nspw))
             );
         }
         else {
@@ -2257,7 +2257,7 @@ variant* msmetadata::timesforspws(const variant& spws) {
             record x;
             for (const auto& spw: myspws) {
                 vector<Double> times(vec[spw].begin(), vec[spw].end());
-                x[String::toString(spw)] = times;
+                x[casacore::ValueToString(spw)] = times;
             }
             return new variant(x);
         }
@@ -2278,8 +2278,8 @@ variant* msmetadata::transitions(long sourceid, long spw) {
         ThrowIf (
             mymap.find(key) == mymap.end(),
             "SOURCE table does not contain a row with SOURCE_ID="
-            + String::toString(sourceid) + " and SPECTRAL_WINDOW_ID="
-            + String::toString(spw)
+            + casacore::String(casacore::ValueToString(sourceid)) + " and SPECTRAL_WINDOW_ID="
+            + casacore::String(casacore::ValueToString(spw))
         );
         std::shared_ptr<vector<String> > ptr = mymap[key];
         if (ptr) {
@@ -2407,55 +2407,55 @@ std::vector<uint> msmetadata::_vectorIntToVectorUInt(const std::vector<long>& in
 void msmetadata::_checkAntennaId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nAntennas() || (throwIfNegative && id < 0),
-        "Antenna ID " + String::toString(id)
+        "Antenna ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be less than "
-        + String::toString((int)_msmd->nAntennas())
+        + casacore::String(casacore::ValueToString((int)_msmd->nAntennas()))
     );
 }
 
 void msmetadata::_checkArrayId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nArrays() || (throwIfNegative && id < 0),
-        "Array ID " + String::toString(id)
+        "Array ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be less than "
-        + String::toString((int)_msmd->nArrays())
+        + casacore::String(casacore::ValueToString((int)_msmd->nArrays()))
     );
 }
 
 void msmetadata::_checkFieldId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nFields() || (throwIfNegative && id < 0),
-        "Antenna ID " + String::toString(id)
+        "Antenna ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be less than "
-        + String::toString((int)_msmd->nFields())
+        + casacore::String(casacore::ValueToString((int)_msmd->nFields()))
     );
 }
 
 void msmetadata::_checkObsId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nObservations() || (throwIfNegative && id < 0),
-        "Observation ID " + String::toString(id)
+        "Observation ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be less than "
-        + String::toString((int)_msmd->nObservations())
+        + casacore::String(casacore::ValueToString((int)_msmd->nObservations()))
     );
 }
 
 void msmetadata::_checkSpwId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nSpw(true) || (throwIfNegative && id < 0),
-        "Spectral window ID " + String::toString(id)
+        "Spectral window ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be "
         + (throwIfNegative ? "nonnegative and " : "") + "less than or equal to "
-        + String::toString((int)_msmd->nSpw(true) - 1)
+        + casacore::String(casacore::ValueToString((int)_msmd->nSpw(true) - 1))
     );
 }
 
 void msmetadata::_checkPolId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nPol(),
-        "Polarization ID " + String::toString(id)
+        "Polarization ID " + casacore::String(casacore::ValueToString(id))
         + " out of range, must be less than "
-        + String::toString((int)_msmd->nPol())
+        + casacore::String(casacore::ValueToString((int)_msmd->nPol()))
     );
     ThrowIf(throwIfNegative && id < 0, "Polarization ID cannot be negative");
 }

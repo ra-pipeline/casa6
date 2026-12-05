@@ -1934,7 +1934,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
   std::ostringstream os;
   os << "Spw" << thisSpw;
-  String spwName(os);
+  String spwName(os.str());
   String fldName(msmc().fieldName(currField()));
   Record fld;
   if (QURec_.isDefined(fldName))

@@ -441,14 +441,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     char s[1024];
     sprintf(s,"Chunk %d (field %s, fieldID %d, spw %d)",
      	    chunk.nchunk(),
-            chunk.visIter().fieldName().chars(),
+            chunk.visIter().fieldName().c_str(),
             chunk.visIter().fieldId(),
             chunk.visIter().spectralWindow());
     os << "---------------------------------------------------------------------" << casacore::LogIO::POST;
     os<<s<<casacore::LogIO::POST;
     
     sprintf(s, "%s, %d channel%s, %d time slots, %d baselines, %d rows\n",
-     	    chunk.getCorrString().chars(),
+            chunk.getCorrString().c_str(),
 	    chunk.num(CHAN),
 	    chunk.num(CHAN) == 1 ? "" : "s",
 	    chunk.num(TIME),

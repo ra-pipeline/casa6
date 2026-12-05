@@ -156,7 +156,7 @@ String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) 
       }
    }
 //
-   return casacore::String(oss);
+   return casacore::String(oss.str());
 }
 
 

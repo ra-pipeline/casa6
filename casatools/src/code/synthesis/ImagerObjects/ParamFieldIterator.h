@@ -77,7 +77,7 @@ public:
 	};
 
 	casacore::Record & operator*() {
-		return record->rwSubRecord(prefix + casacore::String::toString(field_index));
+		return record->rwSubRecord(prefix + casacore::String(casacore::ValueToString(field_index)));
 	};
 
 	static ParamFieldIterator begin(casacore::Record *rec, const std::string &prefix = "") {

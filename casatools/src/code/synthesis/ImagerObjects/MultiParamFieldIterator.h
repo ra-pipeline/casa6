@@ -82,7 +82,7 @@ public:
 
 	std::array<casacore::Record *,N> operator*() {
 		std::array<casacore::Record *,N> result;
-		casacore::String field_name = prefix + casacore::String::toString(field_index);
+		casacore::String field_name = prefix + casacore::String(casacore::ValueToString(field_index));
 		for (size_t i = 0; i < N; ++i)
 			result[i] = &records[i]->rwSubRecord(field_name);
 		return result;

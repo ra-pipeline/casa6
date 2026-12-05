@@ -470,7 +470,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     }
   }
   
-  else if(imageMode_p.contains("FREQ")) {
+  else if(casacore::StringContains(imageMode_p, "FREQ")) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -612,7 +612,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     // Spectral channels resampled at equal increments in optical velocity
     // Here we compute just the first two channels and use increments for
     // the others
-    else if (imageMode_p=="VELOCITY" || imageMode_p.contains("RADIO")) {
+    else if (imageMode_p=="VELOCITY" || casacore::StringContains(imageMode_p, "RADIO")) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -625,7 +625,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << String(oos.str()); // Loglevel INFO
       }
      
       MFrequency::Types mfreqref=MFrequency::LSRK;
@@ -664,15 +664,15 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
 	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos) << LogIO::POST; // Loglevel INFO
+	os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // Loglevel INFO
       }
       
     }
     // Since optical/relativistic velocity is non-linear in frequency, we have to
     // pass in all the frequencies. For radio velocity we can use 
     // a linear axis.
-    else if (imageMode_p=="OPTICALVELOCITY" || imageMode_p.contains("OPTICAL") || imageMode_p.contains("TRUE") 
-	     || imageMode_p.contains("BETA") ||  imageMode_p.contains("RELATI") ) {
+    else if (imageMode_p=="OPTICALVELOCITY" || casacore::StringContains(imageMode_p, "OPTICAL") || casacore::StringContains(imageMode_p, "TRUE")
+	     || casacore::StringContains(imageMode_p, "BETA") ||  casacore::StringContains(imageMode_p, "RELATI") ) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -685,7 +685,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << String(oos.str()); // Loglevel INFO
       }
       
       // Use this next line when non-linear is working
@@ -714,7 +714,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " Ghz, " 
             <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos) << LogIO::POST; // Loglevel INFO
+           << String(oos.str()) << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -1016,7 +1016,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     }
   }
   
-  else if(imageMode_p.contains("FREQ")) {
+  else if(casacore::StringContains(imageMode_p, "FREQ")) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1157,7 +1157,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     // Spectral channels resampled at equal increments in optical velocity
     // Here we compute just the first two channels and use increments for
     // the others
-    else if (imageMode_p=="VELOCITY" || imageMode_p.contains("RADIO")) {
+    else if (imageMode_p=="VELOCITY" || casacore::StringContains(imageMode_p, "RADIO")) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1170,7 +1170,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << String(oos.str()); // Loglevel INFO
       }
       Vector<Double> freqs(2);
       freqs=0.0;
@@ -1214,15 +1214,15 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
 	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos) << LogIO::POST; // Loglevel INFO
+	os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // Loglevel INFO
       }
       
     }
     // Since optical/relativistic velocity is non-linear in frequency, we have to
     // pass in all the frequencies. For radio velocity we can use 
     // a linear axis.
-    else if (imageMode_p=="OPTICALVELOCITY" || imageMode_p.contains("OPTICAL") || imageMode_p.contains("TRUE") 
-	     || imageMode_p.contains("BETA") ||  imageMode_p.contains("RELATI") ) {
+    else if (imageMode_p=="OPTICALVELOCITY" || casacore::StringContains(imageMode_p, "OPTICAL") || casacore::StringContains(imageMode_p, "TRUE")
+	     || casacore::StringContains(imageMode_p, "BETA") ||  casacore::StringContains(imageMode_p, "RELATI") ) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1235,7 +1235,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << String(oos.str()); // Loglevel INFO
       }
       Vector<Double> freqs(imageNchan_p);
       freqs=0.0;
@@ -1244,7 +1244,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	MRadialVelocity mRadVel=mImageStart_p;
 	MDoppler mdoppler;
 	for (Int chan=0;chan<imageNchan_p;++chan) {
-	  if(imageMode_p.contains("OPTICAL")){
+	  if(casacore::StringContains(imageMode_p, "OPTICAL")){
 	    mdoppler=MDoppler(mRadVel.getValue().get(), MDoppler::OPTICAL);
 	  } 
 	  else{
@@ -1289,7 +1289,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " Ghz, " 
             <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos) << LogIO::POST; // Loglevel INFO
+           << String(oos.str()) << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -1639,7 +1639,7 @@ String Imager::state()
        << LogIO::EXCEPTION;
 
   } 
-  return String(os);
+  return String(os.str());
 }
 
 
@@ -2888,7 +2888,7 @@ String Imager::tangentPoint()
   oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
   oos << "     "
       << MDirection::showType(phaseCenter_p.getRefPtr()->getType());
-  return String(oos);
+  return String(oos.str());
 }
 
 Bool Imager::removeTable(const String& tablename) {
@@ -4040,7 +4040,7 @@ void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
 	      try{
 		std::ostringstream oos;
 		oos << cli_col(i);
-		LogMessage msg1(String("CLI_COMM: " + String(oos) + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
+		LogMessage msg1(String("CLI_COMM: " + String(oos.str()) + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
 		msg1.messageTime( MVTime(Quantity(time_col(i), "s")).getTime());
 	   
 		/*	String tmp=frmtTime(time_col(i));
@@ -4268,8 +4268,8 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
     if((kpb==PBMath::ACA) ||  (kpb==PBMath::ALMA)){
       String useimage="false";
       Aipsrc::find(useimage, "alma.vp.image", "false");
-      useimage.downcase();
-      if(useimage.contains("true")){
+      casacore::ToLowerCaseInPlace(useimage);
+      if(casacore::StringContains(useimage, "true")){
 	pbtype=PBMathInterface::IMAGE;
 
       }
@@ -4332,53 +4332,53 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
   Bool reversevec(false);
   Bool descendfreq(false);
   
-  if (imageMode_p.contains("RADIO")) {
+  if (casacore::StringContains(imageMode_p, "RADIO")) {
     veltype="radio";
     mode="velocity";
     start=dQuantitytoString(mImageStart_p.get("m/s"));
     width=dQuantitytoString(mImageStep_p.get("m/s"));
-    if (!width.contains(casacore::Regex("^-"))) {
+    if (!(casacore::RegexIndex(width, casacore::Regex("^-")) != std::string::npos)) {
       //positive vel. width (descending frequencies) 
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("OPTICAL")) {
+  else if (casacore::StringContains(imageMode_p, "OPTICAL")) {
     veltype="optical";
     mode="velocity";
     start=dQuantitytoString(mImageStart_p.get("m/s"));
     width=dQuantitytoString(mImageStep_p.get("m/s"));
     //cerr<<"optical vel width USED="<<width<<endl;
-    if (!width.contains(casacore::Regex("^-"))) {
+    if (!(casacore::RegexIndex(width, casacore::Regex("^-")) != std::string::npos)) {
       //positive vel. width (descending frequencies)
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("FREQ")) {
+  else if (casacore::StringContains(imageMode_p, "FREQ")) {
     veltype="radio";
     mode="frequency";
     start=dQuantitytoString(mfImageStart_p.get("Hz"));
     width=dQuantitytoString(mfImageStep_p.get("Hz"));
-    if (width.contains(casacore::Regex("^-"))) {
+    if ((casacore::RegexIndex(width, casacore::Regex("^-")) != std::string::npos)) {
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("CHANNEL")) {
+  else if (casacore::StringContains(imageMode_p, "CHANNEL")) {
     veltype="radio";
     mode="channel";
-    start=String::toString(imageStart_p);
-    width=String::toString(imageStep_p);
-    if (width.contains(casacore::Regex("^-"))) {
+    start=casacore::ValueToString(imageStart_p);
+    width=casacore::ValueToString(imageStep_p);
+    if ((casacore::RegexIndex(width, casacore::Regex("^-")) != std::string::npos)) {
       // means here going to lower chan index
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("MFS")) {
+  else if (casacore::StringContains(imageMode_p, "MFS")) {
     veltype="radio";
     mode="mfs";
-    start=String::toString(imageStart_p);
+    start=casacore::ValueToString(imageStart_p);
   }
  
   restfreq = dQuantitytoString(Quantity(restFreq,"Hz"));
@@ -4480,7 +4480,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
     if (imgridfreqs(0)-imgridfreqs(1)>0) isDescendingNewData=true;
     //reverse frequency vector? 
     //evaluate reversing condition differ for chan mode from other modes
-    if(mode.contains("channel")) {
+    if(casacore::StringContains(mode, "channel")) {
       if ((descendfreq && !isDescendingNewData && !isDescendingData) |
           (descendfreq && isDescendingNewData && isDescendingData) |
           (!descendfreq && !isDescendingNewData && isDescendingData)) {
@@ -4571,9 +4571,9 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         Bool doMovingSourceCorrection = (status == true &&
                 MDirection::N_Types < refType &&
                 refType < MDirection::N_Planets);
-        Bool isOffsetColumn = (pointingColumn.contains("OFFSET")
-                || pointingColumn.contains("Offset")
-                || pointingColumn.contains("offset"));
+        Bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
+                || casacore::StringContains(pointingColumn, "Offset")
+                || casacore::StringContains(pointingColumn, "offset"));
         if (doMovingSourceCorrection) {
             //cout << "need moving source correction" << endl;
             calc.setMovingSource(movingSource);

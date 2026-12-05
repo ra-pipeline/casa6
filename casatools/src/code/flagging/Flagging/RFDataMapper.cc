@@ -122,7 +122,7 @@ RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const String &column,B
     return COL_MAP[0];
   String col( upcase(column) );
   for( uInt i=0; i<sizeof(COL_ID)/sizeof(COL_ID[0]); i++ ) {
-    if( col.matches(COL_ID[i]) )
+    if( casacore::EqualStringsAndNotEmpty(col, COL_ID[i]) )
       return COL_MAP[i];
   }
   if( throw_excp )
@@ -173,10 +173,10 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
       throw(AipsError("DataMapper: illegal expression "+expr(0)));
     el = upcase( expr(1) );
   } 
-  else if( el.matches("ABS",0) )
+  else if( el == "ABS" )
   {
     absof = true;
-    el = el.after(3);
+    el = el.substr(std::min<std::string::size_type>((3) + 1, el.size()));
   }
 
   if( el == "U" )

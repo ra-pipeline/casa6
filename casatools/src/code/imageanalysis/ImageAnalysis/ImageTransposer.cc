@@ -1,4 +1,5 @@
 #include <sstream>
+#include <algorithm>
 /*
  * ImageReorderer.cc
  *
@@ -32,7 +33,7 @@ ImageTransposer::ImageTransposer(
     //_construct();
     *_getLog() << origin;
     Regex intRegex("^(-?[0-9])+$");
-    if (order.matches(intRegex)) {
+    if (casacore::RegexMatches(order, intRegex)) {
         _order = _getOrder(order);
     }
     else {
@@ -58,7 +59,7 @@ ImageTransposer::ImageTransposer(
     uInt nRev = 0;
 
     for (uInt i=0; i<orderCopy.size(); i++) {
-        if (orderCopy[i].startsWith("-")) {
+        if (orderCopy[i].starts_with("-")) {
             orderCopy[i] = orderCopy[i].substr(1);
             rev[i] = true;
             nRev++;
@@ -152,7 +153,7 @@ Vector<Int> ImageTransposer::_getOrder(uInt order) const {
     if (naxes != raxes) {
         std::istringstream is;
         is >> order;
-        if (! String(is.str()).contains("0")) {
+        if (! casacore::StringContains(String(is.str()), "0")) {
             raxes++;
         }
     }
@@ -197,21 +198,21 @@ Vector<Int> ImageTransposer::_getOrder(uInt order) const {
 
 Vector<Int> ImageTransposer::_getOrder(const String& order) {
     String orderCopy = order;
-    if (orderCopy.contains('-', 0)) {
-        uInt maxn = orderCopy.freq('-') + 1;
+    if ((casacore::IndexString(orderCopy, '-', 0) != std::string::npos)) {
+        uInt maxn = std::count(orderCopy.begin(), orderCopy.end(), '-') + 1;
         String *parts = new String[maxn];
         split(order, parts, maxn, '-');
         // disregard the first element because that won't have a -
         _reverse.resize(maxn - 1);
         orderCopy = parts[0];
         for (uInt i=1; i<maxn; i++) {
-            _reverse[i-1] = String::toInt(parts[i].substr(0, 1));
+            _reverse[i-1] = casacore::StringToInt(parts[i].substr(0, 1));
             orderCopy += parts[i];
         }
         delete [] parts;
 
     }
-    return _getOrder(String::toInt(orderCopy));
+    return _getOrder(casacore::StringToInt(orderCopy));
 }
 
 }

@@ -252,7 +252,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     IPosition otherCol;
     for (Int i=worldAxes.size()-1; i>=0; i--) {
         auto gg = worldAxes[i];
-        gg.upcase();
+        casacore::ToUpperCaseInPlace(gg);
         if (gg == "RIGHT ASCENSION") {
             raCol = i;
         }
@@ -361,7 +361,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     }
     for (auto ax : reportAxes) {
         String gg = worldAxes[ax];
-        gg.upcase();
+        casacore::ToUpperCaseInPlace(gg);
         uInt width = gg == "STOKES" ? 6 : gg == "FREQUENCY"?  16: 15;
         if (
             gg == "FREQUENCY" && doVelocity

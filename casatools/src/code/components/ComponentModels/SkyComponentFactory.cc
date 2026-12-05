@@ -66,7 +66,7 @@ SkyComponent SkyComponentFactory::encodeSkyComponent(
         pars(5) = pa.radian();
     }
     GaussianBeam cbeam = beam;
-    if (brightnessUnit.getName().contains("beam") &&  beam.isNull()) {
+    if (casacore::StringContains(brightnessUnit.getName(), "beam") &&  beam.isNull()) {
     	cbeam = ImageUtilities::makeFakeBeam(logIO, cSys);
     }
 

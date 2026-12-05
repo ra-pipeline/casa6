@@ -199,7 +199,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		uInt i = 0;
 		std::vector<GaussianSpectralElement> comps(0);
 		while(true) {
-			String id = "*" + String::toString(i);
+			String id = "*" + casacore::String(casacore::ValueToString(i));
 			if (gaussians.isDefined(id)) {
 				std::unique_ptr<SpectralElement> gauss(fromRecord(gaussians.asRecord(id)));
 				comps.push_back(

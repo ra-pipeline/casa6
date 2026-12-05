@@ -2116,7 +2116,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     Bool msModified = false;
 
     String oframe = outframe;
-    oframe.upcase();
+    casacore::ToUpperCaseInPlace(oframe);
     Bool doRadVelCorr = (oframe=="SOURCE");
 
     // Loop 1: Verify the input parameters, no modification of the MS
@@ -4379,7 +4379,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     Bool doRadVelCorr = false;
     MFrequency::Types theFrame;
     String oframe = outframe;
-    oframe.upcase();
+    casacore::ToUpperCaseInPlace(oframe);
     if(outframe==""){ // no ref frame given 
       // keep the reference frame as is
       theFrame = theOldRefFrame;
@@ -4779,7 +4779,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	Bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
 	String oframe = outframe;
-	oframe.upcase();
+	casacore::ToUpperCaseInPlace(oframe);
 	if(outframe==""){ // no ref frame given 
 	  // keep the reference frame as is
 	  theFrame = theOldRefFrame;
@@ -5025,20 +5025,20 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    // determine interpolation method (this is common for all possible
 	    // values of regridQuant)
 	    String meth=regridInterpMeth;
-	    meth.downcase();
-	    if(meth.contains("nearest")){
+	    casacore::ToLowerCaseInPlace(meth);
+	    if(casacore::StringContains(meth, "nearest")){
 	      theMethod = (Int) InterpolateArray1D<Double,Complex>::nearestNeighbour;
 	      methodName = "nearestNeighbour";
 	    }
-	    else if(meth.contains("splin")){
+	    else if(casacore::StringContains(meth, "splin")){
 	      theMethod = (Int) InterpolateArray1D<Double,Complex>::spline;
 	      methodName = "spline";
 	    }	    
-	    else if(meth.contains("cub")){
+	    else if(casacore::StringContains(meth, "cub")){
 	      theMethod = (Int) InterpolateArray1D<Double,Complex>::cubic;
 	      methodName = "cubic spline";
 	    }
-	    else if(meth.contains("fft")){
+	    else if(casacore::StringContains(meth, "fft")){
 	      // check if input grid is equidistant in frequency
 	      Bool isEquidistant = true;
 	      Double sep = fabs(transCHAN_WIDTH(0));
@@ -5071,7 +5071,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      }
 	    }
 	    else {
-	      if(!meth.contains("linear") && meth!=""){
+	      if(!casacore::StringContains(meth, "linear") && meth!=""){
 		os << LogIO::WARN
                    << "Parameter \"interpolation\" value \"" << meth << "\" is invalid." 
 		   << LogIO::POST;
@@ -6836,7 +6836,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     static String my_colNameStr = "";
     static Vector<MS::PredefinedColumns> my_colNameVect;
 
-    col.upcase();
+    casacore::ToUpperCaseInPlace(col);
     if(col == my_colNameStr && col != ""){
       return my_colNameVect;
     }    
@@ -6850,7 +6850,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     uInt nNames;
     
-    if(col.contains("ALL")){
+    if(casacore::StringContains(col, "ALL")){
       nNames = 3;
       my_colNameVect.resize(nNames);
       my_colNameVect[0] = MS::DATA;
@@ -6892,7 +6892,7 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
 
   Vector<MS::PredefinedColumns> wanted;       // Data columns to pick up if present.
   
-  col.upcase();
+  casacore::ToUpperCaseInPlace(col);
 // This version of parseColumnNames does not reuse results of previous calls
 // but always checks the given columns because it cannot be certain that msref
 // refers to the same MS with every call.
@@ -6906,7 +6906,7 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
   LogIO os(LogOrigin("SubMS", "parseColumnNames()"));
     
   // Are we choosy?
-  const Bool doAny = col.contains("ALL") || col.contains("ANY");
+  const Bool doAny = casacore::StringContains(col, "ALL") || casacore::StringContains(col, "ANY");
   
   uInt nPoss;
   if(doAny){
@@ -6955,7 +6955,7 @@ uInt SubMS::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& 
   LogIO os(LogOrigin("SubMS", "dataColStrToEnums()"));
   String tmpNames(col);
   Vector<String> tokens;
-  tmpNames.upcase();
+  casacore::ToUpperCaseInPlace(tmpNames);
     
   // split name string into individual names
   char * pch;
@@ -7229,9 +7229,9 @@ Bool SubMS::shouldWatch(Bool& conflict, const String& col,
                         const String& uncombinable,
                         const Bool verbose) const
 {
-  Bool wantWatch = !combine_p.contains(col);
+  Bool wantWatch = !casacore::StringContains(combine_p, col);
 
-  if(!wantWatch && uncombinable.contains(col)){
+  if(!wantWatch && casacore::StringContains(uncombinable, col)){
     conflict = true;
     wantWatch = false;
 

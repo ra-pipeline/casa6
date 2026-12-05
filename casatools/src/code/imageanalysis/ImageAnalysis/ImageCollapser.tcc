@@ -163,7 +163,7 @@ template<class T> void ImageCollapser<T>::_checkFlux(
         "Image has no direction coordinate." + cant
     );
     ThrowIf(
-        subImage->units().getName().contains("beam")
+        casacore::StringContains(subImage->units().getName(), "beam")
         && ! subImage->imageInfo().hasBeam(),
         "Image has no beam." + cant
     );
@@ -174,7 +174,7 @@ template<class T> void ImageCollapser<T>::_checkFlux(
         ThrowIf(
             ! anyTrue(dirAxes == axis)
             && subImage->shape()[axis] > 1,
-            "Specified axis " + String::toString(axis)
+            "Specified axis " + casacore::String(casacore::ValueToString(axis))
             + " is not a direction axis but has length > 1." + cant
         );
     }
@@ -243,13 +243,13 @@ template<class T> void ImageCollapser<T>::_doFluxUnits(
     // get the flux units right
      auto sbunit = subImage->units().getName();
      String unit;
-     if (sbunit.contains("K")) {
+     if (casacore::StringContains(sbunit, "K")) {
          casacore::String areaUnit = "arcsec2";
          unit = sbunit + "." + areaUnit;
      }
      else {
          unit = "Jy";
-         if (sbunit.contains("/beam")) {
+         if (casacore::StringContains(sbunit, "/beam")) {
              uInt iBeam = sbunit.find("/beam");
              unit = sbunit.substr(0, iBeam) + sbunit.substr(iBeam + 5);
          }
@@ -559,9 +559,9 @@ template<class T> void ImageCollapser<T>::_finishConstruction() {
     ) {
         ThrowIf(
             *iter >= this->_getImage()->ndim(),
-            "Specified zero-based axis (" + casacore::String::toString(*iter)
+            "Specified zero-based axis (" + casacore::String(casacore::ValueToString(*iter))
             + ") must be less than the number of axes in " + this->_getImage()->name()
-            + "(" + casacore::String::toString(this->_getImage()->ndim()) + ")"
+            + "(" + casacore::String(casacore::ValueToString(this->_getImage()->ndim())) + ")"
         );
     }
     _invert();

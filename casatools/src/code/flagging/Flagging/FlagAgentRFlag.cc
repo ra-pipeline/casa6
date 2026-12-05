@@ -179,7 +179,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 		}
 
 		optype = config.asString("optype");
-		optype.upcase();
+		casacore::ToUpperCaseInPlace(optype);
 
 		if (optype == String("MEDIAN"))
 		{

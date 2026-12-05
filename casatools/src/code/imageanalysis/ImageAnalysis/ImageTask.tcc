@@ -70,7 +70,7 @@ template <class T> ImageTask<T>::~ImageTask() {}
 
 template <class T> std::vector<OutputDestinationChecker::OutputStruct> ImageTask<T>::_getOutputStruct() {
     std::vector<OutputDestinationChecker::OutputStruct> outputs;
-    _outname.trim();
+    casacore::TrimInPlace(_outname);
     if (! _outname.empty()) {
         OutputDestinationChecker::OutputStruct outputImage;
         outputImage.label = "output image";

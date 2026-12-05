@@ -150,11 +150,11 @@ public:
         const VisBufferImpl2 * vb = getVb();
 
         ThrowIf (! vb->isAttached (),
-                 casacore::String::format ("Can't fill VisBuffer component %s: Not attached to VisibilityIterator",
+                 casacore::FormatString ("Can't fill VisBuffer component %s: Not attached to VisibilityIterator",
                                  VisBufferComponents2::name (getComponent()).c_str()));
 
         ThrowIf (! IsComputed && ! vb->isFillable (),
-                 casacore::String::format ("Cannot fill VisBuffer component %s: %s",
+                 casacore::FormatString ("Cannot fill VisBuffer component %s: %s",
                                  VisBufferComponents2::name (getComponent()).c_str(),
                                  vb->getFillErrorMessage ().c_str()));
 

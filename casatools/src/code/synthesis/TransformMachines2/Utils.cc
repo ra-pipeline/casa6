@@ -69,13 +69,13 @@ namespace casa{
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
 	  //LatticeExpr<Float> le(abs(theImg));
 	  LatticeExpr<Float> le(real(theImg));
 	  tmp.copyData(le);
 	}
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
 	  LatticeExpr<Float> le(arg(theImg));
 	  tmp.copyData(le);
 	}
@@ -1132,15 +1132,15 @@ namespace casa{
   String SynthesisUtils::mjdToString(casacore::Time& time)
   {
     String tStr;
-    tStr = String::toString(time.year()) + "/" +
-      String::toString(time.month()) + "/" +
-      String::toString(time.dayOfMonth()) + "/" +
-      String::toString(time.hours()) + ":" +
-      String::toString(time.minutes()) + ":";
+    tStr = casacore::String(casacore::ValueToString(time.year())) + "/" +
+      casacore::String(casacore::ValueToString(time.month())) + "/" +
+      casacore::String(casacore::ValueToString(time.dayOfMonth())) + "/" +
+      casacore::String(casacore::ValueToString(time.hours())) + ":" +
+      casacore::String(casacore::ValueToString(time.minutes())) + ":";
     std::ostringstream fsec;
     fsec << setprecision(2) << time.dseconds();
     tStr = tStr + String(fsec.str());
-    //      String::toString(time.dseconds());
+    //      casacore::ValueToString(time.dseconds());
     return tStr;
   }
 

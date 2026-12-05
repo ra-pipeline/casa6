@@ -163,7 +163,7 @@ synthesisimager::selectdata(const casac::record& selpars)
 
       leDataParams=itsImager->tuneSelectData();
       for (uInt k=0; k < leDataParams.nelements(); ++k){
-    	  outRec.defineRecord(casacore::String("ms")+casacore::String::toString(k), leDataParams[k].toRecord() );
+          outRec.defineRecord(casacore::String("ms")+casacore::String(casacore::ValueToString(k)), leDataParams[k].toRecord() );
 
       }
       rstat = fromRecord(outRec);

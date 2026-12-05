@@ -878,14 +878,14 @@ casac::record* calibrater::fluxscale(
     Vector<Int> tranidx;
 
     String oListFile( toCasaString(listfile) );
-    oListFile.ltrim( ' ' );
-    oListFile.ltrim( '\t' );
-    oListFile.ltrim( '\n' );
-    oListFile.ltrim( '\r' );
-    oListFile.rtrim( ' ' );
-    oListFile.rtrim( '\t' );
-    oListFile.rtrim( '\n' );
-    oListFile.rtrim( '\r' );
+    casacore::LTrimInPlace(oListFile, ' ');
+    casacore::LTrimInPlace(oListFile, '\t');
+    casacore::LTrimInPlace(oListFile, '\n');
+    casacore::LTrimInPlace(oListFile, '\r');
+    casacore::RTrimInPlace(oListFile, ' ');
+    casacore::RTrimInPlace(oListFile, '\t');
+    casacore::RTrimInPlace(oListFile, '\n');
+    casacore::RTrimInPlace(oListFile, '\r');
 
     Vector<Int> const refspwmapV(refspwmap);
     // tranidxV is updated in fluxscale method
@@ -972,7 +972,7 @@ casac::record* calibrater::fluxscale(
           oSubSubRecord.define("fluxd", SFluxD);
           oSubSubRecord.define("fluxdErr", SFluxDErr);
 	  oSubSubRecord.define( "numSol", numSoln);
-          oSubRecord.defineRecord(String::toString<Int>(s), oSubSubRecord );
+          oSubRecord.defineRecord(casacore::ValueToString(static_cast<Int>(s)), oSubSubRecord );
         } //for loop for spw
 	oSubRecord.define( "fieldName", oFieldName[t] );
         //cerr<<"t="<<t<<" oFieldName="<<oFieldName[t]<<endl;
@@ -986,7 +986,7 @@ casac::record* calibrater::fluxscale(
 	oSubRecord.define( "fitRefFreq", oFluxD.fitreffreq(t));
 	oSubRecord.define( "covarMat", oFluxD.covarmat[t]);
 	
-	oRecord.defineRecord( String::toString<Int>(t), oSubRecord );
+	oRecord.defineRecord( casacore::ValueToString(static_cast<Int>(t)), oSubRecord );
       }
     }
 
@@ -1673,8 +1673,8 @@ void calibrater::validstring(std::string& outputstring,
     // Strip spurious start and end quotes
     //  output = output ~ s/^'(.*)'$/$1/;
     //  output = output ~ s/^"(.*)"$/$1/;
-    if (instr.matches(Regex("^'.*'$")) ||
-	instr.matches(Regex("^\".*\"$"))) {
+    if (casacore::RegexMatches(instr, Regex("^'.*'$")) ||
+	casacore::RegexMatches(instr, Regex("^\".*\"$"))) {
       for (uInt j = 1; j < len-1; ++j) {
 	outputstring.push_back(instr[j]);
       }
@@ -1727,7 +1727,8 @@ calibrater::getfldidlist(vector<int>& fieldids, vector<std::string>& fieldnames)
     // thisfieldid:= seq(1:n)[names ~ eval(spaste('m/',thisfield,'/'))];
     thisfieldid=vector<int>();
     for (uInt i=0; i < n; i++) { // 1-based??
-      if (names(i).matches(thisField,-thisField.length())) {
+      // Preserve the legacy negative-position search semantics.
+      if (!thisField.empty() && casacore::IndexString(names(i), thisField, -thisField.length()) == 0) {
 	thisfieldid.push_back(i);
       }
     }
@@ -1780,7 +1781,7 @@ getid(std::string& msname, std::string fieldname)
   // fieldids:= seq(1:n)[names ~ eval(spaste('m/',fieldname,'/'))];
   std::vector<int> fieldids;
   for (uInt i=1; i <= n; i++) {
-    if (names(i).matches(fieldName))
+    if (casacore::EqualStringsAndNotEmpty(names(i), fieldName))
       fieldids.push_back(i);
   }
   // nfldid:= len(fieldids);

@@ -843,9 +843,9 @@ void ImagePol::rotationMeasure(
       }
       Float fac = 1.0;
       String units = pp.units().getName();
-      if (units.contains(String("deg"))) {
+      if (casacore::StringContains(units, String("deg"))) {
 	fac = M_PI / 180.0;
-      } else if (units.contains(String("rad"))) {
+      } else if (casacore::StringContains(units, String("rad"))) {
       } else {
 	*itsLog << LogIO::WARN
 		<< "Units for phase are neither radians nor degrees. radians assumed"

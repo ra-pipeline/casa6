@@ -182,7 +182,7 @@ Bool ImageProfileFitterResults::_setAxisTypes() {
         ? &csysSub.stokesCoordinate() : 0;
     Vector<String> axisNames = csysSub.worldAxisNames();
     for (uInt i=0; i<axisNames.size(); i++) {
-        axisNames[i].upcase();
+        casacore::ToUpperCaseInPlace(axisNames[i]);
     }
     Bool hasLat = False;
     Bool hasLong = False;
@@ -191,27 +191,27 @@ Bool ImageProfileFitterResults::_setAxisTypes() {
         if ((Int)i != _fitAxis) {
             if (
                 dcoord
-                && (axisNames[i].startsWith("RIG") || axisNames[i].startsWith("LONG"))
+                && (axisNames[i].starts_with("RIG") || axisNames[i].starts_with("LONG"))
             ) {
                 _axisTypes[i] = LONGITUDE;
                 hasLat = True;
             }
             else if (
                 dcoord
-                && (axisNames[i].startsWith("DEC") || axisNames[i].startsWith("LAT"))
+                && (axisNames[i].starts_with("DEC") || axisNames[i].starts_with("LAT"))
             ) {
                 _axisTypes[i] = LATITUDE;
                 hasLong = True;
             }
             else if (
                 spcoord
-                && (axisNames[i].startsWith("FREQ") || axisNames[i].startsWith("VEL"))
+                && (axisNames[i].starts_with("FREQ") || axisNames[i].starts_with("VEL"))
             ) {
                 _axisTypes[i] = FREQUENCY;
             }
             else if (
                 polcoord
-                && axisNames[i].startsWith("STO")
+                && axisNames[i].starts_with("STO")
             ) {
                 _axisTypes[i] = POLARIZATION;
             }
@@ -518,7 +518,7 @@ void ImageProfileFitterResults::_setResults() {
             ? "Gaussian singlets results"
             : i == _lsPlane
               ? "Lorentzian singlets"
-              : "Gaussian multiplet number " + String::toString(i-1) + " results";
+              : "Gaussian multiplet number " + casacore::String(casacore::ValueToString(i-1)) + " results";
         rec.define("description", description);
         _results.defineRecord(_getTag(i), rec);
     }
@@ -541,7 +541,7 @@ String ImageProfileFitterResults::_getTag(const uInt i) const {
         ? "gs"
         : i == _lsPlane
             ? "ls"
-            : "gm" + String::toString(i-2);
+            : "gm" + casacore::String(casacore::ValueToString(i-2));
 }
 
 void ImageProfileFitterResults::_insertPCF(
@@ -672,7 +672,7 @@ void ImageProfileFitterResults::_writeImages(
                   ? "_ls"
                   : _nGaussMultiplets <= 1
                     ? "_gm"
-                    : "_gm" + String::toString(i-_nOthers);
+                    : "_gm" + casacore::String(casacore::ValueToString(i-_nOthers));
             imagename += suffix;
             if (! p.second.empty()) {
                 _makeSolutionImages(
@@ -792,7 +792,7 @@ void ImageProfileFitterResults::_resultsToLog() {
         summary << "       --- number of Gaussian multiplets: " << _nGaussMultiplets << endl;
         if (_nGaussMultiplets > 0) {
             for (uInt i=0; i<_nGaussMultiplets; i++) {
-                Array<Double> amp = _results.asRecord("gm" + String::toString(i)).asArrayDouble(AMP);
+                Array<Double> amp = _results.asRecord("gm" + casacore::String(casacore::ValueToString(i))).asArrayDouble(AMP);
                 uInt n = amp.shape()[amp.ndim()-1];
                 summary << "           --- number of components in Gaussian multiplet "
                     << i << ": " << n << endl;
@@ -1188,7 +1188,7 @@ String ImageProfileFitterResults::_polynomialToString(
                 unit += "/(pixel)";
             }
             else {
-                unit += "/((pixel)" + String::toString(j) + ")";
+                unit += "/((pixel)" + casacore::String(casacore::ValueToString(j)) + ")";
             }
         }
         summary << "         c" << j << " : "
@@ -1231,7 +1231,7 @@ String ImageProfileFitterResults::_polynomialToString(
                 unit += "/(" + _xUnit + ")";
             }
             else {
-                unit += "/((" + _xUnit + ")" + String::toString(j) + ")";
+                unit += "/((" + _xUnit + ")" + casacore::String(casacore::ValueToString(j)) + ")";
             }
         }
         summary << _elementToString(pCoeff[j], pCoeffErr[j], unit, false) << endl;
@@ -1315,7 +1315,7 @@ void ImageProfileFitterResults::_makeSolutionImages(
     for (uInt i=0; i<nImages; ++i) {
         auto myname = nImages == 0
             ? name
-            : name + "_" + String::toString(i);
+            : name + "_" + casacore::String(casacore::ValueToString(i));
         PagedImage<Float> image(imageShape, csys, myname);
         start[start.size() - 1] = i;
         end[end.size() - 1] = i;

@@ -467,9 +467,9 @@ Imager::~Imager()
     //This is a bug for wproject and facet together...
     //somebody is erasing a TempLattice before desturctor.
     //will keep this in place till i figure it out...its benign
-    if(mess.contains("does not exist") && mess.contains("TempLattice")){
-      String rootpath="/"+String(mess.after("/")).before("TempLattice");
-      String pid=String(mess.after("TempLattice")).before("_");
+    if(casacore::StringContains(mess, "does not exist") && casacore::StringContains(mess, "TempLattice")){
+      String rootpath="/"+casacore::String(std::string(casacore::GetStringUpToExcluding(String(casacore::String(std::string(casacore::GetStringAfter(mess, "/")))), "TempLattice")));
+      String pid=casacore::String(std::string(casacore::GetStringUpToExcluding(String(casacore::String(std::string(casacore::GetStringAfter(mess, "TempLattice")))), "_")));
       DirectoryIterator dir(rootpath, Regex(Regex::fromPattern("TempLattice"+pid+"*")));
       while(!dir.pastEnd()){
 	  Directory ledir(rootpath+"/"+dir.name());
@@ -682,7 +682,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
   ostringstream clicom;
   clicom << " phaseCenter='" << phaseCenter;
   clicom << "' mStart='" << mStart << "' mStep='" << mStep << "'";
-  os << String(clicom);
+  os << String(clicom.str());
   
   try {
     
@@ -743,7 +743,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
@@ -867,7 +867,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
   }
   clicom << "' mStart='" << mStart << "' qStep='" << qStep << "'";
   clicom << "' mFreqStart='" << mFreqStart;
-  os << String(clicom);
+  os << String(clicom.str());
   os << LogIO::POST;
   
   try {
@@ -939,15 +939,15 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
-    if(mode.contains("VEL")){
+    if(casacore::StringContains(mode, "VEL")){
       mImageStart_p=mStart;
       mImageStep_p=MRadialVelocity(qStep);
     }
-    if(mode.contains("FREQ")){
+    if(casacore::StringContains(mode, "FREQ")){
       mfImageStart_p=mFreqStart;
       mfImageStep_p=MFrequency(qStep);
     }
@@ -1293,7 +1293,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
      <<  " start=" << start << " step=" << step;
   ostringstream clicom;
   clicom <<  " mstart='" << mStart << "' mstep='" << mStep;
-  os << String(clicom) ;
+  os << String(clicom.str()) ;
   os <<  "' spectralwindowids=" << spectralwindowids
      << " fieldids=" << fieldids << " msselect=" << msSelect;
 
@@ -1486,7 +1486,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
 	Vector<Int> sel = chansels.row(i);
 	Int spwid = sel[0];
 	if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
-	  throw(AipsError("Unexpected selection  in spw selection of spwid "+String::toString(spwid)));
+	  throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::String(casacore::ValueToString(spwid))));
 	if (spwid != prvspwid){
 	  nselspw++;
 	  selspw.resize(nselspw,true);
@@ -1888,7 +1888,7 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   
   sdConvSupport_p=convsupport;
   pointingDirCol_p=pointCol;
-  pointingDirCol_p.upcase();
+  casacore::ToUpperCaseInPlace(pointingDirCol_p);
   if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
     os << LogIO::SEVERE
        << "No such direction column as "<< pointingDirCol_p
@@ -1901,7 +1901,7 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   clipminmax_p = clipminmax;
   enablecache_p = enablecache;
   convertfirst_p = convertfirst;
-  convertfirst_p.upcase();
+  casacore::ToUpperCaseInPlace(convertfirst_p);
 
 
   // Destroy the FTMachine
@@ -2723,7 +2723,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      strUVmax << auvmax; 
      strUVmin << auvmin;
      ostrInvLambda << invLambda; 
-     String strInvLambda=ostrInvLambda;
+     String strInvLambda = ostrInvLambda.str();
      MeasurementSet* mssel_p2;
 
      // Apply the TAQL selection string, to remake the selected MS
@@ -3150,7 +3150,7 @@ Bool Imager::makeimage(const String& type, const String& image,
 	  msunit = dataColDesc.keywordSet().asString("UNIT");
       }
     }
-    msunit.upcase();
+    casacore::ToUpperCaseInPlace(msunit);
     if (msunit == String("K"))
       imunit = "K";
     else
@@ -3698,7 +3698,7 @@ Record Imager::clean(const String& algorithm,
       }
       else{
 	for (Int k=0; k < nmodels ; ++k){
-	  if(!(images_p[k]->name().contains(modelNames[k]))) destroySkyEquation();
+	  if(!(casacore::StringContains(images_p[k]->name(), modelNames[k]))) destroySkyEquation();
 	}
       }
     }
@@ -3734,7 +3734,7 @@ Record Imager::clean(const String& algorithm,
       if(algorithm.substr(0,5)=="clark") {
 	// Support serial and parallel specializations
 	setClarkCleanImageSkyModel();
-	if(algorithm.contains("stokes"))
+	if(casacore::StringContains(algorithm, "stokes"))
           sm_p->setJointStokesClean(false);
 	os << LogIO::NORMAL // Loglevel INFO.        Stating the algo is more for
            << "Using Clark clean" << LogIO::POST; // the logfile than the window.
@@ -3773,7 +3773,7 @@ Record Imager::clean(const String& algorithm,
       else if (algorithm.substr(0,7)=="mfclark" || algorithm=="mf") {
 	sm_p = new MFCleanImageSkyModel();
 	sm_p->setSubAlgorithm("clark");
-	if(algorithm.contains("stokes"))
+	if(casacore::StringContains(algorithm, "stokes"))
           sm_p->setJointStokesClean(false);
 
 	doMultiFields_p = true;
@@ -3921,7 +3921,7 @@ Record Imager::clean(const String& algorithm,
       ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  << threshold;
-      os << LogIO::NORMAL << String(oos) << LogIO::POST; // More for the
+      os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // More for the
                                                          // logfile than the
                                                          // log window.
     }
@@ -4148,7 +4148,7 @@ Bool Imager::mem(const String& algorithm,
       ostringstream oos;
       oos << "MEM algorithm = " <<algorithm<<", Niter = "<<niter<<", Sigma = "
 	  <<sigma << ", Target Flux = " << targetFlux;
-      os << LogIO::DEBUG1 << String(oos) << LogIO::POST;
+      os << LogIO::DEBUG1 << String(oos.str()) << LogIO::POST;
     }
  
     //    if (!se_p)
@@ -4531,7 +4531,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 
 	// Create a component list containing this entry
 	String baseString=msname_p + "." + fieldName + ".spw" +
-	  String::toString(spwid);
+	  casacore::String(casacore::ValueToString(spwid));
 	tempCL=baseString + ".tempcl";
 
 	// Force a call to the ComponentList destructor
@@ -4932,7 +4932,7 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
           // jagonzal (CAS-4109): Specify table name to avoid clashing between different CASA engines when running vs a MMS
                                                             ms_p->tableName() +
                                                             "_setjy_spw" +
-                                                            String::toString(selspw) +
+                                                            casacore::String(casacore::ValueToString(selspw)) +
                                                             "_");
         }
         ***/
@@ -4949,7 +4949,7 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
              << " and spw=" << tmpspwstring
              << LogIO::POST;
 
-          String fldidstr = String::toString(fldid); 
+          String fldidstr = casacore::ValueToString(fldid);
           // use field id due to possible MSSelection bug for handing field name with blanks
           //VisModelData::clearModel(*mssel_p, fieldName, spwstring)
           VisModelData::clearModel(*mssel_p, fldidstr, spwstring);
@@ -4990,12 +4990,12 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
         // TODO: add fluxd error when the flux density uncertainties 
         //       are corrrectly filled.
         //
-        //retvalperField.defineRecord(String::toString(rawspwid),subrec);
-        retvalperField.defineRecord(String::toString(selToRawSpwIds[selspw]),subrec);
+        //retvalperField.defineRecord(casacore::ValueToString(rawspwid),subrec);
+        retvalperField.defineRecord(casacore::ValueToString(selToRawSpwIds[selspw]),subrec);
       }   // for selspw end **********************************************
       //retval.defineRecord(fieldName,retvalperField);
       retvalperField.define("fieldName",fieldName);
-      retval.defineRecord(String::toString(fldid),retvalperField);
+      retval.defineRecord(casacore::ValueToString(fldid),retvalperField);
 
       // cocatenate componentlists - not yet used....
       //if (tempCLs[0]!="") {
@@ -5615,7 +5615,7 @@ void Imager::sjy_makeComponentList(LogIO& os, Vector<String>& tempCLs,
                                                      mtime, fluxvalvec, point,
                                                      ms_p->tableName() +
                                                      "_setjy_spw" +
-                                                     String::toString(selspw) +
+                                                     casacore::String(casacore::ValueToString(selspw)) +
                                                      "_");
     }
     else {
@@ -5638,7 +5638,7 @@ void Imager::sjy_makeComponentList(LogIO& os, Vector<String>& tempCLs,
     // jagonzal (CAS-4109): Specify table name to avoid clashing between different CASA engines when running vs a MMS
                                                      ms_p->tableName() +
                                                      "_setjy_spw" +
-                                                     String::toString(selspw) +
+                                                     casacore::String(casacore::ValueToString(selspw)) +
                                                      "_");
     }
   }
@@ -5672,12 +5672,12 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
   //String msname=mssel_p->antenna().tableName();
   //msname.erase(msname.length()-8);
   String msname=ms_p->tableName();
-  //adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, String::toString(rawspwid));
+  //adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, casacore::ValueToString(rawspwid));
   // Get freqmin and freqmax in LSRK for the entire span of the selected spws
   String selSpwsStr;
   for (uInt ispw=0; ispw < rawspwids.nelements(); ispw++) {
     if (selSpwsStr!="") selSpwsStr += ", ";
-    selSpwsStr += String::toString(rawspwids(ispw));
+    selSpwsStr += casacore::String(casacore::ValueToString(rawspwids(ispw)));
   }
   adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, selSpwsStr);
 
@@ -5911,7 +5911,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
         //IPosition trc = imshape - 1;
         os << LogIO::NORMAL
            //<< "Scaling spw " << selspw << "'s model image by channel to I = " 
-           << "Scaling spw(s) " << String::toString(rawspwids) << "'s model image by channel to  I = " 
+           << "Scaling spw(s) " << casacore::ValueToString(rawspwids) << "'s model image by channel to  I = "
            << fluxUsedPerChan.row(0)(0)<<", "
            << fluxUsedPerChan.row(0)(midchan)<<", "
            << fluxUsedPerChan.row(0)(nchan-1)
@@ -5943,7 +5943,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
       tmodimage->copyData( (LatticeExpr<Float>)(*tmodimage * scale) );	
       os << LogIO::NORMAL
      //    << "Scaling spw " << selspw << "'s model image to I = "
-         << "Scaling spw(s) " << String::toString(rawspwids) << "'s model image to I = "
+         << "Scaling spw(s) " << casacore::ValueToString(rawspwids) << "'s model image to I = "
          << fluxUsed[0] // Loglevel INFO
          << " Jy @ "
          //<< mfreqs[0][0].getValue()
@@ -6571,16 +6571,16 @@ Bool Imager::plotvis(const String& type, const Int increment)
 
     Float Ymax(0.0);
 
-    if (type.contains("corrected") && hasCorrected)
+    if (casacore::StringContains(type, "corrected") && hasCorrected)
       if(maxCorrectedAmp>Ymax) Ymax = maxCorrectedAmp;
 
-    if (type.contains("model") && hasModel)
+    if (casacore::StringContains(type, "model") && hasModel)
       if(maxModelAmp>Ymax)     Ymax = maxModelAmp;
 
-    if (type.contains("residual") && (hasModel && hasCorrected))
+    if (casacore::StringContains(type, "residual") && (hasModel && hasCorrected))
       if(maxResidualAmp>Ymax)  Ymax = maxResidualAmp;
 
-    if (type.contains("observed"))
+    if (casacore::StringContains(type, "observed"))
       if(maxAmp>Ymax)          Ymax = maxAmp;
 
     if ((type=="all") || (type == ""))
@@ -7224,7 +7224,7 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	  Int elniter=npercycle;
 	  ostringstream oos;
 	  threshold.print(oos);
-	  String thresh=String(oos);
+	  String thresh=String(oos.str());
 	  if(String(masktemplate) != String("")){
 	    continter=interactivemask(masktemplate, amask[0], 
 						 elniter, nloop, thresh);

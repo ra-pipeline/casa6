@@ -165,14 +165,14 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
     
     {
       std::ostringstream o; o <<""<<lMask<<" constraints on "<<lFluxMask
-		      <<" free pixels";message.message(o);
+		      <<" free pixels";message.message(o.str());
       logSink().post(message);
     }
 
     if(4.0*Double(lMask)*Double(lFluxMask)>Double(HostInfo::memoryTotal(true))*1024.0) {
       std::ostringstream o;
       o << "Insufficient memory for PSF matrix: reduce the size of the masks";
-      message.message(o);
+      message.message(o.str());
       logSink().post(message);
       return false;
     }
@@ -186,7 +186,7 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
 	 imageStepli++,imageli++,psfli++,chan++) {
       {
 	std::ostringstream o; o<<"Processing channel "<<chan+1<<" of "
-		       <<nchan<<endl;message.message(o);
+		       <<nchan<<endl;message.message(o.str());
 	logSink().post(message);
       }
       
@@ -201,7 +201,7 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
       // Loop through masks setting AMatrix as required 
       if(psfmax==0.0) {
 	std::ostringstream o; o<<"No data for this channel: skipping";
-	message.message(o);
+	message.message(o.str());
 	logSink().post(message);
       }
       else {
@@ -243,13 +243,13 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
 	
 	// Call MatrixSolver
 	{
-	  std::ostringstream o; o<<"Performing solution";message.message(o);
+	  std::ostringstream o; o<<"Performing solution";message.message(o.str());
 	  logSink().post(message);
 	}
 	if(!matrixSolver.solve()) {
 	  {
 	    std::ostringstream o; o<<"matrixSolver nominally failed";
-	    message.message(o);
+	    message.message(o.str());
 	    logSink().post(message);
 	  }
 	}

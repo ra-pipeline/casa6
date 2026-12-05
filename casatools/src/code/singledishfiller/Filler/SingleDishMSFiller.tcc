@@ -879,7 +879,7 @@ Int SingleDishMSFiller<T>::updateState(casacore::Int const &subscan,
   auto updater = [&](casacore::MSStateColumns &columns, casacore::uInt i) {
     columns.subScan().put(i, subscan);
     columns.obsMode().put(i, obs_mode);
-    casacore::Bool is_signal = obs_mode.matches(regex);
+    casacore::Bool is_signal = casacore::RegexMatches(obs_mode, regex);
     columns.sig().put(i, is_signal);
     columns.ref().put(i, !is_signal);
 

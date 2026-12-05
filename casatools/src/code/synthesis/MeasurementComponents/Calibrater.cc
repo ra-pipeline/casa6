@@ -381,7 +381,7 @@ String Calibrater::timerString() {
     "  system: " << timer_p.system () <<
     "  real:   " << timer_p.real () << "]"; 
   timer_p.mark();
-  return o;
+  return o.str();
 };
 
 Bool Calibrater::initialize(MeasurementSet& inputMS, 
@@ -663,7 +663,7 @@ Bool Calibrater::setapply(const String& type,
   applypar.define ("opacity", opacity);
   
   String upType=type;
-  upType.upcase();
+  casacore::ToUpperCaseInPlace(upType);
   if (upType=="")
     // Get type from table
     upType = calTableType(table);
@@ -686,7 +686,7 @@ Bool Calibrater::setapply (const String& type,
       throw(AipsError("Calibrater not prepared for setapply."));
 
     String upType=type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     logSink() << LogIO::NORMAL 
 	      << "Arranging to APPLY:"
@@ -826,7 +826,7 @@ Bool Calibrater::setcallib2(Record callib, const MeasurementSet* ms) {
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -996,7 +996,7 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("solint", solint);
   solvepar.define ("preavg", preavg);
   String upmode=apmode;
-  upmode.upcase();
+  casacore::ToUpperCaseInPlace(upmode);
   solvepar.define ("apmode", upmode);
   solvepar.define ("refant", getRefantIdxList(refant));
   solvepar.define ("refantmode", refantmode);
@@ -1022,11 +1022,11 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("concatspws", concatspws);
   
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
   solvepar.define ("type", uptype);
   
   String upcomb=combine;
-  upcomb.upcase();
+  casacore::ToUpperCaseInPlace(upcomb);
   solvepar.define("combine",upcomb);
   solvepar.define("maxgap",fillgaps);
   solvepar.define ("cfcache", cfcache);
@@ -1079,7 +1079,7 @@ Bool Calibrater::setsolvebandpoly(const String& table,
     solvepar.define ("append", append);
     solvepar.define ("solint",solint);
     String upcomb=combine;
-    upcomb.upcase();
+    casacore::ToUpperCaseInPlace(upcomb);
     solvepar.define ("combine",combine);
     solvepar.define ("degree", degree);
     solvepar.define ("visnorm", visnorm);
@@ -1125,7 +1125,7 @@ Bool Calibrater::setsolvegainspline(const String& table,
   solvepar.define ("table", table);
   solvepar.define ("append", append);
   String upMode=apmode;
-  upMode.upcase();
+  casacore::ToUpperCaseInPlace(upMode);
   solvepar.define ("apmode", upMode);
   solvepar.define ("splinetime",splinetime);
   solvepar.define ("preavg", preavg);
@@ -1148,7 +1148,7 @@ Bool Calibrater::setsolve (const String& type,
       throw(AipsError("Calibrater not prepared for setsolve."));
 
     String upType = type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Clean out any old solve that was lying around
     unsetsolve();
@@ -1527,12 +1527,12 @@ Calibrater::correct2(String mode)
 
       // make mode all-caps
       String upmode=mode;
-      upmode.upcase();
+      casacore::ToUpperCaseInPlace(upmode);
 
       // If trialmode=T, only the flags will be set
       //   (and only written if not TRIAL)
-      Bool trialmode=(upmode.contains("TRIAL") || 
-		      upmode.contains("FLAGONLY"));
+      Bool trialmode=(casacore::StringContains(upmode, "TRIAL") ||
+		      casacore::StringContains(upmode, "FLAGONLY"));
 
 
       // Arrange for iteration over data
@@ -1604,7 +1604,7 @@ Calibrater::correct2(String mode)
 	      // Only if not a trial run, manage writes to disk
 	      if (upmode!="TRIAL") {
 		
-		if (upmode.contains("CAL")) {
+		if (casacore::StringContains(upmode, "CAL")) {
 		  vb->setVisCubeCorrected(vb->visCubeCorrected());
 
 		  if (calWt()) {
@@ -1619,7 +1619,7 @@ Calibrater::correct2(String mode)
 		  }
 		}
 
-		if (upmode.contains("FLAG"))
+		if (casacore::StringContains(upmode, "FLAG"))
 		  vb->setFlagCube(vb->flagCube());
 		
 		// Push the calibrated data etc. back to the MS
@@ -1633,7 +1633,7 @@ Calibrater::correct2(String mode)
 
 	      // set the flags, if we are being strict
 	      // (don't touch the data/weights, which are initialized)
-	      if (upmode.contains("STRICT")) {
+	      if (casacore::StringContains(upmode, "STRICT")) {
 
 		// reference (to avoid copy) and set the flags
 		Cube<Bool> fC(vb->flagCube());   // reference
@@ -1666,7 +1666,7 @@ Calibrater::correct2(String mode)
         // Now that we're out of the loop, summarize any errors.
 
         retval = summarize_uncalspws(uncalspw, "correct",
- 				     upmode.contains("STRICT"));
+                                     casacore::StringContains(upmode, "STRICT"));
 	
 	actRec_=Record();
 	actRec_.define("origin","Calibrater::correct");
@@ -1812,7 +1812,7 @@ Bool Calibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 			throw(AipsError("Calibrater not prepared for initWeights!"));
 
 		String uptype = calTableType(tsystable);
-		if (!uptype.contains("TSYS")) {
+		if (!casacore::StringContains(uptype, "TSYS")) {
 			throw(AipsError(
 					"Invalid calibration table type for Tsys weighting."));
 		}
@@ -2950,34 +2950,34 @@ void Calibrater::specifycal(const String& type,
 
     // Now do it
     String utype=upcase(type);
-    if (utype=="G" || utype.contains("AMP") || utype.contains("PH"))
+    if (utype=="G" || casacore::StringContains(utype, "AMP") || casacore::StringContains(utype, "PH"))
       cal_ = createSolvableVisCal("G",*msmc_p);
-    else if (utype=='K' || utype.contains("SBD") || utype.contains("DELAY"))
+    else if (utype=='K' || casacore::StringContains(utype, "SBD") || casacore::StringContains(utype, "DELAY"))
       cal_ = createSolvableVisCal("K",*msmc_p);
-    else if (utype.contains("MBD"))
+    else if (casacore::StringContains(utype, "MBD"))
       cal_ = createSolvableVisCal("K",*msmc_p);  // As of 5.3, MBD is ordinary K
-    else if (utype.contains("ANTPOS"))
+    else if (casacore::StringContains(utype, "ANTPOS"))
       cal_ = createSolvableVisCal("KANTPOS",*msmc_p);
-    else if (utype.contains("TSYS"))
+    else if (casacore::StringContains(utype, "TSYS"))
       cal_ = createSolvableVisCal("TSYS",*msmc_p);
-    else if (utype.contains("EVLAGAIN") ||
-	     utype.contains("SWP") ||
-	     utype.contains("RQ") ||
-         utype.contains("WTS"))
+    else if (casacore::StringContains(utype, "EVLAGAIN") ||
+	     casacore::StringContains(utype, "SWP") ||
+	     casacore::StringContains(utype, "RQ") ||
+         casacore::StringContains(utype, "WTS"))
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
-    else if (utype.contains("OPAC"))
+    else if (casacore::StringContains(utype, "OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
-    else if (utype.contains("GC") && ms_p && ms_p->keywordSet().isDefined("GAIN_CURVE"))
+    else if (casacore::StringContains(utype, "GC") && ms_p && ms_p->keywordSet().isDefined("GAIN_CURVE"))
       cal_ = createSolvableVisCal("POWERCURVE",*msmc_p);
-    else if (utype.contains("GC") || utype.contains("EFF"))
+    else if (casacore::StringContains(utype, "GC") || casacore::StringContains(utype, "EFF"))
       cal_ = createSolvableVisCal("GAINCURVE",*msmc_p);
-    else if (utype.contains("TEC"))
+    else if (casacore::StringContains(utype, "TEC"))
       cal_ = createSolvableVisCal("TEC",*msmc_p);
-    else if (utype.contains("SDSKY_PS"))
+    else if (casacore::StringContains(utype, "SDSKY_PS"))
       cal_ = createSolvableVisCal("SDSKY_PS",*msmc_p);
-    else if (utype.contains("SDSKY_RASTER"))
+    else if (casacore::StringContains(utype, "SDSKY_RASTER"))
       cal_ = createSolvableVisCal("SDSKY_RASTER",*msmc_p);
-    else if (utype.contains("SDSKY_OTF"))
+    else if (casacore::StringContains(utype, "SDSKY_OTF"))
       cal_ = createSolvableVisCal("SDSKY_OTF",*msmc_p);
     else
       throw(AipsError("Unrecognized caltype."));
@@ -3500,7 +3500,7 @@ void Calibrater::reportClosureStatistics(const casacore::Vector<casacore::Float>
   std::ostringstream os;
   os.precision(4);
   os << "Global rms: " << rms << " +- " << srms;
-  logSink() << os << LogIO::POST;
+  logSink() << os.str() << LogIO::POST;
   logSink() << "Fraction of times with xx% of their data above " << closure_threshold << " times their rms" << LogIO::POST;
 
   for (Int bin=0; bin<num_bins; ++bin) {
@@ -3510,7 +3510,7 @@ void Calibrater::reportClosureStatistics(const casacore::Vector<casacore::Float>
       std::ostringstream os;
       os.precision(4);
       os << histogram(bin) << " of the times had " << low << " - " << upp << "% above " << closure_threshold << " times their rms";
-      logSink() << os << LogIO::POST;
+      logSink() << os.str() << LogIO::POST;
       if ( low > 10 & histogram(bin) > 0.25 ) {
         warn_ = True;
       }
@@ -3575,7 +3575,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
   // Add ad hoc SD section layer (e.g., OTF select of raster boundaries, etc.)
   // only double circle gain calibration is implemented
-  bool SD = svc_p->longTypeName().startsWith("SDGAIN_OTFD");
+  bool SD = svc_p->longTypeName().starts_with("SDGAIN_OTFD");
   if (SD) {
     vi2org.addCalFilter(calFilterConfig_p);
   }
@@ -3614,7 +3614,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   //cout << "svc_p->solint() = " << svc_p->solint() << endl;
   //cout << "svc_p->solTimeInterval() = " << svc_p->solTimeInterval() << endl;
   //cout << "svc_p->preavg() = " << svc_p->preavg() << endl;
-  if (!svc_p->solint().contains("int") &&      // i.e., not "int")
+  if (!casacore::StringContains(svc_p->solint(), "int") &&      // i.e., not "int")
       svc_p->preavg() != -DBL_MAX) {
     Float avetime(svc_p->solTimeInterval());   // avetime is solint, nominally
     // Use preavg instead, if...
@@ -3630,8 +3630,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // gmoellen (2024-08-06): We now support 'stokes' (forms Stokes I) and 'parallel' (direct
   //   statistical combo of parallel hands).  If one parallel-hand is flagged, 'stokes'
   //   effectively flags both; 'parallel' will retain the unflagged parallel hand.
-  if (svc_p->corrcomb().contains("stokes") ||
-      svc_p->corrcomb().contains("parallel") ) {
+  if (casacore::StringContains(svc_p->corrcomb(), "stokes") ||
+      casacore::StringContains(svc_p->corrcomb(), "parallel") ) {
     //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations: "
     //	 << svc_p->corrcomb()
     //	 << endl;
@@ -4161,7 +4161,7 @@ void Calibrater::writeHistory(LogIO& /*os*/, Bool /*cliCommand*/)
 void Calibrater::setCalFilterConfiguration(String const &type,
     Record const &config) {
   // currently only SDDoubleCircleGainCal requires data filtering
-  if (type.startsWith("SDGAIN_OTFD")) {
+  if (type.starts_with("SDGAIN_OTFD")) {
     calFilterConfig_p.define("mode", "SDGAIN_OTFD");
     if (config.isDefined("smooth")) {
       calFilterConfig_p.define("smooth", config.asBool("smooth"));
@@ -4393,7 +4393,7 @@ Bool OldCalibrater::setapply (const String& type,
       throw(AipsError("Calibrater not prepared for setapply."));
 
     String upType=type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     logSink() << LogIO::NORMAL 
 	      << "Arranging to APPLY:"
@@ -4471,7 +4471,7 @@ Bool OldCalibrater::setcallib(Record callib) {
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -4590,7 +4590,7 @@ Bool OldCalibrater::setcallib2(Record callib, const casacore::MeasurementSet* ms
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -4660,7 +4660,7 @@ Bool OldCalibrater::setsolve (const String& type,
       throw(AipsError("Calibrater not prepared for setsolve."));
 
     String upType = type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Clean out any old solve that was lying around
     unsetsolve();
@@ -4704,12 +4704,12 @@ Bool OldCalibrater::correct(String mode)
 
         // make mode all-caps
         String upmode=mode;
-	upmode.upcase();
+	casacore::ToUpperCaseInPlace(upmode);
 
 	// If trialmode=T, only the flags will be set
 	//   (and only written if not TRIAL)
-	Bool trialmode=(upmode.contains("TRIAL") || 
-			upmode.contains("FLAGONLY"));
+	Bool trialmode=(casacore::StringContains(upmode, "TRIAL") ||
+			casacore::StringContains(upmode, "FLAGONLY"));
 
         // Set up VisSet and its VisibilityIterator.
 
@@ -4748,21 +4748,21 @@ Bool OldCalibrater::correct(String mode)
 		  // set uncalspw for warning message
 		  uncalspw[spw] = true;
 		  // set the flags, if we are being strict
-		  if (upmode.contains("STRICT"))
+		  if (casacore::StringContains(upmode, "STRICT"))
 		    // set the flags
 		    // (don't touch the data/weights, which are initialized)
 		    vb->flag().set(true);
                 }
 
 		// Only if not a trial run, trigger write to disk
-		if (!upmode.contains("TRIAL")) {
+		if (!casacore::StringContains(upmode, "TRIAL")) {
 		      
-		  if (upmode.contains("CAL")) {
+		  if (casacore::StringContains(upmode, "CAL")) {
 		    vi.setVis (vb->visCube(), whichOutCol);
 		    vi.setWeightMat(vb->weightMat()); 
 		  }
 		  
-		  if (upmode.contains("FLAG"))
+		  if (casacore::StringContains(upmode, "FLAG"))
 		    vi.setFlag (vb->flag());
 		  
 		}
@@ -4775,7 +4775,7 @@ Bool OldCalibrater::correct(String mode)
         // Now that we're out of the loop, summarize any errors.
 
         retval = summarize_uncalspws(uncalspw, "correct",
- 				     upmode.contains("STRICT"));
+                                     casacore::StringContains(upmode, "STRICT"));
 
 	actRec_=Record();
 	actRec_.define("origin","Calibrater::correct");
@@ -4884,7 +4884,7 @@ Bool OldCalibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 			throw(AipsError("Calibrater not prepared for initWeights!"));
 
 		String uptype = calTableType(tsystable);
-		if (!uptype.contains("TSYS")) {
+		if (!casacore::StringContains(uptype, "TSYS")) {
 			throw(AipsError(
 					"Invalid calibration table type for Tsys weighting."));
 		}
@@ -5679,31 +5679,31 @@ void OldCalibrater::specifycal(const String& type,
 
     // Now do it
     String utype=upcase(type);
-    if (utype=="G" || utype.contains("AMP") || utype.contains("PH"))
+    if (utype=="G" || casacore::StringContains(utype, "AMP") || casacore::StringContains(utype, "PH"))
       cal_ = createSolvableVisCal("G",*vs_p);
-    else if (utype=='K' || utype.contains("SBD") || utype.contains("DELAY"))
+    else if (utype=='K' || casacore::StringContains(utype, "SBD") || casacore::StringContains(utype, "DELAY"))
       cal_ = createSolvableVisCal("K",*vs_p);
-    else if (utype.contains("MBD"))
+    else if (casacore::StringContains(utype, "MBD"))
       cal_ = createSolvableVisCal("K",*vs_p);  // as of 5.3, KMBD is just K
-    else if (utype.contains("ANTPOS"))
+    else if (casacore::StringContains(utype, "ANTPOS"))
       cal_ = createSolvableVisCal("KANTPOS",*vs_p);
-    else if (utype.contains("TSYS"))
+    else if (casacore::StringContains(utype, "TSYS"))
       cal_ = createSolvableVisCal("TSYS",*vs_p);
-    else if (utype.contains("EVLAGAIN") ||
-	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+    else if (casacore::StringContains(utype, "EVLAGAIN") ||
+	     casacore::StringContains(utype, "SWP") ||
+	     casacore::StringContains(utype, "RQ"))
       cal_ = createSolvableVisCal("EVLASWP",*vs_p);
-    else if (utype.contains("OPAC"))
+    else if (casacore::StringContains(utype, "OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*vs_p);
-    else if (utype.contains("GC") || utype.contains("EFF"))
+    else if (casacore::StringContains(utype, "GC") || casacore::StringContains(utype, "EFF"))
       cal_ = createSolvableVisCal("GAINCURVE",*vs_p);
-    else if (utype.contains("TEC"))
+    else if (casacore::StringContains(utype, "TEC"))
       cal_ = createSolvableVisCal("TEC",*vs_p);
-    else if (utype.contains("SDSKY_PS"))
+    else if (casacore::StringContains(utype, "SDSKY_PS"))
       cal_ = createSolvableVisCal("SDSKY_PS",*vs_p);
-    else if (utype.contains("SDSKY_RASTER"))
+    else if (casacore::StringContains(utype, "SDSKY_RASTER"))
       cal_ = createSolvableVisCal("SDSKY_RASTER",*vs_p);
-    else if (utype.contains("SDSKY_OTF"))
+    else if (casacore::StringContains(utype, "SDSKY_OTF"))
       cal_ = createSolvableVisCal("SDSKY_OTF",*vs_p);
     else
       throw(AipsError("Unrecognized caltype."));

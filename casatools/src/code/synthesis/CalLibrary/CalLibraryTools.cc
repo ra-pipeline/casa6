@@ -66,12 +66,12 @@ Record callibSetParams(const String& calLibrary) {
 Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibrary) {
     ifstream myfile;
     try {
-        if (calLibrary.contains("=")) {
+        if (casacore::StringContains(calLibrary, "=")) {
             //calLibrary is a String
             CalLibraryGramrestart(CalLibraryGramin);
             yy_start = 1;
             String inputstr = calLibrary + "\n"; // caltable terminator
-            strpCalLibraryGram = inputstr.chars();
+            strpCalLibraryGram = inputstr.c_str();
             callib_linenum = 1;
             CalLibraryParse::thisCalLibParser = parser;
             CalLibraryGramparse();
@@ -83,7 +83,7 @@ Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibr
             callib_linenum = 1;
             CalLibraryParse::thisCalLibParser = parser;
 
-            myfile.open(calLibrary.chars());
+            myfile.open(calLibrary.c_str());
             if (myfile.is_open()) {
                 std::string line;
                 std::string inputstr="";

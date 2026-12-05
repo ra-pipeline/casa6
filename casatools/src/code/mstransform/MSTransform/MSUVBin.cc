@@ -153,7 +153,7 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	if(Table::isReadable(outMSName_p)){
 		Int oldnrows=recoverGridInfo(outMSName_p);
 		if(oldnrows != nrrow)
-			throw(AipsError("Number of grid points requested "+ String::toString(nrrow)+ " does not match "+String::toString(oldnrows)+ " in outputms"));
+			throw(AipsError("Number of grid points requested "+ casacore::String(casacore::ValueToString(nrrow))+ " does not match "+casacore::String(casacore::ValueToString(oldnrows))+ " in outputms"));
 		existOut_p=true;
 		return;
 	}
@@ -378,7 +378,7 @@ void MSUVBin::setTileCache()
 				Bool usesTiles=false;
 				String dataManType = RODataManAccessor (*outMsPtr_p, columns[k], true).dataManagerType ();
 				//cerr << "column " << columns[k] << " dataman "<< dataManType << endl;
-				usesTiles = dataManType.contains ("Tiled");
+				usesTiles = casacore::StringContains(dataManType, "Tiled");
 				if(usesTiles){
 					ROTiledStManAccessor tacc (*outMsPtr_p, columns[k], true);
 					tacc.clearCaches (); //One tile only for now ...seems to work faster
@@ -2899,11 +2899,11 @@ Int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
     Int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
-    if((nsep=oneStr.freq(",")) > 0){
+    if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
     else {
-      nsep=oneStr.freq(" ");
+      nsep=casacore::SubStringCount(oneStr, " ");
       sep=" ";
     }
     if(nsep == 0){

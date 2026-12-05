@@ -515,7 +515,7 @@ void TJones::setSolve(const Record& solve) {
   solmode()=String("");
   if (solve.isDefined("solmode"))
     solmode()=solve.asString("solmode");
-  solmode().upcase();
+  casacore::ToUpperCaseInPlace(solmode());
   rmsthresh().resize(0);
   if (solve.isDefined("rmsthresh")) {
     Vector<Double> rmsth;
@@ -528,14 +528,14 @@ void TJones::setSolve(const Record& solve) {
     }
   }
   Int nrms=rmsthresh().nelements();
-  if (nrms==0 && solmode().contains("R")) {
+  if (nrms==0 && casacore::StringContains(solmode(), "R")) {
     rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
   }
 
   if (typeName()=="G Jones" || typeName()=="T Jones") {
-    if (solmode().contains("L1"))
+    if (casacore::StringContains(solmode(), "L1"))
       logSink() << "Doing L1 solution." << LogIO::POST;
-    if (solmode().contains("R"))
+    if (casacore::StringContains(solmode(), "R"))
       logSink() << "Doing iterative outlier rejection using thresholds=" << rmsthresh() << LogIO::POST;
   }
 
@@ -753,7 +753,7 @@ void GJones::setSolve(const Record& solve) {
   solmode()=String("");
   if (solve.isDefined("solmode"))
     solmode()=solve.asString("solmode");
-  solmode().upcase();
+  casacore::ToUpperCaseInPlace(solmode());
   rmsthresh().resize(0);
   if (solve.isDefined("rmsthresh")) {
     Vector<Double> rmsth;
@@ -766,14 +766,14 @@ void GJones::setSolve(const Record& solve) {
     }
   }
   Int nrms=rmsthresh().nelements();
-  if (nrms==0 && solmode().contains("R")) {
+  if (nrms==0 && casacore::StringContains(solmode(), "R")) {
     rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
   }
 
   if (typeName()=="G Jones" || typeName()=="T Jones") {
-    if (solmode().contains("L1"))
+    if (casacore::StringContains(solmode(), "L1"))
       logSink() << "Doing L1 solution." << LogIO::POST;
-    if (solmode().contains("R"))
+    if (casacore::StringContains(solmode(), "R"))
       logSink() << "Doing iterative outlier rejection using thresholds=" << rmsthresh() << LogIO::POST;
   }
 
@@ -2056,7 +2056,7 @@ void TOpac::setApply(const Record& applypar) {
        << " via opacity=[...] in calibration tasks) will soon be disabled." << endl
        << " Please begin using gencal to generate an opacity caltable, " << endl
        << " and then supply that table in the standard manner." << endl;
-      message.message(o);
+      message.message(o.str());
       message.priority(LogMessage::WARN);
       logSink().post(message);
     }
@@ -2106,7 +2106,7 @@ String TOpac::applyinfo() {
     o << ": opacity=" << opacity_;
     o << boolalpha
     << " calWt=" << calWt();
-    return String(o);
+    return String(o.str());
   }
 }
 

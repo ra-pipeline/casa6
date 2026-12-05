@@ -39,6 +39,21 @@
 
 using namespace casacore;
 namespace casa {
+namespace {
+String withoutTrailingSpaces(String value) {
+  casacore::RTrimInPlace(value, ' ');
+  return value;
+}
+
+String afterLastDot(const String& value) {
+  // Keep the original regex search and its empty/no-match behavior.
+  const Regex suffix(".*\\.");
+  int matchLength = 0;
+  const auto position = suffix.search(value.c_str(), value.size(), matchLength);
+  return position == std::string::npos ? String() : String(value.substr(position + matchLength));
+}
+} // namespace
+
 
 Int myround(Double x) { return Int(floor(x+0.5));}
 
@@ -674,12 +689,12 @@ Bool ATCAFiller::fill() {
         if (entry == currentFile_p) {
           os_p << LogIO::NORMAL << " No new file..."<< LogIO::POST;
         } else {
-          String oldstr = String(currentFile_p.at(1, currentFile_p.length()));
+          String oldstr = String(currentFile_p.substr(std::min<std::string::size_type>(1, currentFile_p.size()), currentFile_p.length()));
           os_p << LogIO::DEBUGGING << " oldstr... "<< oldstr << LogIO::POST;
-          String newstr = String(entry.at(1, entry.length()));
+          String newstr = String(entry.substr(std::min<std::string::size_type>(1, entry.size()), entry.length()));
           os_p << LogIO::DEBUGGING << " newstr... "<< newstr << LogIO::POST;
           
-          if (oldstr.after(Regex(".*\\.")) != newstr.after(Regex(".*\\."))) {
+          if (afterLastDot(oldstr) != afterLastDot(newstr)) {
             os_p << LogIO::NORMAL << " Project changed..."<< LogIO::POST;
           } else {
             currentFile_p = entry;
@@ -705,11 +720,11 @@ Bool ATCAFiller::fill() {
 Bool ATCAFiller::checkCABB(const String& rpfitsFile)
 { 
   Int jstat;  
-  Regex trailing(" *$"); // trailing blanks
+
 
   String file = rpfitsFile;
   os_p << LogIO::NORMAL <<"Checking header of file "<<file<< LogIO::POST;
-  strcpy(names_.file,file.chars());
+  strcpy(names_.file,file.c_str());
   jstat=-2; // open rpfits file and read first header
   param_.ncard=-1; // collect cards into card array
   rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, &flg, &bin,
@@ -720,7 +735,7 @@ Bool ATCAFiller::checkCABB(const String& rpfitsFile)
     return false;
   }
   // read INSTRUMENT keyword
-  String instrument = String(names_.instrument,16).before(trailing);
+  String instrument = withoutTrailingSpaces(String(names_.instrument,16));
   // close the file
   jstat=1;
   rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, &flg, &bin,
@@ -735,12 +750,12 @@ Bool ATCAFiller::checkCABB(const String& rpfitsFile)
 Bool ATCAFiller::fill1(const String& rpfitsFile)
 { 
   Int jstat;  
-  Regex trailing(" *$"); // trailing blanks
+
 
   String file = rpfitsFile;
   if (listHeader_p == true) {
     os_p << LogIO::NORMAL <<"Reading file "<<file<< LogIO::POST;
-    strcpy(names_.file,file.chars());
+    strcpy(names_.file,file.c_str());
     jstat=-2; // open rpfits file and read first header
     param_.ncard=-1; // collect cards into card array
     rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, &flg, &bin,
@@ -791,7 +806,7 @@ Bool ATCAFiller::fill1(const String& rpfitsFile)
         } else {
           // check if we want this field
           if (lastUT!=ut) {
-            String field=String(names_.object,16).before(trailing);
+            String field=withoutTrailingSpaces(String(names_.object,16));
             if (fieldSelection_p.nelements()>0 && fieldSelection_p(0).length()>0 &&
                 !(anyEQ(fieldSelection_p,field))) {
                 //cerr<< "Field:"<<field<<"-"<<fieldSelection_p.nelements()<<endl;
@@ -1036,7 +1051,7 @@ ATCAFiller & ATCAFiller::edge(float edge)
 
 void ATCAFiller::storeHeader(bool last) {
   //  Bool skip=false;
-  Regex trailing(" *$"); // trailing blanks
+
 
   // First check antenna Table and store any new stations encountered
   if (!gotAN_p && anten_.nant>0) {
@@ -1055,7 +1070,7 @@ void ATCAFiller::storeHeader(bool last) {
         atms_p.antenna().addRow();
         Int n=atms_p.antenna().nrow()-1;
 
-        String instrument = String(names_.instrument,16).before(trailing);
+        String instrument = withoutTrailingSpaces(String(names_.instrument,16));
         String station(&names_.sta[i*8],8);
         os_p << LogIO::NORMAL <<"Antenna  : "<< station << " ";
         Vector<Double> xyz(3); 
@@ -1069,8 +1084,8 @@ void ATCAFiller::storeHeader(bool last) {
           msc_p->antenna().name().put(n,str);
             msc_p->antenna().station().put(n,atcaPosToStation(xyz));         
         } else {
-            msc_p->antenna().station().put(n,station.before(trailing));
-            msc_p->antenna().name().put(n,station.before(trailing));
+            msc_p->antenna().station().put(n,withoutTrailingSpaces(station));
+            msc_p->antenna().name().put(n,withoutTrailingSpaces(station));
         }  
         msc_p->antenna().orbitId().put(n,-1);
         msc_p->antenna().phasedArrayId().put(n,-1);
@@ -1149,7 +1164,7 @@ void ATCAFiller::storeATCAHeader(Bool last) {
   String scanType,coordType,pointInfo;
   Vector<Bool> lineMode(nIF);
   Int cacalCnt=0;
-  const Regex trailing(" *$"); // trailing blanks
+
   Bool foundAny = false;
   String::size_type pos=cards.find("EPHEM12"); // last 'standard' card
   //cout << "pos="<<pos<<" String::npos=="<<String::npos<<endl;
@@ -1372,7 +1387,7 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
   // NOTE we should use ddId instead of SpWid everywhere, for now
   // we create one SpWId per ddId so they always match, this may result
   // in duplicate spw rows if only the pol info changed..
-  Regex trailing(" *$"); // trailing blanks
+
   if (if_.if_found) {
     spWId_p=-1;
     for (Int i=0; i<nSpW_p; i++) {
@@ -1444,7 +1459,7 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       if (log) os_p << LogIO::NORMAL << "         : Polarizations ";
       for (Int i=0; i<npol; i++) {
           corrType(i) = Stokes::type
-            (String(&names_.if_cstok[2*(i+ifNumber*MaxNPol)],2).before(trailing));
+            (withoutTrailingSpaces(String(&names_.if_cstok[2*(i+ifNumber*MaxNPol)],2)));
       }
       Vector<Int> tmp(npol); tmp=corrType;
       // Sort the polarizations to standard order
@@ -1539,13 +1554,13 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
 
 
 void ATCAFiller::checkObservation() {
-  const Regex trailing(" *$"); // trailing blanks
+
   // Check if current observer already in OBSERVATION table
   String observer;
   obsId_p=-1;
   for (uInt i=0; i<atms_p.observation().nrow(); i++) {
     msc_p->observation().observer().get(i,observer);
-    if (String(names_.rp_observer,16).before(trailing)==observer) {
+    if (withoutTrailingSpaces(String(names_.rp_observer,16))==observer) {
       obsId_p=i;
       break;
     }
@@ -1555,10 +1570,10 @@ void ATCAFiller::checkObservation() {
     atms_p.observation().addRow();
     obsId_p=atms_p.observation().nrow()-1;
     msc_p->observation().observer().put(obsId_p,
-                                     String(names_.rp_observer,16).before(trailing));
+                                     withoutTrailingSpaces(String(names_.rp_observer,16)));
     // decode project from rpfits file name..
-    String project=rpfitsFiles_p(0).after(Regex(".*\\."));
-    if (project.contains(";")) project=project.before(";");
+    String project=afterLastDot(rpfitsFiles_p(0));
+    if (casacore::StringContains(project, ";")) project=casacore::String(std::string(casacore::GetStringUpToExcluding(project, ";")));
     msc_p->observation().project().put(obsId_p,project);
   }
 }
@@ -1568,7 +1583,7 @@ void ATCAFiller::checkField() {
   // Add it if not, set fieldId_p index for our Field Table
   // For now, we have 1 source per field, we may handle mosaicing differently
   // at some point.
-  const Regex trailing(" *$"); // trailing blanks
+
   //0.1 arcsec tolerance for positional coincidence
   const Double PosTol=0.1*C::arcsec; 
 
@@ -1577,7 +1592,7 @@ void ATCAFiller::checkField() {
     Bool seenSource = false;
     Int numPol;
     String name;
-    String su_name=String(&names_.su_name[sourceno*16],16).before(trailing);
+    String su_name=withoutTrailingSpaces(String(&names_.su_name[sourceno*16],16));
     for (Int i=0; i<nField_p; i++) {
       msc_p->field().name().get(i,name);
       msc_p->field().numPoly().get(i,numPol);
@@ -1630,15 +1645,15 @@ void ATCAFiller::checkField() {
         Int nf=atms_p.field().nrow()-1;
         // for now we have 1 field/source
         msc_p->field().sourceId().put(nf,fieldId_p); 
-        msc_p->field().name().put(nf,src.before(trailing));
+        msc_p->field().name().put(nf,withoutTrailingSpaces(src));
 
         msc_p->field().phaseDir().put(nf,dir);
         msc_p->field().delayDir().put(nf,dir);
         msc_p->field().referenceDir().put(nf, dir);
         msc_p->field().numPoly().put(nf, numPol);
         msc_p->field().time().put(nf,epoch);
-        msc_p->field().code().put(nf,String(&names_.su_cal[sourceno*16],
-                                      16).before(trailing));
+        msc_p->field().code().put(nf,withoutTrailingSpaces(String(&names_.su_cal[sourceno*16],
+                                      16)));
       }
       dir(0, 0)=doubles_.su_pra[sourceno]; 
       dir(1, 0)=doubles_.su_pdec[sourceno];
@@ -1648,7 +1663,7 @@ void ATCAFiller::checkField() {
       atms_p.source().addRow();
       Int ns=atms_p.source().nrow()-1;
       msc_p->source().sourceId().put(ns,fieldId_p);
-      msc_p->source().name().put(ns,src.before(trailing));
+      msc_p->source().name().put(ns,withoutTrailingSpaces(src));
       msc_p->source().direction().put(ns,srcdir);
       Vector<Double> rate(2);
       rate(0)=proper_.pm_ra*15.*arcsecPerYear; // (15"/s)
@@ -1927,8 +1942,8 @@ void ATCAFiller::storeData()
     
   Int npol =if_.if_nstok[if_no];
   Int nfreq=if_.if_nfreq[if_no];
-  Regex trailing(" *$"); // trailing blanks
-  String instrument = String(names_.instrument,16).before(trailing);
+
+  String instrument = withoutTrailingSpaces(String(names_.instrument,16));
   Bool atca = (instrument=="ATCA");
   Bool atlba = (instrument=="ATLBA");
   

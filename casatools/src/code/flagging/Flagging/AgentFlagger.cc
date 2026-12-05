@@ -356,7 +356,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
     // Name for the logging output
     if (! agentParams_p.isDefined("agentname")){
         agent_name = mode;
-        agent_name.capitalize();
+        casacore::CapitalizeStringInPlace(agent_name);
         agentParams_p.define("agentname", agent_name);
     }
 
@@ -421,7 +421,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 	// Make correlation always uppercase
 	if (agentParams_p.isDefined("correlation")) {
 		agentParams_p.get("correlation", correlation);
-		correlation.upcase();
+		casacore::ToUpperCaseInPlace(correlation);
 		agentParams_p.define("correlation", correlation);
 	}
 
@@ -602,7 +602,7 @@ void AgentFlagger::checkAveragingConfig(const std::string &mode, const Record &a
                 "and additional modes other than extend, display, and antint. timeavg="
                 << tavg << ", channelavg=" << cavg <<  ", and the following mode has been "
                 "set up: " << anyNotAvg + ". Refusing to accept this configuration.";
-            throw AipsError(msg);
+            throw AipsError(msg.str());
         }
     } else {
         if ((tavg or cavg)) {
@@ -611,7 +611,7 @@ void AgentFlagger::checkAveragingConfig(const std::string &mode, const Record &a
                 << tavg << ", channelavg=" << cavg <<  ". These averaging "
                 "options are only allowed for auto-flagging methods. Refusing this "
                 "configuration.";
-            throw AipsError(msg);
+            throw AipsError(msg.str());
         }
     }
 }
@@ -758,7 +758,7 @@ AgentFlagger::initAgents()
 			{
 				String datacolumn;
 				agent_rec.get("datacolumn", datacolumn);
-				datacolumn.upcase();
+				casacore::ToUpperCaseInPlace(datacolumn);
 
 				if ((datacolumn.compare("CORRECTED") == 0) or (datacolumn.compare("RESIDUAL") == 0))
 				{
@@ -787,9 +787,9 @@ AgentFlagger::initAgents()
 			std::ostringstream oss;
 			agent_rec.print(oss);
 			String recstr(oss.str());
-			while(recstr.contains('\n'))
+			while((recstr.find('\n') != std::string::npos))
 			{
-				recstr = recstr.replace(recstr.index('\n'),1,", ");
+				recstr = recstr.replace(recstr.find('\n'),1,", ");
 			}
 
 			os << LogIO::WARN << "Cannot create agent "<< agent_name << ": "
@@ -1205,7 +1205,7 @@ AgentFlagger::validateDataColumn(String datacol)
 
     String datacolumn = "";
     Bool ret = false;
-    datacol.upcase();
+    casacore::ToUpperCaseInPlace(datacol);
 
     LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 

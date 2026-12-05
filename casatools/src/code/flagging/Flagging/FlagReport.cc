@@ -146,7 +146,7 @@ FlagReport::addReport(FlagReport inpReport)
     {
         if ( inpReport.reportType() != String("none") ) // It's not empty either. Add as a subRecord.
         {
-            defineRecord( RecordFieldId(String("report")+String::toString(numReport)) , inpReport );
+            defineRecord( RecordFieldId(String("report")+casacore::String(casacore::ValueToString(numReport))) , inpReport );
             define( RecordFieldId("nreport") , (Int)(numReport+1) );
         }
     }
@@ -156,7 +156,7 @@ FlagReport::addReport(FlagReport inpReport)
 
         for(Int rep=0;rep<nInpReps;rep++)
         {
-            defineRecord( RecordFieldId(String("report")+String::toString(numReport+rep)) , inpReport.asRecord( (String("report")+String::toString(rep)) ) );
+            defineRecord( RecordFieldId(String("report")+casacore::String(casacore::ValueToString(numReport+rep))) , inpReport.asRecord( (String("report")+casacore::String(casacore::ValueToString(rep))) ) );
         }
         define( RecordFieldId("nreport") , (Int)(numReport + nInpReps) );
     }
@@ -190,7 +190,7 @@ FlagReport::addData(Array<Float> data)
         }
         else
         {
-            define( RecordFieldId(String("data")+String::toString(numData)) , data );
+            define( RecordFieldId(String("data")+casacore::String(casacore::ValueToString(numData))) , data );
             define( RecordFieldId("ndata") , (Int)(numData+1) );
             retval = true;
         }
@@ -214,16 +214,16 @@ FlagReport::addData(String plottype, Vector<Float> xdata, Vector<Float> ydata, S
     else
     {
         Int numData = nData();
-        define( RecordFieldId(String("plottype")+String::toString(numData)) , plottype );
-        define( RecordFieldId(String("xdata")+String::toString(numData)) , xdata );
-        define( RecordFieldId(String("ydata")+String::toString(numData)) , ydata );
-        define( RecordFieldId(String("label")+String::toString(numData)) , label );
+        define( RecordFieldId(String("plottype")+casacore::String(casacore::ValueToString(numData))) , plottype );
+        define( RecordFieldId(String("xdata")+casacore::String(casacore::ValueToString(numData))) , xdata );
+        define( RecordFieldId(String("ydata")+casacore::String(casacore::ValueToString(numData))) , ydata );
+        define( RecordFieldId(String("label")+casacore::String(casacore::ValueToString(numData))) , label );
         define( RecordFieldId("ndata") , (Int)(numData+1) );
 
         if( error.nelements() > 0 )
         {
-            define( RecordFieldId(String("error")+String::toString(numData)) , error );
-            define( RecordFieldId(String("errortype")+String::toString(numData)) , errortype );
+            define( RecordFieldId(String("error")+casacore::String(casacore::ValueToString(numData))) , error );
+            define( RecordFieldId(String("errortype")+casacore::String(casacore::ValueToString(numData))) , errortype );
         }
 
     }
@@ -299,7 +299,7 @@ FlagReport::accessReport(Int index, FlagReport &outReport)
         return false;
     }
 
-    String repName(String("report")+String::toString(index));
+    String repName(String("report")+casacore::String(casacore::ValueToString(index)));
     outReport = subRecord( RecordFieldId(repName) );
     return true;
 }
@@ -337,7 +337,7 @@ FlagReport::verifyFields()
             get( RecordFieldId("nreport") , nReps );
             for(Int rep=0; rep<nReps; rep++)
             {
-                String repname = String("report")+String::toString(rep);
+                String repname = String("report")+casacore::String(casacore::ValueToString(rep));
                 if( ! isDefined(repname) )
                 {
                     logger_p << LogIO::WARN << "Report : " << repname << " is not defined" << LogIO::POST;
@@ -370,8 +370,8 @@ FlagReport::verifyFields()
 
         for(Int dat=0;dat<numData;dat++)
         {
-            if(  (thisType=="plotraster" && ! isDefined(String("data")+String::toString(dat)) )  ||
-                    ( (thisType=="plotpoints")  && (!isDefined(String("xdata")+String::toString(dat)) || !isDefined(String("ydata")+String::toString(dat)) ) ) )
+            if(  (thisType=="plotraster" && ! isDefined(String("data")+casacore::String(casacore::ValueToString(dat))) )  ||
+                    ( (thisType=="plotpoints")  && (!isDefined(String("xdata")+casacore::String(casacore::ValueToString(dat))) || !isDefined(String("ydata")+casacore::String(casacore::ValueToString(dat))) ) ) )
             {
                 logger_p << LogIO::WARN << "Data for  " << dat << " is not defined" << LogIO::POST;
                 return false; // Does not contain data.

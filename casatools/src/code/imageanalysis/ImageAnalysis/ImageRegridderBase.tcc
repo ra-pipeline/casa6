@@ -76,10 +76,10 @@ template <class T> void ImageRegridderBase<T>::setDecimate(casacore::Int d) {
 				(casacore::Int)_shape[axis] < 3*d
 				&& std::find(v.begin(), v.end(), axis) != v.end(),
 				"The output image has only "
-				+ casacore::String::toString(_shape[axis])
-				+ " pixels along axis " + casacore::String::toString(axis)
+				+ casacore::String(casacore::ValueToString(_shape[axis]))
+				+ " pixels along axis " + casacore::String(casacore::ValueToString(axis))
 				+ ", so the maximum value of decimate should "
-				"be " + casacore::String::toString(_shape[axis]/3)
+				"be " + casacore::String(casacore::ValueToString(_shape[axis]/3))
 			);
 		}
 	}
@@ -146,9 +146,9 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 					    != _shape[inputPolAxisNumber]
 					),
 					"Specified output stokes axis length ("
-					+ casacore::String::toString(_shape[inputPolAxisNumber])
+					+ casacore::String(casacore::ValueToString(_shape[inputPolAxisNumber]))
 					+ ") does not match the number of common stokes ("
-					+ casacore::String::toString(_outputStokes.size())
+					+ casacore::String(casacore::ValueToString(_outputStokes.size()))
 					+ ") in the input image and template coordinate system."
 				);
 				// This is a kludge to fool the underlying casacore::ImageRegrid

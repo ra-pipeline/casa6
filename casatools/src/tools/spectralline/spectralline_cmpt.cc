@@ -159,7 +159,7 @@ spectralline* spectralline::search(
 		String sspecies = toCasaString(species);
 	    sepCommaToVectorStrings(mySpecies, sspecies);
 	    if (mySpecies.size() == 1) {
-	    	mySpecies[0].trim();
+                casacore::TrimInPlace(mySpecies[0]);
 	    	if (mySpecies[0].empty()) {
 	    		mySpecies.resize(0);
 	    	}
@@ -169,7 +169,7 @@ spectralline* spectralline::search(
 	    sepCommaToVectorStrings(myChemNames, sChemNames);
 
 	    if (myChemNames.size() == 1) {
-	    	myChemNames[0].trim();
+                casacore::TrimInPlace(myChemNames[0]);
 	    	if (myChemNames[0].empty()) {
 	    		myChemNames.resize(0);
 	    	}

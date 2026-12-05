@@ -373,7 +373,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       for( uInt j=0; i<sfq.ncolumn(); j++)  
       {
         Float q; char unit[32];
-        if( sscanf(sfq(i,j).chars(),"%f%s",&q,unit)<2) 
+        if( sscanf(sfq(i,j).c_str(),"%f%s",&q,unit)<2)
           os<<"Illegal \""<<RF_FREQS<<"\" array\n"<<LogIO::EXCEPTION;
         Quantity qq(q,unit);
         sel_freq(i,j) = qq.getValue("Hz");
@@ -436,7 +436,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_SPWID,sel_spwid);
     String ss;
     for( uInt i=0; i<sel_spwid.nelements(); i++) 
-      addString(ss,String::toString(sel_spwid(i)),",");
+      addString(ss,casacore::String(casacore::ValueToString(sel_spwid(i))),",");
     addString(desc_str,String(RF_SPWID)+"="+ss);
     sel_spwid -= (Int)indexingBase();
   }
@@ -456,7 +456,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_FIELD,sel_fieldid);
     String ss;
     for( uInt i=0; i<sel_fieldid.nelements(); i++) 
-      addString(ss,String::toString(sel_fieldid(i)),",");
+      addString(ss,casacore::String(casacore::ValueToString(sel_fieldid(i))),",");
     addString(desc_str,String(RF_FIELD)+"="+ss);
     sel_fieldid -= (Int)indexingBase();
   }
@@ -466,7 +466,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_SCAN,sel_scannumber);
     String ss;
     for( uInt i=0; i<sel_scannumber.nelements(); i++) 
-      addString(ss,String::toString(sel_scannumber(i)),",");
+      addString(ss,casacore::String(casacore::ValueToString(sel_scannumber(i))),",");
     addString(desc_str,String(RF_SCAN)+"="+ss);
     sel_scannumber -= (Int)indexingBase();
   }
@@ -476,7 +476,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_INTENT,sel_stateid);
     String ss;
     for( uInt i=0; i<sel_stateid.nelements(); i++) 
-      addString(ss,String::toString(sel_stateid(i)),",");
+      addString(ss,casacore::String(casacore::ValueToString(sel_stateid(i))),",");
     addString(desc_str,String(RF_INTENT)+"="+ss);
     sel_stateid -= (Int)indexingBase();
   }
@@ -486,7 +486,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_ARRAY,sel_arrayid);
     String ss;
     for( uInt i=0; i<sel_arrayid.nelements(); i++) 
-      addString(ss,String::toString(sel_arrayid(i)),",");
+      addString(ss,casacore::String(casacore::ValueToString(sel_arrayid(i))),",");
     addString(desc_str,String(RF_ARRAY)+"="+ss);
     sel_arrayid -= (Int)indexingBase();
   }
@@ -496,7 +496,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       parm.get(RF_OBSERVATION,sel_observation);
       String ss;
       for( uInt i=0; i<sel_observation.nelements(); i++)
-        addString(ss,String::toString(sel_observation(i)),",");
+        addString(ss,casacore::String(casacore::ValueToString(sel_observation(i))),",");
       addString(desc_str,String(RF_OBSERVATION)+"="+ss);
       sel_observation -= (Int)indexingBase();
     }
@@ -509,12 +509,12 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 	  os << "Illegal \"" << RF_TIMERANGE << "\" array\n" << LogIO::EXCEPTION;
       sel_timerng = timerng*(Double)(24*3600);
 
-      String s(String(RF_TIMERANGE) + "("); // + String::toString(timerng.ncolumn()));
+      String s(String(RF_TIMERANGE) + "("); // + casacore::String(casacore::ValueToString(timerng.ncolumn())));
 
       Bool del;
       Double *ptimes = rng.getStorage(del);
       for (unsigned i = 0; i < rng.nelements(); i++) {
-	  s += String::toString(ptimes[i]);
+	  s += casacore::String(casacore::ValueToString(ptimes[i]));
 	  if (i < rng.nelements()-1) {
 	      s += ' ';
 	  }
@@ -533,7 +533,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     if( !reformRange(uvrange,uvrng)) 
       os<<"Illegal \""<<RF_UVRANGE<<"\" array\n"<<LogIO::EXCEPTION;
     sel_uvrange = uvrange;
-    addString(desc_str,String(RF_UVRANGE)+"("+String::toString(uvrange.ncolumn())+")");
+    addString(desc_str,String(RF_UVRANGE)+"("+casacore::String(casacore::ValueToString(uvrange.ncolumn()))+")");
   }
 
 // parse input arguments: ANT specified by string ID
@@ -609,7 +609,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       }
       else // try to interpret them as numbers instead
       {
-        if( sscanf(ss(i).chars(),"%d-%d",&ant1,&ant2)<2 ||
+        if( sscanf(ss(i).c_str(),"%d-%d",&ant1,&ant2)<2 ||
             ant1>=num(ANT) || ant2>=num(ANT)) 
           os<<"Illegal baseline specification "<<ss(i)<<endl<<LogIO::EXCEPTION;
         sel_ifr( chunk.antToIfr(ant1-(Int)indexingBase(),ant2-(Int)indexingBase()))  = true;
@@ -736,7 +736,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   if (parseTimes(ctimes,parm,RF_CENTERTIME))
   {
     ctimes *= (Double)(24*3600);
-    String ss (String(RF_CENTERTIME)+"("+String::toString(ctimes.nelements())+")");
+    String ss (String(RF_CENTERTIME)+"("+casacore::String(casacore::ValueToString(ctimes.nelements()))+")");
     Vector<Double> dt;
     if (parseTimes(dt,parm,RF_TIMEDELTA,true))
     {

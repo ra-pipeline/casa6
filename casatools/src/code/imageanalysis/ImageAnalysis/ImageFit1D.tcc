@@ -340,7 +340,7 @@ bool ImageFit1D<T>::setAbcissaState (
 		type = ImageFit1D<T>::IM_NATIVE;
 		return true;
 	}
-   if (xUnit.contains(casacore::String("pix"))) {
+   if (casacore::StringContains(xUnit, casacore::String("pix"))) {
       type = ImageFit1D<T>::PIXEL;
       return true;
    }

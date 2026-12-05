@@ -360,9 +360,9 @@ Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImag
     Record subFTContainer;
     String elimage="";
     if(diskimage != ""){
-      elimage=diskimage+String("_")+ String::toString(rand());
+      elimage=diskimage+String("_")+ casacore::String(casacore::ValueToString(rand()));
       while(Table::isReadable(elimage))
-	    elimage=diskimage+String("_")+ String::toString(rand());
+	    elimage=diskimage+String("_")+ casacore::String(casacore::ValueToString(rand()));
     }
     subftm_p->toRecord(error, subFTContainer,withImage, elimage);
     

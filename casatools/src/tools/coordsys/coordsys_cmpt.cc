@@ -373,7 +373,7 @@ record* coordsys::convertdirection(const std::string& frame) {
 			throw AipsError("The coordinate system does not have a direction coordinate.");
 		}
 		String myframe(frame);
-		myframe.upcase();
+		casacore::ToUpperCaseInPlace(myframe);
 		casacore::MDirection::Types tp;
 
 		if (! casacore::MDirection::getType(tp, myframe)) {
@@ -500,7 +500,7 @@ coordsys::coordinatetype(const long which)
     if (which2 < 0 || which2+1 > n) {
       std::ostringstream oss;
       oss << "There are only " << n << " coordinates available";
-      *_log << String(oss) << LogIO::EXCEPTION;
+      *_log << String(oss.str()) << LogIO::EXCEPTION;
     }
     types.resize(1);
     types(0) = _csys->showType(which2);
@@ -882,7 +882,7 @@ coordsys::projection(const std::string& cordtype)
   } else {
     // Return number of parameters needed for given projection
     String name2 = upcase(name);
-    String name3(name2.at(0,3));
+    String name3(name2.substr(0, 3));
     //
     // Return all types
     if (name3==String("ALL")) {
@@ -914,8 +914,8 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
   String coordinateType(cordtype);
 
   if ((coordinateType != "") && (list==true)) {
-    coordinateType.upcase();
-    if (coordinateType.matches(Regex("DI"),-2)) {
+    casacore::ToUpperCaseInPlace(coordinateType);
+    if (casacore::RegexMatches(coordinateType, Regex("DI"), -2)) {
       Int nall, nex;
       const uInt *typ;
       const String *tall = casacore::MDirection::allMyTypes(nall, nex, typ);
@@ -929,7 +929,7 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
       };
       //return fromVectorString(tcod);
       return rstat;
-    } else if (coordinateType.matches(Regex("SP"),-2)) {
+    } else if (casacore::RegexMatches(coordinateType, Regex("SP"), -2)) {
       Int nall, nex;
       const uInt *typ;
       const String *tall = MFrequency::allMyTypes(nall, nex, typ);
@@ -1344,7 +1344,7 @@ coordsys::setdirection(const std::string& in_ref,
 
   // Reference Code
   String ref2 = ref;
-  ref2.upcase();
+  casacore::ToUpperCaseInPlace(ref2);
   casacore::MDirection::Types refType;
   if (!casacore::MDirection::getType(refType, ref2)) {
     *_log << "Invalid direction code '" << ref
@@ -2180,7 +2180,7 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
   if (!ref.empty()) {
     MFrequency::Types freqType;
     String code = ref;
-    code.upcase();
+    casacore::ToUpperCaseInPlace(code);
     if (!MFrequency::getType(freqType, code)) {
       *_log << "Invalid frequency reference '" << code
 	      << "'" << LogIO::EXCEPTION;
@@ -3270,7 +3270,7 @@ coordsys::addCoordinate (CoordinateSystem& cSys, Bool direction, Bool spectral,
     for (Int i=0; i<linear; i++) {
       std::ostringstream oss;
       oss << i; //+1;
-      names(i) = "LinAxis" + String(oss);
+      names(i) = "LinAxis" + String(oss.str());
       units(i) = "km";
       refVal(i) = 0.0;
       refPix(i) = 0.0;
@@ -3305,8 +3305,8 @@ Coordinate::Type coordsys::stringToType(const String& typeIn) const
 	  *_log << LogOrigin("coordsys", __func__);
 
   String ct= upcase(typeIn);
-  String ct1(ct.at(0,1));
-  String ct2(ct.at(0,2));
+  String ct1(ct.substr(0, 1));
+  String ct2(ct.substr(0, 2));
   //
   if (ct1==String("L")) return Coordinate::LINEAR;
   if (ct1==String("D")) return Coordinate::DIRECTION;
@@ -3340,11 +3340,11 @@ Record coordsys::worldVectorToRecord (const Vector<Double>& world,
   }
   //  AlwaysAssert(world.nelements()==units.nelements(),AipsError);//
   Record rec;
-  if (ct.contains(String("N"))) {
+  if (casacore::StringContains(ct, String("N"))) {
     rec.define("numeric", world);
   }
   //
-  if (ct.contains(String("Q"))) {
+  if (casacore::StringContains(ct, String("Q"))) {
     String error;
     Record recQ1, recQ2;
     //
@@ -3356,7 +3356,7 @@ Record coordsys::worldVectorToRecord (const Vector<Double>& world,
     rec.defineRecord("quantity", recQ2);
   }
   //
-  if (ct.contains(String("S"))) {
+  if (casacore::StringContains(ct, String("S"))) {
     Vector<Int> worldAxes;
     if (c <0) {
       worldAxes.resize(world.nelements());
@@ -3390,7 +3390,7 @@ Record coordsys::worldVectorToRecord (const Vector<Double>& world,
     rec.define("string", fs);
   }
   //
-  if (ct.contains(String("M"))) {
+  if (casacore::StringContains(ct, String("M"))) {
     Record recM = worldVectorToMeasures(world, c, isAbsolute);      rec.defineRecord("measure", recM);
   }
   //
@@ -4037,7 +4037,7 @@ void coordsys::setDirectionCode(
     // Convert type
     String code2 = code;
     casacore::MDirection::Types typeTo;
-    code2.upcase();
+    casacore::ToUpperCaseInPlace(code2);
     if (!casacore::MDirection::getType(typeTo, code2)) {
         *_log << "Invalid direction code '" << code
             << "' given. Allowed are : " << endl;
@@ -4100,7 +4100,7 @@ void coordsys::setSpectralCode (const String& code, Bool adjust)
   *_log << LogOrigin("coordsys", "setSpectralCode");
   MFrequency::Types typeTo;
   String code2 = code;
-  code2.upcase();
+  casacore::ToUpperCaseInPlace(code2);
   if (!MFrequency::getType(typeTo, code2)) {
     *_log << "Invalid frequency code '" << code
 	    << "' given. Allowed are : " << endl;

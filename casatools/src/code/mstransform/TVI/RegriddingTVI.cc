@@ -133,23 +133,23 @@ Bool RegriddingTVI::parseConfiguration(const Record &configuration)
 	{
 		configuration.get (exists, interpolationMethodPar_p);
 
-		if (interpolationMethodPar_p.contains("nearest"))
+		if (casacore::StringContains(interpolationMethodPar_p, "nearest"))
 		{
 			regriddingMethod_p = nearestNeighbour;
 		}
-		else if (interpolationMethodPar_p.contains("linear"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "linear"))
 		{
 			regriddingMethod_p = linear;
 		}
-		else if (interpolationMethodPar_p.contains("cubic"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "cubic"))
 		{
 			regriddingMethod_p = cubic;
 		}
-		else if (interpolationMethodPar_p.contains("spline"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "spline"))
 		{
 			regriddingMethod_p = spline;
 		}
-		else if (interpolationMethodPar_p.contains("fftshift"))
+		else if (casacore::StringContains(interpolationMethodPar_p, "fftshift"))
 		{
 			regriddingMethod_p = fftshift;
 		}

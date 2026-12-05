@@ -43,8 +43,8 @@ AsciiAnnotationFileLine::AsciiAnnotationFileLine(
 	  _annotationBase(0),
 	  _globals() {
 	String b = _comment;
-	b.trim();
-	if (! b.empty() && ! b.startsWith("#")) {
+	casacore::TrimInPlace(b);
+	if (! b.empty() && ! b.starts_with("#")) {
 		_comment = "#" + comment;
 	}
 }

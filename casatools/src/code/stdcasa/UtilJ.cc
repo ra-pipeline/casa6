@@ -88,7 +88,7 @@ getEnv (const String & name, const Bool & defaultValue)
 	}
 	else{
 		String stringValue = value;
-		stringValue.downcase();
+		casacore::ToLowerCaseInPlace(stringValue);
 		Bool truthValue = true;
 
 		if (stringValue == "false" ||
@@ -302,7 +302,7 @@ throwIfError (int errorCode, const String & prefix, const String & file, Int lin
 	// of the error.
 
 	if (errorCode != 0) {
-		AipsErrorTrace e (String::format ("%s: %s (errno=%d):%s", func.c_str(), prefix.c_str(),
+		AipsErrorTrace e (casacore::FormatString ("%s: %s (errno=%d):%s", func.c_str(), prefix.c_str(),
 		                                  errorCode, strerror (errorCode)), file.c_str(), line);
 
 #       if defined (NDEBUG)
@@ -345,14 +345,14 @@ DeltaThreadTimes::formatAverage (const String & floatFormat,
                            Double scale,
                            const String & units) const // to convert to ms
 {
-    String realFormat = String::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
+    String realFormat = casacore::FormatString ("(el=%s,cp=%s,%%4.1f%%%%) %s",
                                         floatFormat.c_str(), floatFormat.c_str(), units.c_str());
     Int n = n_p != 0 ? n_p : 1;
     Double c = cpu_p / n * scale;
     Double e = elapsed_p / n * scale;
     Double p = c / e * 100;
 
-    String result = String::format (realFormat.c_str(), e, c, p);
+    String result = casacore::FormatString (realFormat.c_str(), e, c, p);
 
     return result;
 }
@@ -362,7 +362,7 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
                          Double scale,
                          const String & units) const  // to convert to ms
 {
-    String realFormat = String::format ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
+    String realFormat = casacore::FormatString ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
@@ -379,7 +379,7 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
     Double eS = sqrt (elapsedSsq_p / n_p - e * e);
     Double p = c / e * 100;
 
-    String result = String::format (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
+    String result = casacore::FormatString (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
                                     c, cpuMin_p, cpuMax_p, cS, p);
 
     return result;
@@ -457,7 +457,7 @@ IoStatistics::IoStatistics ()
     Int pid = getpid();
     std::ostringstream os;
 
-    statFile_p = String::format ("/proc/%d/io", pid);
+    statFile_p = casacore::FormatString ("/proc/%d/io", pid);
 
     capture ();
 }
@@ -519,30 +519,30 @@ IoStatistics::capture ()
 {
     ifstream is (statFile_p.c_str());
 
-    ThrowIf (! is.good(), String::format ("Failed to open %s file", statFile_p.c_str()));
+    ThrowIf (! is.good(), casacore::FormatString ("Failed to open %s file", statFile_p.c_str()));
 
     String tag;
 
     is >> tag;
     ThrowIf (tag != "rchar:",
-             String::format ("Expected 'rchar:', got '%s'", tag.c_str()));
+             casacore::FormatString ("Expected 'rchar:', got '%s'", tag.c_str()));
     is >> nBytesRead_p;
 
     is >> tag;
     ThrowIf (tag != "wchar:",
-             String::format ("Expected 'wchar:', got '%s'", tag.c_str()));
+             casacore::FormatString ("Expected 'wchar:', got '%s'", tag.c_str()));
     is >> nBytesWritten_p;
 
 
     is >> tag;
     ThrowIf (tag != "syscr:",
-             String::format ("Expected 'syscr:', got '%s'", tag.c_str()));
+             casacore::FormatString ("Expected 'syscr:', got '%s'", tag.c_str()));
     is >> nReads_p;
 
 
     is >> tag;
     ThrowIf (tag != "syscw:",
-             String::format ("Expected 'syscw:', got '%s'", tag.c_str()));
+             casacore::FormatString ("Expected 'syscw:', got '%s'", tag.c_str()));
     is >> nWrites_p;
 
     is.close();
@@ -577,7 +577,7 @@ IoStatistics::report (float scale, const String & scaleTag) const
 {
     IoStatistics t = (* this) * scale;
 
-    return String::format ("read: %.3f %sB, %.3f %sOps; write: %.3f %sB, %.3f %sOps",
+    return casacore::FormatString ("read: %.3f %sB, %.3f %sOps; write: %.3f %sB, %.3f %sOps",
                            t.nBytesRead_p, scaleTag.c_str(), t.nReads_p, scaleTag.c_str(),
                            t.nBytesWritten_p, scaleTag.c_str(), t.nWrites_p, scaleTag.c_str());
 

@@ -656,7 +656,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
       std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o) << LogIO::EXCEPTION;
+      logIO_p << String(o.str()) << LogIO::EXCEPTION;
     }
     MEpoch epoch(Quantity(vb.time()(row), "s"));
     if(!pointingToImage) {
@@ -1794,7 +1794,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
             o << "Failed to find pointing information for time "
               << MVTime(rowTime/86400.0) << " : Omitting this point";
 
-            logIO_p << LogIO::DEBUGGING << String(o) << LogIO::POST;
+            logIO_p << LogIO::DEBUGGING << String(o.str()) << LogIO::POST;
 
             return rowPixel.isValid;
          }
@@ -2494,7 +2494,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
         return name[static_cast<size_t>(convertFirst)];
     default:
         String errMsg {"Illegal ConvertFirst enum: "};
-        errMsg += String::toString(static_cast<Int>(convertFirst));
+        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(convertFirst)));
         throw AipsError(
             errMsg,
             __FILE__,
@@ -2550,7 +2550,7 @@ Bool SDGrid::mustConvertPointingColumn(
     default:
         String errMsg {"Unexpected invalid state: "};
         errMsg += "ConvertFirst processingScheme=";
-        errMsg += String::toString<Int>(static_cast<Int>(processingScheme));
+        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(static_cast<Int>(processingScheme))));
         errMsg += " ms=" + ms.tableName();
         throw AipsError(
             errMsg,
@@ -2635,7 +2635,7 @@ metaDirectionComputer(
             break;
         default:
             throw AipsError(
-                String("Illegal Pointing Column Enum: " + String::toString(columnEnum)),
+                String("Illegal Pointing Column Enum: " + casacore::String(casacore::ValueToString(columnEnum))),
                 AipsError::INVALID_ARGUMENT
             );
     }

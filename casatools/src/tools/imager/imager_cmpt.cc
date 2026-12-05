@@ -134,7 +134,7 @@ imager::advise( const bool takeadvice, const double amplitudeloss, const ::casac
 	      subRec.define("spw", spw[k]);
 	      subRec.define("start", start[k]);
 	      subRec.define("nchan", nchan[k]);
-	      outRec.defineRecord(String("ms_")+String::toString(k), subRec);
+	      outRec.defineRecord(String("ms_")+casacore::String(casacore::ValueToString(k)), subRec);
 	    }
 	  }
 	  else{
@@ -1497,18 +1497,18 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 	}
       }
       casacore::String lamoda(mode);
-      if(lamoda.contains("velo") || lamoda.contains("VELO")){
-	 if (String(veltype).contains("optical") || String(veltype).contains("OPTICAL")) {
+      if(casacore::StringContains(lamoda, "velo") || casacore::StringContains(lamoda, "VELO")){
+	 if (casacore::StringContains(String(veltype), "optical") || casacore::StringContains(String(veltype), "OPTICAL")) {
 	   lamoda=String("OPTICALVELOCITY"); 
 	 }
-	 else if (String(veltype).contains("radio") || String(veltype).contains("RADIO") || String(veltype)==String("RADIO") || String(veltype)==String("radio") ){
+	 else if (casacore::StringContains(String(veltype), "radio") || casacore::StringContains(String(veltype), "RADIO") || String(veltype)==String("RADIO") || String(veltype)==String("radio") ){
 	   lamoda="RADIOVELOCITY";
 	 }
-	 else if(String(veltype).contains("true") ||  String(veltype).contains("relativistic")){
+	 else if(casacore::StringContains(String(veltype), "true") ||  casacore::StringContains(String(veltype), "relativistic")){
 	   lamoda="TRUEVELOCITY";
 	 }
       }
-      lamoda.upcase();
+      casacore::ToUpperCaseInPlace(lamoda);
       casacore::MRadialVelocity mvel;
       casacore::MFrequency mfreq;
       casacore::Quantity qstart;
@@ -1518,14 +1518,14 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 
       //qstart=casac::image::casaQuantityFromVar(start, *itsLog);
       //qstep=casac::image::casaQuantityFromVar(step, *itsLog);
-      if(lamoda.contains(String("VEL"))){
+      if(casacore::StringContains(lamoda, String("VEL"))){
 	if(!casaMRadialVelocity(start, mvel)){
 	  *itsLog << LogIO::SEVERE << "Could not interpret velocity value " 
 		  << LogIO::POST;	
 	}
 	qstep=casaQuantity(step);
       }
-      else if(lamoda.contains(String("FREQ"))){
+      else if(casacore::StringContains(lamoda, String("FREQ"))){
 	if(!casaMFrequency(start, mfreq)){
 	  *itsLog << LogIO::SEVERE << "Could not interpret frequency value " 
 		  << LogIO::POST;	

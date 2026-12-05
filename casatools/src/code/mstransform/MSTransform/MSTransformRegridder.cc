@@ -774,7 +774,7 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 	Bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
 	String oframe = outframe;
-	oframe.upcase();
+	casacore::ToUpperCaseInPlace(oframe);
 
 	// No output reference frame given
 	if (outframe == "")

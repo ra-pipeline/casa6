@@ -115,7 +115,7 @@ void EGainCurve::setApply(const Record& applypar) {
        << " via gaincurve=T in calibration tasks) will soon be disabled." << endl
        << " Please begin using gencal to generate a gaincurve caltable, " << endl
        << " and then supply that table in the standard manner." << endl;
-      message.message(o);
+      message.message(o.str());
       message.priority(LogMessage::WARN);
       logSink().post(message);
     }
@@ -200,7 +200,7 @@ void EGainCurve::setSpecify(const Record& specify) {
 
   } 
   // If VLA, use standard file
-  else if (telescope.contains("VLA")) {
+  else if (casacore::StringContains(telescope, "VLA")) {
     gainCurveSrc_=casatools::get_state( ).resolve("nrao/VLA/GainCurves");
     if ( !Table::isReadable(gainCurveSrc_) )
       throw(AipsError("Standard VLA gain curve table "+gainCurveSrc_+" is unreadable or absent."));
@@ -213,9 +213,11 @@ void EGainCurve::setSpecify(const Record& specify) {
     // Strip any ea/va baloney from the MS antenna names so 
     //  they match the integers (as strings) in the GainCurves table
     for (uInt iant=0;iant<antnames_.nelements();++iant) {
-      antnames_(iant)=antnames_(iant).from(RXint);
+      int matchLength = 0;
+      const auto numberStart = RXint.search(antnames_(iant).c_str(), antnames_(iant).size(), matchLength);
+      antnames_(iant) = numberStart == String::npos ? String() : String(antnames_(iant).substr(numberStart));
       if (antnames_(iant).find('0')==0)
-	antnames_(iant)=antnames_(iant).after('0');
+	antnames_(iant)=casacore::String(std::string(casacore::GetStringAfter(antnames_(iant), std::string(1, '0'))));
     }
   }
   // Unspecified and not VLA: gain curve unsupported...
@@ -235,8 +237,8 @@ void EGainCurve::setSpecify(const Record& specify) {
     Vector<Double> chanfreqs=spwcol.chanFreq()(ispw);
     spwfreqs_(ispw)=chanfreqs(chanfreqs.nelements()/2);
     String bname=spwcol.name()(ispw);
-    if (bname.contains("EVLA"))
-      spwbands_(ispw)=String(bname.before("#")).after("EVLA_");
+    if (casacore::StringContains(bname, "EVLA"))
+      spwbands_(ispw)=casacore::String(std::string(casacore::GetStringAfter(String(casacore::String(std::string(casacore::GetStringUpToExcluding(bname, "#")))), "EVLA_")));
   }
   //  cout << "spwfreqs_ = " << spwfreqs_ << endl;
   //  cout << "spwbands_ = " << spwbands_ << endl;
@@ -323,8 +325,8 @@ void EGainCurve::specify(const Record& specify) {
   if (specify.isDefined("caltype")) {
     String caltype=specify.asString("caltype");
     //cout << "caltype=" << caltype  << endl;
-    doeff = (caltype.contains("eff"));
-    dogc = (caltype.contains("gc"));
+    doeff = (casacore::StringContains(caltype, "eff"));
+    dogc = (casacore::StringContains(caltype, "gc"));
   }
 
   // Open raw gain curve source table
@@ -676,7 +678,7 @@ void EPowerCurve::specify(const Record& specify) {
       gain = product(m, gain);
 
       // Square voltage to get power.
-      if (typeCol(irow).startsWith("VOLTAGE")) {
+      if (typeCol(irow).starts_with("VOLTAGE")) {
 	Vector<Float> v(nPar(), 0.0);
 	for (Int i = 0; i < nPar()/2; i++) {
 	  for (Int j = 0; j < nPar()/2; j++) {

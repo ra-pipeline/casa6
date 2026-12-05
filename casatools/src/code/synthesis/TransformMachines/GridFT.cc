@@ -165,7 +165,7 @@ GridFT& GridFT::operator=(const GridFT& other)
     cachesize=other.cachesize;
     tilesize=other.tilesize;
     convType=other.convType;
-    convType.upcase();
+    casacore::ToUpperCaseInPlace(convType);
     uvScale.resize();
     uvOffset.resize();
     uvScale.assign(other.uvScale);
@@ -261,7 +261,7 @@ void GridFT::init() {
 
   // Now set up the gridder. The possibilities are BOX and SF
   if(gridder) delete gridder; gridder=0;
-  convType.upcase();
+  casacore::ToUpperCaseInPlace(convType);
   gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 convType);

@@ -1072,7 +1072,7 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
        << goodChan << " good (of " << nChannels() << " total) channels (" << floor(10000.0*Double(goodChan)/Double(nChannels()))/100.0 << "%) having at least " 
        << medGoodBL << " good (of " << nBln << " total) baselines (" << floor(10000.0*Double(medGoodBL)/Double(nBln))/100.0 <<"%).";
   //  cout << ostr << endl;
-  message=ostr;
+  message=ostr.str();
 
 
   // Return number of surviving SDBs...

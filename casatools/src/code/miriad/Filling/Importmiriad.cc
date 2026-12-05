@@ -69,12 +69,12 @@ Double date2mjd(const String& date)
   Int day,month,year;
   
   if (date[2] == '/') {     // old FITS style (dd/mm/yy)
-    sscanf(date.chars(),"%2d/%2d/%2d",&day,&month,&year);
+    sscanf(date.c_str(),"%2d/%2d/%2d",&day,&month,&year);
     year+=1900;
     if (year<1950) year+=100;   // yuck !
   } else {      // YEAR-2000 (ISO) convention (ccyy-mm-ddThh:mm:ss.sss)
     // cerr<< "Parsing new Year-2000 notation" << endl;
-    sscanf(date.chars(),"%4d-%2d-%2d",&year,&month,&day);
+    sscanf(date.c_str(),"%4d-%2d-%2d",&year,&month,&day);
     //sscanf(date,"%4d-%2d-%2dT%2d:%2d:%f",&year,&month,&day,&hour,&min,&sec);
   }
   MVTime mjd_date(year,month,(Double)day);
@@ -131,7 +131,7 @@ Importmiriad::Importmiriad(String& infile, Int debug,
     os_p << LogIO::SEVERE<<"int != Int; importmiriad will probably fail" << LogIO::POST;
 
   // open miriad dataset
-  uvopen_c(&uv_handle_p, infile_p.chars(), "old");
+  uvopen_c(&uv_handle_p, infile_p.c_str(), "old");
 
   // preamble data must be UVW (default miriad is UV)
   uvset_c(uv_handle_p,"preamble","uvw/time/baseline",0,0.0,0.0,0.0);
@@ -1025,9 +1025,9 @@ void Importmiriad::fillAntennaTable()
     ant.flagRow().put(row,false);
     String antName = "C";
     if (array_p=="ATCA") antName="CA0";
-    antName += String::toString(i+1);
+    antName += casacore::String(casacore::ValueToString(i+1));
     ant.name().put(row,antName);
-    ant.station().put(row,"ANT" + String::toString(i+1));  // unknown PADs, so for now ANT#
+    ant.station().put(row,"ANT" + casacore::String(casacore::ValueToString(i+1)));  // unknown PADs, so for now ANT#
     ant.type().put(row,"GROUND-BASED");
 
     Vector<Double> offsets(3);

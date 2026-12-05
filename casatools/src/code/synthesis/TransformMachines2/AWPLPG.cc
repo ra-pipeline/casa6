@@ -170,7 +170,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
 
     if(freqs.size()==0){
       cerr << "No matching frequency in data in freq range of image " +
-                  String::toString(f1) + " to " + String::toString(f2)
+                  casacore::String(casacore::ValueToString(f1)) + " to " + casacore::String(casacore::ValueToString(f2))
            << endl;
            //Falling in a gap...channels in image does not match any data used
            //for now just calc pb for mid freq

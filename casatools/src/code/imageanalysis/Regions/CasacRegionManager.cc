@@ -76,11 +76,11 @@ vector<uInt> CasacRegionManager::_setPolarizationRanges(
     if (! csys.hasPolarizationCoordinate()) {
         return ranges;
     }
-    specification.trim();
-    specification.ltrim('[');
-    specification.rtrim(']');
+    casacore::TrimInPlace(specification);
+    casacore::LTrimInPlace(specification, '[');
+    casacore::RTrimInPlace(specification, ']');
 
-    specification.upcase();
+    casacore::ToUpperCaseInPlace(specification);
     if (specification == ALL) {
         ranges.push_back(0);
         ranges.push_back(nStokes - 1);
@@ -126,14 +126,14 @@ vector<uInt> CasacRegionManager::_setPolarizationRanges(
     Vector<String> sortedNames(nNames);
     for (uInt i=0; i<nNames; i++) {
         sortedNames[i] = polNames[idx[i]];
-        sortedNames[i].upcase();
+        casacore::ToUpperCaseInPlace(sortedNames[i]);
     }
     for (uInt i=0; i<parts.size(); i++) {
         String part = parts[i];
-        part.trim();
+        casacore::TrimInPlace(part);
         Vector<String>::iterator iter = sortedNames.begin();
         while (iter != sortedNames.end() && ! part.empty()) {
-            if (part.startsWith(*iter)) {
+            if (part.starts_with(*iter)) {
                 Int stokesPix = csys.stokesPixelNumber(*iter);
                 if (stokesPix >= int(nStokes)) {
                     *_getLog() << "Polarization " << *iter << " specified in "
@@ -205,12 +205,12 @@ vector<Double> CasacRegionManager::_setBoxCorners(const String& box) const {
     for(uInt i=0; i<boxParts.size()/4; i++) {
         uInt index = 4*i;
         for (uInt j=0; j<4; j++) {
-            boxParts[index + j].trim();
-            if (! boxParts[index + j].matches(RXdouble)) {
+            casacore::TrimInPlace(boxParts[index + j]);
+            if (! casacore::RegexMatches(boxParts[index + j], RXdouble)) {
                 *_getLog() << "Box spec contains non numeric characters and so is invalid"
                         << LogIO::EXCEPTION;
             }
-            corners[index + j] = String::toDouble(boxParts[index + j]);
+            corners[index + j] = casacore::StringToDouble(boxParts[index + j]);
         }
     }
     return corners;
@@ -231,7 +231,7 @@ Record CasacRegionManager::fromBCS(
             "box and regionPtr cannot be simultaneously specified"
         );
         ThrowIf(
-            box.freq(",") % 4 != 3,
+            casacore::SubStringCount(box, ",") % 4 != 3,
              "box not specified correctly"
         );
         if (regionName.empty()) {
@@ -252,7 +252,7 @@ Record CasacRegionManager::fromBCS(
             String crtfBoxString = "box[[";
             auto count = 0;
             for (; iter != end; ++iter, ++count) {
-                iter->trim();
+                casacore::TrimInPlace((*iter));
                 if (count > 0 && count % 4 == 0) {
                     crtfBoxString += "\nbox[[";
                 }
@@ -432,7 +432,7 @@ void CasacRegionManager::_setRegion(
             );
         }
     }
-    else if (regionName.contains(regionText)) {
+    else if ((casacore::RegexIndex(regionName, regionText) != std::string::npos)) {
         // region spec is raw CASA region plaintext
         try {
             RegionTextList annList(
@@ -446,10 +446,10 @@ void CasacRegionManager::_setRegion(
             ThrowCc(x.getMesg());
         }
     }
-    else if (regionName.matches(image) || ! imageName.empty()) {
+    else if (casacore::RegexMatches(regionName, image) || ! imageName.empty()) {
         ImageRegion imRegion;
         String imagename, region;
-        if (regionName.matches(image)) {
+        if (casacore::RegexMatches(regionName, image)) {
             String res[2];
             casacore::split(regionName, res, 2, ":");
             imagename = res[0];
@@ -834,7 +834,7 @@ String CasacRegionManager::_stokesFromRecord(
             // world box
             Record blcRec = region.asRecord("blc");
             Record trcRec = region.asRecord("trc");
-            String polField = "*" + String::toString(polAxis + 1);
+            String polField = "*" + casacore::String(casacore::ValueToString(polAxis + 1));
             stokesBegin = blcRec.isDefined(polField)
                 ? (Int)blcRec.asRecord(
                     String(polField)
@@ -884,9 +884,9 @@ vector<uInt> CasacRegionManager::_initSpectralRanges(
     uInt specNum = getcoordsys().spectralAxisNumber();
     ThrowIf(
         specNum >= imShape.size(),
-        "Spectral axis number " + String::toString(specNum)
+        "Spectral axis number " + casacore::String(casacore::ValueToString(specNum))
         + " must be less than number of shape dimensions "
-        + String::toString(imShape.size())
+        + casacore::String(casacore::ValueToString(imShape.size()))
     );
     uInt nChannels = imShape[getcoordsys().spectralAxisNumber()];
     ranges.push_back(0);
@@ -914,9 +914,9 @@ vector<uInt> CasacRegionManager::setSpectralRanges(
 ) const {
     LogOrigin origin("CasacRegionManager", __func__);
     *_getLog() << origin;
-    specification.trim();
+    casacore::TrimInPlace(specification);
     String x = specification;
-    x.upcase();
+    casacore::ToUpperCaseInPlace(x);
     if (x.empty() || x == ALL) {
         return _initSpectralRanges(nSelectedChannels, imShape);
     }
@@ -927,7 +927,7 @@ vector<uInt> CasacRegionManager::setSpectralRanges(
         nSelectedChannels = 0;
         return vector<uInt>(0);
     }
-    else if (specification.contains("range")) {
+    else if (casacore::StringContains(specification, "range")) {
         // this is a specification in the "new" ASCII region format
         return _spectralRangeFromRangeFormat(nSelectedChannels, specification, imShape);
     }

@@ -76,7 +76,7 @@ Bool LogFilterParallel::pass(const LogMessage& message) const
 		ret = true;
 		for(std::vector<String>::const_iterator  it = filterOutVector_p.begin(); it != filterOutVector_p.end(); ++it)
 		{
-		    if (message.message().contains(*it))
+		    if (casacore::StringContains(message.message(), *it))
 		    {
 		    	ret = false;
 		    	break;

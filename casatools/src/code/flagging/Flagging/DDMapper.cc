@@ -152,7 +152,7 @@ DDFunc::FuncSignature DDFunc::getFunction ( const String &func )
   const uInt num_func_map = sizeof(func_map)/sizeof(func_map[0]);
 
   for( uInt i=0; i<num_func_map; i++ )
-    if( func.matches( func_map[i].name ) )
+    if( casacore::EqualStringsAndNotEmpty(func, func_map[i].name) )
       return func_map[i].func;
   return NULL;
 } 

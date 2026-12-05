@@ -64,7 +64,7 @@ MSTransformBufferImpl::MSTransformBufferImpl(MSTransformManager *manager)
 	dy_p = 0;
 
 	// NONE datacol handling
-	if (manager_p->datacolumn_p.contains("NONE"))
+	if (casacore::StringContains(manager_p->datacolumn_p, "NONE"))
 	{
 		noneDataCol_p = true;
 	}
@@ -313,7 +313,7 @@ const Vector<Int> & MSTransformBufferImpl::fieldId () const
 
 		fieldIdTransformed_p = manager_p->transformReindexableVector(	manager_p->getVisBuffer()->fieldId(),
 																		fieldId_p,
-																		!manager_p->timespan_p.contains("field"),
+																		!casacore::StringContains(manager_p->timespan_p, "field"),
 																		manager_p->inputOutputFieldIndexMap_p);
 		fieldIdOk_p = true;
 	}
@@ -338,7 +338,7 @@ const Vector<Int> & MSTransformBufferImpl::stateId () const
 
 		stateIdTransformed_p = manager_p->transformReindexableVector(	manager_p->getVisBuffer()->stateId(),
 																		stateId_p,
-																		!manager_p->timespan_p.contains("state"),
+																		!casacore::StringContains(manager_p->timespan_p, "state"),
 																		manager_p->inputOutputScanIntentIndexMap_p);
 		stateIdOk_p = true;
 	}
@@ -414,7 +414,7 @@ const Vector<Int> & MSTransformBufferImpl::scan () const
 
 		scanTransformed_p = manager_p->transformNotReindexableVector(	manager_p->getVisBuffer()->scan(),
 																		scan_p,
-																		!manager_p->timespan_p.contains("scan"));
+																		!casacore::StringContains(manager_p->timespan_p, "scan"));
 		scanOk_p = true;
 	}
 

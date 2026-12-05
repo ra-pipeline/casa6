@@ -783,7 +783,7 @@ void NewCalTable::fillGenericField(Int nFld) {
   this->field().addRow(nFld);
   MSFieldColumns fc(this->field());
   for (Int ifld=0;ifld<nFld;++ifld) {
-    fc.name().put(ifld,("Field_"+String::toString(ifld)));
+    fc.name().put(ifld,("Field_"+casacore::String(casacore::ValueToString(ifld))));
     fc.flagRow().put(ifld,false);
   }
 }
@@ -796,8 +796,8 @@ void NewCalTable::fillGenericAntenna(Int nAnt) {
   this->antenna().addRow(nAnt);
   MSAntennaColumns ac(this->antenna());
   for (Int iant=0;iant<nAnt;++iant) {
-    ac.name().put(iant,("Antenna_"+String::toString(iant)));
-    ac.station().put(iant,("Station_"+String::toString(iant)));
+    ac.name().put(iant,("Antenna_"+casacore::String(casacore::ValueToString(iant))));
+    ac.station().put(iant,("Station_"+casacore::String(casacore::ValueToString(iant))));
     ac.type().put(iant,"GROUND-BASED");
     ac.mount().put(iant,"ALT-AZ");
     ac.dishDiameter().put(iant,25.0);
@@ -820,7 +820,7 @@ void NewCalTable::fillGenericSpw(Int nSpw,Vector<Int>& nChan) {
     Vector<Double> chanfreq(nChan(ispw),refFreq);
     for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
 
-    sc.name().put(ispw,("SPW_"+String::toString(ispw)));
+    sc.name().put(ispw,("SPW_"+casacore::String(casacore::ValueToString(ispw))));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
@@ -866,7 +866,7 @@ void NewCalTable::fillGenericSpw(const vi::SimpleSimVi2Parameters& ssp) {
     Vector<Double> chanfreq(nChan(ispw),refFreq);
     for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
 
-    sc.name().put(ispw,("SPW_"+String::toString(ispw)));
+    sc.name().put(ispw,("SPW_"+casacore::String(casacore::ValueToString(ispw))));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
@@ -1137,7 +1137,7 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
 	  AlwaysAssert( spwcols.totalBandwidth()(ispw)==ospwcols.totalBandwidth()(ispw), AipsError);
 	}
 	catch ( AipsError err ) {
-	  throw(AipsError("Error merging spw="+String::toString(ispw)+"'s meta info"));
+	  throw(AipsError("Error merging spw="+casacore::String(casacore::ValueToString(ispw))+"'s meta info"));
 	}
       }
     } 

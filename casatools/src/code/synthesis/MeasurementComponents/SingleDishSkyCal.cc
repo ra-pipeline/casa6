@@ -457,7 +457,7 @@ inline bool isEphemeris(casacore::String const &name) {
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
-  capital_name.upcase();
+  casacore::ToUpperCaseInPlace(capital_name);
 
   for (auto i = start_extra; i < nall; ++i) {
     if (capital_name == types[i]) {
@@ -610,7 +610,7 @@ void SingleDishSkyCal::setApply(const Record& apply)
   Record applyCopy(apply);
   if (applyCopy.isDefined("interp")) {
     String interp = applyCopy.asString("interp");
-    if (!interp.contains(',')) {
+    if (!(interp.find(',') != std::string::npos)) {
       //fInterpType() = "linearflag";
       String newInterp = interp + ",linearflag";
       applyCopy.define("interp", newInterp);
@@ -900,9 +900,9 @@ void SingleDishSkyCal::calcWtScale()
     for (Int iAnt = 0; iAnt < nAnt(); ++iAnt) {
       CTInterface cti(*ct_);
       MSSelection mss;
-      mss.setObservationExpr(String::toString(currObs()));
-      mss.setSpwExpr(String::toString(currSpw()));
-      mss.setAntennaExpr(String::toString(iAnt) + "&&&");
+      mss.setObservationExpr(casacore::ValueToString(currObs()));
+      mss.setSpwExpr(casacore::ValueToString(currSpw()));
+      mss.setAntennaExpr(casacore::String(casacore::ValueToString(iAnt)) + "&&&");
       TableExprNode ten = mss.toTableExprNode(&cti);
       NewCalTable temp;
       try {
@@ -1599,7 +1599,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   Vector<casacore::rownr_t> rowList;
 
   for (uInt field_id=0; field_id < tbl_field.nrow(); ++field_id){
-    String field_sel(casacore::String::toString<uInt>(field_id));
+    String field_sel(casacore::ValueToString(static_cast<uInt>(field_id)));
     String const source_name = source_map.at(source_id_col(field_id));
 
     // Set ephemeris flag if source name is the one recognized as a moving source
@@ -1613,7 +1613,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
     for (uInt ant_id=0; ant_id < tbl_antenna.nrow(); ++ant_id){
       String ant_sel(antenna_name(ant_id) + "&&&");
       for (uInt spw_id=0; spw_id < tbl_spectral_window.nrow(); ++spw_id){
-        String spw_sel(casacore::String::toString<uInt>(spw_id));
+        String spw_sel(casacore::ValueToString(static_cast<uInt>(spw_id)));
         // Filter user selection by (field_id,antenna,spectral window) triple
         try {
           calc.selectData(ant_sel,spw_sel,field_sel);

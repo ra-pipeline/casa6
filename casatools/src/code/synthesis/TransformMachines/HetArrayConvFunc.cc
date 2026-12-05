@@ -153,12 +153,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	os << LogOrigin("HetArrConvFunc", "findAntennaSizes")  << LogIO::NORMAL;
 	////////We'll be using dish diameter as key
 	for (uInt k=0; k < dishDiam.nelements(); ++k){
-      if((diamIndex !=0) && antDiam2IndexMap_p.find(String::toString(dishDiam(k))) != antDiam2IndexMap_p.end( )){
-	    antIndexToDiamIndex_p(k)=antDiam2IndexMap_p[String::toString(dishDiam(k))];
+      if((diamIndex !=0) && antDiam2IndexMap_p.find(casacore::ValueToString(dishDiam(k))) != antDiam2IndexMap_p.end( )){
+	    antIndexToDiamIndex_p(k)=antDiam2IndexMap_p[casacore::ValueToString(dishDiam(k))];
 	  }
 	  else{
 	    if(dishDiam[k] > 0.0){ //there may be stations with no dish on
-          antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(String::toString(dishDiam(k)), diamIndex));
+          antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(casacore::ValueToString(dishDiam(k)), diamIndex));
 	      antIndexToDiamIndex_p(k)=diamIndex;
 	      antMath_p.resize(diamIndex+1);
 	      //cerr << "diamindex " << diamIndex << " antMath_p,size " << antMath_p.nelements() << endl;
@@ -294,16 +294,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	///Have to use telescop part as string as in multims case different
 	//telescopes may have same dish size but different commonpb
 	// VLA and EVLA for e.g.
-    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+String::toString(dishDiam(0))) != antDiam2IndexMap_p.end( )){
-	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+String::toString(dishDiam(0))]);
-	  //cerr << " 0 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+String::toString(dishDiam(0))) << endl;
+    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )){
+	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+	  //cerr << " 0 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) << endl;
 	}
 	else{   
-	  antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+String::toString(dishDiam(0)), diamIndex));
+	  antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
 	  antIndexToDiamIndex_p.set(diamIndex);
 	  antMath_p.resize(diamIndex+1);
 	  antMath_p[diamIndex].reset(PBMath::pbMathInterfaceForCommonPB(whichPB, True));
-	  //cerr << " 1 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+String::toString(dishDiam(0))) << endl; 
+	  //cerr << " 1 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) << endl;
 	  
 	}
 
@@ -850,12 +850,12 @@ typedef unsigned long long ooLong;
        //rec.define("convfunctionmap", convFunctionMap_p);
        std::map<String, Int>::iterator it=vbConvIndex_p.begin();
        for (Int64 k=0; k < numConv; ++k){
-	 rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	 rec.define("convweights"+String::toString(k), *(convWeights_p[k]));
-	 rec.define("convsizes"+String::toString(k), *(convSizes_p[k]));
-	 rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
-	 rec.define(String("key")+String::toString(k), it->first);
-	rec.define(String("val")+String::toString(k), it->second);
+	 rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	 rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+	 rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
+	 rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+	 rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
+	rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
 	it++;
        }
        rec.define("actualconvindex",  actualConvIndex_p);
@@ -891,14 +891,14 @@ typedef unsigned long long ooLong;
 	convWeights_p[k].reset(new Array<Complex>());
 	convSizes_p[k].reset(new Vector<Int>());
 	convSupportBlock_p[k].reset(new Vector<Int>());
-	rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
-	rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
-	rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+	rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
+	rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
+	rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	String key;
 	Int val;
-	rec.get(String("key")+String::toString(k), key);
-	rec.get(String("val")+String::toString(k), val);
+	rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
+	rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
 	vbConvIndex_p[key]=val;
       }
       //Now that we are calculating all phase gradients on the fly ..
@@ -1168,7 +1168,7 @@ typedef unsigned long long ooLong;
       //cout << "in pix de point off " << pixdepoint << endl;
       return 2;
     }
-    String pointingid=String::toString(pixdepoint(0))+"_"+String::toString(pixdepoint(1));
+    String pointingid=casacore::String(casacore::ValueToString(pixdepoint(0)))+"_"+casacore::String(casacore::ValueToString(pixdepoint(1)));
     //Int fieldid=vb.fieldId();
     String msid=vb.msName(true);
     //If channel or pol length has changed underneath...then its time to 

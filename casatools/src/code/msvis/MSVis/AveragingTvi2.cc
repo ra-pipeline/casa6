@@ -1127,7 +1127,7 @@ VbAvg::accumulateOneRow (MsRow * rowInput, MsRowAvg * rowAveraged, const Subchun
 //    // to one baseline (i.e., pair of (antenna1, antenna2) where antenna1 <= antenna2).
 //
 //    ThrowIf (vb->nRows() > nBaselines(),
-//             String::format ("Expected %d baselines in VisBuffer but it contained %d rows",
+//             casacore::FormatString ("Expected %d baselines in VisBuffer but it contained %d rows",
 //                             nBaselines(), nRows()));
 //
 //    for (Int row = 0; row < vb->nRows(); row ++){

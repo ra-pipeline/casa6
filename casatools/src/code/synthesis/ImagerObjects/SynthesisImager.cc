@@ -512,11 +512,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //// Set the data column on which to operate
     // TT: added checks for the requested data column existace 
     //    cout << "Using col : " << selpars.datacolumn << endl;
-    if( selpars.datacolumn.contains("data") || selpars.datacolumn.contains("obs") ) 
+    if( casacore::StringContains(selpars.datacolumn, "data") || casacore::StringContains(selpars.datacolumn, "obs") )
       {    if( thisms.tableDesc().isColumn("DATA") ) { datacol_p = FTMachine::OBSERVED; }
            else { os << LogIO::SEVERE <<"DATA column does not exist" << LogIO::EXCEPTION;}
       }
-    else if( selpars.datacolumn.contains("corr") ) { datacol_p = FTMachine::CORRECTED; }
+    else if( casacore::StringContains(selpars.datacolumn, "corr") ) { datacol_p = FTMachine::CORRECTED; }
     else { os << LogIO::WARN << "Invalid data column : " << selpars.datacolumn << ". Using corrected (or observed if corrected doesn't exist)" << LogIO::POST;  datacol_p =  FTMachine::CORRECTED;}
 
     /*
@@ -746,8 +746,8 @@ bool SynthesisImager::unlockImages()
 	os << "Set Gridding options for [" << impars.imageName << "] with ftmachine : " << gridpars.ftmachine << LogIO::POST;
 
 	itsVpTable=gridpars.vpTable;
-	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
-		             gridpars.ftmachine.contains("awprojectft") )?False:True;
+	itsMakeVP= ( casacore::StringContains(gridpars.ftmachine, "mosaicft") ||
+		             casacore::StringContains(gridpars.ftmachine, "awprojectft") )?False:True;
 
 	createFTMachine(ftm, iftm, gridpars.ftmachine, impars.nTaylorTerms, gridpars.mType, 
 			gridpars.facets, gridpars.wprojplanes,
@@ -841,7 +841,7 @@ bool SynthesisImager::unlockImages()
 	   /*Record selpars;
 	   for(uInt k=0; k < origDatSel.nelements(); ++k){
 		   Record inSelRec=origDatSel[k].toRecord();
-		   selpars.defineRecord("ms"+String::toString(k), inSelRec);
+		   selpars.defineRecord("ms"+casacore::String(casacore::ValueToString(k)), inSelRec);
 	   }
 	   */
 	   Int nchannel=itsMaxShape[3];
@@ -862,9 +862,9 @@ bool SynthesisImager::unlockImages()
 		   freq1=freq2;
 		   freq2=tmp;
 	   }
-	   //String freqbeg=String::toString(freq1)+units;
-	   //String freqend=String::toString(freq2)+units;
-	   // String::toString drops the digits for double precision
+	   //String freqbeg=casacore::String(casacore::ValueToString(freq1))+units;
+	   //String freqend=casacore::String(casacore::ValueToString(freq2))+units;
+	   // casacore::ValueToString drops the digits for double precision
 	   String freqbeg=doubleToString(freq1)+units;
 	   String freqend=doubleToString(freq2)+units;
 	   //Record outRec=SynthesisUtilMethods::cubeDataPartition(selpars, 1, freq1, freq2);
@@ -981,7 +981,7 @@ bool SynthesisImager::unlockImages()
 
     try
       {
-	if( (itsMaxShape[3] > 1 || impars_p.mode.contains("cube"))&& doingCubeGridding_p ){/// and valid ftmachines
+	if( (itsMaxShape[3] > 1 || casacore::StringContains(impars_p.mode, "cube"))&& doingCubeGridding_p ){/// and valid ftmachines
 		runMajorCycleCube(false, controlRecord);
 	}
 	else{
@@ -993,7 +993,7 @@ bool SynthesisImager::unlockImages()
 	}
 	if(lastcycle){
 	  String mess="In Major Cycle";
-	  if(controlRecord.isDefined("usemask")  && controlRecord.asString("usemask").contains("auto")){
+	  if(controlRecord.isDefined("usemask")  && casacore::StringContains(controlRecord.asString("usemask"), "auto")){
 	    mess="\nFor Automasking most  major cycles may appear wrongly as  the last one ";
 	  }
 
@@ -1038,7 +1038,7 @@ bool SynthesisImager::unlockImages()
     
       try
       {
-	if(  (itsMaxShape[3] >1 || impars_p.mode.contains("cube")) && doingCubeGridding_p){///and valid ftmachines
+	if(  (itsMaxShape[3] >1 || casacore::StringContains(impars_p.mode, "cube")) && doingCubeGridding_p){///and valid ftmachines
 		runMajorCycleCube(true);
 	}
 	else{
@@ -1404,7 +1404,7 @@ bool SynthesisImager::unlockImages()
             //Not a condition required for single dish
             if(Table::isReadable(startmodel[k]) && !makeSingleDishStore){
               PagedImage<Float> googoo(startmodel[k]);
-              if(!(googoo.units().getName().contains("Jy/pixel"))){
+              if(!(casacore::StringContains(googoo.units().getName(), "Jy/pixel"))){
                 throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
 
               }
@@ -1554,8 +1554,8 @@ bool SynthesisImager::unlockImages()
       
       if( rem>0 )
 	{
-	  // os << LogIO::WARN << "chanchunks ["+String::toString(chanchunks)+"] is not a divisor of nchan ["+String::toString(imagestore->getShape()[3])+"].";
-	  //	  os << "Therefore, "+String::toString(imagestore->getShape()[3] % chanchunks)+" channel(s) at the end of the cube will be treated as an extra chunk." << LogIO::POST ;
+	  // os << LogIO::WARN << "chanchunks ["+casacore::String(casacore::ValueToString(chanchunks))+"] is not a divisor of nchan ["+casacore::String(casacore::ValueToString(imagestore->getShape()[3]))+"].";
+	  //	  os << "Therefore, "+casacore::String(casacore::ValueToString(imagestore->getShape()[3] % chanchunks))+" channel(s) at the end of the cube will be treated as an extra chunk." << LogIO::POST ;
 
 	  if( rem < chunksize ) extrachunks=1;
 	  else
@@ -1736,7 +1736,7 @@ bool SynthesisImager::unlockImages()
 	    }// chanchunks
 	  else
 	    {
-	      throw( AipsError("Error in requesting "+String::toString(facets)+" facets on a side with " + String::toString(chanchunks) + " channel chunks.  Support for faceting along with channel chunking is not yet available. Please submit a feature-request if you need multiple facets as well as chanchunks. ") );
+	      throw( AipsError("Error in requesting "+casacore::String(casacore::ValueToString(facets))+" facets on a side with " + casacore::String(casacore::ValueToString(chanchunks)) + " channel chunks.  Support for faceting along with channel chunking is not yet available. Please submit a feature-request if you need multiple facets as well as chanchunks. ") );
 	    }
 
 	}// facets or chunks
@@ -2367,7 +2367,7 @@ bool SynthesisImager::unlockImages()
        {
 	 os << "Running major cycle for chunk : " << gmap << LogIO::POST;
 
-	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+String::toString(gmap));
+	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
     	VisBufferAutoPtr vb(rvi_p);
     	rvi_p->originChunks();
     	rvi_p->origin();
@@ -2383,7 +2383,7 @@ bool SynthesisImager::unlockImages()
 	itsMappers.initializeGrid(*vb,dopsf, gmap);
 		//itsMappers.getMapper(gmap)->initializeGrid(*vb,dopsf);
 
-	SynthesisUtilMethods::getResource("After initialize for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("After initialize for mapper"+casacore::String(casacore::ValueToString(gmap)));
 
     	for (rvi_p->originChunks(); rvi_p->moreChunks();rvi_p->nextChunk())
     	{
@@ -2411,7 +2411,7 @@ bool SynthesisImager::unlockImages()
     	//cerr << "IN SYNTHE_IMA" << endl;
     	//VisModelData::listModel(rvi_p->getMeasurementSet());
 
-	SynthesisUtilMethods::getResource("Before finalize for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("Before finalize for mapper"+casacore::String(casacore::ValueToString(gmap)));
 
     	if(!dopsf) 
 	  {
@@ -2428,7 +2428,7 @@ bool SynthesisImager::unlockImages()
 	//        auto back = itsMappers.getMapper(gmap)->imageStore()->backwardGrid();        
 	//	back->tempClose();
 
-	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+String::toString(gmap));
+	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
        }// end of mapper loop
 
     itsMappers.checkOverlappingModels("restore");
@@ -2505,7 +2505,7 @@ bool SynthesisImager::unlockImages()
     	rvi_p->origin();
 
 	ProgressMeter pm(1.0, Double(vb->numberCoh()), 
-			 String(datacol_p), "","","",true);
+			 String(1, datacol_p), "","","",true);
 	Int cohDone=0;
 
     	itsMappers.initializeGrid(*vb,dopsf);
@@ -2595,7 +2595,7 @@ bool SynthesisImager::unlockImages()
 
     String imageName=(itsMappers.imageStore(whichModel))->getName();
     String cImageName(complexImage);
-    Bool keepComplexImage=(complexImage!="")||(type.contains("holography"));
+    Bool keepComplexImage=(complexImage!="")||(casacore::StringContains(type, "holography"));
     if(complexImage=="") {
       cImageName=imageName+".compleximage";
     }
@@ -2725,8 +2725,8 @@ bool SynthesisImager::unlockImages()
       // useful to extend it to other projection FTMs -- but later.
       // String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
 
-      if (!ftmName.contains("awproject") and
-	  !ftmName.contains("multitermftnew"))  return;
+      if (!casacore::StringContains(ftmName, "awproject") and
+	  !casacore::StringContains(ftmName, "multitermftnew"))  return;
       
       os << "---------------------------------------------------- fillCFCache ---------------------------------------------" << LogIO::POST;
 
@@ -2790,7 +2790,7 @@ bool SynthesisImager::unlockImages()
       LogIO os( LogOrigin("SynthesisImager","reloadCFCache",WHERE) );
       Int whichFTM=0;
       String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
-      if (!ftmName.contains("AWProject")) return;
+      if (!casacore::StringContains(ftmName, "AWProject")) return;
 
       os << "-------------------------------------------- reloadCFCache ---------------------------------------------" << LogIO::POST;
       String path = itsMappers.getFTM(whichFTM)->getCacheDir();

@@ -381,7 +381,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Vector<Int> sel = chansels.row(i);
 	  Int spwid = sel[0];
 	  if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
-	    throw(AipsError("Unexpected selection  in spw selection of spwid "+String::toString(spwid)));
+	    throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::String(casacore::ValueToString(spwid))));
 	  if (spwid != prvspwid){
 	    nselspw++;
 	    selspw.resize(nselspw,true);
@@ -549,7 +549,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  for(uInt ch=0;ch<uInt(nchanvec(dataspectralwindowids_p[k]));ch++) 
 	    {if(spwchansels_p(numMS_p-1,dataspectralwindowids_p[k],ch)) chancounts[k]++; }
 	  //if(chancounts[k]<1)
-	  //  throw(AipsError("bad selection in spw "+ String::toString( dataspectralwindowids_p[k])));
+	  //  throw(AipsError("bad selection in spw "+ casacore::String(casacore::ValueToString( dataspectralwindowids_p[k]))));
 	  os << " [" << chancounts[k] << " chans in spw " << dataspectralwindowids_p[k] << "]";
 	  //	os << "Selected " << chancounts[k] << " chans in spw " 
 	  //	   << dataspectralwindowids_p[k] << LogIO::POST;
@@ -895,9 +895,9 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
           Bool doMovingSourceCorrection = (status == true &&
                   MDirection::N_Types < refType &&
                   refType < MDirection::N_Planets);
-          Bool isOffsetColumn = (pointingColumn.contains("OFFSET")
-                  || pointingColumn.contains("Offset")
-                  || pointingColumn.contains("offset"));
+          Bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
+                  || casacore::StringContains(pointingColumn, "Offset")
+                  || casacore::StringContains(pointingColumn, "offset"));
           if (isOffsetColumn) {
               // center is always (0,0)
               center = 0.0;

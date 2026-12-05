@@ -143,7 +143,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
             config.type(config.fieldNumber(field)) != TpString,
             "Unsupported data type for combine"
         );
-        _combineCorr = config.asString(field).contains("corr");
+        _combineCorr = casacore::StringContains(config.asString(field), "corr");
     }
     field = "wtrange";
     if (config.isDefined(field)) {
@@ -213,7 +213,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
                 start[1] = row[1];
                 ThrowIf(
                     start[1] < 0, "Invalid channel selection in spw "
-                    + String::toString(spw))
+                    + casacore::String(casacore::ValueToString(spw)))
                 ;
                 stop[1] = row[2];
                 step[1] = row[3];
@@ -230,17 +230,17 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
         );
         auto val = config.asString(field);
         if (! val.empty()) {
-            val.downcase();
+            casacore::ToLowerCaseInPlace(val);
             ThrowIf (
                 ! (
-                    val.startsWith("c") || val.startsWith("d")
-                    || val.startsWith("residual") || val.startsWith("residual_")
+                    val.starts_with("c") || val.starts_with("d")
+                    || val.starts_with("residual") || val.starts_with("residual_")
                 ),
                 "Unsupported value for " + field + ": " + val
             );
-            _column = val.startsWith("c") ? StatWtTypes::CORRECTED
-                : val.startsWith("d") ? StatWtTypes::DATA
-                : val.startsWith("residual_") ? StatWtTypes::RESIDUAL_DATA
+            _column = val.starts_with("c") ? StatWtTypes::CORRECTED
+                : val.starts_with("d") ? StatWtTypes::DATA
+                : val.starts_with("residual_") ? StatWtTypes::RESIDUAL_DATA
                 : StatWtTypes::RESIDUAL;
 
         }
@@ -320,8 +320,8 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
             "Unsupported type for field '" + field + "'"
         );
         auto alg = config.asString(field);
-        alg.downcase();
-        if (alg.startsWith("cl")) {
+        casacore::ToLowerCaseInPlace(alg);
+        if (alg.starts_with("cl")) {
             _statAlg.reset(
                 new ClassicalStatistics<
                     Double, Array<Float>::const_iterator,
@@ -334,7 +334,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                 Double, Array<Float>::const_iterator,
                 Array<Bool>::const_iterator, Array<Double>::const_iterator
             > saf;
-            if (alg.startsWith("ch")) {
+            if (alg.starts_with("ch")) {
                 Int maxiter = -1;
                 field = "maxiter";
                 if (config.isDefined(field)) {
@@ -355,7 +355,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                 }
                 saf.configureChauvenet(zscore, maxiter);
             }
-            else if (alg.startsWith("f")) {
+            else if (alg.starts_with("f")) {
                 auto center = FitToHalfStatisticsData::CMEAN;
                 field = "center";
                 if (config.isDefined(field)) {
@@ -364,7 +364,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                         "Unsupported type for field '" + field + "'"
                     );
                     auto cs = config.asString(field);
-                    cs.downcase();
+                    casacore::ToLowerCaseInPlace(cs);
                     if (cs == "mean") {
                         center = FitToHalfStatisticsData::CMEAN;
                     }
@@ -391,7 +391,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                 }
                 saf.configureFitToHalf(center, ud, 0);
             }
-            else if (alg.startsWith("h")) {
+            else if (alg.starts_with("h")) {
                 Double fence = -1;
                 field = "fence";
                 if (config.isDefined(field)) {

@@ -74,7 +74,7 @@ void FlagAgentExtension::setAgentParameters(Record config)
 
 		if( growtime_p < 0.0 || growtime_p > 100.0 )
 	        {
-		         throw( AipsError ( "Unsupported value for growtime:" + String::toString(growtime_p) + ". Allowed range is 0.0 through 100.0" ) );
+		         throw( AipsError ( "Unsupported value for growtime:" + casacore::String(casacore::ValueToString(growtime_p)) + ". Allowed range is 0.0 through 100.0" ) );
 	        }
 	}
 	else
@@ -97,7 +97,7 @@ void FlagAgentExtension::setAgentParameters(Record config)
 
 		if( growfreq_p < 0.0 || growfreq_p > 100.0 )
 	        {
-		         throw( AipsError ( "Unsupported value for growfreq:" + String::toString(growfreq_p) + ". Allowed range is 0.0 through 100.0" ) );
+		         throw( AipsError ( "Unsupported value for growfreq:" + casacore::String(casacore::ValueToString(growfreq_p)) + ". Allowed range is 0.0 through 100.0" ) );
 	        }
 	}
 	else

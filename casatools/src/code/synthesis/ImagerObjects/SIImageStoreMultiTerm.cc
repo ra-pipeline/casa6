@@ -188,14 +188,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0;tix<2*itsNTerms-1;tix++) 
       {
 	if( tix<itsNTerms ) {
-	    exists &= ( doesImageExist( itsImageName+String(".residual.tt")+String::toString(tix) ) ||
-			doesImageExist( itsImageName+String(".psf.tt")+String::toString(tix) )  );
-	    modelexists &= ( doesImageExist( itsImageName+String(".model.tt")+String::toString(tix) ) ||
-			doesImageExist( itsImageName+String(".model.tt")+String::toString(tix) )  );
-	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+String::toString(tix) ) );
+	    exists &= ( doesImageExist( itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ) ||
+			doesImageExist( itsImageName+String(".psf.tt")+casacore::String(casacore::ValueToString(tix)) )  );
+	    modelexists &= ( doesImageExist( itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) ) ||
+			doesImageExist( itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) )  );
+	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+casacore::String(casacore::ValueToString(tix)) ) );
 	  }else {
-	    exists &= ( doesImageExist( itsImageName+String(".psf.tt")+String::toString(tix) ) );
-	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+String::toString(tix) ) );
+	    exists &= ( doesImageExist( itsImageName+String(".psf.tt")+casacore::String(casacore::ValueToString(tix)) ) );
+	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+casacore::String(casacore::ValueToString(tix)) ) );
 	  }
       }
 
@@ -576,7 +576,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     Vector<String> mods(itsNTerms);
     for(uInt tix=0;tix<itsNTerms;tix++)
-      {mods[tix]=itsImageName + imageExts(MODEL)+".tt"+String::toString(tix);}
+      {mods[tix]=itsImageName + imageExts(MODEL)+".tt"+casacore::String(casacore::ValueToString(tix));}
     return mods;
   }
 
@@ -606,14 +606,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0;tix<itsNTerms;tix++)
       {
 	
-	Directory immodel( modelname+String(".model.tt")+String::toString(tix) );
+	Directory immodel( modelname+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) );
 	if( !immodel.exists() ) 
 	  {
 	    os << "Starting model image does not exist for term : " << tix << LogIO::POST;
 	  }
 	else
 	  {
-	    std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname+String(".model.tt")+String::toString(tix) ) );
+	    std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) ) );
 	    // Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	    
 	    if( newmodel->shape() != model(tix)->shape() )
@@ -621,7 +621,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		os << "Regridding input model to target coordinate system for term " << tix << LogIO::POST;
 		regridToModelImage( *newmodel , tix);
 		// For now, throw an exception.
-		//throw( AipsError( "Input model image "+modelname+".model.tt"+String::toString(tix)+" is not the same shape as that defined for output in "+ itsImageName + ".model" ) );
+		//throw( AipsError( "Input model image "+modelname+".model.tt"+casacore::String(casacore::ValueToString(tix))+" is not the same shape as that defined for output in "+ itsImageName + ".model" ) );
 	      }
 	    else
 	      {
@@ -642,24 +642,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::psf(uInt term)
   {
     AlwaysAssert( itsPsfs.nelements() > term, AipsError );
-    accessImage( itsPsfs[term], itsParentPsfs[term], imageExts(PSF)+".tt"+String::toString(term) );
+    accessImage( itsPsfs[term], itsParentPsfs[term], imageExts(PSF)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsPsfs[term];
   }
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::residual(uInt term)
   {
-    accessImage( itsResiduals[term], itsParentResiduals[term], imageExts(RESIDUAL)+".tt"+String::toString(term) );
+    accessImage( itsResiduals[term], itsParentResiduals[term], imageExts(RESIDUAL)+".tt"+casacore::String(casacore::ValueToString(term)) );
     //    Record mi = itsResiduals[term]->miscInfo(); ostringstream oss;mi.print(oss);cout<<"MiscInfo(res) " << term << " : " << oss.str() << endl;
 
     return itsResiduals[term];
   }
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::weight(uInt term)
   {
-    accessImage( itsWeights[term], itsParentWeights[term], imageExts(WEIGHT)+".tt"+String::toString(term) );
+    accessImage( itsWeights[term], itsParentWeights[term], imageExts(WEIGHT)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsWeights[term];
   }
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::sumwt(uInt term)
   {
-    accessImage( itsSumWts[term], itsParentSumWts[term], imageExts(SUMWT)+".tt"+String::toString(term) );
+    accessImage( itsSumWts[term], itsParentSumWts[term], imageExts(SUMWT)+".tt"+casacore::String(casacore::ValueToString(term)) );
 
     
     if( itsNFacets>1 || itsNChanChunks>1 || itsNPolChunks>1 ) 
@@ -671,7 +671,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::model(uInt term)
   {
 
-    accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+String::toString(term) );
+    accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+casacore::String(casacore::ValueToString(term)) );
     LatticeLocker lock1(*(itsModels[term]), FileLocker::Write);
     itsModels[term]->setUnits("Jy/pixel");
     itsModels[term]->flush();
@@ -681,7 +681,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::image(uInt term)
   {
 
-    accessImage( itsImages[term], itsParentImages[term], imageExts(IMAGE)+".tt"+String::toString(term) );
+    accessImage( itsImages[term], itsParentImages[term], imageExts(IMAGE)+".tt"+casacore::String(casacore::ValueToString(term)) );
     itsImages[term]->setUnits("Jy/beam");
     return itsImages[term];
   }
@@ -689,14 +689,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::pb(uInt term)
   {
 
-    accessImage( itsPBs[term], itsParentPBs[term], imageExts(PB)+".tt"+String::toString(term) );
+    accessImage( itsPBs[term], itsParentPBs[term], imageExts(PB)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsPBs[term];
   }
 
   std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::imagepbcor(uInt term)
   {
 
-    accessImage( itsImagePBcors[term], itsParentImagePBcors[term], imageExts(IMAGE)+".tt"+String::toString(term)+ ".pbcor" );
+    accessImage( itsImagePBcors[term], itsParentImagePBcors[term], imageExts(IMAGE)+".tt"+casacore::String(casacore::ValueToString(term))+ ".pbcor" );
     itsImagePBcors[term]->setUnits("Jy/beam");
     return itsImagePBcors[term];
   }
@@ -910,7 +910,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Float scalepb = fabs(pblimit) * itsPBScaleFactor * itsPBScaleFactor ;
 	    if( normtype=="flatnoise"){
 	      LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) * itsPBScaleFactor );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+String::toString(tix) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
 	      os << " by [ sqrt(weightimage) * " << itsPBScaleFactor ;
 	      os << " ] to get flat noise with unit pb peak."<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
@@ -919,7 +919,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if(normtype=="pbsquare"){
 	      Float deno =  itsPBScaleFactor*itsPBScaleFactor ;
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+String::toString(tix) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
 	      os  << deno ;
 	      os << " ] to get optimal sig/noise with unit pb peak."<< LogIO::POST;
 	      
@@ -930,7 +930,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if( normtype=="flatsky") {
 	       LatticeExpr<Float> deno( *(weight(0)) );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+String::toString(tix) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
 	      os << " by [ weight ] to get flat sky"<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
 	      LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
@@ -948,7 +948,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( (residual(tix)->getDefaultMask()=="") && hasPB()  && pblimit >= 0.0 )
 	  {copyMask(pb(),residual(tix));}
 
-	if( pblimit <0.0 && (residual(tix)->getDefaultMask()).matches("mask0") ) removeMask( residual(tix) );
+	if( pblimit <0.0 && ((residual(tix)->getDefaultMask()) == "mask0") ) removeMask( residual(tix) );
       }
   }
 
@@ -975,14 +975,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	for(uInt tix=0;tix<itsNTerms;tix++)
 	  { LatticeExpr<Float> deno;
 	    if(normtype=="flatnoise"){
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+String::toString(tix);
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 	      os <<" ] to get to flat sky model before prediction" << LogIO::POST;
 	    
 	      deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0))) ) / itsPBScaleFactor );
 	    }
 	    else if(normtype=="pbsquare"){
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+String::toString(tix);
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ (weight) / " << itsPBScaleFactor*itsPBScaleFactor ;
 	      os <<" ] to get an optimal sig/noise  model before prediction" << LogIO::POST;
 	    
@@ -1018,14 +1018,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    LatticeExpr<Float> deno;
 	    if( normtype=="flatnoise") {
-	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+String::toString(tix);
+	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 	      os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
 	  
 	      deno=LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) / itsPBScaleFactor );
 	    }
 	    else if ( normtype=="pbsquare"){
-	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+String::toString(tix);
+	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 	      os <<  " ] to take model back to optima sig/noise with unit pb peak." << LogIO::POST;
 	  
@@ -1312,7 +1312,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0;tix<itsNTerms;tix++)
       {
 	//if( fabs( getModelFlux(tix) ) > 1e-08  ) emptymodel=false;
-	if( doesImageExist(itsImageName+String(".model.tt")+String::toString(tix)) && 
+	if( doesImageExist(itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix))) &&
 	    fabs( getModelFlux(tix) ) > 1e-08  ) emptymodel=false;
       } 
     return  emptymodel;
@@ -1351,7 +1351,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     os << "[" << itsImageName << "] Total Model Flux : " ;
     for(uInt tix=0;tix<itsNTerms;tix++)
-      {os << getModelFlux(tix) << "(tt" << String::toString(tix) << ")"; }
+      {os << getModelFlux(tix) << "(tt" << casacore::ValueToString(tix) << ")"; }
     os<<LogIO::POST;
 
   }

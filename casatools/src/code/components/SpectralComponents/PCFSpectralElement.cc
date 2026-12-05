@@ -156,14 +156,14 @@ void PCFSpectralElement::fixWidth(const Bool isFixed) {
 
 void PCFSpectralElement::fixByString(const String& s) {
 	String fix(s);
-	fix.downcase();
-	if (fix.contains("p")) {
+	casacore::ToLowerCaseInPlace(fix);
+	if (casacore::StringContains(fix, "p")) {
 		fixAmpl(true);
 	}
-	if (fix.contains("c")) {
+	if (casacore::StringContains(fix, "c")) {
 		fixCenter(true);
 	}
-	if (fix.contains("f")) {
+	if (casacore::StringContains(fix, "f")) {
 		fixWidth(true);
 	}
 }

@@ -280,7 +280,7 @@ bool Flagger::attach( MeasurementSet &mset, Bool setAgentDefaults )
 	nfeed = msfeed.nrow();
 	nfeedcorr = nfeed*(nfeed+1)/2;
 
-	sprintf(str,"attached MS %s: %d rows, %d times, %d baselines\n",ms.tableName().chars(),nrows,ntime,nifr);
+	sprintf(str,"attached MS %s: %d rows, %d times, %d baselines\n",ms.tableName().c_str(),nrows,ntime,nifr);
 	//os << "--------------------------------------------------" << LogIO::POST;
 	os<<str<<LogIO::POST;
 
@@ -815,20 +815,20 @@ Bool Flagger::setmanualflags(Bool autocorr,
 
 	for ( Int i=0; i < nrec; i++ ) {
 		Record selrec;
-		if (upcase(opmode).matches("FLAG") ||
-				upcase(opmode).matches("SHADOW") ||
-				upcase(opmode).matches("ELEVATION")) {
+		if ((upcase(opmode) == "FLAG") ||
+				(upcase(opmode) == "SHADOW") ||
+				(upcase(opmode) == "ELEVATION")) {
 			selrec.define("id", String("select"));
 
-			if (upcase(opmode).matches("SHADOW")) {
+			if ((upcase(opmode) == "SHADOW")) {
 				selrec.define(RF_DIAMETER, Double(diameter));
 			}
-			else if (upcase(opmode).matches("ELEVATION")) {
+			else if ((upcase(opmode) == "ELEVATION")) {
 				selrec.define(RF_LOWERLIMIT, Double(lowerlimit));
 				selrec.define(RF_UPPERLIMIT, Double(upperlimit));
 			}
 		}
-		else if (upcase(opmode).matches("SUMMARY")) {
+		else if ((upcase(opmode) == "SUMMARY")) {
 			selrec.define("id", String("flagexaminer"));
 		}
 		else {
@@ -903,7 +903,7 @@ Bool Flagger::setmanualflags(Bool autocorr,
 		}
 
 		// Operation related parameters.
-		if (upcase(opmode).matches("SHADOW") ) {
+		if ((upcase(opmode) == "SHADOW") ) {
 			RecordDesc flagDesc;
 			flagDesc.addField(RF_SHADOW, TpBool);
 			Record flagRec(flagDesc);
@@ -911,7 +911,7 @@ Bool Flagger::setmanualflags(Bool autocorr,
 			selrec.mergeField(flagRec, RF_SHADOW, RecordInterface::OverwriteDuplicates);
 		}
 
-		else if (upcase(opmode).matches("ELEVATION") ) {
+		else if ((upcase(opmode) == "ELEVATION") ) {
 			RecordDesc flagDesc;
 			flagDesc.addField(RF_ELEVATION, TpBool);
 			Record flagRec(flagDesc);
@@ -1065,7 +1065,7 @@ Bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 	selrec.merge(parameters,Record::OverwriteDuplicates);
 
 	/* special case for "sprej". need to parse a param.*/
-	if (algorithm.matches("sprej") && selrec.isDefined("fitspwchan")) {
+	if ((algorithm == "sprej") && selrec.isDefined("fitspwchan")) {
 		/* Get the "fitspwchan" string" */
 		/* Pass this through the msselection parser and getChanList */
 		/* Construct a list of regions records from this list */
@@ -1085,7 +1085,7 @@ Bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 			/* Create region record template */
 			RecordDesc regdesc;
 			for(uInt i=0;i<spwlist.nelements();i++)
-				regdesc.addField(String(i),TpRecord);
+				regdesc.addField(String(1, i),TpRecord);
 			Record regions(regdesc);
 
 			/* reform chan ranges */
@@ -1120,7 +1120,7 @@ Bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 
 				/* create a single region record */
 				/* add this to the list of region records */
-				regions.defineRecord(String(i),spwRec);
+				regions.defineRecord(String(1, i),spwRec);
 			}
 
 			/* Attach the list of region records */
@@ -1545,7 +1545,7 @@ Record Flagger::run (Bool trial, Bool reset)
 
 				// modify the agent name to include an instance count
 				char s[1024];
-				sprintf(s,"%s#%d",defparms.asString(RF_NAME).chars(),count);
+				sprintf(s,"%s#%d",defparms.asString(RF_NAME).c_str(),count);
 				parms.define(RF_NAME,s);
 			}
 			else
@@ -1612,7 +1612,7 @@ Record Flagger::run (Bool trial, Bool reset)
 				{ // active, so reserve its memory
 					if ( debug_level>0 )
 						dprintf(os,"%s reserving %d MB of memory, %d left in pool\n",
-								acc[i]->name().chars(),availmem-maxmem,maxmem);
+								acc[i]->name().c_str(),availmem-maxmem,maxmem);
 					availmem = maxmem>0 ? maxmem : 0;
 				}
 			}
@@ -1622,7 +1622,7 @@ Record Flagger::run (Bool trial, Bool reset)
 			Vector<Bool> active_init = active;
 			// start executing passes
 			char subtitle[1024];
-			sprintf(subtitle,"Flagging %s chunk %d: ",ms.tableName().chars(),nchunk+1);
+			sprintf(subtitle,"Flagging %s chunk %d: ",ms.tableName().c_str(),nchunk+1);
 			String title(subtitle);
 			//cout << "--------title=" << title << endl;
 
@@ -1972,8 +1972,8 @@ void Flagger::printSummaryReport (RFChunkStats &chunk)
 	if (dbg) cout << "Flagger:: printSummaryReport" << endl;
 	// generate a short text report in the first pane
 	char s[1024];
-	sprintf(s,"MS '%s'\nchunk %d (field %s, spw %d)",ms.tableName().chars(),
-			chunk.nchunk(),chunk.visIter().fieldName().chars(),chunk.visIter().spectralWindow());
+	sprintf(s,"MS '%s'\nchunk %d (field %s, spw %d)",ms.tableName().c_str(),
+			chunk.nchunk(),chunk.visIter().fieldName().c_str(),chunk.visIter().spectralWindow());
 	os << "---------------------------------------------------------------------" << LogIO::POST;
 	os<<s<<LogIO::POST;
 
@@ -1981,7 +1981,7 @@ void Flagger::printSummaryReport (RFChunkStats &chunk)
 	uInt n=0,n0;
 
 	sprintf(s,"%s, %d channels, %d time slots, %d baselines, %d rows\n",
-			chunk.getCorrString().chars(),chunk.num(CHAN),chunk.num(TIME),
+			chunk.getCorrString().c_str(),chunk.num(CHAN),chunk.num(TIME),
 			chunk.num(IFR),chunk.num(ROW));
 	os<<s<<LogIO::POST;
 

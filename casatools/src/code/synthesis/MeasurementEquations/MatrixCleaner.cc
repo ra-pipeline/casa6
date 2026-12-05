@@ -1145,7 +1145,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
       CoordinateSystem csys;
       csys.addCoordinate(tab1);
       csys.addCoordinate(tab2);
-      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+String::toString(scale));
+      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+casacore::String(casacore::ValueToString(scale)));
       limage.put(itsPsfConvScales[scale]);
     }
     */

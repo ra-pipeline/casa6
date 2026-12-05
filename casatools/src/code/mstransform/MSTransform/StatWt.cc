@@ -161,13 +161,13 @@ void StatWt::_constructVi(
     scs.push_back(MS::ARRAY_ID);
     scs.push_back(MS::DATA_DESC_ID);
     scs.push_back(MS::TIME);
-    if (! _combine.contains("scan")) {
+    if (! casacore::StringContains(_combine, "scan")) {
         scs.push_back(MS::SCAN_NUMBER);
     }
-    if (! _combine.contains("state")) {
+    if (! casacore::StringContains(_combine, "state")) {
         scs.push_back(MS::STATE_ID);
     }
-    if (! _combine.contains("field")) {
+    if (! casacore::StringContains(_combine, "field")) {
         scs.push_back(MS::FIELD_ID);
     }
     Block<int> sort(scs.size());

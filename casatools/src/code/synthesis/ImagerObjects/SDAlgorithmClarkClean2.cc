@@ -268,9 +268,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert( imshape.nelements()==4, AipsError );
     nchanchunks=imshape(3);  // Each channel should appear separately.
 
-    itsAlgorithmName.downcase();
+    casacore::ToLowerCaseInPlace(itsAlgorithmName);
 
-    if( itsAlgorithmName.matches("clarkstokes") )
+    if( (itsAlgorithmName == "clarkstokes") )
       {
 	npolchunks=imshape(2); // Each pol should appear separately.
       }
