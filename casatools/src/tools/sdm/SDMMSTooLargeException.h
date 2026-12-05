@@ -1,3 +1,4 @@
+#include <string>
 #ifndef SDMMSTOOLARGEEXCEPTION
 #define SDMMSTOOLARGEEXCEPTION
 
@@ -17,7 +18,7 @@ namespace casac
          * A constructor with a message associated with the exception.
          * @param m a string containing the message.
          */
-        SDMMSTooLargeException(string m);
+        SDMMSTooLargeException(std::string m);
   
         /**
          * The destructor.
@@ -28,16 +29,16 @@ namespace casac
          * Returns the message associated to this exception.
          * @return a string.
          */
-        string getMessage() const;
+        std::string getMessage() const;
 
       protected:
-        string message;
+        std::string message;
     };
 
     inline SDMMSTooLargeException::SDMMSTooLargeException() : message ("SDMMSTooLargeException") {}
-    inline SDMMSTooLargeException::SDMMSTooLargeException(string m) : message(m) {}
+    inline SDMMSTooLargeException::SDMMSTooLargeException(std::string m) : message(m) {}
     inline SDMMSTooLargeException::~SDMMSTooLargeException() {}
-    inline string SDMMSTooLargeException::getMessage() const {
+    inline std::string SDMMSTooLargeException::getMessage() const {
         return "SDMMSTooLargeException : " + message;
     }
 }

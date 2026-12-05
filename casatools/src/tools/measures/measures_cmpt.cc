@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for measures...
  *
@@ -63,7 +64,7 @@ measures::dirshow(const ::casac::record& v)
     MeasureHolder mh_dir;
     if (casacRec2MeasureHolder(mh_dir,v)) {
       // return [dq.form.long(v.m0), dq.form.lat(v.m1), v.refer];
-      ostringstream os;
+      std::ostringstream os;
       if (mh_dir.isMDirection()) {
 	os << (mh_dir.asMDirection()).getValue().getAngle("deg");
       } else {
@@ -122,7 +123,7 @@ measures::show(const ::casac::record& v, const bool refcode)
 	return z;
       }
       */
-      ostringstream os;
+      std::ostringstream os;
       if (mh_v.isMDirection()) {
 	os << (mh_v.asMDirection()).getValue().get();
       } else if (mh_v.isMDoppler()) {
@@ -1991,7 +1992,7 @@ measures::doframe(const ::casac::record& v)
     }
     if (in.isMPosition() || in.isMDirection() ||
 	in.isMEpoch() || in.isMRadialVelocity()) {
-      ostringstream tmpos;
+      std::ostringstream tmpos;
       tmpos << in.asMeasure();
       *itsLog << "doframe(record): " << LogIO::DEBUG1 << tmpos.str() << LogIO::POST;
       frame_p->set(in.asMeasure());
@@ -2041,7 +2042,7 @@ measures::showframe()
   std::string s("false");
   try {
     if (frame_p) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << *frame_p;
       //*itsLog << LogIO::NORMAL << oss.str() << endl << LogIO::POST;
       s = oss.str();
@@ -2571,7 +2572,7 @@ measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
       refepoch.set(MVEpoch(casacore::Quantity(refval+ riseLAST/C::circle, "d")),
 		   casacore::MEpoch::Ref(casacore::MEpoch::LAST, *frame_p));
       MeasureHolder mh(casacore::MEpoch::Convert(refepoch, casacore::MEpoch::Ref(casacore::MEpoch::UTC, *frame_p))());
-      ostringstream os;
+      std::ostringstream os;
       os  << "UTC of rise= " 
       	      << MVTime(casacore::MEpoch::Convert(refepoch, casacore::MEpoch::Ref(casacore::MEpoch::UTC, *frame_p))().getValue()).string(MVTime::YMD)	      << endl;
       Record riseRec;

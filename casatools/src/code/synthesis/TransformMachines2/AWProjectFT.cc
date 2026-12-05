@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWProjectFT.cc: Implementation of AWProjectFT class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -132,7 +133,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return NULL;
   }
 
-  CountedPtr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
+  std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
 							    const Bool aTermOn,
 							    const Bool psTermOn,
 							    const Bool wTermOn,
@@ -141,9 +142,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							    const Bool conjBeams)
   {
     (void)wTermOn;//Unused
-    CountedPtr<ATerm> apertureFunction = AWProjectFT::createTelescopeATerm(telescopeName, aTermOn);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction (AWProjectFT::createTelescopeATerm(telescopeName, aTermOn));
+    std::shared_ptr<PSTerm> psTerm (new PSTerm());
+    std::shared_ptr<WTerm> wTerm (new WTerm());
     //if (cfBufferSize > 0) apertureFunction->setConvSize(cfBufferSize);
     //
     // Selectively switch off CFTerms.
@@ -154,11 +155,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
 
-    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams);
+    awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams));
 
     return awConvFunc;
   }
@@ -209,17 +210,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
-    vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
+    vb2CFBMap_p.reset(new VB2CFBMap());
+    po_p.reset(new PointingOffsets());
     po_p->setOverSampling(convSampling);
   }
   //
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
-			   CountedPtr<CFCache>& cfcache,
-			   CountedPtr<ConvolutionFunction>& cf,
-			   CountedPtr<VisibilityResamplerBase>& visResampler,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
+			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			   Bool applyPointingOffset,
 			   vector<float> pointingOffsetSigDev,
 			   Bool doPBCorr,
@@ -266,10 +267,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
-    if (!cfCache_p.null())
+    if (!(cfCache_p == nullptr))
       {
-	cfs2_p = CountedPtr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&(cfCache_p->memCache2_p)[0], [](auto*) {});//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
       }
     pop_p->init();
     useDoubleGrid_p=doublePrecGrid;
@@ -277,8 +278,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBuffer::initCFBStruct(cfbst_pub);
     muellerType_p = muellerType;
     //    self_p.reset(this);
-    vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
+    vb2CFBMap_p.reset(new VB2CFBMap());
+    po_p.reset(new PointingOffsets());
     po_p->setOverSampling(convSampling);
     vb2CFBMap_p->setPOSigmaDev(pointingOffsetSigDev);
     wbAWP_p=convFuncCtor_p->isWBAWP();
@@ -304,15 +305,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->init(useDoubleGrid_p);
     //convSize=CONVSIZE;
     canComputeResiduals_p=DORES;
-    if (!cfCache_p.null())
+    if (!(cfCache_p == nullptr))
       {
-	cfs2_p = CountedPtr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](auto*) {});//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
       }
     pop_p->init();
     //    self_p.reset(this);
-    vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
+    vb2CFBMap_p.reset(new VB2CFBMap());
+    po_p.reset(new PointingOffsets());
     po_p->setOverSampling(convSampling);
   }
   //
@@ -600,7 +601,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MEpoch LAST;
     Double thisTime = getCurrentTimeStamp(vb);
     //    Array<Float> pointingOffsets = epJ->nearest(thisTime);
-    if (epJ_p.null()) return 0;
+    if ((epJ_p == nullptr)) return 0;
     Array<Float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
     NAnt=pointingOffsets.shape()(2);
     l_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
@@ -963,7 +964,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     paList   = cfs.getPAList();
 
     if (paNdxProcessed_p.nelements() == 0) {paNdxProcessed_p.resize(1); paNdxProcessed_p[0]=false;}
-    CountedPtr<CFBuffer> cfb_l, cfb_clone;
+    std::shared_ptr<CFBuffer> cfb_l, cfb_clone;
     Quantity dPA(360.0,"deg");
     for (uInt pa=0;pa<paList.nelements();pa++)
       for (uint a1=0;a1<ant1List.nelements(); a1++)
@@ -981,7 +982,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		cfb_clone=cfb_l->clone();
 		cfb_clone->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 
-		CountedPtr<Array<Complex> > cfc_l, conjCFC_l, result_l;
+		std::shared_ptr<Array<Complex> > cfc_l, conjCFC_l, result_l;
 		//
 		// Damn!  Convolver does not work for complex convolution!
 		//		Convolver<Complex> convolver;
@@ -1081,7 +1082,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // the weight store here is a throwaway -- the real cfwts2_p/PB is untouched.
     if (flatPSF_p && !cfpsfReady_p)
       {
-	if (flatConvFuncCtor_p.null())
+	if ((flatConvFuncCtor_p == nullptr))
 	  {
 	    LogIO log_l(LogOrigin("AWProjectFT2", "findConvFunction"));
 	    log_l << "flatPSF requested but the flat (A-term-off) convolution function "
@@ -1105,7 +1106,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	flatConvFuncCtor_p->setSpwSelection(spwChanSelFlag_p);
 	flatConvFuncCtor_p->setSpwFreqSelection(spwFreqSel_p);
 	Bool pleaseDoAlsoFillTheCF=!dryRun();
-	cfpsf2_p = new CFStore2;
+	cfpsf2_p.reset(new CFStore2);
 	flatConvFuncCtor_p->makeConvFunction(image,vb,wConvSize,
 					     pop_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
 					     *cfpsf2_p, flatWtsThrowaway, pleaseDoAlsoFillTheCF);
@@ -1224,7 +1225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // and supplies flat-sky model for prediction.  This can probably be
   // achieve with fewer operations and same memory buffers....but that
   // for later (SB)
-  void AWProjectFT::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,
+  void AWProjectFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
 				    PtrBlock<SubImage<Float> *> & modelImageVec, 
 				    PtrBlock<SubImage<Float> *>& weightImageVec, 
 				    PtrBlock<SubImage<Float> *>& /*fluxScaleVec*/, 
@@ -1332,7 +1333,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	lattice=new ArrayLattice<Complex>(griddedData);
+	lattice.reset(new ArrayLattice<Complex>(griddedData));
       }
 
     //AlwaysAssert(lattice, AipsError);
@@ -1429,14 +1430,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     logIO()<< LogIO::WARN << "Time degrid " << timedegrid_p << LogIO::POST;
     timedegrid_p=0.0;
 
-  if(!lattice.null()) lattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
   
     if(isTiled) 
       {
 	AlwaysAssert(imageCache, AipsError);
 	AlwaysAssert(image, AipsError);
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->flush();
 	imageCache->showCacheStatistics(o);
 
@@ -1781,11 +1782,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	    //Don't need the double-prec grid anymore...
 	    griddedData2.resize();
-	    lattice=new ArrayLattice<Complex>(griddedData);
+	    lattice.reset(new ArrayLattice<Complex>(griddedData));
 	  }
 	else
 	  {
-	    lattice=new ArrayLattice<Complex>(griddedData);
+	    lattice.reset(new ArrayLattice<Complex>(griddedData));
 	    LatticeFFT::cfft2d(*lattice,false);
 	  }
 	const IPosition latticeShape = lattice->shape();
@@ -1880,7 +1881,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    image->put(griddedData(blc, trc));
 	    
 
-	    if(!lattice.null()) lattice=0;
+	    if(!(lattice == nullptr)) lattice=0;
 	    griddedData.resize(IPosition(1,0));
 	  }
       }
@@ -1969,7 +1970,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //cerr <<"@@@loading weightimage" << endl;
       IPosition latticeShape = weightImage.shape();
       CoordinateSystem cs=weightImage.coordinates();
-      avgPB_p=new TempImage<Float>(latticeShape, cs);
+      avgPB_p.reset(new TempImage<Float>(latticeShape, cs));
       avgPB_p->copyData(weightImage);
       avgPBReady_p=True;
 
@@ -2086,7 +2087,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//init(vb); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+          lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
 	else 
 	  {
 	    //
@@ -2104,7 +2105,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    lattice=new ArrayLattice<Complex>(griddedData);
+	    lattice.reset(new ArrayLattice<Complex>(griddedData));
 	  }
 	
 	AlwaysAssert(image, AipsError);
@@ -2215,7 +2216,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     po_p->fetchPointingOffset(*image, vb, doPointing);
     
     // Run the garbage collector for the supplied CFStore2 and make VB to CFB map in VB2CFBMap.
-    auto cleanup_setup = [&](CountedPtr<CFStore2>& cfs_l, const VisBuffer2& vb_l)
+    auto cleanup_setup = [&](std::shared_ptr<CFStore2>& cfs_l, const VisBuffer2& vb_l)
 		     {
 		       cfs_l->invokeGC(vbs.spwID_p);
 		       vb2CFBMap_p->setDoPointing(doPointing);
@@ -2246,7 +2247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Likewise release the flat PSF CFs once we leave the PSF pass. Reset the
 	// ready flag too, so a later PSF pass rebuilds them (they're guarded by
 	// cfpsfReady_p, unlike cfwts2_p which rebuilds via the PA-change detector).
-	if (!cfpsf2_p.null() && cfpsf2_p->memUsage() > 1000) {cfpsf2_p->clear(); cfpsfReady_p=false;}
+	if (!(cfpsf2_p == nullptr) && cfpsf2_p->memUsage() > 1000) {cfpsf2_p->clear(); cfpsfReady_p=false;}
 
 	cleanup_setup(cfs2_p,vb);
       }

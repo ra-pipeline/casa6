@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# ResamplerWorklet.h: Definition of the ResamplerWorklet class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -54,19 +55,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ResamplerWorklet& operator=(const ResamplerWorklet& other);
 
     void setID(const casacore::Int& id) {myID_p=id;}
-    void initThread(casacore::Int& id, casacore::CountedPtr<ThreadCoordinator<casacore::Int> >& threadClerk,
+    void initThread(casacore::Int& id, std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
 		    VisibilityResamplerBase* resampler);
     void initToVis(VBStore* vbs, const casacore::Array<casacore::Complex>* skyFTGrid) ;
     void initToSky(VBStore* vbs,casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<casacore::Double>* sumwt) ;
     void initToSky(VBStore* vbs,casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<casacore::Double>* sumwt) ;
 
     void init(casacore::Int& id, 
-	      casacore::CountedPtr<ThreadCoordinator<casacore::Int> >& threadClerk,
+	      std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
 	      casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<casacore::Double>* sumwt,
 	      casacore::Array<casacore::Complex>* skyFTGrid=NULL);
     void init(casacore::Int& id, 
-	      casacore::CountedPtr<ThreadCoordinator<casacore::Int> >& threadClerk,
+	      std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
 	      casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<casacore::Double>* sumwt,
 	      casacore::Array<casacore::Complex>* skyFTGrid=NULL);
@@ -83,7 +84,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
   private:
     casacore::Int myID_p;
-    casacore::CountedPtr<ThreadCoordinator<casacore::Int> > myThreadClerk_p;
+    std::shared_ptr<ThreadCoordinator<casacore::Int> > myThreadClerk_p;
     VisibilityResamplerBase *myResampler_p;
     VBStore* myVBStore_p;
     casacore::Array<casacore::DComplex>* myGriddedDataDouble_p;

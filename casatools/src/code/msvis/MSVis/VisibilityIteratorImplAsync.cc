@@ -1,3 +1,4 @@
+#include <memory>
 /*
  * VisibilityIteratorAsync.cc
  *
@@ -790,7 +791,7 @@ ViWriteImplAsync::putModel(const RecordInterface& rec, Bool iscomponentlist, Boo
   Vector<Int> nchan = getReadImpl()->msChannels_p.width_p[msid];
   Vector<Int> incr = getReadImpl()->msChannels_p.inc_p[msid];
 
-  CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+  std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
 
   visModelData->putModelI (getReadImpl()->getMs (), rec, fields, spws, starts, nchan, incr,
                            iscomponentlist, incremental);

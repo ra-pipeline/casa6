@@ -1,3 +1,4 @@
+#include <memory>
 //# CubeMajorCycleAlgorithm.cc: implementation of class to grid cube in parallel/serial 
 //# Copyright (C) 2019
 //# Associated Universities, Inc. Washington DC, USA.
@@ -98,8 +99,8 @@ void CubeMakeImageAlgorithm::task(){
 
 	//imgr.defineImage(imSel_p,gridSel_p);
 	// need to find how many subfields/outliers have been set
-	//CountedPtr<SIImageStore> imstor =imgr.imageStore(0);
-	//CountedPtr<ImageInterface<Float> > resid=imstor->residual();
+	//std::shared_ptr<SIImageStore> imstor =imgr.imageStore(0);
+	//std::shared_ptr<ImageInterface<Float> > resid=imstor->residual();
 	//Int nchan = resid->shape()(3);
 	//std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
 	
@@ -117,8 +118,8 @@ void CubeMakeImageAlgorithm::task(){
 		subImgr.weight(weightParams_p);
 	
 	//get the vi and ft machine
-	CountedPtr<vi::VisibilityIterator2> vi=subImgr.getVi();
-	CountedPtr<refim::FTMachine> ift=subImgr.getFTM(0);
+	std::shared_ptr<vi::VisibilityIterator2> vi(subImgr.getVi());
+	std::shared_ptr<refim::FTMachine> ift(subImgr.getFTM(0));
 	refim::FTMachine::Type seType=(refim::FTMachine::Type)imageType_p;
 	
 	if(seType >= refim::FTMachine::N_types || seType < refim::FTMachine::OBSERVED)

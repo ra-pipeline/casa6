@@ -1,3 +1,5 @@
+#include <string>
+#include <memory>
 /***
  * Framework independent implementation file for linearmosaic...
  *
@@ -80,7 +82,7 @@ linearmosaic::defineoutputimage(const long nx,
   return rstat;
 }
 //-------------------------------------------------------------------------
-bool linearmosaic::setoutputimage(const  string& outputimage, const  string& outputweight,  long  imageweight, long weighttype){
+bool linearmosaic::setoutputimage(const  std::string& outputimage, const  std::string& outputweight,  long  imageweight, long weighttype){
 	 Bool rstat(false);
 	  try {
 		  	  itsMos->setOutImages(outputimage, outputweight, imageweight, weighttype);
@@ -95,7 +97,7 @@ bool linearmosaic::setoutputimage(const  string& outputimage, const  string& out
 
 }
 ///---------------------------------------------------------------------------
-bool linearmosaic::setlinmostype(const  string& linmostype){
+bool linearmosaic::setlinmostype(const  std::string& linmostype){
 	 Bool rstat(false);
 	  try {
 		  	  Int mostype=2;
@@ -125,31 +127,31 @@ bool linearmosaic::setlinmostype(const  string& linmostype){
 
 	  if(images.nelements() != weightimages.nelements())
 		  throw(AipsError("number of images and weightimages not equal"));
-	  Vector<CountedPtr<ImageInterface<Float> > > im(images.nelements()), wgt(images.nelements());
+	  Vector<std::shared_ptr<ImageInterface<Float> > > im(images.nelements()), wgt(images.nelements());
 	  for (uInt k=0; k < images.nelements(); ++k){
 
           if(wgttype==1){
-        	  wgt[k]=new casacore::PagedImage<Float>(weightimages[k]);
+                  wgt[k]=std::make_shared<casacore::PagedImage<Float>>(weightimages[k]);
           }
           else if(wgttype==2){
         	  PagedImage<Float>tmp(weightimages[k]);
-        	  wgt[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+                  wgt[k]=std::make_shared<casacore::TempImage<Float>>(tmp.shape(), tmp.coordinates());
         	  wgt[k]->copyData((LatticeExpr<Float>)(sqrt(abs(tmp))));
 		  if(tmp.getDefaultMask() != "")
 		    casa::Imager::copyMask(*wgt[k], tmp,  tmp.getDefaultMask());
           }
 	  if(imagewgttype==1)
-	    im[k]=new casacore::PagedImage<Float>(images[k]);
+	    im[k]=std::make_shared<casacore::PagedImage<Float>>(images[k]);
 	  else if(imagewgttype==0){
 	    PagedImage<Float>tmp(images[k]);
-	    im[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+	    im[k]=std::make_shared<casacore::TempImage<Float>>(tmp.shape(), tmp.coordinates());
 	    im[k]->copyData((LatticeExpr<Float>)(tmp*(*wgt[k])));
 	    if(tmp.getDefaultMask() != "")
 	      casa::Imager::copyMask(*im[k], tmp,  tmp.getDefaultMask());
 	  }
 	  else if(imagewgttype==2){
 	    PagedImage<Float>tmp(images[k]);
-	    im[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+	    im[k]=std::make_shared<casacore::TempImage<Float>>(tmp.shape(), tmp.coordinates());
 	    im[k]->copyData((LatticeExpr<Float>)(iif(*(wgt[k]) > (0.0),
 						     (tmp/(*wgt[k])), 0)));
 	    if(tmp.getDefaultMask() != "")
@@ -169,7 +171,7 @@ bool linearmosaic::setlinmostype(const  string& linmostype){
   return rstat;
 
   }
-  bool linearmosaic::saultweightimage(const  string& outputimage,double fracpeak){
+  bool linearmosaic::saultweightimage(const  std::string& outputimage,double fracpeak){
 	  Bool rstat(false);
 	 	  try {
 	 		  	  itsMos->saultWeightImage(outputimage, Float(fracpeak));

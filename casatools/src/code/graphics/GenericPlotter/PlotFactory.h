@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotFactory.h: Class to produce implementation-specific plotting objects.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -544,7 +545,7 @@ public:
     virtual PlotPointDataPtr histogramData(PlotSingleDataPtr data,
             unsigned int numBins) const;
 };
-typedef casacore::CountedPtr<PlotFactory> PlotFactoryPtr;
+typedef std::shared_ptr<PlotFactory> PlotFactoryPtr;
 
 }
 

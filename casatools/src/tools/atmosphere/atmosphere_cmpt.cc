@@ -130,7 +130,7 @@ atmosphere::listAtmosphereTypes()
   try {
     typeAtm_t typeEnd = typeATM_end;
     for (unsigned int i = 1; i < typeEnd; i++) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << i << " - " << AtmProfile::getAtmosphereType(i);
       rtn.push_back(oss.str());
     }
@@ -153,7 +153,7 @@ atmosphere::initAtmProfile(const Quantity& altitude,
 			   const std::vector<double> &layerBoundaries,
 			   const std::vector<double> &layerTemperature)
 {
-  string rtn;
+  std::string rtn;
 
   try {
     check_atmtype_enum(atmtype);
@@ -172,7 +172,7 @@ atmosphere::initAtmProfile(const Quantity& altitude,
     		"Size of user-defined layer boundaries and temperature does not match.");
     bool const user_profile = (layerBoundaries.size() > 0 && layerTemperature.size() > 0);
 
-    ostringstream oss;
+    std::ostringstream oss;
     oss<<"BASIC ATMOSPHERIC PARAMETERS TO GENERATE REFERENCE ATMOSPHERIC PROFILE"<<endl;
     oss<<"  "<<endl;
     oss<<"Ground temperature T:         " << T.get(Temperature::UnitKelvin)      << " K"    <<endl;
@@ -235,7 +235,7 @@ atmosphere::updateAtmProfile(const Quantity& altitude,
 			     const Quantity& pressure, const double humidity,
 			     const Quantity& dTem_dh, const Quantity& h0)
 {
-  string rtn;
+  std::string rtn;
   try {
     Length       Alt((casaQuantity(altitude)).getValue("m"),Length::UnitMeter);
     Pressure       P((casaQuantity(pressure)).getValue("mbar"),Pressure::UnitMilliBar);
@@ -270,7 +270,7 @@ atmosphere::updateAtmProfile(const Quantity& altitude,
 	      << LogIO::POST;
     }
 
-    ostringstream oss;
+    std::ostringstream oss;
     oss<<"UPDATED BASIC ATMOSPHERIC PARAMETERS TO GENERATE REFERENCE ATMOSPHERIC PROFILE"<<endl;
     oss<<"  "<<endl;
     oss<<"Ground temperature T:         " << T.get(Temperature::UnitKelvin)      << " K"    <<endl;
@@ -296,7 +296,7 @@ atmosphere::getBasicAtmParms(Quantity& altitude, Quantity& temperature,
 			     Quantity& dP, double& dPm, Quantity& h0,
 			     std::string& atmType)
 {
-  string rtn("");
+  std::string rtn("");
   try {
     if (pAtmProfile) {
       altitude.value.resize(1);
@@ -326,7 +326,7 @@ atmosphere::getBasicAtmParms(Quantity& altitude, Quantity& temperature,
       h0.value[0] = WVL.get(Length::UnitKiloMeter); h0.units = "km";
       atmType = pAtmProfile->getAtmosphereType();
 
-      ostringstream oss;
+      std::ostringstream oss;
       oss<<"CURRENT ATMOSPHERIC PARAMETERS OF REFERENCE ATMOSPHERIC PROFILE"<<endl;
       oss<<"  "<<endl;
       oss<<"Ground temperature T:         " << temperature.value[0]  << " " << temperature.units  <<endl;
@@ -447,7 +447,7 @@ atmosphere::getProfile(Quantity& thickness, Quantity& temperature,
       CO.value.resize(nl);               CO.units="m-3";
       N2O.value.resize(nl);              N2O.units="m-3";
 
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "Number of layers returned: " << nl << endl;
       oss << "Layer parameters: " << endl;
 
@@ -696,7 +696,7 @@ atmosphere::getMaxFreq(long spwid)
 }
 
 /// a private helper function
-Quantity atmosphere::DoSpGridSingleIdFuncQuantum(SpGridSingleIdFuncFreq func, long spwid, string const &qunits, Frequency::Units units)
+Quantity atmosphere::DoSpGridSingleIdFuncQuantum(SpGridSingleIdFuncFreq func, long spwid, std::string const &qunits, Frequency::Units units)
 {
   ::casac::Quantity q;
   try {
@@ -827,7 +827,7 @@ double atmosphere::doTwoIdATMFuncDouble(Func func, ClassType obj, long nc, long 
 // a helper function to invoke ATM functions in RefractiveIndexProfile and SkyStatus classes
 // for atmosphere functions which take two integer ids as paramters
 template<typename Func, typename ClassType, typename UnitType>
-Quantity atmosphere::doTwoIdATMFuncQuantum(Func func, ClassType obj, long nc, long spwid, string const &qunits, UnitType units)
+Quantity atmosphere::doTwoIdATMFuncQuantum(Func func, ClassType obj, long nc, long spwid, std::string const &qunits, UnitType units)
 {
   ::casac::Quantity rtn;
   try {
@@ -1230,7 +1230,7 @@ atmosphere::getAbsTotalWet(long nl, long nf, long spwid)
 
 // a helper function
 template<typename Func>
-Quantity atmosphere::doRIPThreeIdFuncQuantum(Func func, long nl, long nf, long spwid, string const &qunits, InverseLength::Units units)
+Quantity atmosphere::doRIPThreeIdFuncQuantum(Func func, long nl, long nf, long spwid, std::string const &qunits, InverseLength::Units units)
 {
   Quantity rtn(std::vector<double> (1,-1.0), "");
   try {

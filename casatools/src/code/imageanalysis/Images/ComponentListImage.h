@@ -300,18 +300,14 @@ private:
         std::pair<casacore::uInt, casacore::uInt>,
         casacore::Matrix<casacore::Float>
     >;
-    std::shared_ptr<PtStoreType> _ptSourcePixelVals = std::shared_ptr<PtStoreType>(
-        new PtStoreType()
-    );
+    std::shared_ptr<PtStoreType> _ptSourcePixelVals = std::make_shared<PtStoreType>();
     casacore::Vector<casacore::Int> _pixelToIQUV;
     casacore::Bool _cache = casacore::True;
     casacore::Bool _hasFreq = casacore::False;
     casacore::Bool _hasStokes = casacore::False;
     // Yes this really has to be a shared_ptr so that _ptSourcePixelVals can be computed
     // outside the constructor and copying the image will work properly
-    std::shared_ptr<casacore::Bool> _computedPtSources = std::shared_ptr<casacore::Bool>(
-        new casacore::Bool(casacore::False)
-    );
+    std::shared_ptr<casacore::Bool> _computedPtSources = std::make_shared<casacore::Bool>(casacore::False);
     casacore::MFrequency _defaultFreq = casacore::MFrequency();
     std::shared_ptr<casacore::TempImage<casacore::Float>> _valueCache = nullptr;
 

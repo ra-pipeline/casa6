@@ -1,3 +1,4 @@
+#include <string>
 #include <casacore/casa/IO/AipsIO.h>
 #include <casacore/casa/Containers/BlockIO.h>
 
@@ -9,7 +10,7 @@ using namespace casa;
 using namespace std;
 using namespace PrimitiveDataTypeMod;
 
-ostringstream oss;
+std::ostringstream oss;
 
 /*
 ** A simplistic tracing toolbox.
@@ -32,7 +33,7 @@ namespace casac {
         this->fileAttached = false;
     }
 
-    BDF2AsdmStManIndex::BDF2AsdmStManIndex(const vector<string>& bdfNames, bool isBigEndian, const string& fname) {
+    BDF2AsdmStManIndex::BDF2AsdmStManIndex(const vector<std::string>& bdfNames, bool isBigEndian, const std::string& fname) {
         LOGENTER("BDF2AsdmStManIndex::BDF2AsdmStManIndex");
         this->numberOfDataDescriptions = 0;
         this->bdfNames.resize(bdfNames.size());
@@ -41,7 +42,7 @@ namespace casac {
         if (getenv("SHOW_ASDMINDEX"))
             cout << "* isBigEndian = " << isBigEndian << endl;
 
-        for ( string bdfName: bdfNames ) {
+        for ( std::string bdfName: bdfNames ) {
             if (s2i_m.find(bdfName) == s2i_m.end()) {
                 this->bdfNames[i] = bdfName;
                 s2i_m[bdfName] = i;
@@ -60,7 +61,7 @@ namespace casac {
         MSMainRowNumber = 0;
 
         if (debug) {
-            for (map<string, int>::const_iterator iter = s2i_m.begin(); iter != s2i_m.end(); iter++) {
+            for (map<std::string, int>::const_iterator iter = s2i_m.begin(); iter != s2i_m.end(); iter++) {
                 oss.str("");
                 oss << iter->first << "->" << iter->second << endl;
                 LOG(oss.str());
@@ -71,7 +72,7 @@ namespace casac {
         LOGEXIT("BDF2AsdmStManIndex::BDF2AsdmStManIndex");
     }
 
-    void BDF2AsdmStManIndex::init(const vector<string>& bdfNames, bool isBigEndian, const string& fname) {
+    void BDF2AsdmStManIndex::init(const vector<std::string>& bdfNames, bool isBigEndian, const std::string& fname) {
         LOGENTER("BDF2AsdmStManIndex::init");
         this->numberOfDataDescriptions = 0;
         this->bdfNames.resize(bdfNames.size());
@@ -80,7 +81,7 @@ namespace casac {
         if (getenv("SHOW_ASDMINDEX"))
             cout << "* isBigEndian = " << isBigEndian << endl;
 
-        for( string bdfName: bdfNames ) {
+        for( std::string bdfName: bdfNames ) {
             if (s2i_m.find(bdfName) == s2i_m.end()) {
                 this->bdfNames[i] = bdfName;
                 s2i_m[bdfName] = i;
@@ -99,7 +100,7 @@ namespace casac {
         MSMainRowNumber = 0;
 
         if (debug) {
-            for (map<string, int>::const_iterator iter = s2i_m.begin(); iter != s2i_m.end(); iter++) {
+            for (map<std::string, int>::const_iterator iter = s2i_m.begin(); iter != s2i_m.end(); iter++) {
                 oss.str("");
                 oss << iter->first << "->" << iter->second << endl;
                 LOG(oss.str());
@@ -158,7 +159,7 @@ namespace casac {
     }
 
     void BDF2AsdmStManIndex::appendAutoIndex(unsigned int           iDD,
-                                             const string&		bdfName,
+                                             const std::string&		bdfName,
                                              unsigned int		nAnt,
                                              unsigned int		nSpw,
                                              unsigned int		nChan,
@@ -189,7 +190,7 @@ namespace casac {
     }
 
     void BDF2AsdmStManIndex::appendWVRIndex(unsigned int            iDD,
-                                            const string&		bdfName,
+                                            const std::string&		bdfName,
                                             unsigned int		nAnt,
                                             unsigned int		nSpw,
                                             unsigned int		nChan,
@@ -221,7 +222,7 @@ namespace casac {
 
 
     void BDF2AsdmStManIndex::appendCrossIndex(unsigned int          iDD,
-                                              const string&		bdfName,
+                                              const std::string&		bdfName,
                                               unsigned int		nBl,
                                               unsigned int		nSpw,
                                               unsigned int		nChan,

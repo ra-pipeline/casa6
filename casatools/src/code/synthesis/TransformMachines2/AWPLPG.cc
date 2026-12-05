@@ -112,8 +112,8 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
     spCS.toWorld(f2, double(nchan)-0.5);
     auto frange=std::make_pair(f1, f2);
 
-    if (pbConvFunc_p.null())
-      pbConvFunc_p=new HetArrayConvFunc();
+    if ((pbConvFunc_p == nullptr))
+      pbConvFunc_p.reset(new HetArrayConvFunc());
   awConvs_p=pbConvFunc_p->getAWConvFuncHolder();
   if(awConvs_p.use_count()==0){
      String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
@@ -124,9 +124,9 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
     if(sj_p)
       pbConvFunc_p->setSkyJones(sj_p.get());
       
-    if((pbConvFunc_p->getVBUtil()).null()){
-      if(vbutil_p.null()){
-        vbutil_p=new VisBufferUtil(vb);
+    if(((pbConvFunc_p->getVBUtil()) == nullptr)){
+      if((vbutil_p == nullptr)){
+        vbutil_p.reset(new VisBufferUtil(vb));
       }
       pbConvFunc_p->setVBUtil(vbutil_p);
     }

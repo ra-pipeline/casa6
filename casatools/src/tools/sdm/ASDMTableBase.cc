@@ -1,3 +1,4 @@
+#include <string>
 #include "ASDMTableBase.h"
 
 using namespace casacore;
@@ -17,7 +18,7 @@ namespace asdm {
 
     casacore::Table* ASDM_TABLE_BASE::table_p() {return table_p_;}
 
-    const string& ASDM_TABLE_BASE::name() const { return name_; }
+    const std::string& ASDM_TABLE_BASE::name() const { return name_; }
 
     void ASDM_TABLE_BASE::buildAndAttachTable(casacore::MS* attachMS) {
         casacore::SetupNewTable tableSetup(attachMS->tableName() + "/" + String(name_), tableDesc(), casacore::Table::New);

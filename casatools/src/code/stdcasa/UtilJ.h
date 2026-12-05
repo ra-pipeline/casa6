@@ -1,3 +1,5 @@
+#include <type_traits>
+#include <string>
 /*
  * UtilJ.h
  *
@@ -307,7 +309,7 @@ public:
 private:
 
     double bytesPerMb_p;
-    string filename_p;
+    std::string filename_p;
     int pageSize_p;
     int64_t rssPages_p; // in pages
     int64_t vmPages_p; // in pages
@@ -584,10 +586,10 @@ class ComposedFunctor {
 public:
 
     typedef typename G::argument_type argument_type;
-    typedef typename F::result_type result_type;
+    typedef std::invoke_result_t<F, std::invoke_result_t<G, argument_type>> result_type;
     ComposedFunctor (F f, G g) : f_p (f), g_p (g) {}
 
-    typename F::result_type operator() (typename G::argument_type x) { return f_p ( g_p (x)); }
+    result_type operator() (typename G::argument_type x) { return f_p ( g_p (x)); }
 
 private:
 
@@ -625,9 +627,9 @@ unary (R (*f) (D)) { return UnaryFunctor<D, R> (f);}
 class Z {
 public:
 
-    string getName () const { return name_p;}
+    std::string getName () const { return name_p;}
 
-    string name_p;
+    std::string name_p;
 };
 
 

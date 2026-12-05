@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 // -*- C++ -*-
 //# CFCache.cc: Implementation of the CFCache class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -54,7 +56,7 @@ namespace casa{
     LogOrigin logOrigin("CFCache", "initCache");
     LogIO log_l(logOrigin);
 
-    ostringstream name;
+    std::ostringstream name;
     String line;
     Directory dirObj(Dir);
 
@@ -173,7 +175,7 @@ namespace casa{
 		for (Int inu=0; inu<cfbShp[0]; inu++)
 		  {
 		    CFCell& cc=cfb(inu,iw,ipol);
-		    if (!cc.storage_p.null())
+		    if (!(cc.storage_p == nullptr))
 		      log_l << cfb(inu, iw, ipol).xSupport_p << " ";//<< "("<<inu<<") ";
 		  }
 		log_l << LogIO::POST;
@@ -372,7 +374,7 @@ namespace casa{
 
 		Quantity paQuant(paList_p[ipa],"deg"), dPA(1.0,"deg");
 		memStore[0].resize(paQuant, dPA, 0,0);
-		CountedPtr<CFBuffer> cfb=memStore[0].getCFBuffer(paQuant, dPA, 0, 0);
+		std::shared_ptr<CFBuffer> cfb(memStore[0].getCFBuffer(paQuant, dPA, 0, 0));
 
 		//
 		// Get the list of f, w, mVals from cfCacheTable_l for
@@ -726,7 +728,7 @@ namespace casa{
 	    ftRef(0)=newConvShape(CFDefs::NXPOS)/2-1;
 	    ftRef(1)=newConvShape(CFDefs::NYPOS)/2-1;
 	    makeFTCoordSys(coords, convSize, ftRef, ftCoords);
-	    ostringstream name;
+	    std::ostringstream name;
 	    name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << which;
 	    const CFType tmpArr=cf(Slicer(sliceStart,sliceLength));
 
@@ -766,7 +768,7 @@ namespace casa{
   void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
 				  String nameQualifier,Bool savePA)
   {
-    if (cfs.data.null())
+    if ((cfs.data == nullptr))
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
@@ -832,7 +834,7 @@ namespace casa{
     LogIO log_l(LogOrigin("CFCache", "flush"));
 
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     
     name << Dir << "/aux.dat";
     Int n=memCache_p.nelements(),nw;
@@ -869,7 +871,7 @@ namespace casa{
 
     if (Dir.length() == 0) return;
     flush();
-    ostringstream Name;
+    std::ostringstream Name;
     Name << Dir <<"/avgPB" << qualifier;
     try
       {
@@ -890,7 +892,7 @@ namespace casa{
   Int CFCache::loadWtImage(ImageInterface<Float>& avgPB, String qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadWtImage"));
-    ostringstream name, sumWtName;
+    std::ostringstream name, sumWtName;
     name << WtImagePrefix << ".weight" << qualifier;
     if (qualifier != "") sumWtName << WtImagePrefix << ".sumwt.tt0";// << qualifier;
     else                 sumWtName << WtImagePrefix << ".sumwt";
@@ -947,7 +949,7 @@ namespace casa{
       throw(SynthesisFTMachineError("Cache dir. name null"));
 
 
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/avgPB" << qualifier;
     //    cout << name.str() << endl;
     try
@@ -995,7 +997,7 @@ namespace casa{
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (!convFuncCache[where].data.null())) 
+    if (where < (Int)convFuncCache.nelements() && (!(convFuncCache[where].data == nullptr)))
       return MEMCACHE;
 
     Int wConvSize, polInUse=2;
@@ -1019,7 +1021,7 @@ namespace casa{
     wConvSize = Nw;
     for(Int iw=0;iw<Nw;iw++)
       {
-	ostringstream name;
+	std::ostringstream name;
 	name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << where;
 	try
 	  {
@@ -1043,7 +1045,7 @@ namespace casa{
 	    polInUse = tmp.shape()(2);
 	    IPosition ts=tmp.shape(),ndx(4,0,0,0,0),ts2(4,0,0,0,0);
 	    Array<Complex> imBuf=tmp.get();
-	    if (convFuncCache[where].data.null())
+	    if ((convFuncCache[where].data == nullptr))
 	      cfBuf.resize(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	    //	      cfBuf = new CFType(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	

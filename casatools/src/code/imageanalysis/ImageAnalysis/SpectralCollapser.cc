@@ -1,3 +1,4 @@
+#include <sstream>
 //# SpectralCollapser.cc: Implementation of class SpectralCollapser
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -248,7 +249,7 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 }
 
 String SpectralCollapser::summaryHeader() const {
-	ostringstream os;
+	std::ostringstream os;
 	os << "Input parameters ---" << endl;
 	os << "       --- imagename:           " << _image->name() << endl;
 	os << "       --- storage path:        " << _storePath << endl;

@@ -155,7 +155,7 @@ void PhaseShiftingTVI::parsePhasecenterDict(const Record &config)
  * @returns direction as an MDirection
  */
 MDirection PhaseShiftingTVI::checkPhaseCenterStr(const String &phasecenter,
-						 const string &fieldInfo)
+						 const std::string &fieldInfo)
 {
   // casaMDirection requires a variant
   casac::variant phaseCenterVar(phasecenter);

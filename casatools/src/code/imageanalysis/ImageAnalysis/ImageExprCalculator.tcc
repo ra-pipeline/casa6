@@ -1,3 +1,4 @@
+#include <sstream>
 #include "ImageExprCalculator.h"
 
 
@@ -81,7 +82,7 @@ template<class T> void ImageExprCalculator<T>::compute2(
     auto node = casacore::ImageExprParse::command(expr, temps, tempRegs);
     auto type = node.dataType();
     casacore::Bool isReal = casacore::isReal(type);
-    ostringstream os;
+    std::ostringstream os;
     os << type;
     ThrowIf(
         ! isReal && ! isComplex(type),
@@ -114,7 +115,7 @@ template<class T> void ImageExprCalculator<T>::_calc(
     if (! node.isScalar() && ! image->shape().isEqual(node.shape())) {
         // const auto shapeOut = node.shape();
         //if (! image->shape().isEqual(shapeOut)) {
-            ostringstream os;
+            std::ostringstream os;
             os << "The shape of the expression does not conform "
                 << "with the shape of the output image"
                 << "Expression shape = " << node.shape()
@@ -342,14 +343,14 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
                     casacore::ImageBeamSet mybs = myImage.imageInfoObject().getBeamSet();
                     if (beamSet) {
                         if (mybs != *beamSet) {
-                            ostringstream oss;
+                            std::ostringstream oss;
                             if (mybs.shape() == beamSet->shape()) {
                                 String s0, s1;
                                 // figure out precision to present unequal beams, CAS-13081
                                 uInt i = 5;
                                 for (; i<100; i += 5) {
-                                    ostringstream os0;
-                                    ostringstream os1;
+                                    std::ostringstream os0;
+                                    std::ostringstream os1;
                                     os0 << std::setprecision(i) << mybs;
                                     os1 << std::setprecision(i) << *beamSet;
                                     s0 = os0.str();

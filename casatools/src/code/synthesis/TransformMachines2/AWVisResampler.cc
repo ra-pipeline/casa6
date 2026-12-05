@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWVisResampler.cc: Implementation of the AWVisResampler class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -93,7 +94,7 @@ namespace casa{
   Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<Int>& cfShape,
 					 Vector<int>& support,
 					 int& muellerElement,
-					 CountedPtr<CFBuffer>& cfb,
+					 std::shared_ptr<CFBuffer>& cfb,
 					 Double& wVal, Int& fndx, Int& wndx,
 					 PolMapType& mNdx, PolMapType& conjMNdx,
 					 Int& ipol, uInt& mRow)
@@ -283,7 +284,7 @@ namespace casa{
 
     Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
     Double fIncr, wIncr;
-    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
+    std::shared_ptr<CFBuffer> cfb ((*vb2CFBMap_p)[0]);
     bool finitePointingOffsets=cfb->finitePointingOffsets();
 
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
@@ -428,7 +429,7 @@ namespace casa{
     
     Vector<Complex> norm(4,0.0);
     Complex phasor, nvalue;
-    CountedPtr<CFBuffer> cfb=(*vb2CFBMap_p)[0];
+    std::shared_ptr<CFBuffer> cfb((*vb2CFBMap_p)[0]);
     Vector<Int> cfShape=cfb->getStorage()(0,0,0)->getStorage()->shape().asVector();
     Bool finitePointingOffset=cfb->finitePointingOffsets();
 

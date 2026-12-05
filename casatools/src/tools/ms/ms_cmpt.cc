@@ -1,3 +1,5 @@
+#include <string>
+#include <memory>
 // -*- C++ -*-
 //# Framework independent implementation file for ms..
 //# Copyright (C) 2006-2007-2008
@@ -772,7 +774,7 @@ ms::metadata(const float cachesize)
 
 record*
 ms::summary(
-    bool verbose, const string& listfile, bool listunfl,
+    bool verbose, const std::string& listfile, bool listunfl,
     double cachesize, bool overwrite, bool wantreturn)
 {
     if (detached()) {
@@ -802,7 +804,7 @@ ms::summary(
 
             /* First, save output to a string so that LogMessages
                and time stamps can be removed from it */
-            ostringstream ostr;
+            std::ostringstream ostr;
             streambuf *osbuf, *backup;
 
             // Backup original cout buffer
@@ -909,7 +911,7 @@ ms::getspectralwindowinfo()
 }
 
 variant*
-ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, const string& format)
+ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, const std::string& format)
 {
     variant *retval = 0;
 
@@ -1129,7 +1131,7 @@ static void
 append(Array<T> &data, unsigned &current_length,
        unsigned nrow,
        const Array<T> &data_chunk,
-       const string &column)
+       const std::string &column)
 {
     unsigned dimension = data_chunk.shape().nelements();
 
@@ -1149,7 +1151,7 @@ append(Array<T> &data, unsigned &current_length,
     }
 
     if (dimension != data.shape().nelements()) {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Dimension of " << column << " values changed from " <<
             data.shape().nelements() << " to " << dimension;
         throw AipsError(ss.str());
@@ -1181,7 +1183,7 @@ append(Array<T> &data, unsigned &current_length,
         }
     }
     else {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Unsupported dimension of " << column << ": " << dimension;
         throw AipsError(ss.str());
     }
@@ -1448,7 +1450,7 @@ ms::statisticsold(const std::string& column,
                         append<Float>(data_float, length, nrow, data_float_chunk, mycolumn);
                     }
                     else {
-                        stringstream ss;
+                        std::stringstream ss;
                         ss << "Unsupported column name: " << column;
                         throw AipsError(ss.str());
                     }
@@ -1494,7 +1496,7 @@ ms::statisticsold(const std::string& column,
                     f = flags.reform(IPosition(1, n));
                 }
                 else {
-                    stringstream ss;
+                    std::stringstream ss;
                     ss << "Unsupported column name: " << column;
                     throw AipsError(ss.str());
                 }
@@ -1622,8 +1624,8 @@ public:
 
     void nextDataset(StatisticsAlgorithm<A,D,M,W> &statistics,
                      const std::unordered_map<int,std::string> *columnValues) {
-        string keyvals;
-        string delim;
+        std::string keyvals;
+        std::string delim;
         for (auto const & id : sortColumnIds) {
             if (!((id == MSMainEnums::PredefinedColumns::TIME && hideTimeAxis)
                   || (mergedColumns.count(MSMainEnums::PredefinedColumns(id))
@@ -1709,7 +1711,7 @@ doClassicalStatistics(
 
 // Convert string provided as a statistics "reporting axis" to MS column id.
 static Int
-reportingAxisId(const string &axis)
+reportingAxisId(const std::string &axis)
 {
     if (axis == "ddid") return MSMainEnums::PredefinedColumns::DATA_DESC_ID;
     if (axis == "field") return MSMainEnums::PredefinedColumns::FIELD_ID;
@@ -1723,13 +1725,13 @@ reportingAxisId(const string &axis)
 // Convert string of comma-separated values provided as statistics "reporting
 // axes" to vector of MS column ids.
 static vector<Int>
-reportingAxisIds(const string &s)
+reportingAxisIds(const std::string &s)
 {
     // convert string s to vector of sort column ids
     vector<Int> result;
     size_t init = 0;
     size_t sep = s.find(',', init);
-    while (sep != string::npos) {
+    while (sep != std::string::npos) {
         Int colId = reportingAxisId(s.substr(init, sep - init));
         if (colId >= 0)
             result.push_back(colId);
@@ -1746,7 +1748,7 @@ reportingAxisIds(const string &s)
 // statistics should span scans or subscans. The input string is expected to be
 // composed of the tokens "scan" or "state", separated by commas.
 static void
-timespanBoundaries(const string &s, bool &spanScan, bool &spanSubscan)
+timespanBoundaries(const std::string &s, bool &spanScan, bool &spanSubscan)
 {
     // search for 'scan' and 'subscan' in string s
     spanScan = false;
@@ -1754,15 +1756,15 @@ timespanBoundaries(const string &s, bool &spanScan, bool &spanSubscan)
     size_t init = 0;
     size_t sep = s.find(',', init);
 
-    while (sep != string::npos) {
-        string token = s.substr(init, sep - init);
+    while (sep != std::string::npos) {
+        std::string token = s.substr(init, sep - init);
         if (token == "scan") spanScan = true;
         else if (token == "state") spanSubscan = true;
         init = sep + 1;
         sep = s.find(',', init);
     }
 
-    string token = s.substr(init, s.length() - init);
+    std::string token = s.substr(init, s.length() - init);
     if (token == "scan") {
         spanScan = true;
     }
@@ -2006,7 +2008,7 @@ ms::statistics(
             }
             else if (!(mycolumn == "DATA" || mycolumn == "CORRECTED" ||
                          mycolumn == "MODEL" || mycolumn == "FLOAT")) {
-                stringstream ss;
+                std::stringstream ss;
                 ss << "Time averaging of '" << mycolumn
                    << "' is not supported";
                 throw AipsError(ss.str());
@@ -2354,7 +2356,7 @@ ms::statistics(
                         vi2, mergedColumnIds, useflags));
             }
             else {
-                stringstream ss;
+                std::stringstream ss;
                 ss << "Unsupported column name: " << column;
                 throw AipsError(ss.str());
             }
@@ -3098,7 +3100,7 @@ ms::regridspw(const std::string& outframe,
             *itsLog << LogIO::WARN << message << LogIO::POST;
 
             // Update HISTORY table of the unsuccessfully modfied MS
-            ostringstream param;
+            std::ostringstream param;
             param << "Original input parameters: outframe=" << t_outframe << " mode= " <<  t_regridQuantity
                   << " center= " << center << " bandwidth=" << regrid_bandwidth
                   << " chanwidth= " << regrid_chan_width << " restfreq= " << regrid_velo_restfrq
@@ -3258,7 +3260,7 @@ ms::cvel(const std::string& mode,
                 Double minWidth = min(cw);
                 Double maxWidth = max(cw);
 
-                ostringstream oss;
+                std::ostringstream oss;
 
                 if (isEquidistant) {
                     oss <<  "Input spectral window " << ii << " has " << totNumChan
@@ -3381,7 +3383,7 @@ ms::cvel(const std::string& mode,
             *itsLog << LogIO::WARN << message << LogIO::POST;
 
             // Update HISTORY table of the unsuccessfully modfied MS
-            ostringstream param;
+            std::ostringstream param;
             param << "Original input parameters: outframe=" << t_outframe << " mode= " <<  t_regridQuantity
                   << " start= " << t_start << " bandwidth=" << t_bandwidth
                   << " chanwidth= " << t_width << " restfreq= " << t_restfreq
@@ -3418,7 +3420,7 @@ ms::cvel(const std::string& mode,
             Double minWidth = min(cw);
             Double maxWidth = max(cw);
 
-            ostringstream oss;
+            std::ostringstream oss;
 
             if (isEquidistant) {
                 oss <<  "Final spectral window has " << totNumChan
@@ -3467,7 +3469,7 @@ ms::cvel(const std::string& mode,
 
             if (needToClearModel) {
                 *itsLog << LogIO::NORMAL  << "NOTE: any virtual model data will be cleared." << LogIO::POST;
-                CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+                std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
                 visModelData->clearModelI(*itsMS);
             }
         }
@@ -3705,7 +3707,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
 
                 if (verbose) {
                     mObsPos = Xpos;
-                    ostringstream oss;
+                    std::ostringstream oss;
                     oss <<  "   " << mObsPos << " (ITRF)";
                     *itsLog << LogIO::NORMAL << oss.str() << LogIO::POST;
                 }
@@ -4054,14 +4056,14 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
                 // model
                 if (noModelCol &&
-                    ((name.find("model") != string::npos) ||
-                     (name.find("ratio") != string::npos) ||
-                     (name.find("obs_residual") != string::npos) ||
-                     (name.find("residual") != string::npos))) { 
+                    ((name.find("model") != std::string::npos) ||
+                     (name.find("ratio") != std::string::npos) ||
+                     (name.find("obs_residual") != std::string::npos) ||
+                     (name.find("residual") != std::string::npos))) {
                     *itsLog << LogIO::WARN << "Cannot get requested column: " + itemnames(it) << ". Model column does not exist" << LogIO::POST;
 
                     // return empty array
-                    if (name.find("data") != string::npos) {
+                    if (name.find("data") != std::string::npos) {
                         out.define(itemnames(it), Array<Complex>());
                     }
                     else {  // amp, phase, real, imag
@@ -4072,14 +4074,14 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
                 // corrected
                 if (noCorrectedCol &&
-                    ((name.find("corrected") != string::npos) ||
-                     (name.find("ratio") != string::npos) ||
-                     (name.find("residual") != string::npos && 
-                      name.find("obs") == string::npos))) {
+                    ((name.find("corrected") != std::string::npos) ||
+                     (name.find("ratio") != std::string::npos) ||
+                     (name.find("residual") != std::string::npos &&
+                      name.find("obs") == std::string::npos))) {
                     *itsLog << LogIO::WARN << "Cannot get requested column: " + itemnames(it) << ". Corrected column does not exist" << LogIO::POST;
 
                     // return empty array
-                    if (name.find("data") != string::npos) {
+                    if (name.find("data") != std::string::npos) {
                         out.define(itemnames(it), Array<Complex>());
                     } else {
                         out.define(itemnames(it), Array<Float>());
@@ -4089,7 +4091,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
                 // float
                 if (noFloatCol &&
-                    name.find("float")!=string::npos) {
+                    name.find("float")!=std::string::npos) {
                     *itsLog << LogIO::WARN << "Requested column does not exist: " + itemnames(it) <<  LogIO::POST;
 
                     // return empty array
@@ -4374,11 +4376,11 @@ bool
 ms::itemIsData(String item)
 {
    bool isdata = (
-      (item.find("data") != string::npos) ||
-      (item.find("amplitude") != string::npos) ||
-      (item.find("phase") != string::npos) ||
-      (item.find("real") != string::npos) ||
-      (item.find("imaginary") != string::npos));
+      (item.find("data") != std::string::npos) ||
+      (item.find("amplitude") != std::string::npos) ||
+      (item.find("phase") != std::string::npos) ||
+      (item.find("real") != std::string::npos) ||
+      (item.find("imaginary") != std::string::npos));
    return isdata;
 }
 
@@ -4987,10 +4989,10 @@ ms::getIfrAxis()
         name2 = antnames(ant2);
         ifrnames(i) = name1 + "-" + name2;
         // shortname
-        string::size_type name1size = name1.size(); 
+        std::string::size_type name1size = name1.size();
         if (name1size>2) shortname1 = name1.from(name1size-2);
         else shortname1=name1;
-        string::size_type name2size = name2.size(); 
+        std::string::size_type name2size = name2.size();
         if (name2size>2) shortname2 = name2.from(name2size-2);
         else shortname2=name2;
         ifrshortnames(i) = shortname1 + "-" + shortname2;
@@ -6106,8 +6108,8 @@ ms::getbaseitem(String itemname)
     }
 
     // column precedes '_'
-    string::size_type columnEnd = derivedItem.find_last_of('_');
-    if (columnEnd != string::npos) {
+    std::string::size_type columnEnd = derivedItem.find_last_of('_');
+    if (columnEnd != std::string::npos) {
         baseItem = derivedItem.substr(0, columnEnd) + "_data";
     }
 
@@ -6485,7 +6487,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
             mscat.concatenate(appendedMS, static_cast<uint>(handling), destmsfile);
 
             String message = String(msfile) + " appended to " + itsMS->tableName();
-            ostringstream param;
+            std::ostringstream param;
             param << "msfile='" << msfile
                   << "' freqTol='" << casaQuantity(freqtol)
                   << "' dirTol='" << casaQuantity(dirtol)
@@ -6549,7 +6551,7 @@ ms::testconcatenate(const std::string& msfile, const ::casac::variant& freqtol,
             mscat.concatenate(appendedMS, 3); // 3 meaning "don't concatenate Main and Pointing table"
 
             String message = "Subtables from "+String(msfile) + " appended to those from " + itsMS->tableName();
-            ostringstream param;
+            std::ostringstream param;
             param << "msfile= " << msfile
                   << " freqTol='" << casaQuantity(freqtol) << "' dirTol='"
                   << casaQuantity(dirtol) << "'" << "' respectname='" << respectname;
@@ -6616,7 +6618,7 @@ ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const
             mscat.virtualconcat(appendedMS, true, casacore::String(auxfile));
 
             String message = String(msfile) + " virtually concatenated with " + itsMS->tableName();
-            ostringstream param;
+            std::ostringstream param;
             param << "msfile='" << msfile
                   << "' freqTol='" << casaQuantity(freqtol)
                   << "' dirTol='" << casaQuantity(dirtol)
@@ -6725,7 +6727,7 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
                 }
 
                 // Prepare columns for loggin info
-                ostringstream oss;
+                std::ostringstream oss;
                 oss.clear();
                 oss << columns;
                 String strCols(oss.str());
@@ -6857,7 +6859,7 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
 
         { // Update HISTORY table of newly created MS
             String message = "Continuum subtracted from " + itsMS->tableName();
-            ostringstream param;
+            std::ostringstream param;
             param << "fieldids=" << t_field << " spwids=" << t_spw
                   << " whichcol='" << whichcol << "'";
             String paramstr = param.str();
@@ -7032,7 +7034,7 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
 
         { // Update HISTORY table of newly created MS
             String message = toCasaString(outputms) + " split from " + itsMS->tableName();
-            ostringstream param;
+            std::ostringstream param;
             param << "fieldids=" << t_field << " spwids=" << t_spw
                   << " step=" << Vector<Int>(step) << " which='" << whichcol << "'";
             String paramstr = param.str();
@@ -7308,11 +7310,11 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
 
 record*
 ms::statwt(
-    const string& combine, const casac::variant& timebin, bool slidetimebin,
-    const casac::variant& chanbin, long minsamp, const string& statalg,
-    double fence, const string& center, bool lside, double zscore, long maxiter,
-    const string& fitspw, bool excludechans, const std::vector<double>& wtrange,
-    bool preview, const string& datacolumn)
+    const std::string& combine, const casac::variant& timebin, bool slidetimebin,
+    const casac::variant& chanbin, long minsamp, const std::string& statalg,
+    double fence, const std::string& center, bool lside, double zscore, long maxiter,
+    const std::string& fitspw, bool excludechans, const std::vector<double>& wtrange,
+    bool preview, const std::string& datacolumn)
 {
     *itsLog << LogOrigin("ms", __func__);
 
@@ -8181,7 +8183,7 @@ ms::addephemeris(const long id,
 
         { // Update HISTORY table of newly created MS
             String message = "Added ephemeris to FIELD table.";
-            ostringstream param;
+            std::ostringstream param;
             param << "field=" << t_field << " id=" << id
                   << " name='" << t_name << "' coment='" << comment << "'";
             String paramstr = param.str();

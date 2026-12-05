@@ -1,3 +1,4 @@
+#include <sstream>
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
@@ -433,7 +434,7 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
   // Configure SDMSManager
   sdh_->configure(configure_param);
 
-  ostringstream oss;
+  std::ostringstream oss;
   configure_param.print(oss);
   String str(oss.str());
   os << LogIO::DEBUG1 << " Configuration Record " << LogIO::POST;
@@ -792,7 +793,7 @@ void SingleDishMS::check_sakura_status(string const &name,
                                        LIBSAKURA_SYMBOL(Status) const status) {
   if (status == LIBSAKURA_SYMBOL(Status_kOK)) return;
 
-  ostringstream oss;
+  std::ostringstream oss;
   oss << name << "() failed -- ";
   if (status == LIBSAKURA_SYMBOL(Status_kNG)) {
     oss << "NG";
@@ -2969,7 +2970,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
           }
           // get mask from BLParameterset and create composit mask
           if (fit_param.baseline_mask != "") {
-            stringstream local_spw;
+            std::stringstream local_spw;
             local_spw << data_spw[irow] << ":" << fit_param.baseline_mask;
             Record selrec = sdh_->getSelRec(local_spw.str());
             Matrix<Int> local_rec_chan = selrec.asArrayInt("channel");

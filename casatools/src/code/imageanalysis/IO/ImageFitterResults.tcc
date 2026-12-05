@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 
 //# Associated Universities, Inc. Washington DC, USA.
@@ -60,7 +61,7 @@ template <class T> ImageFitterResults<T>::ImageFitterResults(
 template <class T> ImageFitterResults<T>::~ImageFitterResults() {}
 
 template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const String& filename) const {
-	ostringstream out;
+	std::ostringstream out;
 	uInt ndim = _image->ndim();
 	const CoordinateSystem csys = _image->coordinates();
 	Vector<Int> dirAxesNumbers = csys.directionAxesNumbers();
@@ -140,8 +141,8 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 	std::shared_ptr<std::pair<T, T>> excludePixelRange,
 	const String& estimates
 ) const {
-	ostringstream summary;
-	ostringstream chansoss;
+	std::ostringstream summary;
+	std::ostringstream chansoss;
 	if (! chans.empty()) {
 		chansoss << chans;
 	}
@@ -162,7 +163,7 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 	summary << "       --- mask:                " << mask << endl;
 	summary << "       --- include pixel range: [";
 	if (includePixelRange) {
-		ostringstream os;
+		std::ostringstream os;
 		// os << *includePixelRange;
 		casacore::operator<<(os, *includePixelRange);
 		summary << os.str();
@@ -170,7 +171,7 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 	summary << "]" << endl;
 	summary << "       --- exclude pixel range: [";
 	if (excludePixelRange) {
-			ostringstream os;
+			std::ostringstream os;
 			// os << *excludePixelRange;
 			casacore::operator<<(os, *excludePixelRange);
 			summary << os.str();
@@ -187,7 +188,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	uInt compNumber, Bool hasBeam
 ) const {
 	auto unitPrefix = unitPrefixes(false);
-	ostringstream fluxes;
+	std::ostringstream fluxes;
 	Quantity fluxDensity = _fluxDensities[compNumber];
 	Quantity fluxDensityError = _fluxDensityErrors[compNumber];
 	Vector<String> polarization = _convolvedList.getStokes(compNumber);
@@ -294,7 +295,7 @@ template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(Bool 
 template <class T> void ImageFitterResults<T>::writeSummaryFile(
     const String& filename, const CoordinateSystem& csys
 ) const {
-    ostringstream oss;
+    std::ostringstream oss;
     auto fluxUnit = _fluxDensities[0].getUnit();
     uInt planeWidth = 6;
     uInt fluxWidth = max(12, fluxUnit.size());

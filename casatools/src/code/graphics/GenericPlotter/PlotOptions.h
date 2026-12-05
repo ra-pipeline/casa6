@@ -31,7 +31,7 @@
 #include <cctype>
 #include <vector>
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Containers/Record.h>
 
 namespace casa {
@@ -192,7 +192,7 @@ protected:
     static const casacore::String REC_ALPHA;       // double
     // </group>
 };
-typedef casacore::CountedPtr<PlotColor> PlotColorPtr;
+typedef std::shared_ptr<PlotColor> PlotColorPtr;
 
 
 // Abstract class for fonts.  A font has a family, size, color, bold, italics,
@@ -288,7 +288,7 @@ protected:
     static const casacore::String REC_UNDERLINE; // bool
     // </group>
 };
-typedef casacore::CountedPtr<PlotFont> PlotFontPtr;
+typedef std::shared_ptr<PlotFont> PlotFontPtr;
 
 
 // Abstract class for area fill.  An area fill consists of a color and a
@@ -361,7 +361,7 @@ protected:
     static const casacore::String REC_PATTERN; // int
     // </group>
 };
-typedef casacore::CountedPtr<PlotAreaFill> PlotAreaFillPtr;
+typedef std::shared_ptr<PlotAreaFill> PlotAreaFillPtr;
 
 
 // Abstract class for a line.  A line has a color, style, and width.
@@ -443,7 +443,7 @@ protected:
     static const casacore::String REC_COLOR; // Record
     // </group>
 };
-typedef casacore::CountedPtr<PlotLine> PlotLinePtr;
+typedef std::shared_ptr<PlotLine> PlotLinePtr;
 
 
 // Abstract class for a symbol.  A symbol has a style, size, line, and area
@@ -601,7 +601,7 @@ private:
     const casacore::String DEFAULT_COLOR;
     casacore::String currentColor;
 };
-typedef casacore::CountedPtr<PlotSymbol> PlotSymbolPtr;
+typedef std::shared_ptr<PlotSymbol> PlotSymbolPtr;
 
 
 //////////////////////////////
@@ -878,108 +878,6 @@ public:
     // </group>
 };
 
-
-//////////////////////////
-// SMART POINTER MACROS //
-//////////////////////////
-
-// This is painful but necessary to have transparent smart pointers that
-// support hierarchies and inheritance.  See examples in other files.
-// cname = class name (to declare smart pointer for),
-// cptrname = name for pointer (usually cname + Ptr),
-// pname = immediate parent class name
-// pptrname = name for pointer of parent class (usually pname + Ptr),
-// gname = "grandparent" class name (or highest smart pointer in hierarchy),
-// gptrname = grandparent pointer name (usually gname + Ptr)
-#define INHERITANCE_POINTER(cname, cptrname, pname, pptrname, gname, gptrname)\
-    class cptrname : public pptrname {                                        \
-    public:                                                                   \
-        cptrname () : pptrname () { }                                         \
-        cptrname ( cname * val, bool del = true ) : pptrname() {                           \
-            gname * v = dynamic_cast< gname *>(val);                          \
-            if(v != NULL) gptrname ::operator=( gptrname (v, del));           \
-        }                                                                     \
-        cptrname ( const gptrname & val ) : pptrname () {                     \
-            const cname * v = dynamic_cast<const cname *>(                    \
-                              val.operator->());                              \
-            if(v != NULL) gptrname ::operator=(val);                          \
-        }                                                                     \
-        cname & operator*() {                                                 \
-            return dynamic_cast< cname &>(**(( gptrname *)this));             \
-        }                                                                     \
-        cname * operator->() {                                                \
-            return dynamic_cast< cname *>((( gptrname *)this)->operator->()); \
-        }                                                                     \
-        const cname & operator*() const {                                     \
-            return dynamic_cast<const cname &>(**(( gptrname * )this));       \
-        }                                                                     \
-        const cname * operator->() const {                                    \
-            return dynamic_cast<const cname *>(                               \
-                   (( gptrname *)this)->operator->());                        \
-        }                                                                     \
-        cptrname & operator=(const gptrname & val) {                          \
-            const cname * v = dynamic_cast<const cname *>(val.operator->());  \
-            if(v != NULL) (( gptrname *)this)->operator=(val);                \
-            return *this;                                                     \
-        }                                                                     \
-        cptrname & operator=( gname * val) {                                  \
-            cname * v = dynamic_cast< cname *>(val);                          \
-            if(v != NULL) (( gptrname *)this)->operator=(val);                \
-            return *this;                                                     \
-        }                                                                     \
-    };
-
-// Convenience macro.
-#define INHERITANCE_POINTER2(cname, cptrname, pname, pptrname) \
-    INHERITANCE_POINTER(cname, cptrname, pname, pptrname, pname, pptrname)
-
-// Macro for when the child class is a template.
-#define INHERITANCE_TPOINTER(cname, cptrname, pname, pptrname, gname,gptrname)\
-    template <class T> class cptrname : public pptrname {                     \
-    public:                                                                   \
-        cptrname () : pptrname () { }                                         \
-        cptrname ( cname <T>* val, bool del = true ) : pptrname(){            \
-            gname * v = dynamic_cast< gname *>(val);                          \
-            if(v != NULL) gptrname ::operator=( gptrname (v, del));           \
-        }                                                                     \
-        cptrname ( const gptrname & val ) : pptrname () {                     \
-            const cname <T>* v = dynamic_cast<const cname <T>*>(              \
-                              val.operator->());                              \
-            if(v != NULL) gptrname ::operator=(val);                          \
-        }                                                                     \
-        cptrname ( const cptrname <T> & val ) : pptrname() {                               \
-            gptrname ::operator=((const gptrname &)val);                      \
-        }                                                                     \
-        cname <T>& operator*() {                                              \
-            return dynamic_cast< cname <T>&>(**(( gptrname *)this));          \
-        }                                                                     \
-        cname <T>* operator->() {                                             \
-            return dynamic_cast< cname <T>*>(                                 \
-                    (( gptrname *)this)->operator->());                       \
-        }                                                                     \
-        const cname <T>& operator*() const {                                  \
-            return dynamic_cast<const cname <T>&>(**(( gptrname * )this));    \
-        }                                                                     \
-        const cname <T>* operator->() const {                                 \
-            return dynamic_cast<const cname <T>*>(                            \
-                   (( gptrname *)this)->operator->());                        \
-        }                                                                     \
-        cptrname <T>& operator=(const gptrname & val) {                       \
-            const cname <T>* v = dynamic_cast<const cname <T>*>(              \
-                                 val.operator->());                           \
-            if(v != NULL) (( gptrname *)this)->operator=(val);                \
-            return *this;                                                     \
-        }                                                                     \
-        cptrname <T>& operator=( gname * val) {                               \
-            cname <T>* v = dynamic_cast< cname <T>*>(val);                    \
-            if(v != NULL) (( gptrname *)this)->operator=(val);                \
-            return *this;                                                     \
-        }                                                                     \
-    };
-
-// Convenience macro.
-#define INHERITANCE_TPOINTER2(cname, cptrname, pname, pptrname) \
-    INHERITANCE_TPOINTER(cname, cptrname, pname, pptrname, pname, pptrname)
 
 }
 

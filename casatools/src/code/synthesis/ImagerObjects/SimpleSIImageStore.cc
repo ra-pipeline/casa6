@@ -45,7 +45,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				throw(AipsError("SimpleSIImagestore has to have a valid residual or psf image"));
 			}
 			else{
-                          shared_ptr<ImageInterface<Float> >theim=psfim ? psfim : residim;
+                          shared_ptr<ImageInterface<Float> >theim(psfim ? psfim : residim);
                           ///this is constructed for divide/mult modelbyweight
                           if(!theim)
                             theim=modelim;

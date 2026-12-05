@@ -1,3 +1,4 @@
+#include <sstream>
 //# CTSummary.cc:  Helper class for listing a NewCalTable
 //# Copyright (C) 2017
 //# Associated Universities, Inc. Washington DC, USA.
@@ -633,7 +634,7 @@ void CTSummary::listObservation (LogIO& os, Bool verbose) const
 String formatTime(const Double time) {
     MVTime mvtime(Quantity(time, "s"));
     Time t=mvtime.getTime();
-    ostringstream os;
+    std::ostringstream os;
     os << t;
     return os.str();
 }

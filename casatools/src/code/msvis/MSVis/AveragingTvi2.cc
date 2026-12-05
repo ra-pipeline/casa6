@@ -1,7 +1,7 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayPartMath.h>
 #include <casacore/casa/BasicMath/Functors.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/AveragingTvi2.h>
 #include <msvis/MSVis/AveragingVi2Factory.h>
@@ -1882,7 +1882,7 @@ VbAvg::captureIterationInfo (VisBufferImpl2 * dstVb, const VisBuffer2 * srcVb,
                              srcVb->getCorrelationTypes (),
                              srcVb->getCorrelationTypesDefined(),
                              srcVb->getCorrelationTypesSelected(),
-                             CountedPtr <WeightScaling> ( ));
+                             std::shared_ptr <WeightScaling> ( ));
 
     // Request info from the VB which will cause it to be filled
     // into cache from the input VII at its current position.

@@ -653,7 +653,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 
     }
     if(!nullPointingTable && ((pointIndex<0)||(pointIndex>=Int(act_mspc.time().nrow())))) {
-      ostringstream o;
+      std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
       logIO_p << String(o) << LogIO::EXCEPTION;
@@ -1458,7 +1458,7 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
         // Error message
         MVTime::Format fmt(MVTime::YMD | MVTime::USE_SPACE,10);
         constexpr auto nl = '\n';
-        stringstream msg;
+        std::stringstream msg;
         msg  << "Polarization Frame changed ! " << nl
                 << setw(9) << right << "from: " << setw(8) << left << StokesImageUtil::toString(refPolRep)
                 << " in: " << refMsName << nl
@@ -1790,7 +1790,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
         const auto foundValidPointing = (foundPointing and (static_cast<rownr_t>(pointingIndex) < nPointings));
 
         if (not foundValidPointing) {
-            ostringstream o;
+            std::ostringstream o;
             o << "Failed to find pointing information for time "
               << MVTime(rowTime/86400.0) << " : Omitting this point";
 

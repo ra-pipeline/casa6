@@ -1,3 +1,4 @@
+#include <sstream>
 //# SkyEquation.cc: Implementation of Sky Equation classes
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -364,7 +365,7 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       initializeGet(* vb, 0, model, incremental);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : predicting coherences";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
 		       modelName, "", "", "", true);
@@ -507,7 +508,7 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
       initializePut(vb, model);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming residuals";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
 		       modelName, "", "", "", true);
@@ -631,7 +632,7 @@ void SkyEquation::makeComplexXFRs()
       initializePutXFR(vb, model, numXFR);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming to PSF";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
 		       modelName, "", "", "", true);

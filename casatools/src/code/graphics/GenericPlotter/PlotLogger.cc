@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 //# PlotLogger.cc: Classes to perform various logging actions for the plotter.
 //# Copyright (C) 2009
 //# Associated Universities, Inc. Washington DC, USA.
@@ -124,7 +126,7 @@ void PlotLogMeasurement::stopMeasurement() {
     m_time = t - m_startTime;
     
     // Set string message.
-    stringstream ss;
+    std::stringstream ss;
     ss << "END       Time: ";
     if(m_time >= 0) ss << "+" << m_time << " " << timeUnits(m_timeUnit);
     else ss << "unreported";
@@ -159,7 +161,7 @@ PlotLogLocate::PlotLogLocate(const String& origin1, const String& origin2,
         PlotLogMessage(origin1, origin2, eventType), m_region(locateRegion),
         m_indices(locatedIndices), m_shouldDelete(deleteIndicesOnDestruction) {
     // Generate message.
-    stringstream ss;
+    std::stringstream ss;
     unsigned int np = numSearchedPlots(), ni = numLocatedIndices();
     ss << "Locating indices with x in [" << m_region.left() << ", "
        << m_region.right() << "] and y in [" << m_region.bottom() << ", "
@@ -235,7 +237,7 @@ bool PlotLogLocate::willDeleteIndices() const { return m_shouldDelete; }
 PlotLogMethod::PlotLogMethod(const String& className, const String& methodName,
         bool entering, const String& message, int eventType) :
         PlotLogMessage(className, methodName, eventType) {
-    stringstream ss;
+    std::stringstream ss;
     if(entering) ss << "ENTERING.";
     else         ss << "EXITING. ";    
     if(!message.empty()) ss << "  " << message;
@@ -253,7 +255,7 @@ PlotLogMethod::~PlotLogMethod() { }
 PlotLogObject::PlotLogObject(const String& className, void* address,
         bool creation, const String& message, int eventType) :
         PlotLogMessage(className, creation ? "alloc" : "dealloc", eventType) {
-    stringstream ss;
+    std::stringstream ss;
     if(creation) ss << "Creating";
     else         ss << "Destroying";
     ss << " object at " << address << ".";    
@@ -482,20 +484,20 @@ LogFilterInterface* PlotLogger::DISABLED_GLOBAL_FILTER = NULL;
 
 PlotLogger::PlotLogger(Plotter*, int filterEventFlags,
         LogMessage::Priority filterMinPriority) : 
-        m_logger(&LogSink::globalSink(), false),
+        m_logger(&LogSink::globalSink(), [](auto*) {}),
         m_filter(filterEventFlags, filterMinPriority) {
     m_logger->filter(m_filter);
 }
 
 PlotLogger::~PlotLogger() { }
 
-CountedPtr<LogSinkInterface> PlotLogger::sink() { return m_logger; }
-const CountedPtr<LogSinkInterface> PlotLogger::sink() const {
+std::shared_ptr<LogSinkInterface> PlotLogger::sink() { return m_logger; }
+const std::shared_ptr<LogSinkInterface> PlotLogger::sink() const {
     return m_logger; }
 
 LogSinkInterface* PlotLogger::localSinkCopy() const {
     if(m_loggerLocation.empty()) return &LogSink::globalSink();
-    else if(m_logger.null()) return NULL;
+    else if((m_logger == nullptr)) return NULL;
     else {
         const StreamLogSink* s= dynamic_cast<const StreamLogSink*>(&*m_logger);
         if(s == NULL) return const_cast<LogSinkInterface*>(&*m_logger);
@@ -505,13 +507,12 @@ LogSinkInterface* PlotLogger::localSinkCopy() const {
 
 const String& PlotLogger::sinkLocation() const { return m_loggerLocation; }
 void PlotLogger::setSinkLocation(const String& logFile) {
-    CountedPtr<LogSinkInterface> oldSink = m_logger;
+    std::shared_ptr<LogSinkInterface> oldSink (m_logger);
     try {
         if(logFile.empty())
-            m_logger = CountedPtr<LogSinkInterface>(&LogSink::globalSink(),
-                       false);
+            m_logger = std::shared_ptr<LogSinkInterface>(&LogSink::globalSink(), [](auto*) {});
         else
-            m_logger = new StreamLogSink(LogMessage::NORMAL,
+            m_logger = std::make_shared<StreamLogSink>(LogMessage::NORMAL,
                        new ofstream(logFile.c_str(), ios::app), true);
         m_logger->filter(m_filter);
         m_loggerLocation = logFile;
@@ -526,7 +527,7 @@ LogMessage::Priority PlotLogger::filterMinPriority() const {
 void PlotLogger::setFilterMinPriority(PlotLogMessage::Priority minPriority) {
     if(minPriority != m_filter.minimumPriority()) {
         m_filter.setMinimumPriority(minPriority);
-        if(!m_logger.null()) m_logger->filter(m_filter);
+        if(!(m_logger == nullptr)) m_logger->filter(m_filter);
     }
 }
 
@@ -542,13 +543,13 @@ int PlotLogger::filterEventFlags() const { return m_filter.eventFlags(); }
 void PlotLogger::setFilterEventFlags(int flags) {
     if(flags != m_filter.eventFlags()) {
         m_filter.setEventFlags(flags);
-        if(!m_logger.null()) m_logger->filter(m_filter);
+        if(!(m_logger == nullptr)) m_logger->filter(m_filter);
     }
 }
 
 void PlotLogger::postMessage(const PlotLogMessage& message) {
     try {
-        if(!m_logger.null()) {
+        if(!(m_logger == nullptr)) {
             // Do events type check here.
             int type = message.eventType();
             if(type <= 0 || m_filter.eventFlags() & type)

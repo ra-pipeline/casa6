@@ -1,3 +1,4 @@
+#include <memory>
 //# tSubImage.cc: Test program for class SubImage
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -34,7 +35,6 @@
 
 namespace casacore{
 
-template <class T> class CountedPtr;
 }
 
 namespace casa {
@@ -128,8 +128,8 @@ protected:
     inline casacore::Bool _supportsMultipleRegions() const {return true;}
 
 private:
-    casacore::CountedPtr<casacore::ImageRegion> _oldStatsRegion = nullptr;
-    casacore::CountedPtr<casacore::ImageRegion> _oldStatsMask = nullptr;
+    std::shared_ptr<casacore::ImageRegion> _oldStatsRegion = nullptr;
+    std::shared_ptr<casacore::ImageRegion> _oldStatsMask = nullptr;
     casacore::Vector<casacore::Int> _axes = casacore::Vector<casacore::Int>();
     casacore::Vector<T> _includepix = casacore::Vector<T>();
     casacore::Vector<T> _excludepix = casacore::Vector<T>();

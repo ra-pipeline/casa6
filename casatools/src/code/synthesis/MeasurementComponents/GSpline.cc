@@ -1,3 +1,4 @@
+#include <sstream>
 //# GJonesPoly.cc: Implementation of GJonesPoly.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -620,7 +621,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	       rmsfit.getStorage(dum),
 	       polyCoeffAmp.xyPlane(ip).getStorage(dum));
     
-      ostringstream o;
+      std::ostringstream o;
       o << calTableName() << ".AMP.pol" << ip << ".log";
       String logfile=o.str();
       writeAsciiLog(logfile, polyCoeffAmp.xyPlane(ip), rmsfit, false);
@@ -731,7 +732,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
       //      cout << "Finished solve." << endl;
 
 
-      ostringstream o;
+      std::ostringstream o;
       o << calTableName() << ".PHASE.pol" << ip << ".log";
       String logfile=o.str();
       writeAsciiLog(logfile, polyCoeffPhase.xyPlane(ip), rmsfit, true);
@@ -1302,7 +1303,7 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       pg.swin(min_x,max_x,min_data,max_data);
       pg.box("BCNST",0.0,0,"BCNST",0.0,0);
 
-      ostringstream oos;
+      std::ostringstream oos;
       if(phasesoln){
 	oos << "G SPLINE phase for baseline " << ant1+1 << " & " << ant2+1 ;
 	pg.lab("Time in s", "Phase in deg", " ");

@@ -574,7 +574,7 @@ Bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<String> &restoredName
     {
       Int baseindex = getModelIndex(field,0);
       String alphaname,betaname, alphaerrorname;
-      if(  ( (restoredNames[baseindex]).substr( (restoredNames[baseindex]).length()-3 , 3 ) ).matches("tt0") )
+      if(  restoredNames[baseindex].ends_with("tt0") )
 	{
 	  alphaname = (restoredNames[baseindex]).substr(0,(restoredNames[baseindex]).length()-3) + "alpha";
 	  betaname = (restoredNames[baseindex]).substr(0,(restoredNames[baseindex]).length()-3) + "beta";
@@ -779,7 +779,7 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
       
       Int baseindex = getModelIndex(field,0);
       String alphaname,betaname;
-      if(  ( (imageNames[baseindex]).substr( (imageNames[baseindex]).length()-3 , 3 ) ).matches("tt0") )
+      if(  imageNames[baseindex].ends_with("tt0") )
 	{
 	  alphaname = (imageNames[baseindex]).substr(0,(imageNames[baseindex]).length()-3) + "alpha";
 	  betaname = (imageNames[baseindex]).substr(0,(imageNames[baseindex]).length()-3) + "beta";

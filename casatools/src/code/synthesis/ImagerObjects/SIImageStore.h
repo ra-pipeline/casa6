@@ -1,3 +1,4 @@
+#include <memory>
 //# SIImageStore.h: Imager functionality sits here; 
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -248,9 +249,9 @@ class SIImageStore
   ///Make an existing PagedImage complex the same shape as this imagestore
   ///coordsys and shape...effectively copies intersecting region data 
   casacore::Bool intersectComplexImage(const casacore::String& inputImage);
-  static casacore::Bool createMask(casacore::LatticeExpr<casacore::Bool> &lemask, casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >outimage);
-  static casacore::Bool copyMask(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >inimage, casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >outimage);
-  static void removeMask(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >im);
+  static casacore::Bool createMask(casacore::LatticeExpr<casacore::Bool> &lemask, std::shared_ptr<casacore::ImageInterface<casacore::Float> >outimage);
+  static casacore::Bool copyMask(std::shared_ptr<casacore::ImageInterface<casacore::Float> >inimage, std::shared_ptr<casacore::ImageInterface<casacore::Float> >outimage);
+  static void removeMask(std::shared_ptr<casacore::ImageInterface<casacore::Float> >im);
 
 
   std::shared_ptr<casacore::ImageInterface<casacore::Float> > makeSubImage(const casacore::Int facet, const casacore::Int nfacets,
@@ -291,7 +292,7 @@ protected:
   casacore::Double getPbMax();
   casacore::Double getPbMax(casacore::Int pol, casacore::Int chan);
 
-  //casacore::Bool copyMask(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >inimage, casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >outimage);
+  //casacore::Bool copyMask(std::shared_ptr<casacore::ImageInterface<casacore::Float> >inimage, std::shared_ptr<casacore::ImageInterface<casacore::Float> >outimage);
 
   
   void rescaleResolution(casacore::Int chan, casacore::ImageInterface<casacore::Float>& subResidual, const casacore::GaussianBeam& newbeam, const casacore::GaussianBeam& oldbeam);

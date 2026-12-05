@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -46,7 +48,7 @@
 namespace casa {
 
 template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::createSubImageRW(
-    casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+    std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
@@ -69,10 +71,10 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
         );
     }
     else {
-        outRegion = casacore::ImageRegion::fromRecord(
+        outRegion.reset(casacore::ImageRegion::fromRecord(
             os, inImage.coordinates(),
             inImage.shape(), region
-        );
+        ));
         if (! outMask) {
             subImage.reset(
                 new casacore::SubImage<T>(
@@ -108,8 +110,8 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
     const casacore::AxesSpecifier& axesSpecifier,
     casacore::Bool extendMask, casacore::Bool preserveAxesOrder
 ) {
-    casacore::CountedPtr<casacore::ImageRegion> pRegion;
-    casacore::CountedPtr<casacore::ImageRegion> pMask;
+    std::shared_ptr<casacore::ImageRegion> pRegion;
+    std::shared_ptr<casacore::ImageRegion> pMask;
     return createSubImageRW(
         pRegion, pMask, inImage, region,
         mask, os, axesSpecifier,
@@ -118,7 +120,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
 }
 
 template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<T>::createSubImageRO(
-    casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+    std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
@@ -141,10 +143,10 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
         );
     }
     else {
-        outRegion = casacore::ImageRegion::fromRecord(
+        outRegion.reset(casacore::ImageRegion::fromRecord(
             os, inImage.coordinates(),
             inImage.shape(), region
-        );
+        ));
         if (! outMask) {
             subImage.reset(
                 new casacore::SubImage<T>(
@@ -181,8 +183,8 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
     const casacore::AxesSpecifier& axesSpecifier,
     casacore::Bool extendMask, casacore::Bool preserveAxesOrder
 ) {
-    casacore::CountedPtr<casacore::ImageRegion> pRegion;
-    casacore::CountedPtr<casacore::ImageRegion> pMask;
+    std::shared_ptr<casacore::ImageRegion> pRegion;
+    std::shared_ptr<casacore::ImageRegion> pMask;
     return createSubImageRO(
         pRegion, pMask, inImage, region,
         mask, os, axesSpecifier,
@@ -225,10 +227,10 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
             ThrowCc(errmsg);
         }
     }
-    std::shared_ptr<const casacore::SubImage<T> > x = createSubImageRO(
+    std::shared_ptr<const casacore::SubImage<T> > x (createSubImageRO(
         image, region, mask, list ? &log : 0,
         axesSpec, extendMask, true
-    );
+    ));
     SPIIT outImage;
     if (outfile.empty()) {
         outImage.reset(
@@ -270,14 +272,14 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
 }
 
 template<class T> void SubImageFactory<T>::_getMask(
-    casacore::CountedPtr<casacore::ImageRegion>& outMask, const casacore::String& mask,
+    std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
     casacore::Bool extendMask, const casacore::IPosition& imageShape,
     const casacore::CoordinateSystem& csys
 ) {
     casacore::String mymask = mask;
     for (casacore::uInt i=0; i<2; i++) {
         try {
-            outMask = casacore::ImageRegion::fromLatticeExpression(mymask);
+            outMask.reset(casacore::ImageRegion::fromLatticeExpression(mymask));
             break;
         }
         catch (const casacore::AipsError& x) {
@@ -298,7 +300,7 @@ template<class T> void SubImageFactory<T>::_getMask(
                 && ! myExpression->shape().isEqual(imageShape)
         ) {
             if (! extendMask) {
-                ostringstream os;
+                std::ostringstream os;
                 os << "The input image shape (" << imageShape << ") and mask shape ("
                     << myExpression->shape() << ") are different, and it was specified "
                     "that the mask should not be extended, so the mask cannot be applied to the "
@@ -307,7 +309,7 @@ template<class T> void SubImageFactory<T>::_getMask(
             }
             try {
                 casacore::ExtendImage<casacore::Bool> exIm(*myExpression, imageShape, csys);
-                outMask = new casacore::ImageRegion(casacore::LCMask(exIm));
+                outMask = std::make_shared<casacore::ImageRegion>(casacore::LCMask(exIm));
             }
             catch ( const std::exception &x ) {
                 ThrowCc( String("Unable to extend mask: ") + x.what() );

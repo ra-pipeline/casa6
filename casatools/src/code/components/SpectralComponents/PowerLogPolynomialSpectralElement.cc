@@ -1,3 +1,4 @@
+#include <sstream>
 //# SpectralElement.cc: Describes (a set of related) spectral lines
 //# Copyright (C) 2001,2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -107,7 +108,7 @@ SpectralElement* PowerLogPolynomialSpectralElement::clone() const {
 
 ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	ostringstream function;
+	std::ostringstream function;
 	function << "p0";
 	uInt n = elem.get().size();
 	for (uInt i=1; i<n; i++) {

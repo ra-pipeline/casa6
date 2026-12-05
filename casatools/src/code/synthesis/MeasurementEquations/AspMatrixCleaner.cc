@@ -58,7 +58,7 @@
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/coordinates/Coordinates/TabularCoordinate.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #ifdef _OPENMP
 #include <omp.h>
@@ -123,7 +123,7 @@ AspMatrixCleaner::~AspMatrixCleaner()
   destroyAspScales();
   destroyInitMasks();
   destroyInitScales();
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
     itsMask=0;
 }
 
@@ -437,7 +437,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       itsMaximumResidual = abs(itsPeakResidual);
       tmpMaximumResidual = itsMaximumResidual;
       os <<LogIO::NORMAL3 << "Initial maximum residual is " << itsMaximumResidual;
-      if( !itsMask.null() )
+      if( !(itsMask == nullptr) )
         os <<LogIO::NORMAL3 << " within the mask ";
 
       os <<LogIO::NORMAL3 << LogIO::POST;
@@ -1179,12 +1179,12 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
   destroyMasks();
 
   Matrix<Float> mask(arrmask);
-  itsMask = new Matrix<Float>(mask.shape());
+  itsMask.reset(new Matrix<Float>(mask.shape()));
   itsMask->assign(mask);
   itsMaskThreshold = maskThreshold;
   noClean_p=(max(*itsMask) < itsMaskThreshold) ? true : false;
 
-  if(itsMask.null() || noClean_p)
+  if((itsMask == nullptr) || noClean_p)
     return false;
 
   // make scale masks
@@ -1261,7 +1261,7 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
   blcDirty = IPosition(itsInitScaleMasks[0].shape().nelements(), 0);
   trcDirty = IPosition(itsInitScaleMasks[0].shape() - 1);
 
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
   {
     os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
@@ -1422,7 +1422,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 
       // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
       // this is using patch already
-      if (!itsMask.null())
+      if (!(itsMask == nullptr))
       {
         findMaxAbsMaskBox(itsDirtyConvInitScales[scale], itsInitScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
       }
@@ -2386,7 +2386,7 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
 }
 
 void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
-  itsOrigDirty=new Matrix<Float>(dirty.shape());
+  itsOrigDirty.reset(new Matrix<Float>(dirty.shape()));
   itsOrigDirty->assign(dirty);
 }
 

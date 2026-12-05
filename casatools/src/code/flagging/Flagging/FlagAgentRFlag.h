@@ -1,3 +1,4 @@
+#include <string>
 //# FlagAgentRFlag.h: This file contains the interface definition of the FlagAgentRFlag class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -135,7 +136,7 @@ protected:
 								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &counts,
 								map< std::pair<casacore::Int,casacore::Int>,casacore::Double > &threshold,
 								FlagReport &totalReport,
-								string label,
+								std::string label,
 								casacore::Double scale);
 
 	// Dedicated method to generate threshold values
@@ -143,7 +144,7 @@ protected:
 								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &dataSquared,
 								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &counts,
 								map< std::pair<casacore::Int,casacore::Int>,casacore::Double > &threshold,
-								string label);
+								std::string label);
 
 private:
 

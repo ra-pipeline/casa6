@@ -1,3 +1,4 @@
+#include <string>
 //# MS2ASDM.h 
 //#
 //#  ALMA - Atacama Large Millimeter Array
@@ -282,7 +283,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   asdm::ASDM* ASDM_p; // the new ASDM
 
-  string asdmVersion_p; // the version of the new ASDM
+  std::string asdmVersion_p; // the version of the new ASDM
 
   casacore::uInt verbosity_p; // verbosity of the write methods
 
@@ -304,7 +305,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                             // AtmPhaseCorrectionMod::AP_CORRECTED, false if it is
                             // AtmPhaseCorrectionMod::AP_UNCORRECTED
 
-  string asdmUID_p; // ASDM UID == container ID of all tables
+  std::string asdmUID_p; // ASDM UID == container ID of all tables
 
   casacore::String asdmDir_p; // ASDM output directory name
 

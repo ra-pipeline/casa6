@@ -1,3 +1,4 @@
+#include <memory>
 //# AsciiRegionFile.cc
 //# Copyright (C) 1998,1999,2000,2001
 //# Associated Universities, Inc. Washington DC, USA.
@@ -119,7 +120,7 @@ Record RegionTextList::regionAsRecord() const {
     return getRegion()->toRecord("");
 }
 
-CountedPtr<const WCRegion> RegionTextList::getRegion() const {
+std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     if (_composite) {
         return _composite;
     }

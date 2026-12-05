@@ -1,3 +1,4 @@
+#include <sstream>
 //# StatWtTVI.cc: This file contains the implementation of the StatWtTVI class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -405,7 +406,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
             else {
                 ThrowCc("Unsupported value for 'statalg'");
             }
-            // clone needed for CountedPtr -> shared_ptr hand off
+            // clone needed for std::shared_ptr -> shared_ptr hand off
             _statAlg.reset(saf.createStatsAlgorithm()->clone());
         }
     }
@@ -499,7 +500,7 @@ void StatWtTVI::_logUsedChannels() const {
 
 void StatWtTVI::_setChanBinMap(const casacore::Quantity& binWidth) {
     if (! binWidth.isConform(Unit("Hz"))) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "If specified as a quantity, channel bin width must have "
             << "frequency units. " << binWidth << " does not.";
         ThrowCc(oss.str());
@@ -918,7 +919,7 @@ void StatWtTVI::summarizeFlagging() const {
     auto n1 = col1.size();
     auto n2 = col2.size();
     for (const auto& sample: *_samples) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << std::setw(n0) << sample.first << " " << std::setw(n1)
             << sample.second.first << " " << std::setw(n2)
             << sample.second.second;

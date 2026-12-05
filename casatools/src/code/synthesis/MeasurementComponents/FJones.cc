@@ -180,7 +180,7 @@ void FJones::setApply(const Record& apply) {
 
 String FJones::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName();
   o << ": table=" << calTableName();
 

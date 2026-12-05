@@ -1,3 +1,4 @@
+#include <sstream>
 //# FlagReport.cc: This file contains the implementation of the FlagReport class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -239,7 +240,7 @@ FlagReport::reportType()
     String thisType;
     if( ! isDefined("type") )
     {
-        ostringstream xxx;
+        std::ostringstream xxx;
         print(xxx);
         cout << "Report with no type : " << xxx.str() << endl;
     }

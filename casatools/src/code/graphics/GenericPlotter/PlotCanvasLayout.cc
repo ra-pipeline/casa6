@@ -69,12 +69,12 @@ PlotCanvasPtr PlotLayoutSingle::canvasAt(const PlotLayoutCoordinate& coord)
 
 
 std::vector<PlotCanvasPtr> PlotLayoutSingle::allCanvases() const {
-    std::vector<PlotCanvasPtr> v(m_canvas.null() ? 0 : 1);
-    if(!m_canvas.null()) v[0] = m_canvas;
+    std::vector<PlotCanvasPtr> v((m_canvas == nullptr) ? 0 : 1);
+    if(!(m_canvas == nullptr)) v[0] = m_canvas;
     return v;
 }
 
-bool PlotLayoutSingle::isValid() const { return !m_canvas.null(); }
+bool PlotLayoutSingle::isValid() const { return !(m_canvas == nullptr); }
 
 
 
@@ -117,7 +117,7 @@ int PlotLayoutGrid::coordToIndex(const PlotLayoutCoordinate& coord) const {
 
 void PlotLayoutGrid::setCanvasAt(const PlotLayoutCoordinate& coord,
                                  PlotCanvasPtr canvas) {
-    if(!canvas.null() && coordIsValid(coord)) {
+    if(!(canvas == nullptr) && coordIsValid(coord)) {
         const PlotGridCoordinate* c = dynamic_cast<const
                                       PlotGridCoordinate*>(&coord);
         m_panels[c->row][c->col] = canvas;
@@ -144,7 +144,7 @@ std::vector<PlotCanvasPtr> PlotLayoutGrid::allCanvases() const {
     unsigned int count = 0;
     for(unsigned int i = 0; i < m_rows; i++)
         for(unsigned int j = 0; j < m_cols; j++)
-            if(!m_panels[i][j].null())
+            if(!(m_panels[i][j] == nullptr))
                 count++;
 
     std::vector<PlotCanvasPtr> v(count);
@@ -152,7 +152,7 @@ std::vector<PlotCanvasPtr> PlotLayoutGrid::allCanvases() const {
     count = 0;
     for(unsigned int i = 0; i < m_rows; i++)
         for(unsigned int j = 0; j < m_cols; j++)
-            if(!m_panels[i][j].null())
+            if(!(m_panels[i][j] == nullptr))
                 v[count++] = m_panels[i][j];
 
     return v;
@@ -162,7 +162,7 @@ bool PlotLayoutGrid::isValid() const {
     if(m_rows <= 0 || m_cols <= 0) return false;
     for(unsigned int i = 0; i < m_panels.size(); i++)
         for(unsigned int j = 0; j < m_panels[i].size(); j++)
-            if(m_panels[i][j].null())
+            if((m_panels[i][j] == nullptr))
                 return false;
     return true;
 }

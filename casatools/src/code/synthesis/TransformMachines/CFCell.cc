@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# CFCell.cc: Implementation of the CFCell class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -33,11 +34,11 @@ using namespace casacore;
 namespace casa{
 
   
-  CountedPtr<CFCell> CFCell::clone()
+  std::shared_ptr<CFCell> CFCell::clone()
   {
-    CountedPtr<CFCell> clone=new CFCell();
+    std::shared_ptr<CFCell> clone(new CFCell());
     clone->setParams(*this);
-    clone->storage_p = new Array<TT>(*storage_p);
+    clone->storage_p.reset(new Array<TT>(*storage_p));
     return clone;
   }
 

@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -173,7 +174,7 @@ template <class T> void ImageTask<T>::_removeExistingOutfileIfNecessary() const 
 
 template <class T> casacore::String ImageTask<T>::_summaryHeader() const {
     casacore::String region = _box.empty() ? _region : "";
-    ostringstream os;
+    std::ostringstream os;
     os << "Input parameters ---" << endl;
     os << "       --- imagename:           " << _image->name() << endl;
     os << "       --- region:              " << region << endl;
@@ -465,7 +466,7 @@ template <class U> void ImageTask<T>::_doHistory(std::shared_ptr<casacore::Image
 
 template <class T> void ImageTask<T>::_reportOldNewImageShapes(const IPosition& outShape) const {
     LogOrigin lor(getClass(), __func__);
-    ostringstream os;
+    std::ostringstream os;
     os << "Original " << _getImage()->name() << " size => "
         << _getImage()->shape();
     addHistory(lor, os.str());

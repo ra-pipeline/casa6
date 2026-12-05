@@ -1,3 +1,4 @@
+#include <memory>
 //# Plotter.h: Highest level plotting object that holds one or more canvases.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -318,7 +319,7 @@ protected:
     PlotAxis axisLocationX;
     PlotAxis axisLocationY;
 };
-typedef casacore::CountedPtr<Plotter> PlotterPtr;
+typedef std::shared_ptr<Plotter> PlotterPtr;
 
 }
 

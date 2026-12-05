@@ -1,3 +1,4 @@
+#include <memory>
 //# BeamSkyJones.h: Definitions of interface for BeamSkyJones 
 //# Copyright (C) 1996,1997,1998,1999,2000,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -316,7 +317,7 @@ private:
   casacore::Block<casacore::Int> myFeedIDs_p;
 
   // cache of the indices to the PBMaths container for antenna/feed 1 and 2  
-  mutable casacore::CountedPtr<vi::VisBuffer2> lastUpdateVisBuffer_p; // to ensure that the cache
+  mutable std::shared_ptr<vi::VisBuffer2> lastUpdateVisBuffer_p; // to ensure that the cache
                                           // is filled for the correct
 					  // VisBuffer. The value is used
 					  // for comparison only
@@ -353,7 +354,7 @@ protected:
                      const casacore::Int &compareAntenna=-1,
 		     const casacore::Int &compareFeed=-1) const;
   casacore::MDirection convertDir(const vi::VisBuffer2& vb, const casacore::MDirection& inDir, const casacore::MDirection::Types outType);
-  casacore::CountedPtr<VisBufferUtil> vbutil_p;
+  std::shared_ptr<VisBufferUtil> vbutil_p;
   
 };
  

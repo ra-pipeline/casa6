@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotPanel.h: Custom plot panels and buttons.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -59,7 +60,7 @@ public:
     // Sets the tooltip for this widget.
     virtual void setTooltip(const casacore::String& text) = 0;
 };
-typedef casacore::CountedPtr<PlotWidget> PlotWidgetPtr;
+typedef std::shared_ptr<PlotWidget> PlotWidgetPtr;
 
 
 // Generic class for a button that goes on a PlotPanel.  A button has
@@ -183,9 +184,9 @@ public:
 // SMART POINTER DEFINITIONS //
 ///////////////////////////////
 
-INHERITANCE_POINTER2(PlotButton, PlotButtonPtr, PlotWidget, PlotWidgetPtr)
-INHERITANCE_POINTER2(PlotCheckbox, PlotCheckboxPtr, PlotWidget, PlotWidgetPtr)
-typedef casacore::CountedPtr<PlotPanel> PlotPanelPtr;
+using PlotButtonPtr = std::shared_ptr<PlotButton>;
+using PlotCheckboxPtr = std::shared_ptr<PlotCheckbox>;
+typedef std::shared_ptr<PlotPanel> PlotPanelPtr;
 
 }
 

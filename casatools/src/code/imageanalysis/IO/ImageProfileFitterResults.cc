@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -132,7 +133,7 @@ vector<String> ImageProfileFitterResults::logSummary(
 ) {
     vector<String> ret;
     *_log << LogOrigin(_class, __func__);
-    ostringstream oss;
+    std::ostringstream oss;
     oss << "Number of profiles       = " << nProfiles;
     String str = oss.str();
     *_log << LogIO::NORMAL << str << LogIO::POST;
@@ -608,9 +609,9 @@ void ImageProfileFitterResults::writeImages(Bool someConverged) const {
                 ImageCollapser<Float> collapser(
                     _subImage, axes, False, ImageCollapserData::ZERO, String(""), False
                 );
-                std::shared_ptr<TempImage<Float> > tmp = std::dynamic_pointer_cast<TempImage<Float> >(
+                std::shared_ptr<TempImage<Float> > tmp (std::dynamic_pointer_cast<TempImage<Float> >(
                     collapser.collapse()
-                );
+                ));
                 ThrowIf(! tmp, "Unable to perform dynamic cast");
                 std::shared_ptr<TempImage<Float> > myTemplate(tmp);
                 const String yUnit = _subImage->units().getName();
@@ -774,7 +775,7 @@ void ImageProfileFitterResults::_resultsToLog() {
     if (! _logResults && _logfile.get() == 0) {
         return;
     }
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "****** Fit performed at " << Time().toString() << "******" << endl << endl;
     summary << _summaryHeader;
     if (_nPLPCoeffs + _nLTPCoeffs == 0) {
@@ -1037,7 +1038,7 @@ String ImageProfileFitterResults::_elementToString(
     valErr[1] = qErr.getValue();
 
     uInt precision = precisionForValueErrorPairs(valErr, Vector<Double>());
-    ostringstream out;
+    std::ostringstream out;
     out << std::fixed << setprecision(precision);
     out << qVal.getValue();
     if (isFixed && qErr.getValue() == 0) {
@@ -1057,7 +1058,7 @@ String ImageProfileFitterResults::_pcfToString(
 ) const {
     Vector<Double> myWorld = world;
     String yUnit = _subImage->units().getName();
-    ostringstream summary;
+    std::ostringstream summary;
     Vector<Bool> fixed = pcf->fixed();
     if (showTypeString) {
         summary << indent << "        Type     : "
@@ -1158,7 +1159,7 @@ String ImageProfileFitterResults::_gaussianMultipletToString(
     const Vector<Double>& world, const IPosition& imPos
 ) const {
     Vector<GaussianSpectralElement> g(gm.getGaussians());
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "        Type     : GAUSSIAN MULTIPLET" << endl;
     for (uInt i=0; i<g.size(); i++) {
         summary << "        Results for subcomponent "
@@ -1174,7 +1175,7 @@ String ImageProfileFitterResults::_polynomialToString(
     const PolynomialSpectralElement& poly, const CoordinateSystem& csys,
     const Vector<Double>& imPix, const Vector<Double>& world
 ) const {
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "        Type: POLYNOMIAL" << endl;
     Vector<Double> parms, errs;
     poly.get(parms);
@@ -1242,7 +1243,7 @@ String ImageProfileFitterResults::_polynomialToString(
 String ImageProfileFitterResults::_powerLogPolyToString(
     const PowerLogPolynomialSpectralElement& plp
 ) const {
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "    Type         : POWER LOGARITHMIC POLYNOMIAL" << endl;
     summary << "    Function     : c0*(x/D)**(c1";
     uInt nElements = plp.get().size();
@@ -1268,7 +1269,7 @@ String ImageProfileFitterResults::_powerLogPolyToString(
 String ImageProfileFitterResults::_logTransPolyToString(
     const LogTransformedPolynomialSpectralElement& ltp
 ) const {
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "    Type         : LOGARITHMIC TRANSFORMED POLYNOMIAL" << endl;
     summary << "    Function     : ln(y) = c0";
     uInt nElements = ltp.get().size();

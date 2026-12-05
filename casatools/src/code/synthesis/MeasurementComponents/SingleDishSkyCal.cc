@@ -1699,7 +1699,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
         debuglog << "edges_count=" << edges_count << debugpost;
         AlwaysAssert(edges_count > 0, AipsError);
 #ifdef SDCALSKY_DEBUG
-        stringstream fname;
+        std::stringstream fname;
         fname << calTableName().c_str() << ".edges."
                 << field_id << "_" << ant_id << "_" << spw_id
           << ".csv" ;

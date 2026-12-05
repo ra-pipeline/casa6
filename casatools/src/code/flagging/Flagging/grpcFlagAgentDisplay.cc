@@ -1,3 +1,5 @@
+#include <string>
+#include <sstream>
 //# FlagAgentDisplay.cc: This file contains the implementation of the FlagAgentDisplay class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -590,8 +592,8 @@ bool FlagAgentDisplay::done( std::shared_ptr<FlagAgentDisplay::plotter_t> plotte
 
 int FlagAgentDisplay::create_panel( std::shared_ptr<plotter_t> plot, int parent, bool new_row ) {
     static const auto debug = getenv("GRPC_DEBUG");
-	string zoomloc="";
-	string legendloc="bottom";
+	std::string zoomloc="";
+	std::string legendloc="bottom";
     grpc::ClientContext context;
     ::rpc::gui::Id result;
     ::rpc::gui::NewPanel panel;
@@ -1122,7 +1124,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 
 	// Get Polarization Maps
 	// jagonzal: Migrated to new implementation of multiple expressions handling
-	vector<string> corrTypes = visibilities.getSelectedCorrelationStrings();
+	vector<std::string> corrTypes = visibilities.getSelectedCorrelationStrings();
 	nPolarizations_p = corrTypes.size();
 
 	///cout << "Selected Correlations : " << polarizations << LogIO::POST;
@@ -1192,7 +1194,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 			}//End Channel Loop
 
 			// Make the Labels
-			stringstream ostr1,ostr2;
+			std::stringstream ostr1,ostr2;
 			ostr1 << "(" << fieldId_p << ") " << fieldName_p << "  [scan:" << scanRange << "]\n[spw:" << spwName << "] " << baselineName << "  ( " << corrTypes[pl] << " )";
 			ostr2 << fixed;
 			ostr2.precision(1);
@@ -1523,8 +1525,8 @@ Bool FlagAgentDisplay::buildDataPlotWindow()
 	if(showBandpass_p==true) nrows=3;
 	else nrows=2;
 	panels_p.resize(nPolarizations_p*nrows);
-	string zoomloc="";
-	string legendloc="bottom";
+	std::string zoomloc="";
+	std::string legendloc="bottom";
 
     // First row : Data with no flags
     panels_p[0] = create_panel(dataplotter_p,0,false);
@@ -1587,8 +1589,8 @@ Bool FlagAgentDisplay::buildReportPlotWindow()
 	reportplotter_p.reset(new plotter_t(gui_state));
 
 	report_panels_p.resize(1);
-	string zoomloc="";
-	string legendloc="bottom";
+	std::string zoomloc="";
+	std::string legendloc="bottom";
     report_panels_p[0] = create_panel(reportplotter_p,0,false);
 
     create_dock( reportplotter_p, report_panels_p[0], report_dock_xml_p );

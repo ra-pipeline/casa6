@@ -1,3 +1,4 @@
+#include <sstream>
 /*
  * SDDoubleCircleGainCal.cpp
  *
@@ -424,7 +425,7 @@ Double SDDoubleCircleGainCalImpl::getRadius() {
     radius = 0.5 * getPrimaryBeamSize();
   }
   if (radius <= 0.0) {
-    ostringstream ss;
+    std::ostringstream ss;
     ss << "Size of central region is not properly set: " << radius;
     LOG << LogIO::SEVERE << ss.str() << POSTLOG;
     throw AipsError(ss.str());

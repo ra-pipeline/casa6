@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWConvFuncEPJones.cc: Implementation of the AWConvFuncEPJones class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -97,7 +98,7 @@ namespace casa{
   void AWConvFuncEPJones::makeConvFunction(const ImageInterface<Complex>& image,
 					   const VisBuffer& vb,
 					   const Int wConvSize,
-					   const CountedPtr<PolOuterProduct>& pop,
+					   const std::shared_ptr<PolOuterProduct>& pop,
 					   const Float pa,
 					   const Float dpa,
 					   const Vector<Double>& uvScale, const Vector<Double>& uvOffset,

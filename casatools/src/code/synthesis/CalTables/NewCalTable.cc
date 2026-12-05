@@ -1,3 +1,4 @@
+#include <sstream>
 //# NewCalTable.cc: Implementation of NewCalTable.h
 //# Copyright (C) 2011 
 //# Associated Universities, Inc. Washington DC, USA.
@@ -1212,7 +1213,7 @@ void NewCalTable::addPhoneyObs() {
 
   TableType ntype(this->tableType());
 
-  ostringstream msg;
+  std::ostringstream msg;
   msg << "Found pre-v4.1 caltable (" << this->tableName() << "); attempting to update..." << endl;
 
   // If absent, add OBSERVATION_ID column and OBSERVATION

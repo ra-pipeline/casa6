@@ -134,7 +134,7 @@ PlotCanvas::~PlotCanvas() {
 }
 bool PlotCanvas::hasSelectedRectangles(){
 	bool selectedRectangles = false;
-	if ( !m_standardTools.null() ){
+	if ( !(m_standardTools == nullptr) ){
 		int rectCount = m_standardTools->getSelectedRectCount();
 		if ( rectCount > 0 ){
 			selectedRectangles = true;
@@ -145,38 +145,38 @@ bool PlotCanvas::hasSelectedRectangles(){
 
 vector<PlotRegion> PlotCanvas::getSelectedRects(){
 	vector<PlotRegion> regions;
-	if ( !m_standardTools.null()){
+	if ( !(m_standardTools == nullptr)){
 		regions = m_standardTools->getSelectedRects();
 	}
 	return regions;
 }
 
 void PlotCanvas::clearSelectedRects(){
-	if ( !m_standardTools.null()){
+	if ( !(m_standardTools == nullptr)){
 		m_standardTools->clearSelectedRects();
 	}
 }
 
 void PlotCanvas::clearMark() {
-  if (!m_standardTools.null()) {
+  if (!(m_standardTools == nullptr)) {
     m_standardTools->clearMark();
   }
 }
 
 bool PlotCanvas::isMarkedForFlag() {
-  return (!m_standardTools.null()) ? m_standardTools->isMarkedForFlag() : false;
+  return (!(m_standardTools == nullptr)) ? m_standardTools->isMarkedForFlag() : false;
 }
 
 bool PlotCanvas::isMarkedForUnflag() {
-  return (!m_standardTools.null()) ? m_standardTools->isMarkedForUnflag() : false;
+  return (!(m_standardTools == nullptr)) ? m_standardTools->isMarkedForUnflag() : false;
 }
 
 bool PlotCanvas::isBackgroundColorChanged() {
-  return (!m_standardTools.null()) ? m_standardTools->isBackgroundColorChanged() : false;
+  return (!(m_standardTools == nullptr)) ? m_standardTools->isBackgroundColorChanged() : false;
 }
 
 void PlotCanvas::setAllFlagged() {
-  if (!m_standardTools.null()) {
+  if (!(m_standardTools == nullptr)) {
     m_standardTools->setAllFlagged();
   }
 }
@@ -205,7 +205,7 @@ bool PlotCanvas::hasCachedAxesStack() const {
 
 
 void PlotCanvas::setTitleFont(const PlotFontPtr font) {
-    if(!font.null()) setTitleFont(*font); 
+    if(!(font == nullptr)) setTitleFont(*font);
 }
 
 
@@ -214,7 +214,7 @@ PlotAreaFillPtr PlotCanvas::defaultBackground() const {
 }
 
 void PlotCanvas::setBackground(const PlotAreaFillPtr areaFill)   {
-    if(!areaFill.null()) setBackground(*areaFill); 
+    if(!(areaFill == nullptr)) setBackground(*areaFill);
 }
 
 
@@ -299,7 +299,7 @@ void PlotCanvas::clearAxesLabels() {
 
 
 void PlotCanvas::setAxisFont(PlotAxis axis, const PlotFontPtr font) {
-    if(!font.null()) setAxisFont(axis, *font); 
+    if(!(font == nullptr)) setAxisFont(axis, *font);
 }
 
 
@@ -431,8 +431,8 @@ vector< CLASS##Ptr > PlotCanvas::all##ITEM##s() const {                       \
     vector<PlotItemPtr> v = allPlotItems();                                   \
     vector< CLASS##Ptr > v2;                                                  \
     for(unsigned int i = 0; i < v.size(); i++)                                \
-        if(!v[i].null() && dynamic_cast< CLASS *>(&*v[i]) != NULL)            \
-            v2.push_back(v[i]);                                               \
+        if(!(v[i] == nullptr) && dynamic_cast< CLASS *>(&*v[i]) != NULL)            \
+            v2.push_back(std::dynamic_pointer_cast<CLASS>(v[i]));                                               \
     return v2;                                                                \
 }                                                                             \
                                                                               \
@@ -440,15 +440,15 @@ vector< CLASS##Ptr > PlotCanvas::layer##ITEM##s(PlotCanvasLayer layer) const {\
     vector<PlotItemPtr> v = layerPlotItems(layer);                            \
     vector< CLASS##Ptr > v2;                                                  \
     for(unsigned int i = 0; i < v.size(); i++)                                \
-        if(!v[i].null() && dynamic_cast< CLASS *>(&*v[i]) != NULL)            \
-            v2.push_back(v[i]);                                               \
+        if(!(v[i] == nullptr) && dynamic_cast< CLASS *>(&*v[i]) != NULL)            \
+            v2.push_back(std::dynamic_pointer_cast<CLASS>(v[i]));                                               \
     return v2;                                                                \
 }                                                                             \
                                                                               \
 void PlotCanvas::removeLast##ITEM () {                                        \
     vector< CLASS##Ptr > v = all##ITEM##s();                                  \
     for(int i = v.size() - 1; i >= 0; i--) {                                  \
-        if(!v[i].null()) {                                                    \
+        if(!(v[i] == nullptr)) {                                                    \
             removePlotItem(v[i]);                                             \
             break;                                                            \
         }                                                                     \
@@ -488,7 +488,7 @@ unsigned int PlotCanvas::numLayerAnnotations(PlotCanvasLayer layer) const {
     return layerAnnotations(layer).size(); }
 
 void PlotCanvas::removePlotItem(PlotItemPtr item) {
-    if(!item.null()) removePlotItems(vector<PlotItemPtr>(1, item)); }
+    if(!(item == nullptr)) removePlotItems(vector<PlotItemPtr>(1, item)); }
 
 void PlotCanvas::removePlot(PlotPtr plot) { removePlotItem(plot); }
 void PlotCanvas::removePoint(PlotPointPtr point) { removePlotItem(point); }
@@ -499,7 +499,7 @@ void PlotCanvas::removeAnnotation(PlotAnnotationPtr annotation) {
 void PlotCanvas::removeLastPlotItem() {
     vector<PlotItemPtr> v = allPlotItems();
     for(int i = v.size() - 1; i >= 0; i--) {
-        if(!v[i].null()) {
+        if(!(v[i] == nullptr)) {
             removePlotItem(v[i]);
             break;
         }
@@ -518,14 +518,14 @@ PlotOperationPtr PlotCanvas::operationDraw() {
 }
 
 PlotOperationPtr PlotCanvas::operationDraw(PlotMutexPtr m) {
-    if(m_drawOperation.null())
-        m_drawOperation = new PlotOperation(OPERATION_DRAW, mutex());
-    if(!m.null()) m_drawOperation->setMutex(m);
+    if((m_drawOperation == nullptr))
+        m_drawOperation = std::make_shared<PlotOperation>(OPERATION_DRAW, mutex());
+    if(!(m == nullptr)) m_drawOperation->setMutex(m);
     return m_drawOperation;
 }
 
 void PlotCanvas::registerDrawWatcher(PlotDrawWatcherPtr watcher) {
-    if(watcher.null()) return;
+    if((watcher == nullptr)) return;
     
     for(unsigned int i = 0; i < m_drawWatchers.size(); i++)
         if(m_drawWatchers[i] == watcher) return;
@@ -533,7 +533,7 @@ void PlotCanvas::registerDrawWatcher(PlotDrawWatcherPtr watcher) {
 }
 
 void PlotCanvas::unregisterDrawWatcher(PlotDrawWatcherPtr watcher) {
-    if(watcher.null()) return;
+    if((watcher == nullptr)) return;
     for(unsigned int i = 0; i < m_drawWatchers.size(); i++) {
         if(m_drawWatchers[i] == watcher) {
             m_drawWatchers.erase(m_drawWatchers.begin() + i);
@@ -545,11 +545,11 @@ void PlotCanvas::unregisterDrawWatcher(PlotDrawWatcherPtr watcher) {
 
 bool PlotCanvas::selectLineShown() const {
     PlotLinePtr line = selectLine();
-    return !line.null() && line->style() != PlotLine::NOLINE;
+    return !(line == nullptr) && line->style() != PlotLine::NOLINE;
 }
 
 void PlotCanvas::setSelectLine(const PlotLinePtr line) {
-    if(!line.null()) setSelectLine(*line);
+    if(!(line == nullptr)) setSelectLine(*line);
     else             setSelectLineShown(false);
 }
 
@@ -609,7 +609,7 @@ void PlotCanvas::showGridYMinor(bool s) {
     showGrid(gridXMajorShown(), gridXMinorShown(), gridYMajorShown(), s); }
 
 void PlotCanvas::setGridMajorLine(const PlotLinePtr line) {
-    if(!line.null()) setGridMajorLine(*line);
+    if(!(line == nullptr)) setGridMajorLine(*line);
     else             showGridMajor(false);
 }
 void PlotCanvas::setGridMajorLine(const String& color, PlotLine::Style style,
@@ -622,7 +622,7 @@ void PlotCanvas::setGridMajorLine(const String& color, PlotLine::Style style,
 }
 
 void PlotCanvas::setGridMinorLine(const PlotLinePtr line) {
-    if(!line.null()) setGridMinorLine(*line);
+    if(!(line == nullptr)) setGridMinorLine(*line);
     else             showGridMinor(false);
 }
 
@@ -637,7 +637,7 @@ void PlotCanvas::setGridMinorLine(const String& color, PlotLine::Style style,
 
 
 void PlotCanvas::setLegendLine(const PlotLinePtr line) {
-    if(!line.null()) setLegendLine(*line);
+    if(!(line == nullptr)) setLegendLine(*line);
     else             setLegendLine("000000", PlotLine::NOLINE);
 }
 
@@ -651,7 +651,7 @@ void PlotCanvas::setLegendLine(const String& color, PlotLine::Style style,
 }
 
 void PlotCanvas::setLegendFill(const PlotAreaFillPtr area) {
-    if(!area.null()) setLegendFill(*area);
+    if(!(area == nullptr)) setLegendFill(*area);
     else             setLegendFill("000000", PlotAreaFill::NOFILL);
 }
 
@@ -664,7 +664,7 @@ void PlotCanvas::setLegendFill(const String& color,
 }
 
 void PlotCanvas::setLegendFont(const PlotFontPtr font) {
-    if(!font.null()) setLegendFont(*font); }
+    if(!(font == nullptr)) setLegendFont(*font); }
 
 
 PlotOperationPtr PlotCanvas::operationExport()    {
@@ -674,9 +674,9 @@ PlotOperationPtr PlotCanvas::operationExport()    {
 
 
 PlotOperationPtr PlotCanvas::operationExport(PlotMutexPtr m) {
-    if(m_exportOperation.null())
-        m_exportOperation = new PlotOperation(OPERATION_EXPORT, mutex());
-    if(!m.null()) m_exportOperation->setMutex(m);
+    if((m_exportOperation == nullptr))
+        m_exportOperation = std::make_shared<PlotOperation>(OPERATION_EXPORT, mutex());
+    if(!(m == nullptr)) m_exportOperation->setMutex(m);
     return m_exportOperation;
 }
 
@@ -692,7 +692,7 @@ PlotRegion PlotCanvas::convertRegion(const PlotRegion& region,
 
 vector<double>
 PlotCanvas::annotationWidthHeightDescent(const PlotAnnotationPtr annot) const {
-    if(annot.null()) return vector<double>();
+    if((annot == nullptr)) return vector<double>();
     else return textWidthHeightDescent(annot->text(), annot->font());
 }
 
@@ -722,8 +722,8 @@ PlotCanvas::locate(const PlotRegion& r) const {
     bool inRange;
     
     for(unsigned int i = 0; i < plots.size(); i++) {
-        data = plots[i]->data();
-        if(data.null()) continue; // shouldn't happen
+        data = std::dynamic_pointer_cast<PlotPointData>(plots[i]->data());
+        if((data == nullptr)) continue; // shouldn't happen
         
         v2 = &v->at(i);
         inRange = false;
@@ -755,7 +755,7 @@ PlotCanvas::locate(const PlotRegion& r) const {
 
 void PlotCanvas::locateAndLog(const PlotRegion& region,
         PlotLoggerPtr logger) const {
-    if(logger.null()) return;
+    if((logger == nullptr)) return;
     vector<vector<pair<unsigned int, unsigned int> > >* res = locate(region);
     PlotLogLocate msg("PlotCanvas", "locate", region, res);
     logger->postMessage(msg);
@@ -764,7 +764,7 @@ void PlotCanvas::locateAndLog(const PlotRegion& region,
 
 void PlotCanvas::registerMouseTool(PlotMouseToolPtr tool, bool activate,
         bool blocking) {
-    if(tool.null()) return;
+    if((tool == nullptr)) return;
     
     tool->setActive(activate);
     tool->setBlocking(blocking);
@@ -787,7 +787,7 @@ vector<PlotMouseToolPtr> PlotCanvas::activeMouseTools() const {
 }
 
 void PlotCanvas::unregisterMouseTool(PlotMouseToolPtr tool) {
-    if(tool.null()) return;
+    if((tool == nullptr)) return;
     for(unsigned int i = 0; i < m_mouseTools.size(); i++) {
         if(m_mouseTools[i] == tool) {
             m_mouseTools.erase(m_mouseTools.begin() + i);
@@ -798,7 +798,7 @@ void PlotCanvas::unregisterMouseTool(PlotMouseToolPtr tool) {
 }
 
 PlotStandardMouseToolGroupPtr PlotCanvas::standardMouseTools() {
-    if(m_standardTools.null()) {
+    if((m_standardTools == nullptr)) {
         PlotFactory* f = implementationFactory();
         m_standardTools = f->standardMouseTools();
         delete f;
@@ -812,7 +812,7 @@ PlotStandardMouseToolGroupPtr PlotCanvas::standardMouseTools() {
 #define PC_HANDLER1(TYPE,MEMBER)                                              \
 void PlotCanvas::register##TYPE##Handler(Plot##TYPE##EventHandlerPtr handler, \
         PlotCoordinate::System system) {                                      \
-    if(handler.null()) return;                                                \
+    if((handler == nullptr)) return;                                                \
     for(unsigned int i = 0; i < MEMBER .size(); i++)                          \
         if( MEMBER [i].first == handler) return;                              \
     MEMBER .push_back(pair<Plot##TYPE##EventHandlerPtr,                       \
@@ -837,7 +837,7 @@ void PlotCanvas::unregister##TYPE##Handler(Plot##TYPE##EventHandlerPtr hndlr){\
 // Second macro which doesn't have the PlotCoordiate::System stuff.
 #define PC_HANDLER2(TYPE,MEMBER)                                              \
 void PlotCanvas::register##TYPE##Handler(Plot##TYPE##EventHandlerPtr handler){\
-    if(handler.null()) return;                                                \
+    if((handler == nullptr)) return;                                                \
     for(unsigned int i = 0; i < MEMBER .size(); i++)                          \
         if( MEMBER [i] == handler) return;                                    \
     MEMBER .push_back(handler);                                               \

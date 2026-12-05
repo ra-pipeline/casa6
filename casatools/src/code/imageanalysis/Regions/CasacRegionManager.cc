@@ -1,3 +1,4 @@
+#include <sstream>
 //# RegionManager.cc: framework independent class that provides 
 //# functionality to tool of same name
 //# Copyright (C) 2007
@@ -490,7 +491,7 @@ void CasacRegionManager::_setRegion(
         }
     }
     else {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "Unable to open region file or region table description "
             << regionName << "." << endl
             << "If it is supposed to be a text string its format is incorrect";
@@ -734,7 +735,7 @@ ImageRegion CasacRegionManager::_fromBCS(
               ? thisRegion
               : imRegion = *(doUnion(imRegion, thisRegion));
     }
-    ostringstream os;
+    std::ostringstream os;
     os << "Used image region from " << endl;
     if (csys.hasDirectionCoordinate()) {
         os << "    position box corners: ";
@@ -757,7 +758,7 @@ ImageRegion CasacRegionManager::_fromBCS(
 }
 
 String CasacRegionManager::_pairsToString(const vector<uInt>& pairs) const {
-    ostringstream os;
+    std::ostringstream os;
     uInt nPairs = pairs.size()/2;
     for (uInt i=0; i<nPairs; i++) {
         os << pairs[2*i] << " - " << pairs[2*i + 1];

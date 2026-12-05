@@ -72,7 +72,7 @@ utils::getrc(const std::string& rcvar)
 	  if(!Aipsrc::find(rstat1, rcvar))
 		  rstat1 = "Unknown value";
   }
-  string rstat(rstat1.c_str());
+  std::string rstat(rstat1.c_str());
   return rstat;
 }
 
@@ -408,7 +408,7 @@ utils::version_info( ) { return VersionInfo::info( ); }
 std::string
 utils::version_string( ) { return VersionInfo::str( ); }
 
-bool utils::compare_version(const  string& comparitor,  const std::vector<long>& vec) {
+bool utils::compare_version(const  std::string& comparitor,  const std::vector<long>& vec) {
     return VersionInfo::compare(comparitor,vector<int>(vec.begin(),vec.end()));
 }
 

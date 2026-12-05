@@ -1,3 +1,4 @@
+#include <string>
 // #ifdef _OPENMP
 // #include <omp.h>
 // #endif 
@@ -136,8 +137,8 @@ namespace casac {
         }
     }
 
-    map<string, MDirection::Types> ASDM2MSFiller::string2MDirectionInit() {
-        map<string, MDirection::Types> string2MDirection;
+    map<std::string, MDirection::Types> ASDM2MSFiller::string2MDirectionInit() {
+        map<std::string, MDirection::Types> string2MDirection;
         string2MDirection.clear();
 
         string2MDirection["J2000"]     = MDirection::J2000; 	  
@@ -177,17 +178,17 @@ namespace casac {
         return string2MDirection;
     }
 
-    map<string, MDirection::Types> ASDM2MSFiller::string2MDirection = ASDM2MSFiller::string2MDirectionInit();
+    map<std::string, MDirection::Types> ASDM2MSFiller::string2MDirection = ASDM2MSFiller::string2MDirectionInit();
 
 
     // Methods of ASDM2MSFiller classe.
     // The constructor
-    ASDM2MSFiller::ASDM2MSFiller( const string& name_,
+    ASDM2MSFiller::ASDM2MSFiller( const std::string& name_,
                                   double        creation_time_,
                                   bool          complexData,
                                   bool          withCompression,
                                   //bool          withCorrectedData):
-                                  const string& telname_,
+                                  const std::string& telname_,
                                   int           maxNumCorr,
                                   int           maxNumChan,
                                   const asdm::SpectralWindowTable &spwT,
@@ -228,10 +229,10 @@ namespace casac {
         end();
     }
 
-    int ASDM2MSFiller::createMS( const string& msName,
+    int ASDM2MSFiller::createMS( const std::string& msName,
                                  bool complexData,
                                  bool withCompression,
-                                 const string& telescopeName,
+                                 const std::string& telescopeName,
                                  int maxNumCorr,
                                  int maxNumChan,
                                  const asdm::SpectralWindowTable& spwT,
@@ -589,7 +590,7 @@ namespace casac {
          * Force the direction reference to AZEL
          * This will have to be made more dynamic later !
          */
-        string dirref = "AZELGEO";
+        std::string dirref = "AZELGEO";
         mspointingCol.direction().rwKeywordSet().asrwRecord("MEASINFO").define("Ref", dirref);
         mspointingCol.target().rwKeywordSet().asrwRecord("MEASINFO").define("Ref", dirref);
         mspointingCol.pointingOffset().rwKeywordSet().asrwRecord("MEASINFO").define("Ref", dirref);
@@ -686,8 +687,8 @@ namespace casac {
     }
 
     // Insert records in the table ANTENNA
-    rownr_t ASDM2MSFiller::addAntenna( const string& name_,
-                                       const string& station_,
+    rownr_t ASDM2MSFiller::addAntenna( const std::string& name_,
+                                       const std::string& station_,
                                        double lx_,
                                        double ly_,
                                        double lz_,
@@ -1275,7 +1276,7 @@ namespace casac {
                                  int      num_receptors_,
                                  int      /* beam_id_ */,
                                  vector<double>& beam_offset_,
-                                 vector<string>& pol_type_,
+                                 vector<std::string>& pol_type_,
                                  vector<std::complex<float> >& polarization_response_,
                                  vector<double>&   position_,
                                  vector<double>&   feed_angle_,
@@ -1346,7 +1347,7 @@ namespace casac {
         // non-standard SDM_FREQUENCY_BAND
         // need to convert frp, vector<string> to Vector<String>
         Vector<String> freqBandVec(frequency_band_.size());
-        for (vector<string>::size_type iFreqBand = 0; iFreqBand < frequency_band_.size(); iFreqBand++) {
+        for (vector<std::string>::size_type iFreqBand = 0; iFreqBand < frequency_band_.size(); iFreqBand++) {
             freqBandVec(iFreqBand) = frequency_band_[iFreqBand];
         }
         itsFreqBandCol->put(crow, freqBandVec);
@@ -1356,14 +1357,14 @@ namespace casac {
     }
 	     
     // Adds a field record in the TABLE
-    void ASDM2MSFiller::addField( const string&		name_,
-                                  const string&		code_,
+    void ASDM2MSFiller::addField( const std::string&		name_,
+                                  const std::string&		code_,
                                   double			time_,
                                   unsigned int               num_poly_,
                                   vector<vector<double> >&	delay_dir_,
                                   vector<vector<double> >&	phase_dir_,
                                   vector<vector<double> >&	reference_dir_,
-                                  const string&		direction_code_,
+                                  const std::string&		direction_code_,
                                   int                        source_id_ ) {
         rownr_t	crow;
         //cout << "\naddField : entering";
@@ -1389,7 +1390,7 @@ namespace casac {
         }
 
         s.trim(); s.upcase();
-        map<string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
+        map<std::string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
 
         MDirection::Types directionReference = (iter == string2MDirection.end()) ? MDirection::J2000 : iter->second;
 
@@ -1434,12 +1435,12 @@ namespace casac {
     // Only time_ and interval_ are currently used here
     void ASDM2MSFiller::addFlagCmd( double		time_,
                                     double		interval_,
-                                    const string&	/* type_ */,
-                                    const string&	/* reason_ */,
+                                    const std::string&	/* type_ */,
+                                    const std::string&	/* reason_ */,
                                     int		/* level_ */,
                                     int		/* severity_ */,
                                     int		/* applied_ */,
-                                    string&   /* command_ */) {
+                                    std::string&   /* command_ */) {
         rownr_t	crow;
         MSFlagCmd  msflagcmd = itsMS -> flagCmd();
         MSFlagCmdColumns  msflagcmdCol(msflagcmd);
@@ -1463,13 +1464,13 @@ namespace casac {
     // Add a record in the table HISTORY
     void ASDM2MSFiller::addHistory( double		time_,
                                     int		observation_id_,
-                                    const string&	message_,
-                                    const string&	priority_,
-                                    const string&	origin_,
+                                    const std::string&	message_,
+                                    const std::string&	priority_,
+                                    const std::string&	origin_,
                                     int		object_id_,
-                                    const string&	application_,
-                                    const string&	cli_command_,
-                                    const string& app_parms_ ) {
+                                    const std::string&	application_,
+                                    const std::string&	cli_command_,
+                                    const std::string& app_parms_ ) {
 
         rownr_t	crow;
         MSHistory mshistory = itsMS -> history();
@@ -1499,14 +1500,14 @@ namespace casac {
     }
 	     
     // Adds a single observation record in the table OBSERVATION
-    void ASDM2MSFiller::addObservation( const string&		telescopeName_,
+    void ASDM2MSFiller::addObservation( const std::string&		telescopeName_,
                                         double			startTime_,
                                         double			endTime_,
-                                        const string&		observer_,
-                                        const vector<string>&	log_,
-                                        const string&		schedule_type_,
-                                        const vector<string>&	schedule_,
-                                        const string&		project_,
+                                        const std::string&		observer_,
+                                        const vector<std::string>&	log_,
+                                        const std::string&		schedule_type_,
+                                        const vector<std::string>&	schedule_,
+                                        const std::string&		project_,
                                         double			release_date_) {
 
         rownr_t crow;
@@ -1519,7 +1520,7 @@ namespace casac {
   
         if (log_.size() > 0) {
             log.resize(log_.size());
-            for (vector<string>::size_type i = 0; i < log_.size(); i++) log(i) = log_[i];    
+            for (vector<std::string>::size_type i = 0; i < log_.size(); i++) log(i) = log_[i];
         } else
             log(0) =  "" ;
 
@@ -1528,7 +1529,7 @@ namespace casac {
 
         if (schedule_.size() > 0) {
             schedule.resize(schedule_.size());
-            for (vector<string>::size_type  i = 0; i < schedule_.size(); i++) schedule(i) = schedule_[i];
+            for (vector<std::string>::size_type  i = 0; i < schedule_.size(); i++) schedule(i) = schedule_[i];
         } else
             schedule(0) = "";
 
@@ -1650,8 +1651,8 @@ namespace casac {
         mspolarCol.numCorr().put(crow, num_corr_);
         for (i=0; i < num_corr_; i++) {
             corrType(i) = Stokes::type(p[i]);
-            corrProduct(0, i) = Stokes::receptor1(Stokes::type(p[i]));
-            corrProduct(1, i) = Stokes::receptor2(Stokes::type(p[i]));
+            corrProduct(0, i) = Stokes::receptor1(Stokes::type(p[i])).value();
+            corrProduct(1, i) = Stokes::receptor2(Stokes::type(p[i])).value();
         }
         mspolarCol.corrType().put(crow,corrType);
         mspolarCol.corrProduct().put(crow, corrProduct);
@@ -1674,9 +1675,9 @@ namespace casac {
         //const char** p=getPolCombinations(num_corr_);
         int iCorrProduct = 0;
         for (i=0; i < num_corr_; i++) {
-            //corrProduct(0, i) = Stokes::receptor1(Stokes::type(p[i]));
+            //corrProduct(0, i) = Stokes::receptor1(Stokes::type(p[i])).value();
             corrProduct(0, i) = corr_product_[iCorrProduct++];
-            //corrProduct(1, i) = Stokes::receptor2(Stokes::type(p[i]));
+            //corrProduct(1, i) = Stokes::receptor2(Stokes::type(p[i])).value();
             corrProduct(1, i) = corr_product_[iCorrProduct++];;
         }
 
@@ -1708,8 +1709,8 @@ namespace casac {
     }
 
     // Adds a record in the table PROCESSOR
-    void ASDM2MSFiller::addProcessor( string& type_,
-                                      string& sub_type_,
+    void ASDM2MSFiller::addProcessor( std::string& type_,
+                                      std::string& sub_type_,
                                       int  type_id_,
                                       int  mode_id_) {
         rownr_t crow;
@@ -1737,7 +1738,7 @@ namespace casac {
                                            double cal_,
                                            double load_,
                                            unsigned int sub_scan_,
-                                           string& obs_mode_,
+                                           std::string& obs_mode_,
                                            bool flag_row_ ) {
         MSStateColumns msstateCol(itsMS -> state());
         rownr_t crow = itsMS->state().nrow();
@@ -1775,14 +1776,14 @@ namespace casac {
                                    double          interval_,
                                    int             spectral_window_id_,
                                    int             num_lines_,
-                                   string&         name_,
+                                   std::string&         name_,
                                    int             calibration_group_,
-                                   string&         code_,
+                                   std::string&         code_,
                                    vector<double>& direction_,
-                                   string&         direction_code_,
+                                   std::string&         direction_code_,
                                    vector<double>& position_,
                                    vector<double>& proper_motion_,
-                                   vector<string>& transition_,
+                                   vector<std::string>& transition_,
                                    vector<double>& rest_frequency_,
                                    vector<double>& sysvel_ ){
         MSSource mssource = itsMS -> source();
@@ -1794,7 +1795,7 @@ namespace casac {
             s="J2000";
         }
         s.trim(); s.upcase();
-        map<string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
+        map<std::string, MDirection::Types>::const_iterator iter = string2MDirection.find(s);
 
         MDirection directionMD;
 
@@ -1857,7 +1858,7 @@ namespace casac {
         mssourceCol.properMotion().put(crow,properMotion);
         if ( transition_.size() > 0 ) {
             Vector<String> transition(IPosition(1, transition_.size()));
-            for (vector<string>::size_type i = 0; i < transition_.size(); i++)
+            for (vector<std::string>::size_type i = 0; i < transition_.size(); i++)
                 transition(i) = transition_[i];
             mssourceCol.transition().put(crow, transition);
         }
@@ -1869,7 +1870,7 @@ namespace casac {
 
     // Add a  record  in the table SPECTRAL_WINDOW
     rownr_t ASDM2MSFiller::addSpectralWindow( int			num_chan_,
-                                              const string&		name_,
+                                              const std::string&		name_,
                                               double			ref_frequency_,
                                               const vector<double>&	chan_freq_,
                                               const vector<double>&	chan_width_,
@@ -1881,13 +1882,13 @@ namespace casac {
                                               int			bbc_no_,
                                               int			if_conv_chain_,
                                               int			freq_group_,
-                                              const string&		freq_group_name_,
+                                              const std::string&		freq_group_name_,
                                               int			num_assoc_,
                                               const vector<int>&		assoc_sp_id_,
-                                              const vector<string>&      assoc_nature_,
-                                              const string & windowFunction_,
+                                              const vector<std::string>&      assoc_nature_,
+                                              const std::string & windowFunction_,
                                               int numBin_,
-                                              const string & corrBit_,
+                                              const std::string & corrBit_,
                                               const asdm::SpectralWindowRow * spwRow_ ) {
  
         MSSpectralWindow msspwin = itsMS -> spectralWindow();
@@ -1927,7 +1928,7 @@ namespace casac {
 
         if ( num_assoc_>0 && assoc_nature_.size() > 0  ) {
             Vector<String> assocNature(assoc_nature_.size());
-            for (vector<string>::size_type iAssocNature = 0;
+            for (vector<std::string>::size_type iAssocNature = 0;
                  iAssocNature < assoc_nature_.size();
                  iAssocNature++) 
                 assocNature(iAssocNature) = assoc_nature_[iAssocNature];
@@ -2009,7 +2010,7 @@ namespace casac {
                                   double  cal_,
                                   double  load_,
                                   int     sub_scan_,
-                                  string& obs_mode_ ) {
+                                  std::string& obs_mode_ ) {
         rownr_t crow;
         MSState msstate = itsMS -> state();
         MSStateColumns msstateCol(msstate);
@@ -2305,7 +2306,7 @@ namespace casac {
                                       double				time,
                                       double				interval,
                                       unsigned int			numCalLoad,
-                                      vector<string>			calloadNames,
+                                      vector<std::string>			calloadNames,
                                       unsigned int			numReceptor,
                                       vector<vector<float> >&	calEff,
                                       vector<vector<float> >&	noiseCal,

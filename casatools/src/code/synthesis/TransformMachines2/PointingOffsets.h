@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# PointingOffsets.h: Definition of the PointingOffsets class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -55,7 +56,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ~PointingOffsets() {};
     PointingOffsets& operator=(const PointingOffsets& other);
 
-    void setEPJones(SolvableVisJones* epJ) {epJ_p = epJ;};
+    void setEPJones(SolvableVisJones* epJ) {epJ_p.reset(epJ);};
     virtual casacore::Vector<casacore::Vector<casacore::Double> >findMosaicPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
 									const vi::VisBuffer2& vb, const casacore::Bool& doPointing=false);
 
@@ -99,7 +100,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Unit timeUnit_p;
     casacore::MDirection direction1_p;
     casacore::MDirection direction2_p;
-    casacore::CountedPtr<SolvableVisJones> epJ_p;
+    std::shared_ptr<SolvableVisJones> epJ_p;
     bool doPointing_p;
     VisBufferUtil vbUtils_p;
     casacore::Vector<casacore::Vector<casacore::Double> > cachedPointingOffsets_p, cachedAntGridPointingOffsets_p;

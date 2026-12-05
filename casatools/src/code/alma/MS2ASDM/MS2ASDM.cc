@@ -1,3 +1,4 @@
+#include <string>
 //# MS2ASDM.cc 
 //#
 //#  ALMA - Atacama Large Millimeter Array
@@ -126,13 +127,13 @@ namespace casa {
 
   const std::string& MS2ASDM::getCurrentUid(){ 
     static std::string str;
-    str = string(currentUid_p.c_str());
+    str = std::string(currentUid_p.c_str());
     return str; 
   }
 
   const std::string& MS2ASDM::getCurrentUidAsFileName(){ 
     static std::string str;
-    str = string(currentUid_p.c_str());
+    str = std::string(currentUid_p.c_str());
     std::replace( str.begin(), str.end(), ':', '_' );
     std::replace( str.begin(), str.end(), '/', '_' );
 
@@ -365,7 +366,7 @@ namespace casa {
     stateIdV.resize(0);
 
     asdm::ExecBlockRow* eBlockRow = (ASDM_p->getExecBlock()).getRowByKey(eBlockId);
-    string eBlockUID = eBlockRow->getExecBlockUID().getEntityId ().toString();
+    std::string eBlockUID = eBlockRow->getExecBlockUID().getEntityId ().toString();
     int eBlockNum = eBlockRow->getExecBlockNum();
 
     Bool warned=false; // use later to avoid repetitive warnings
@@ -815,7 +816,7 @@ namespace casa {
 	    haveAuto=true;
 	  }
 	  else if(nRows!=expNRows){ 
-	    ostringstream oss;
+	    std::ostringstream oss;
 	    oss << "Expected " << expNRows << " rows in integration but found " << nRows << endl;
 	    throw(asdmbinaries::SDMDataObjectWriterException(oss.str()));
 	  }
@@ -829,7 +830,7 @@ namespace casa {
 		  break;
 		}
 		if(ii==nRows-1){ // not found
-		  ostringstream oss;
+		  std::ostringstream oss;
 		  oss << "Baseline " << myBLine << " not found." << endl;
 		  throw(asdmbinaries::SDMDataObjectWriterException(oss.str()));
 		}
@@ -1099,7 +1100,7 @@ namespace casa {
       // (alternatives are MAINTENANCE_PAD and WEATHER_STATION)
 
       // parameters of the new row
-      string name = antenna().station()(irow).c_str();
+      std::string name = antenna().station()(irow).c_str();
 
       vector<Length > position; // take the antenna position (!), (later set the ASDM antenna postion to 0,0,0)
       Vector<Double > v; // aux. vector
@@ -1150,7 +1151,7 @@ namespace casa {
     for(uInt irow=0; irow<antenna().nrow(); irow++){
 
       // parameters of the new row
-      string name = antenna().name()(irow).c_str();
+      std::string name = antenna().name()(irow).c_str();
       AntennaMakeMod::AntennaMake antennaMake = AntennaMakeMod::UNDEFINED; // no info in MS (presently)
       AntennaTypeMod::AntennaType antennaType = ASDMAntennaType( antenna().type()(irow) );
       Length dishDiameter = Length( antenna().dishDiameter()(irow) );
@@ -1266,7 +1267,7 @@ namespace casa {
 
       tR->setFreqGroup( spectralWindow().freqGroup()(irow) );
 
-      tR->setFreqGroupName( string( spectralWindow().freqGroupName()(irow).c_str() ) );	
+      tR->setFreqGroupName( std::string( spectralWindow().freqGroupName()(irow).c_str() ) );
 
       if(!spectralWindow().dopplerId().isNull()){ // DOPPLER_ID is an optional MS column
 	tR->setDopplerId( spectralWindow().dopplerId()(irow) );
@@ -1330,7 +1331,7 @@ namespace casa {
 	} else {
 	  spectralWindowId = asdmSpectralWindowId_p[spwId];
 	}
-	string code = source().code()(irow).c_str();
+	std::string code = source().code()(irow).c_str();
 	if(code=="" || code==" "){
 	  code="-";
 	}
@@ -1362,7 +1363,7 @@ namespace casa {
 	  properMotion.push_back( AngularRate( 0. ) );
 	}	  
 	
-	string sourceName = (source().name()(irow)).c_str();
+	std::string sourceName = (source().name()(irow)).c_str();
 
 	tR = tT.newRow(timeInterval, spectralWindowId, code, direction, properMotion, sourceName);
     
@@ -1832,8 +1833,8 @@ namespace casa {
     for(uInt irow=0; irow<field().nrow(); irow++){
 
       // parameters of the new row
-      string fieldName = field().name()(irow).c_str();
-      string code = field().code()(irow).c_str();
+      std::string fieldName = field().name()(irow).c_str();
+      std::string code = field().code()(irow).c_str();
       if(code=="" || code==" "){
        code="-";
       }
@@ -1990,7 +1991,7 @@ namespace casa {
 	informed = true;
       }
       asdm::ArrayTimeInterval timeInterval( ASDMTimeInterval(feed().timeQuant()(0), feed().intervalQuant()(0)) ); 
-      string name = "unspec. frontend";
+      std::string name = "unspec. frontend";
       ReceiverBandMod::ReceiverBand frequencyBand;
       ReceiverSidebandMod::ReceiverSideband receiverSideband;
       double dummyF;
@@ -3220,7 +3221,7 @@ namespace casa {
 	Xpos=MPosition::Convert(Xpos, MPosition::WGS84)();
       }
       pos = Xpos;
-      ostringstream oss;
+      std::ostringstream oss;
       oss <<  "   " << pos << " (WGS84)";
       os << LogIO::NORMAL << oss.str() << LogIO::POST;
     }
@@ -3329,7 +3330,7 @@ namespace casa {
       //cout << "   reprFreq " << reprFreq << endl;
 
       String sbsUid("uid://SAFFEC0C0/X1/X1");
-      ostringstream oss;
+      std::ostringstream oss;
       oss << sbKey;
       sbsUid = sbsUid + String(oss);
       EntityRef sbSummaryUID(sbsUid.c_str(), "", "ASDM", asdmVersion_p); // will be reset later when linking the ASDM to an APDM 
@@ -3371,13 +3372,13 @@ namespace casa {
       ////centerDirection.push_back( theFieldDir.getAngle( unitASDMAngle() ).getValue()(1) ); // DEC
       
       int numObservingMode = 1;
-      vector< string > observingMode;
+      vector< std::string > observingMode;
       observingMode.push_back("observing mode t.b.d.");
       int numScienceGoal = 1;
-      vector< string > scienceGoal;
+      vector< std::string > scienceGoal;
       scienceGoal.push_back("science goal t.b.d.");
       int numWeatherConstraint = 1;
-      vector< string > weatherConstraint;
+      vector< std::string > weatherConstraint;
       weatherConstraint.push_back("weather constraint t.b.d.");
       
       tR = tT.newRow(sbSummaryUID, projectUID, obsUnitSetId, reprFreq, frequencyBand, sbType, sbDuration, 
@@ -3447,14 +3448,14 @@ namespace casa {
 	  }
 	  incrementUid();
 	  EntityRef projectId = projectUID;
-	  string configName = "configName t.b.d."; // ???
-	  string telescopeName = telName_p;
-	  string observerName = observation().observer()(obsId).c_str();
+	  std::string configName = "configName t.b.d."; // ???
+	  std::string telescopeName = telName_p;
+	  std::string observerName = observation().observer()(obsId).c_str();
 	  if(observerName==""){
 	    observerName = "unknown";
 	  }
 	  ////string observingLog = "log not filled";
-	  vector<string > observingLog(1);
+	  vector<std::string > observingLog(1);
 	  int numObservingLog = 1;
 	  observingLog[0] = "log not filled"; 
 	  Vector< String > sV;
@@ -3463,7 +3464,7 @@ namespace casa {
 	    observingLog.resize(sV.size());
 	    numObservingLog = observingLog.size();
 	    for(uInt i=0; i<sV.size(); i++){
-	      observingLog[i] = string(sV[i].c_str());
+	      observingLog[i] = std::string(sV[i].c_str());
 	    }
 	  }
 	  ////string sessionReference = "sessionReference t.b.d."; // ???
@@ -3600,15 +3601,15 @@ namespace casa {
       }
       incrementUid();
       EntityRef projectId = tR->getProjectUID();
-      string configName = "configName t.b.d."; // ???
-      string telescopeName = telName_p;
-      string observerName = observation().observer()(obsId).c_str();
+      std::string configName = "configName t.b.d."; // ???
+      std::string telescopeName = telName_p;
+      std::string observerName = observation().observer()(obsId).c_str();
       if(observerName==""){
 	observerName = "unknown";
       }
 
       ////string observingLog = "log not filled";
-      vector<string > observingLog(1);
+      vector<std::string > observingLog(1);
       int numObservingLog = 1;
       observingLog[0] = "log not filled"; 
       Vector< String > sV;
@@ -3617,7 +3618,7 @@ namespace casa {
 	observingLog.resize(sV.size());
 	numObservingLog = observingLog.size();
 	for(uInt i=0; i<sV.size(); i++){
-	  observingLog[i] = string(sV[i].c_str());
+	  observingLog[i] = std::string(sV[i].c_str());
 	}
       }
     
@@ -3896,7 +3897,7 @@ namespace casa {
 	    // parameters for the new SubScan table row
 	    ArrayTime subScanStartArrayTime = ASDMArrayTime(timestampStartSecs(startRow)); 
 	    ArrayTime subScanEndArrayTime = ASDMArrayTime(timestampEndSecs(endRow)); 
-	    string fieldName = field().name()(fieldId()(startRow)).c_str(); 
+	    std::string fieldName = field().name()(fieldId()(startRow)).c_str();
 	    SubscanIntentMod::SubscanIntent subscanIntent = SubscanIntentMod::ON_SOURCE;
 	    vector< int > numberSubintegration;
 	    ////bool flagRow = false;
@@ -4052,7 +4053,7 @@ namespace casa {
 
 	Tag antennaId = feedRowV[feedRow]->getAntennaId();
 	int numCoeff = 2; // seems to be the dummy value ???, to be confirmed
-	vector< string > coeffName;
+	vector< std::string > coeffName;
 	coeffName.push_back("IA");
 	coeffName.push_back("IE");
 	vector< float > coeffVal;
@@ -4069,7 +4070,7 @@ namespace casa {
 	}      
 	  
 	ReceiverBandMod::ReceiverBand receiverBand = recRowV[0]->getFrequencyBand(); // take from the first receiver 
-	string assocNature = "NOT_SET";
+	std::string assocNature = "NOT_SET";
 	int assocPointingModelId = -1;
 
         tR = tT.newRow(antennaId, numCoeff, coeffName, coeffVal, polarizationType, 

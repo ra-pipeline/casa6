@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# Imager.cc: Implementation of Imager.h 
 //# All helper functions of imager moved here for readability 
@@ -619,7 +620,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate:"<< imageNchan_p 
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
@@ -652,7 +653,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
       					  refChan, restFreq);
      
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(chanFreq(0), "Hz")).get("GHz")
 	    << ", spectral increment = "
@@ -679,7 +680,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate: "<< imageNchan_p 
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
@@ -706,7 +707,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
       }
 
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    //<< MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << MFrequency(Quantity(chanFreq(0), "Hz")).get("GHz")
@@ -1164,7 +1165,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate:"<< imageNchan_p 
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
@@ -1202,7 +1203,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 					  restFreq);
      
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << ", spectral increment = "
@@ -1229,7 +1230,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate: "<< imageNchan_p 
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
@@ -1282,7 +1283,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
       //				       freqs(1)-freqs(0), refChan,
       //				        restFreq);
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << " Ghz, " 
@@ -1503,7 +1504,7 @@ Vector<Int> Imager::decideNPolPlanes(Bool checkwithMS)
 
 String Imager::state() 
 {
-  ostringstream os;
+  std::ostringstream os;
   
   try {
     this->lock();
@@ -1992,14 +1993,14 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 
     Double availablemem=Double(HostInfo::memoryFree())*1024.0;
     Bool nomemory=false;
-    Block<CountedPtr< TempImage<Float> > > tempfluximage(modelNames.nelements());
+    Block<std::shared_ptr< TempImage<Float> > > tempfluximage(modelNames.nelements());
     //The convolution needs in ram 3 complex x-y planes ...lets multiply it by 5 for safety
     if((availablemem < Double(nx_p*ny_p)*15.0*8.0 ) && (ft_p->name() != "MosaicFT") && !(doWideBand_p && ntaylor_p>1)){
       // very large for convolution ...destroy Skyequations to release memory
       // need to fix the convolution to be leaner
       for (Int thismodel=0;thismodel<Int(restoredNames.nelements()); 
 	   ++thismodel) {
-	tempfluximage[thismodel]=new TempImage<Float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0);
+	tempfluximage[thismodel].reset(new TempImage<Float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0));
 	(tempfluximage[thismodel])->copyData(sm_p->fluxScale(thismodel));
       }
       destroySkyEquation();
@@ -2124,7 +2125,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	       << thismodel << ", cannot restore image" << LogIO::POST;
 	  }
 	  
-	  if(!(residuals_p[thismodel].null()) && residuals_p[thismodel]->ok()){
+	  if(!((residuals_p[thismodel] == nullptr)) && residuals_p[thismodel]->ok()){
 	    residuals_p[thismodel]->table().relinquishAutoLocks(true);
 	    residuals_p[thismodel]->table().unlock();
 	    //detaching residual so that other processes can use it
@@ -2679,10 +2680,10 @@ Bool Imager::createFTMachine()
     /*
     // Make the re-gridder components.  Here, make the basic
     // re-sampler.
-    CountedPtr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
     // Make the multi-threaded re-sampler and supply the basic
     // re-sampler used in the worklet threads.
-    CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+    std::shared_ptr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
 											       visResamplerCtor);
     */
     // Now make the FTMachine
@@ -2730,9 +2731,9 @@ Bool Imager::createFTMachine()
 	os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
       }
 
-    CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p, aTermOn_p);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction (createTelescopeATerm(*ms_p, aTermOn_p));
+    std::shared_ptr<PSTerm> psTerm (new PSTerm());
+    std::shared_ptr<WTerm> wTerm (new WTerm());
     
     //
     // Selectively switch off CFTerms.
@@ -2743,23 +2744,23 @@ Bool Imager::createFTMachine()
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP_p);
     // if ((ftmachine_p=="mawproject") || (mTermOn_p))
     //   awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP_p);
     // else
-      awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP_p);
+      awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP_p));
 
     //
     // Construct the appropriate re-sampler.
     //
-    CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-    //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResampler (new AWVisResampler());
+    //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
     // Construct and initialize the CF cache object.
     //
-    CountedPtr<CFCache> cfcache = new CFCache();
+    std::shared_ptr<CFCache> cfcache (new CFCache());
     cfcache->setCacheDir(cfCacheDirName_p.data());
     cfcache->initCache2();
 
@@ -2878,7 +2879,7 @@ String Imager::tangentPoint()
 {
   MVAngle mvRa=phaseCenter_p.getAngle().getValue()(0);
   MVAngle mvDec=phaseCenter_p.getAngle().getValue()(1);
-  ostringstream oos;
+  std::ostringstream oos;
   oos << "     ";
   Int widthRA=20;
   Int widthDec=20;
@@ -2947,8 +2948,8 @@ Bool Imager::updateSkyModel(const Vector<String>& model,
       }
     }
     images_p[thismodel]=0;
-    images_p[thismodel]=new PagedImage<Float>(model(thismodel));
-    AlwaysAssert(!images_p[thismodel].null(), AipsError);
+    images_p[thismodel].reset(new PagedImage<Float>(model(thismodel)));
+    AlwaysAssert(!(images_p[thismodel] == nullptr), AipsError);
     sm_p->updatemodel(thismodel, *images_p[thismodel]);
   } 
   if((complist !="") && Table::isReadable(complist)){
@@ -3113,8 +3114,8 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
 	}
       }
       images_p[model]=0;
-      images_p[model]=new PagedImage<Float>(image(model));
-      AlwaysAssert(!images_p[model].null(), AipsError);
+      images_p[model].reset(new PagedImage<Float>(image(model)));
+      AlwaysAssert(!(images_p[model] == nullptr), AipsError);
 
       //Determining the number of XFR
       Int numOfXFR=nmodels_p+1;
@@ -3135,8 +3136,8 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
  
       fluxMasks_p[model]=0;
       if(fluxMask(model)!=""&&Table::isReadable(fluxMask(model))) {
-	fluxMasks_p[model]=new PagedImage<Float>(fluxMask(model));
-	AlwaysAssert(!fluxMasks_p[model].null(), AipsError);
+	fluxMasks_p[model].reset(new PagedImage<Float>(fluxMask(model)));
+	AlwaysAssert(!(fluxMasks_p[model] == nullptr), AipsError);
         if(!sm_p->addFluxMask(model, *fluxMasks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding flux mask " << model
 	     << " : " << fluxMask(model) << LogIO::POST;
@@ -3264,24 +3265,23 @@ Bool Imager::addResiduals(const Vector<String>& imageNames) {
     if(imageNames(thismodel)!="") {
       residuals_p[thismodel]=0;
       if(Table::isWritable(imageNames(thismodel))){
-	residuals_p[thismodel]=new PagedImage<Float>(imageNames(thismodel));
+	residuals_p[thismodel].reset(new PagedImage<Float>(imageNames(thismodel)));
 	if(!(residuals_p[thismodel]->shape()).isEqual(images_p[thismodel]->shape())){
 	  residuals_p[thismodel]=0;
 	  removeTable(imageNames(thismodel));
 	}
       }
-      if(residuals_p[thismodel].null()){
+      if((residuals_p[thismodel] == nullptr)){
 	if(Table::isReadable(imageNames(thismodel)))
 	   removeTable(imageNames(thismodel));
-	residuals_p[thismodel]=
-	  new PagedImage<Float> (TiledShape(images_p[thismodel]->shape(), 
+	residuals_p[thismodel].reset(new PagedImage<Float> (TiledShape(images_p[thismodel]->shape(),
 					    images_p[thismodel]->niceCursorShape()),
 			       images_p[thismodel]->coordinates(),
-				 imageNames(thismodel));
-	AlwaysAssert(!residuals_p[thismodel].null(), AipsError);
+				 imageNames(thismodel)));
+	AlwaysAssert(!(residuals_p[thismodel] == nullptr), AipsError);
 	residuals_p[thismodel]->setUnits(Unit("Jy/beam"));
       }
-      if(residuals_p[thismodel].null()) 
+      if((residuals_p[thismodel] == nullptr))
 	retval=false;
     }
     else{
@@ -3312,18 +3312,18 @@ void Imager::destroySkyEquation()
  
   
   for (Int model=0;model<Int(nmodels_p); ++model) {
-    //As these are CountedPtrs....just assigning them to NULL 
+    //As these are shared pointers....just assigning them to NULL
     //get the objects out of context
-    if(!images_p[model].null())  
+    if(!(images_p[model] == nullptr))
       images_p[model]=0;
     
-    if(!masks_p[model].null()) 
+    if(!(masks_p[model] == nullptr))
       masks_p[model]=0;
  
-   if(!fluxMasks_p[model].null()) 
+   if(!(fluxMasks_p[model] == nullptr))
      fluxMasks_p[model]=0;
     
-   if(!residuals_p[model].null()) 
+   if(!(residuals_p[model] == nullptr))
      residuals_p[model]=0;
   }
   
@@ -3343,12 +3343,12 @@ Bool Imager::assertDefinedImageParameters() const
 
 Bool Imager::valid() const {
   LogIO os(LogOrigin("imager", "if(!valid()) return false", WHERE));
-  if(ms_p.null()) {
+  if((ms_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::POST;
     return false;
   }
-  if(mssel_p.null()) {
+  if((mssel_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer mssel_p not yet set"
        << LogIO::POST;
     return false;
@@ -3378,8 +3378,8 @@ Bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<Bool
     masks_p[model]=0;
     */
       if(mask(model)!=""&&Table::isReadable(mask(model))) {
-	masks_p[model]=new PagedImage<Float>(mask(model));
-	AlwaysAssert(!masks_p[model].null(), AipsError);
+	masks_p[model].reset(new PagedImage<Float>(mask(model)));
+	AlwaysAssert(!(masks_p[model] == nullptr), AipsError);
         if(!sm_p->addMask(model, *masks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding mask " << model
 	     << " : " << mask(model) << LogIO::POST;
@@ -3454,7 +3454,7 @@ Imager::openSubTables()
         historytab_p=Table(ms_p->historyTableName(),
                            TableLock(TableLock::UserNoReadLocking), Table::Update);
 
-        hist_p= new MSHistoryHandler(*ms_p, "imager");
+        hist_p.reset(new MSHistoryHandler(*ms_p, "imager"));
     }
 
     return true;
@@ -3531,15 +3531,15 @@ Bool Imager::unlock(){
       weathertab_p.unlock();
   }
   for (Int thismodel=0;thismodel<Int(images_p.nelements());++thismodel) {
-    if ((images_p.nelements() > uInt(thismodel)) && (!images_p[thismodel].null())) {
+    if ((images_p.nelements() > uInt(thismodel)) && (!(images_p[thismodel] == nullptr))) {
       images_p[thismodel]->table().relinquishAutoLocks(true);
       images_p[thismodel]->table().unlock();
     }
-    if ((residuals_p.nelements()> uInt(thismodel)) && (!residuals_p[thismodel].null())) {
+    if ((residuals_p.nelements()> uInt(thismodel)) && (!(residuals_p[thismodel] == nullptr))) {
       residuals_p[thismodel]->table().relinquishAutoLocks(true);
       residuals_p[thismodel]->table().unlock();
     }
-    if ((masks_p.nelements()> uInt(thismodel)) && (!masks_p[thismodel].null())) {
+    if ((masks_p.nelements()> uInt(thismodel)) && (!(masks_p[thismodel] == nullptr))) {
       masks_p[thismodel]->table().relinquishAutoLocks(true);
       masks_p[thismodel]->table().unlock();
     }
@@ -3851,7 +3851,7 @@ void Imager::writeHistory(LogIO& os){
   try{
 
     os.postLocally();
-    if(!hist_p.null())
+    if(!(hist_p == nullptr))
       hist_p->addMessage(os);
   }catch (AipsError x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -3864,7 +3864,7 @@ void Imager::writeCommand(LogIO& os){
   LogIO oslocal(LogOrigin("Imager", "writeCommand"));
   try{
     os.postLocally();
-    if(!hist_p.null())
+    if(!(hist_p == nullptr))
       hist_p->cliCommand(os);
   }catch (AipsError x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -4038,7 +4038,7 @@ void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
 	    uInt nmessages = time_col.nrow();
 	    for (uInt i=0; i < nmessages; i++) {
 	      try{
-		ostringstream oos;
+		std::ostringstream oos;
 		oos << cli_col(i);
 		LogMessage msg1(String("CLI_COMM: " + String(oos) + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
 		msg1.messageTime( MVTime(Quantity(time_col(i), "s")).getTime());
@@ -4119,7 +4119,7 @@ Bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, Int fieldID)
 String Imager::frmtTime(const Double time) {
   MVTime mvtime(Quantity(time, "s"));
   Time t=mvtime.getTime();
-  ostringstream os;
+  std::ostringstream os;
   os << t;
   return os.str();
 }
@@ -4280,7 +4280,7 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
     else{
       vpTableStr_p="";
     }
-    CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, vpTableStr_p);
+    std::shared_ptr<SimplePBConvFunc> mospb(new HetArrayConvFunc(pbtype, vpTableStr_p));
 	
     static_cast<MosaicFT &>(*ft_p).setConvFunc(mospb);
   }
@@ -4735,21 +4735,21 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //   //                            skyPosThreshold_p);
   //   //   }
   //   useDoublePrecGrid=false;
-  //   CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //   CountedPtr<PSTerm> psTerm = new PSTerm();
-  //   CountedPtr<WTerm> wTerm = new WTerm();
+  //   std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //   std::shared_ptr<PSTerm> psTerm = new PSTerm();
+  //   std::shared_ptr<WTerm> wTerm = new WTerm();
   //   //    psTerm->setOpCode(CFTerms::NOOP);
-  //   CountedPtr<ConvolutionFunction> awConvFunc;
+  //   std::shared_ptr<ConvolutionFunction> awConvFunc;
   //   if (ftmachine_p=="wbawp") awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm);
   //   else                      awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm);
 
-  //   CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+  //   std::shared_ptr<VisibilityResamplerBase> visResampler = new AWVisResampler();
 
-  //   //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+  //   //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
-  //   // CountedPtr<VisibilityResamplerBase> mthVisResampler = 
+  //   // std::shared_ptr<VisibilityResamplerBase> mthVisResampler =
   //   //   new MultiThreadedVisibilityResampler(useDoublePrecGrid, visResampler);
-  //   CountedPtr<CFCache> cfcache = new CFCache();
+  //   std::shared_ptr<CFCache> cfcache = new CFCache();
   //   cfcache->setCacheDir(cfCacheDirName_p.data());
   //   cerr << "cfcache->initCache2()" << endl;
   //   cfcache->initCache2();
@@ -4830,18 +4830,18 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //     // 	  gvp_p = new VPSkyJones(*ms_p, true, parAngleInc_p, squintType_p,
   //     // 				 skyPosThreshold_p);
   //     // 	}
-  //     //      CountedPtr<ATerm> evlaAperture = new EVLAAperture();
+  //     //      std::shared_ptr<ATerm> evlaAperture = new EVLAAperture();
   //     useDoublePrecGrid=false;
-  //     CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //     CountedPtr<PSTerm> psTerm = new PSTerm();
-  //     CountedPtr<WTerm> wTerm = new WTerm();
+  //     std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //     std::shared_ptr<PSTerm> psTerm = new PSTerm();
+  //     std::shared_ptr<WTerm> wTerm = new WTerm();
   //     psTerm->setOpCode(CFTerms::NOOP);
-  //     CountedPtr<ConvolutionFunction> awConvFunc=new AWConvFunc(apertureFunction,psTerm,wTerm);
-  //     CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-  //     //      CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
-  //     // CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+  //     std::shared_ptr<ConvolutionFunction> awConvFunc=new AWConvFunc(apertureFunction,psTerm,wTerm);
+  //     std::shared_ptr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+  //     //      std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+  //     // std::shared_ptr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
   //     // 												 visResampler);
-  //     CountedPtr<CFCache> cfcache=new CFCache();
+  //     std::shared_ptr<CFCache> cfcache=new CFCache();
   //     cfcache->setCacheDir(cfCacheDirName_p.data());
   //     cfcache->initCache2();
   //     ft_p = new AWProjectFT(wprojPlanes_p, cache_p/2,

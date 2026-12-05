@@ -1,3 +1,4 @@
+#include <memory>
 //# SDGrid.h: Definition for SDGrid
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -334,7 +335,7 @@ private:
   casacore::Bool mustConvertPointingColumn(const casacore::MeasurementSet &ms);
   void handleNewMs(const MeasurementSet &ms, ImageInterface<Complex>& image);
   void handleNewMs(const casacore::MeasurementSet & ms,
-                   casacore::CountedPtr<SIImageStore> imstore);
+                   std::shared_ptr<SIImageStore> imstore);
 
   casacore::Int getIndex(const casacore::MSPointingColumns& mspc, const casacore::Double& time,
 	       const casacore::Double& interval=-1.0, const casacore::Int& antid=-1);

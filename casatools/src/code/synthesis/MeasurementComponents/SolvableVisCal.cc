@@ -216,7 +216,7 @@ void FreqMetaData::calcFreqMeta(const Vector< Vector<Double> >& msfreq,
 
     { 
       // Report spw freq-metadetails....
-      ostringstream os;
+      std::ostringstream os;
       os.precision(15);
       os << " Selected spw=" << ispw << " (nchan=" << freq_(ispw).nelements() << ") has centroid freq = " << mean(freq_(ispw));
       log << LogIO::NORMAL << os  << LogIO::POST;
@@ -356,7 +356,7 @@ void FreqMetaData::calcFreqMeta(const Vector< Vector<Double> >& msfreq,
 
 	{ 
 	  // Report fanin details....
-	  ostringstream os;
+	  std::ostringstream os;
 	  os.precision(15);
 	  os << " Combining spws=" << fannedin(ispw) << " into (aggregate) spw=" << ispw << " (nchan=" << freq_(ispw).nelements() << ") at centroid freq = " << mean(freq_(ispw));
 	  log << LogIO::NORMAL << os << LogIO::POST;
@@ -1450,7 +1450,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
 
 String SolvableVisCal::siminfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << "simulated " << typeName() 
     << ": output table="      << calTableName()
     << " simint="     << simint()
@@ -1467,7 +1467,7 @@ String SolvableVisCal::siminfo() {
 
 String SolvableVisCal::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName()
     << ": table="  << calTableName();
 
@@ -1693,7 +1693,7 @@ String SolvableVisCal::solveinfo() {
     }
   }
 
-  ostringstream o;
+  std::ostringstream o;
   o << boolalpha
     << typeName()
     << ": table="      << calTableName()
@@ -5173,7 +5173,7 @@ void SolvableVisCal::verifyCalTable(const String& caltablename) {
 
   // Check if proper Calibration type...
   if (calType!=typeName()) {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << caltablename 
       << " has wrong Calibration type: " << calType
       << " (expected: " << typeName() << ")";
@@ -7211,7 +7211,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
 
     // Check for missing reference fields
     if (Int(ntrue(refmask)) < nRef) {
-      ostringstream x;
+      std::ostringstream x;
       for (Int iRef=0; iRef<nRef; iRef++) {
         if ( !anyEQ(fldList,refField(iRef)) ) {
           if (refField(iRef)>-1 && refField(iRef) < nMSFld) x << fldNames(refField(iRef)) << " ";
@@ -7247,7 +7247,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     } else {
       if ( !(nTran==nImplTran &&
              allEQ(tranField,implTranField)) ) {
-        ostringstream x;
+        std::ostringstream x;
         for (Int iTran=0; iTran<nTran; iTran++) {
           if ( !anyEQ(implTranField,tranField(iTran)) ) {
             if (tranField(iTran)>-1 && tranField(iTran) < nMSFld) x << fldNames(tranField(iTran)) << " ";
@@ -7612,7 +7612,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
               if ( sum(mgn(slicer))<sum(mgnall(slicer)) ) {
                 //cerr<<"iFld:"<<iFld<<" iAnt:"<<iAnt<<"  sum(mgn)="<<sum(mgn(slicer))<<" sum(mgnall(slicer))="<<sum(mgnall(slicer))<<endl;
                 Float frac=Float (sum(mgn(slicer)))/Float (sum(mgnall(slicer)));
-                ostringstream fracstream;
+                std::ostringstream fracstream;
                 fracstream.precision(3);
                 if (frac<1.0) {
                   // report a fraction flagged
@@ -8962,7 +8962,7 @@ String calTableType(const String& tablename) {
 
   // Check existence...
   if (!Table::isReadable(tablename)) {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << tablename
       << " does not exist.";
     throw(AipsError(String(o)));
@@ -8974,7 +8974,7 @@ String calTableType(const String& tablename) {
   
   // ...Check if Calibration table....
   if (ti.type()!="Calibration") {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << tablename
       << " is not a valid Calibration table."
       << " (expected type = \"Calibration\"; type found = \""

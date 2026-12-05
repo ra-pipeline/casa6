@@ -1264,7 +1264,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    shared_ptr<ImageInterface<Float> > resimg (itsImages->residual());
     itsImages->releaseImage( resimg );
 
     //cerr <<"chanbeg " << chanBeg << " chanend " << chanEnd << endl;
@@ -1298,7 +1298,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    shared_ptr<ImageInterface<Float> > resimg (itsImages->residual());
     itsImages->releaseImage( resimg );
 
     //cerr << "SETT " << itsRobustStats << endl;

@@ -1932,7 +1932,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
   fStokes(1)=QU_(0,thisSpw);  // Q
   fStokes(2)=QU_(1,thisSpw);  // U
 
-  ostringstream os;
+  std::ostringstream os;
   os << "Spw" << thisSpw;
   String spwName(os);
   String fldName(msmc().fieldName(currField()));

@@ -1,3 +1,4 @@
+#include <memory>
 //# PBMath1DAiry.h: Definitions of 1-D Airy PBMath objects
 //# Copyright (C) 1996,1997,1998,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -117,7 +118,7 @@ public:
   PBMath1DAiry& operator=(const PBMath1DAiry& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   //destructor
   ~PBMath1DAiry();  

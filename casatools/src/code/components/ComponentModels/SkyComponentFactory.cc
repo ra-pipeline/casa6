@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1993,1994,1995,1996,1999,2001
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -505,7 +506,7 @@ Double SkyComponentFactory::_worldWidthToPixel (
 	// Check units are ok
 
 	if (!length.check(unit.getValue())) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << "The units of the world length (" << length.getFullUnit().getName()
         	<< ") are not consistent with those of Coordinate System ("
         	<< unit.getName() << ")";

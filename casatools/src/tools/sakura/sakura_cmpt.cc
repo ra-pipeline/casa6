@@ -43,7 +43,7 @@ sakura::~sakura()
 }
 
 bool
-sakura::initialize_sakura(const string &/*loglevel*/) {
+sakura::initialize_sakura(const std::string &/*loglevel*/) {
   try {
 	  logger_ << _ORIGIN;
 	  if(sakuraUtils_.IsSakuraInitialized()){

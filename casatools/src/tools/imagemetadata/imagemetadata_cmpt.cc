@@ -1,3 +1,4 @@
+#include <string>
 #include <imagemetadata_cmpt.h>
 
 #include <casacore/casa/Containers/ValueHolder.h>
@@ -32,7 +33,7 @@ bool imagemetadata::close() {
 	return true;
 }
 
-bool imagemetadata::add(const string& key, const variant& value) {
+bool imagemetadata::add(const std::string& key, const variant& value) {
 	try {
 		_exceptIfDetached();
 		std::unique_ptr<const ValueHolder> vh(casa::toValueHolder(value));
@@ -57,7 +58,7 @@ bool imagemetadata::done() {
 	return close();
 }
 
-variant* imagemetadata::get(const string& key) {
+variant* imagemetadata::get(const std::string& key) {
 	try {
 		_exceptIfDetached();
 		return casa::fromValueHolder(
@@ -111,7 +112,7 @@ bool imagemetadata::open(const std::string& infile) {
 }
 
 bool imagemetadata::remove(
-	const string& key, const variant& value
+	const std::string& key, const variant& value
 ) {
 	try {
 		_exceptIfDetached();
@@ -130,7 +131,7 @@ bool imagemetadata::remove(
 	}
 }
 
-bool imagemetadata::set(const string& key, const variant& value) {
+bool imagemetadata::set(const std::string& key, const variant& value) {
 	try {
 		_exceptIfDetached();
 		std::unique_ptr<const ValueHolder> vh(toValueHolder(value));

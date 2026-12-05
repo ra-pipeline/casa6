@@ -1,3 +1,4 @@
+#include <sstream>
 //# FlagAgentShadow.cc: This file contains the implementation of the FlagAgentShadow class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -230,7 +231,7 @@ FlagAgentShadow::setAgentParameters(Record config)
 		additionalAntennas_p = Record();
 	}
 
-	ostringstream recprint;
+	std::ostringstream recprint;
 	additionalAntennas_p.print(recprint);
 	*logger_p << logLevel_p << " addantenna is " << recprint.str() << LogIO::POST;
 

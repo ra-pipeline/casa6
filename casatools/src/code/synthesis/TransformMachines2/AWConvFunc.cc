@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWConvFunc.cc: Implementation of the AWConvFunc class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -68,9 +69,9 @@ namespace casa{
 using namespace casacore;
 using namespace casa::vi;
 
-AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
-			 const casacore::CountedPtr<PSTerm> psTerm,
-			 const casacore::CountedPtr<WTerm> wTerm,
+AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
+			 const std::shared_ptr<PSTerm> psTerm,
+			 const std::shared_ptr<WTerm> wTerm,
 			 const casacore::Bool wbAWP,
 			 const casacore::Bool conjPB):
     ConvolutionFunction(),aTerm_p(aTerm),psTerm_p(psTerm), wTerm_p(wTerm), pixFieldGrad_p(), 
@@ -356,7 +357,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			      << ",W:" << iw << "): ";
 		      }
 		    // {
-		    //   CountedPtr<CFCell> thisCell=cfb.getCFCellPtr(freqValues(inu), wValues(iw), muellerElements(imx)(imy));
+		    //   std::shared_ptr<CFCell> thisCell=cfb.getCFCellPtr(freqValues(inu), wValues(iw), muellerElements(imx)(imy));
 		    //   thisCell->conjFreq_p = conjFreq;
 		    //   cerr << "ConjFreq: " << thisCell->conjFreq_p << " " << inu << " " << iw << " " << muellerElements(imx)(imy) << endl;
 		    // }
@@ -575,7 +576,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    else
 		      SynthesisUtils::makeFTCoordSys(cs_l, cfWtBuf.shape()(0), ftRef, ftCoords);
 		    
-		    CountedPtr<CFCell> cfCellPtr;
+		    std::shared_ptr<CFCell> cfCellPtr;
 		    cfWtb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
 				    freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
 				    ftCoords, samplingWt, xSupportWt, ySupportWt,
@@ -829,7 +830,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
   void AWConvFunc::makeConvFunction(const ImageInterface<Complex>& image,
 				    const VisBuffer2& vb,
 				    const Int wConvSize,
-				    const CountedPtr<PolOuterProduct>& pop,
+				    const std::shared_ptr<PolOuterProduct>& pop,
 				    const Float pa,
 				    const Float dpa,
 				    const Vector<Double>& uvScale,
@@ -955,7 +956,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     //------------------------------------------------------------------
     //    Int inner=convSize/convSampling;
     //    CFStore2 cfs2_p, cfwts2_p;
-    CountedPtr<CFBuffer> cfb_p, cfwtb_p;
+    std::shared_ptr<CFBuffer> cfb_p, cfwtb_p;
     // cfs2.rememberATerm(aTerm_p);
     // cfwts2.rememberATerm(aTerm_p);
     
@@ -1527,9 +1528,9 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
   {
     if (aTerm_p->rotationallySymmetric() == false) return;
     Int nRow=theMap.nelements();
-    // CountedPtr<CFBuffer> cfb, cbPtr;
-    // CountedPtr<CFCell>  cfc;
-    // CountedPtr<ATerm> aTerm_l=aTerm_p;
+    // std::shared_ptr<CFBuffer> cfb, cbPtr;
+    // std::shared_ptr<CFCell>  cfc;
+    // std::shared_ptr<ATerm> aTerm_l=aTerm_p;
     CFBuffer *cfb, *cbPtr=0;
     CFCell  *cfc, *baseCFC=NULL;
     ATerm *aTerm_l=&*aTerm_p;
@@ -1631,7 +1632,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       // Cache the A-Term for this polarization and frequency
       //
       Double conjFreq, vbPA;
-      CountedPtr<CFCell> thisCell=cfb.getCFCellPtr(miscInfo.freqValue, miscInfo.wValue, miscInfo.muellerElement);
+      std::shared_ptr<CFCell> thisCell(cfb.getCFCellPtr(miscInfo.freqValue, miscInfo.wValue, miscInfo.muellerElement));
       vbPA = thisCell->pa_p.getValue("rad");
       conjFreq = thisCell->conjFreq_p;
       CoordinateSystem conjPolCS_l=cs_l;  AWConvFunc::makeConjPolAxis(conjPolCS_l, thisCell->conjPoln_p);
@@ -1932,7 +1933,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       DirectionCoordinate dc=skyCoords.directionCoordinate(directionIndex);
       skyIncr = dc.increment();
     }
-    CountedPtr<CFBuffer> cfb_p, cfwtb_p;
+    std::shared_ptr<CFBuffer> cfb_p, cfwtb_p;
     
     IPosition cfsShape = cfs2.getShape();
     IPosition wCFStShape = cfwts2.getShape();
@@ -1958,7 +1959,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    Int xSupport, ySupport;
 		    Float sampling;
 
-		    CountedPtr<CFCell>& tt=(*cfb_p).getCFCellPtr(iNu, iW, iPol);
+		    std::shared_ptr<CFCell>& tt=(*cfb_p).getCFCellPtr(iNu, iW, iPol);
 		    //cerr << "####@#$#@$@ " << iNu << " " << iW << " " << iPol << endl;
 		    //tt->show("test",cout);
 		    if (tt->cfShape_p.nelements() != 0)
@@ -1985,8 +1986,8 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			 wbAWP=True; // Always true since the Freq. value is got from the coord. sys.
 			 wTermOn=(miscInfo.wValue > 0.0);
 
-			 CountedPtr<ConvolutionFunction> awCF = AWProjectFT::makeCFObject(miscInfo.telescopeName,
-											  aTermOn, psTermOn, wTermOn, True, wbAWP, conjBeams);
+			 std::shared_ptr<ConvolutionFunction> awCF (AWProjectFT::makeCFObject(miscInfo.telescopeName,
+											  aTermOn, psTermOn, wTermOn, True, wbAWP, conjBeams));
 			 (static_cast<AWConvFunc &>(*awCF)).aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 			 //aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 

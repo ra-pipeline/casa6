@@ -1,3 +1,4 @@
+#include <sstream>
 
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -240,9 +241,9 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
             if (! _sigmaName.empty()) {
                 originalSigma.reset(_sigma->cloneII());
             }
-            std::shared_ptr<const SubImage<Float> > sigmaSubImage = SubImageFactory<Float>::createSubImageRO(
+            std::shared_ptr<const SubImage<Float> > sigmaSubImage (SubImageFactory<Float>::createSubImageRO(
                 *_sigma, *_getRegion(), _getMask(), 0, AxesSpecifier(), _getStretch()
-            );
+            ));
             _sigma.reset(
                 new TempImage<Float>(
                     sigmaSubImage->shape(), sigmaSubImage->coordinates()
@@ -287,7 +288,7 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
                     ImageCollapserData::MEAN, "", True
                 );
                 SPIIF collapsed = collapsedSigma.collapse();
-                std::shared_ptr<TempImage<Float> >ctmp = std::dynamic_pointer_cast<TempImage<Float> >(collapsed);
+                std::shared_ptr<TempImage<Float> >ctmp (std::dynamic_pointer_cast<TempImage<Float> >(collapsed));
                 ThrowIf(! ctmp, "Dynamic cast failed");
                 _sigma = ctmp;
             }
@@ -714,7 +715,7 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
     _nProfiles = fitterShape.product();
     std::shared_ptr<ProgressMeter> pProgressMeter;
     if (showProgress) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "Fit profiles on axis " << _fitAxis+1;
         pProgressMeter.reset(
             new ProgressMeter(0, _nProfiles, oss.str())

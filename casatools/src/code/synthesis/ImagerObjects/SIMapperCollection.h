@@ -1,3 +1,4 @@
+#include <memory>
 //# SIMapperCollection.h: Imager functionality sits here; 
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -48,7 +49,7 @@ class SIMapperCollection
   SIMapperCollection();
   ~SIMapperCollection();
 
-  void addMapper(casacore::CountedPtr <SIMapper> map);
+  void addMapper(std::shared_ptr <SIMapper> map);
   casacore::Int nMappers();
   casacore::Vector<casacore::String> getImageNames();
 
@@ -60,8 +61,8 @@ class SIMapperCollection
   void addMapper( casacore::Int mapperId, 
 		  casacore::String mapperType,
 		  casacore::uInt nTaylorTerms,
-		  casacore::CountedPtr<FTMachine> ftm,
-		  casacore::CountedPtr<FTMachine> iftm,
+		  std::shared_ptr<FTMachine> ftm,
+		  std::shared_ptr<FTMachine> iftm,
 		  casacore::String imageName,
 		  casacore::CoordinateSystem& cSys,
 		  casacore::IPosition imShape, 
@@ -93,32 +94,32 @@ class SIMapperCollection
   ////////////////////////////////////////////////////
   casacore::Record getFTMRecord(casacore::Int mapperid);
 
-  casacore::CountedPtr<SIImageStore> imageStore(const casacore::Int id=0);
+  std::shared_ptr<SIImageStore> imageStore(const casacore::Int id=0);
   casacore::Bool releaseImageLocks();
   std::vector<casacore::String> cleanupTempFiles(const casacore::String& mes=casacore::String(""));
   void checkOverlappingModels(casacore::String action); // action='blank' or 'restore'
 
   casacore::Bool anyNonZeroModels();
 
-  const casacore::CountedPtr<FTMachine> getFTM(casacore::Int which, const casacore::Bool ift=true) 
+  const std::shared_ptr<FTMachine> getFTM(casacore::Int which, const casacore::Bool ift=true)
   {
     AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which]->getFTM(ift);
   };
-  const casacore::CountedPtr<refim::FTMachine>& getFTM2(casacore::Int which, const casacore::Bool ift=true) 
+  const std::shared_ptr<refim::FTMachine>& getFTM2(casacore::Int which, const casacore::Bool ift=true)
   {
     AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which]->getFTM2(ift);
   };
   ////Have to reset the ftmachine for the 1 shot FTM like AWPHPG
-  void setFTM2(const casacore::Int which, casacore::CountedPtr<refim::FTMachine>& ftm, const casacore::Bool ift=true){
+  void setFTM2(const casacore::Int which, std::shared_ptr<refim::FTMachine>& ftm, const casacore::Bool ift=true){
     AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
     itsMappers[which]->setFTM2(ftm, ift);
   }
   
   void initPB();
 
-  const casacore::CountedPtr<SIMapper> getMapper(casacore::Int which)
+  const std::shared_ptr<SIMapper> getMapper(casacore::Int which)
   {AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which];};
   virtual casacore::Long estimateRAM();
@@ -127,7 +128,7 @@ protected:
 
   ///////////////////// Member Objects
 
-  casacore::Block<casacore::CountedPtr<SIMapper> >  itsMappers;
+  casacore::Block<std::shared_ptr<SIMapper> >  itsMappers;
   casacore::Int oldMsId_p;
 
   casacore::Bool itsIsNonZeroModel;

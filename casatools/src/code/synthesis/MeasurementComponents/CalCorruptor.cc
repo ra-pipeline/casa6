@@ -1,3 +1,4 @@
+#include <sstream>
 //# CalCorruptor.cc: Corruptions for simulated data
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -683,7 +684,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
        << " tground=" << tground() << " spillover=" << spilleff()
        << LogIO::POST;
     if (tsys(1.0)>1e6 or tsys(1.0)<=0) {
-      ostringstream o;
+      std::ostringstream o;
       o << "error in ATM setup - Tsys " << tsys(1.0) << " poorly defined - check inputs";
       throw(AipsError(o));
       //      throw(AipsError("error in ATM setup - Tsys poorly defined - check inputs"));
@@ -952,7 +953,7 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
 
   AlwaysAssert(mode()=="2d",AipsError);
   float delay;
-  ostringstream o;
+  std::ostringstream o;
 
   if (curr_slot()>=0 and static_cast<uInt>(curr_slot())<nSim()) {
     // blow

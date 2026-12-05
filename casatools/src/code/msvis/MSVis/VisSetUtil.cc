@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 //# VisSetUtil.cc: VisSet Utilities
 //# Copyright (C) 1996,1997,1998,1999,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -669,7 +671,7 @@ void VisSetUtil::remScrCols(MeasurementSet& ms, Bool remModel, Bool remCorr) {
 
 void VisSetUtil::remOTFModel(MeasurementSet& ms) {
 
-    CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+    std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
     visModelData->clearModelI(ms);
 }
 
@@ -779,7 +781,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
     vi.originChunks();
     vi.setRowBlocking(0);
 
-    ostringstream os;
+    std::ostringstream os;
     os << "Initialized " << nRows << " rows.";
     message.message(os.str());
     logSink.post(message);

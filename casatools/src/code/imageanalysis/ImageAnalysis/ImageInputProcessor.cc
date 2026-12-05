@@ -1,3 +1,4 @@
+#include <sstream>
 
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -117,7 +118,7 @@ void ImageInputProcessor::_setRegion(
 }
 
 String ImageInputProcessor::_pairsToString(const std::vector<uInt>& pairs) const {
-	ostringstream os;
+	std::ostringstream os;
 	uInt nPairs = pairs.size()/2;
 	for (uInt i=0; i<nPairs; i++) {
 		os << pairs[2*i] << " - " << pairs[2*i + 1];

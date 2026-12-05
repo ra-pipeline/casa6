@@ -1,3 +1,4 @@
+#include <memory>
 //# SDAlgorithmMEM.h: Definition for SDAlgorithmMEM
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -67,7 +68,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
     casacore::Array<casacore::Float> itsMatDeltaModel;
 
-    casacore::CountedPtr<Entropy> itsEnt;
+    std::shared_ptr<Entropy> itsEnt;
 
 
   };

@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for quanta...
  *
@@ -117,7 +118,7 @@ quanta::getformat(const std::string& /*t*/)
 std::string
 quanta::formxxx(const ::casac::variant& v, const std::string& format, const long prec)
 {
-  string out("");
+  std::string out("");
   try {
     casacore::Quantity quant = casaQuantity(v);
 
@@ -279,7 +280,7 @@ record* quanta::convert(const variant& v, const variant& outunit) {
             return recordFromQuantity(uEmpty ? q.get() : q.get(outU));
         }
         else {
-            string mytype;
+            std::string mytype;
             if (qh.isQuantum()) {
                 mytype = "Quantum";
             }
@@ -370,7 +371,7 @@ quanta::define(const std::string& name, const ::casac::variant& v)
 std::string
 quanta::map(const std::string& v)
 {
-  ostringstream oss;
+  std::ostringstream oss;
 
   if (v == "Constants" || v == "constants" || v == "const" ||
           v == "Const") {
@@ -476,7 +477,7 @@ quanta::angle(const ::casac::variant& v, const long prec, const std::vector<std:
     returnval.resize(nrow);
     Int k = 0;
     for (Int i=0; i<nrow; i++) {
-      ostringstream oss;
+      std::ostringstream oss;
       if (ncol > 1 && showform) oss << '[';
       for (Int j=0; j<ncol; j++) {
 	if (j>0) {
@@ -520,7 +521,7 @@ quanta::time(const ::casac::variant& v, const long prec,
     returnval.resize(nrow);
     Int k = 0;
     for (Int i=0; i<nrow; i++) {
-      ostringstream oss;
+      std::ostringstream oss;
       if (ncol > 1 && showform) oss << '[';
       for (Int j=0; j<ncol; j++) {
 	if (j>0) {
@@ -840,7 +841,7 @@ quanta::tos(const ::casac::variant& v, const long prec)
 {
   std::string retval;
 
-  ostringstream oss;
+  std::ostringstream oss;
   oss << fixed << setprecision(prec)
       << casaQuantity(v).getValue() << casaQuantity(v).getUnit();
   retval = oss.str();
@@ -911,14 +912,14 @@ quanta::isquantity(const ::casac::variant& v)
 void quanta::mapInsert(Record &out,
                        const String &type,
                        const std::map<String, UnitName> &mp) {
-  ostringstream osn;
+  std::ostringstream osn;
   osn <<  mp.size();
   out.define(RecordFieldId(String("== ") + type + String(" ==")),
 	     String("== ") + type +
 	     String(" ==== ") + String(osn) + String(" ===="));
   for (std::map<String, UnitName>::const_iterator i=mp.begin();
        i != mp.end(); ++i) {
-    ostringstream oss;
+    std::ostringstream oss;
     oss << i->second;
     String str = oss.str();
     out.define(RecordFieldId(type + "_" + i->first), str);
@@ -1020,7 +1021,7 @@ quanta:: tfreq(const Quantum<Vector<Double> > &val, const Vector<int> &arg,
     retval.resize(nrow);
     Int k = 0;
     for (Int i=0; i<nrow; i++) {
-      ostringstream oss;
+      std::ostringstream oss;
       if (ncol > 1) oss << '[';
       for (Int j=0; j<ncol; j++) {
 	if (j>0) oss << ", ";

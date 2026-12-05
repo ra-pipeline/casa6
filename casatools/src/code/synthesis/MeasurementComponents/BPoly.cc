@@ -1548,7 +1548,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.page();
 
       // arrange labels
-      ostringstream titlelab, xlab, ampdeg, phadeg, pharms, amprms;
+      std::ostringstream titlelab, xlab, ampdeg, phadeg, pharms, amprms;
       xlab.precision(12);
       xlab << "Frequency in kHz (-" << minfreq/1.0e9 << " GHz)";
       titlelab << "B polynomial for baseline " 
@@ -1618,7 +1618,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sci(1);
       pg.env(0.0,1.0,0.0,1.0,0,-2);
       pg.sch(2.0);
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "No data for baseline " << ant1idx(ibl) << " & " << ant2idx(ibl);
       pg.ptxt(0.5,0.5,0.0,0.5,oos);
       pg.sch(1.0);

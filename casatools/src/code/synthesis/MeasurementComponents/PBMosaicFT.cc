@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# PBMosaicFT.cc: Implementation of PBMosaicFT class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -1211,7 +1212,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imageCache->flush();
 	image->set(Complex(0.0));
 	//lattice=image;
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
@@ -1219,7 +1220,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
 //	if(arrayLattice) delete arrayLattice; arrayLattice=0;
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     //AlwaysAssert(lattice, AipsError);
@@ -1247,7 +1248,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	AlwaysAssert(image, AipsError);
 	AlwaysAssert(imageCache, AipsError);
 	imageCache->flush();
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->showCacheStatistics(o);
 	logIO() << o.str() << LogIO::POST;
       }

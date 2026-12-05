@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# PhaseGrad.h: Definition of the PhaseGrad class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -66,10 +67,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   const int& row);
     //    void getPhaseGrad(casacore::Matrix<casacore::Complex>& fullPhaseGrad) {fullPhaseGrad = antenna_phaseGrad_p + sky_phaseGrad_p;}
 
-    bool ComputeFieldPointingGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset,
-				  const casacore::CountedPtr<CFBuffer>& cfb,
+    bool ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffset,
+				  const std::shared_ptr<CFBuffer>& cfb,
 				  const vi::VisBuffer2& vb);
-    bool ComputeFieldPointingGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset,
+    bool ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffset,
 				  const vi::VisBuffer2& vb,
 				  const int& row,
 				  const pair<int,int> antGrp);

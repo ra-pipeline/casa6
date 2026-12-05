@@ -89,7 +89,7 @@ public:
     // Convenience methods for setting the line for this shape.
     // <group>
     virtual void setLine(const PlotLinePtr l) {
-        if(!l.null()) setLine(*l);
+        if(!(l == nullptr)) setLine(*l);
         else          setLineShown(false);
     }
     virtual void setLine(const casacore::String& color,
@@ -105,7 +105,7 @@ public:
     // Convenience methods for setting the area fill.
     // <group>
     virtual void setAreaFill(const PlotAreaFillPtr f) {
-        if(!f.null()) setAreaFill(*f);
+        if(!(f == nullptr)) setAreaFill(*f);
         else          setAreaFilled(false);
     }
     virtual void setAreaFill(const casacore::String& color,
@@ -354,7 +354,7 @@ public:
     // Convenience methods for setting the symbol.
     // </group>
     virtual void setSymbol(const PlotSymbolPtr symbol) {
-        if(!symbol.null()) setSymbol(*symbol); }
+        if(!(symbol == nullptr)) setSymbol(*symbol); }
     virtual void setSymbol(PlotSymbol::Symbol sym) {
         PlotSymbolPtr s = symbol();
         s->setSymbol(sym);
@@ -368,22 +368,15 @@ public:
 // SMART POINTER DEFINITIONS //
 ///////////////////////////////
 
-INHERITANCE_POINTER2(PlotShape, PlotShapePtr, PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapeRectangle, PlotShapeRectanglePtr, PlotShape,
-                    PlotShapePtr, PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapeEllipse, PlotShapeEllipsePtr, PlotShape,
-                    PlotShapePtr, PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapePolygon, PlotShapePolygonPtr, PlotShape,
-                    PlotShapePtr, PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapeLine, PlotShapeLinePtr, PlotShape, PlotShapePtr,
-                    PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapeArrow, PlotShapeArrowPtr, PlotShape,
-                    PlotShapePtr, PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapePath, PlotShapePathPtr, PlotShape, PlotShapePtr,
-                    PlotItem, PlotItemPtr)
-INHERITANCE_POINTER(PlotShapeArc, PlotShapeArcPtr, PlotShape, PlotShapePtr,
-                    PlotItem, PlotItemPtr)
-INHERITANCE_POINTER2(PlotPoint, PlotPointPtr, PlotItem, PlotItemPtr)
+using PlotShapePtr = std::shared_ptr<PlotShape>;
+using PlotShapeRectanglePtr = std::shared_ptr<PlotShapeRectangle>;
+using PlotShapeEllipsePtr = std::shared_ptr<PlotShapeEllipse>;
+using PlotShapePolygonPtr = std::shared_ptr<PlotShapePolygon>;
+using PlotShapeLinePtr = std::shared_ptr<PlotShapeLine>;
+using PlotShapeArrowPtr = std::shared_ptr<PlotShapeArrow>;
+using PlotShapePathPtr = std::shared_ptr<PlotShapePath>;
+using PlotShapeArcPtr = std::shared_ptr<PlotShapeArc>;
+using PlotPointPtr = std::shared_ptr<PlotPoint>;
 
 }
 

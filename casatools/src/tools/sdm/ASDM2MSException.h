@@ -1,3 +1,4 @@
+#include <string>
 #ifndef ASDM2MSEXCEPTION
 #define ASDM2MSEXCEPTION
 
@@ -17,7 +18,7 @@ namespace casac
          * A constructor with a message associated with the exception.
          * @param m a string containing the message.
          */
-        ASDM2MSException(string m);
+        ASDM2MSException(std::string m);
   
         /**
          * The destructor.
@@ -28,16 +29,16 @@ namespace casac
          * Returns the message associated to this exception.
          * @return a string.
          */
-        string getMessage() const;
+        std::string getMessage() const;
 
       protected:
-        string message;
+        std::string message;
     };
 
     inline ASDM2MSException::ASDM2MSException() : message ("ASDM2MSException") {}
-    inline ASDM2MSException::ASDM2MSException(string m) : message(m) {}
+    inline ASDM2MSException::ASDM2MSException(std::string m) : message(m) {}
     inline ASDM2MSException::~ASDM2MSException() {}
-    inline string ASDM2MSException::getMessage() const {
+    inline std::string ASDM2MSException::getMessage() const {
         return "ASDM2MSException : " + message;
     }
 }

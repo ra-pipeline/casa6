@@ -33,6 +33,7 @@
 #include <casacore/casa/IO/ByteIO.h>
 #include <casacore/casa/OS/RegularFile.h>
 #include <iostream>
+#include <sstream>
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <unistd.h>
@@ -48,7 +49,7 @@ String VLADiskInput::getTodaysFile(int relDay){
   int LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
-  ostringstream  aDate;
+  std::ostringstream aDate;
   curTime = time(&holdTime) + LeapSeconds + relDay*86400;
   tmTime = gmtime(&curTime);
   oldDay = tmTime->tm_yday;

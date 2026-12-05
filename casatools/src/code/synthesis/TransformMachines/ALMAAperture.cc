@@ -1,3 +1,4 @@
+#include <sstream>
 //# ALMAAperture.cc: Implementation of the ALMAAperture class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -232,7 +233,7 @@ namespace casa{
 			       "", // receiver type
 			       0 // beam number
 			       )){ // no matching response found
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "No matching antenna response found for frequency "
 	      << refFreq.get(Unit("Hz")).getValue() << " Hz, and antenna type "
 	      << antTypeStrFromType(aTypes(i));
@@ -254,7 +255,7 @@ namespace casa{
 	  respImage_p(i) = new PagedImage<Complex>(respImageName(i));
 	}
 	catch(std::exception x){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error reading antenna response image from path \""
 	      << respImageName(i) << "\": " << x.what();
 	  respImage_p.resize(i,true);
@@ -268,7 +269,7 @@ namespace casa{
       // check if there are spectral and stokes axes in the output image
       Int pIndex = outImage.coordinates().findCoordinate(Coordinate::STOKES);
       if(pIndex==-1){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: input image does not contain the necessary polarisation axis.";
 	  throw(SynthesisError(oss.str()));
       }	
@@ -280,7 +281,7 @@ namespace casa{
       Vector<Int> rStokes = respImage_p(0)->coordinates().stokesCoordinate(rIndex).stokes();
       IPosition rShape = respImage_p(0)->shape();
       if( (nAntTypes>1) && rShape != respImage_p(1)->shape()){
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error: response images for different antenna types (but otherwise identical parameters)"
 	    << endl << "need to have the same shape:"
 	    << "Resp. image 1 shape " << rShape << endl
@@ -296,7 +297,7 @@ namespace casa{
       uInt nRPol = rStokes.nelements();
       if(!(nRPol==4 && 
 	   rStokes(0)==Stokes::XX && rStokes(1)==Stokes::XY && rStokes(2)==Stokes::YX && rStokes(3)==Stokes::YY)){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: Antenna response image from path \""
 	      << respImageName(0) 
 	      << "\" does not contain the necessary polarisation products or they are in the wrong order.\n"
@@ -335,7 +336,7 @@ namespace casa{
 	  ival = 3;
 	  break;
 	default:
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error processing input image: polarization not valid for ALMA: " 
 	      << Stokes::name(Stokes::type(inStokes(i)));
 	  throw(SynthesisError(oss.str()));
@@ -495,7 +496,7 @@ namespace casa{
 				  incr0.getValue(Unit("rad")), incr1.getValue(Unit("rad")),
 				  xxform, refPV(0), refPV(1), 0., 90.);
 	if(!dCoordFinal.replaceCoordinate(newDC, dirCoordIndex)){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: response image direction coordinate cannot be set to direction type J2000.";
 	  throw(SynthesisError(oss.str()));
 	}

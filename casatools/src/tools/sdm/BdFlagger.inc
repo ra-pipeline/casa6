@@ -1379,7 +1379,7 @@ namespace casac {
             //hack04 hack04_instance(antennas);
             //for_each(antennaTags.begin(), antennaTags.end(), hack04_instance);
             vector<string> antennas = accumulate( antennaTags.begin(), antennaTags.end(), vector<string>( ),
-                                                  []( vector<string> &acc, const Tag &tag ) {
+                                                  []( vector<string> acc, const Tag &tag ) {
                                                       acc.push_back(tag.toString( ));
                                                       return acc;
                                                   });
@@ -1389,7 +1389,7 @@ namespace casac {
             //hack03 hack03_instance(ddT,ddRs);
             //for_each(dataDescriptionTags.begin(), dataDescriptionTags.end(), hack03_instance);
             vector<DataDescriptionRow*> ddRs = accumulate( dataDescriptionTags.begin(), dataDescriptionTags.end(), vector<DataDescriptionRow *>( ),
-                                                           [&]( vector<DataDescriptionRow *> &acc, const Tag &tag ) {
+                                                           [&]( vector<DataDescriptionRow *> acc, const Tag &tag ) {
                                                                acc.push_back( ddT.getRowByKey(tag) );
                                                                return acc;
                                                            });
@@ -1402,7 +1402,7 @@ namespace casac {
             //     ddRs.end(),
             //     hack05_instance);
             vector<pair<string, string> > dataDescriptions = accumulate( ddRs.begin(), ddRs.end(), vector<pair<string, string> >( ),
-                                                                         []( vector<pair<string,string> > &acc, const DataDescriptionRow *row ) {
+                                                                         []( vector<pair<string,string> > acc, const DataDescriptionRow *row ) {
                                                                              acc.push_back(make_pair(row->getSpectralWindowId( ).toString( ),row->getPolOrHoloId( ).toString( )));
                                                                              return acc;
                                                                          });

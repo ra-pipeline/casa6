@@ -1,3 +1,4 @@
+#include <string>
 // -*- C++ -*-
 //# Framework independent implementation file for ms..
 //# Copyright (C) 2006-2007-2008
@@ -138,10 +139,10 @@ vector<long> msmetadata::almaspws(
 }
 
 vector<String> msmetadata::_vectorStdStringToVectorString(
-    const vector<string>& inset
+    const vector<std::string>& inset
 ) {
     vector<String> outset;
-    for(string el: inset) {
+    for(std::string el: inset) {
         outset.push_back(el);
     }
     return outset;
@@ -321,7 +322,7 @@ std::set<uInt> msmetadata::_antsForObsID(Int obsid) const {
     return filteredAnts;
 }
 
-vector<string> msmetadata::antennanames(const variant& antennaids) {
+vector<std::string> msmetadata::antennanames(const variant& antennaids) {
     _FUNC(
         vector<uInt> myIDs;
         variant::TYPE type = antennaids.type();
@@ -355,7 +356,7 @@ vector<string> msmetadata::antennanames(const variant& antennaids) {
             _msmd->getAntennaNames(namesToIDsMap COMMA myIDs)
         );
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 record* msmetadata::antennaoffset(const variant& which) {
@@ -423,7 +424,7 @@ record* msmetadata::antennaposition(const variant& which) {
     return 0;
 }
 
-vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
+vector<std::string> msmetadata::antennastations(const variant& ants, long obsid) {
     _FUNC(
         _checkObsId(obsid, False);
         std::set<uInt> filteredAnts;
@@ -431,7 +432,7 @@ vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
         if (filterObsID) {
             filteredAnts = _antsForObsID(obsid);
             if (filteredAnts.empty()) {
-                return vector<string>();
+                return vector<std::string>();
             }
         }
         variant::TYPE type = ants.type();
@@ -441,7 +442,7 @@ vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
             if (id >= 0) {
                 if (filterObsID && filteredAnts.find(id) == filteredAnts.end()) {
                     // ant ID not included in obsid
-                    return vector<string>();
+                    return vector<std::string>();
                 }
                 ids.push_back(id);
             }
@@ -474,7 +475,7 @@ vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
             else {
                 auto goodAnts = _intersection(_vectorIntToVectorUInt(ants.toIntVec()), filteredAnts);
                 if (goodAnts.empty()) {
-                    return vector<string>();
+                    return vector<std::string>();
                 }
                 else {
                     return _vectorStringToStdVectorString(
@@ -507,7 +508,7 @@ vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
             else {
                 auto inputAnts = _vectorStdStringToVectorString(ants.toStringVec());
                 auto allStations = _msmd->getAntennaStations(inputAnts);
-                vector<string> lastStations;
+                vector<std::string> lastStations;
                 uInt i = 0;
                 for (const auto& myStations: allStations) {
                     auto n = myStations.size();
@@ -540,7 +541,7 @@ vector<string> msmetadata::antennastations(const variant& ants, long obsid) {
             );
         }
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 vector<long> msmetadata::antennasforscan(long scan, long obsid, long arrayid) {
@@ -631,10 +632,10 @@ vector<long> msmetadata::chanavgspws() {
     return vector<long>();
 }
 
-vector<double> msmetadata::chaneffbws(long spw, const string& unit, bool asvel) {
+vector<double> msmetadata::chaneffbws(long spw, const std::string& unit, bool asvel) {
     _FUNC(
         _checkSpwId(spw, true);
-        string myunit = unit;
+        std::string myunit = unit;
         if (myunit.empty()) {
             myunit = asvel ? "km/s" : "Hz";
         }
@@ -644,7 +645,7 @@ vector<double> msmetadata::chaneffbws(long spw, const string& unit, bool asvel) 
     return vector<double>();
 }
 
-vector<double> msmetadata::chanfreqs(long spw, const string& unit) {
+vector<double> msmetadata::chanfreqs(long spw, const std::string& unit) {
     _FUNC (
         _checkSpwId(spw, true);
         return _msmd->getChanFreqs()[spw].getValue(Unit(unit)).tovector();
@@ -652,10 +653,10 @@ vector<double> msmetadata::chanfreqs(long spw, const string& unit) {
     return vector<double>();
 }
 
-vector<double> msmetadata::chanres(long spw, const string& unit, bool asvel) {
+vector<double> msmetadata::chanres(long spw, const std::string& unit, bool asvel) {
     _FUNC(
         _checkSpwId(spw, true);
-        string myunit = unit;
+        std::string myunit = unit;
         if (myunit.empty()) {
             myunit = asvel ? "km/s" : "Hz";
         }
@@ -665,7 +666,7 @@ vector<double> msmetadata::chanres(long spw, const string& unit, bool asvel) {
     return vector<double>();
 }
 
-vector<double> msmetadata::chanwidths(long spw, const string& unit) {
+vector<double> msmetadata::chanwidths(long spw, const std::string& unit) {
     _FUNC (
         _checkSpwId(spw, true);
         return _msmd->getChanWidths()[spw].getValue(Unit(unit), true).tovector();
@@ -690,7 +691,7 @@ variant* msmetadata::corrbit(const variant& spw) {
             if (intSpw >= 0) {
                 _checkSpwId(intSpw, false);
                 auto mymap = _msmd->getCorrBits();
-                return new variant(string(mymap[intSpw]));
+                return new variant(std::string(mymap[intSpw]));
             }
             else {
                 auto mymap = _msmd->getCorrBits();
@@ -852,15 +853,15 @@ vector<long> msmetadata::fdmspws() {
 }
 
 
-vector<string> msmetadata::fieldnames() {
+vector<std::string> msmetadata::fieldnames() {
     _FUNC(
         return _vectorStringToStdVectorString(_msmd->getFieldNames());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 variant* msmetadata::fieldsforintent(
-    const string& intent, const bool asnames
+    const std::string& intent, const bool asnames
 ) {
     _FUNC(
         std::set<Int> ids; 
@@ -883,7 +884,7 @@ variant* msmetadata::fieldsforintent(
             *_log << LogIO::WARN << "No intent " << (expand ? "matching '" : "'") 
                 << intent << "' exists in this dataset." << LogIO::POST;
             x = asnames
-                ? new variant(vector<string>(0))
+                ? new variant(vector<std::string>(0))
                 : new variant(vector<long>(0));
         }
         else {
@@ -896,7 +897,7 @@ variant* msmetadata::fieldsforintent(
     return nullptr;
 }
 
-vector<long> msmetadata::fieldsforname(const string& name) {
+vector<long> msmetadata::fieldsforname(const std::string& name) {
     _FUNC(
         if (name.empty()) {
             return _setIntToVectorInt(_msmd->getUniqueFiedIDs());
@@ -998,7 +999,7 @@ variant* msmetadata::fieldsforsource(long sourceID, bool asnames) {
         if (asnames) {
             auto res = _msmd->getFieldNamesForSourceMap();
             if (res.find(sourceID) == res.end()) {
-                return new variant(vector<string>());
+                return new variant(vector<std::string>());
             }
             else {
                 return new variant(
@@ -1069,14 +1070,14 @@ vector<long> msmetadata::fieldsfortimes(const double center, const double tol) {
     return vector<long>();
 }
 
-vector<string> msmetadata::intents() {
+vector<std::string> msmetadata::intents() {
     _FUNC(
         return _setStringToVectorString(_msmd->getIntents());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-vector<string> msmetadata::intentsforfield(const variant& field) {
+vector<std::string> msmetadata::intentsforfield(const variant& field) {
     _FUNC(
         switch (field.type()) {
         case variant::STRING:
@@ -1095,10 +1096,10 @@ vector<string> msmetadata::intentsforfield(const variant& field) {
                 << "a nonnegative int or string." << LogIO::EXCEPTION;
         }
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-vector<string> msmetadata::intentsforscan(long scan, long obsid, long arrayid) {
+vector<std::string> msmetadata::intentsforscan(long scan, long obsid, long arrayid) {
     _FUNC(
         if (scan < 0) {
             throw AipsError("Scan number must be nonnegative.");
@@ -1111,18 +1112,18 @@ vector<string> msmetadata::intentsforscan(long scan, long obsid, long arrayid) {
         }
         return _setStringToVectorString(intents);
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-vector<string> msmetadata::intentsforspw(long spw) {
+vector<std::string> msmetadata::intentsforspw(long spw) {
     _FUNC(
         _checkSpwId(spw, true);
         return _setStringToVectorString(_msmd->getIntentsForSpw(spw));
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-double msmetadata::meanfreq(long spw, const string& unit) {
+double msmetadata::meanfreq(long spw, const std::string& unit) {
     _FUNC (
         _checkSpwId(spw, true);
         return _msmd->getMeanFreqs()[spw].getValue(Unit(unit));
@@ -1130,7 +1131,7 @@ double msmetadata::meanfreq(long spw, const string& unit) {
     return 0;
 }
 
-vector<string> msmetadata::namesforfields(const variant& fieldids) {
+vector<std::string> msmetadata::namesforfields(const variant& fieldids) {
     _FUNC(
         variant::TYPE myType = fieldids.type();
         vector<uInt> fieldIDs;
@@ -1159,10 +1160,10 @@ vector<string> msmetadata::namesforfields(const variant& fieldids) {
             _msmd->getFieldNamesForFieldIDs(fieldIDs)
         );
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-vector<string> msmetadata::namesforspws(const variant& spwids) {
+vector<std::string> msmetadata::namesforspws(const variant& spwids) {
     _FUNC(
         variant::TYPE myType = spwids.type();
         vector<uInt> spwIDs;
@@ -1210,10 +1211,10 @@ vector<string> msmetadata::namesforspws(const variant& spwids) {
         }
         return _vectorStringToStdVectorString(names);
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-string msmetadata::name() {
+std::string msmetadata::name() {
     _FUNC(
         return _ms->tableName();
     )
@@ -1318,18 +1319,18 @@ double msmetadata::nrows(const bool ac, const bool flagged) {
     return 0;
 }
 
-vector<string> msmetadata::observers() {
+vector<std::string> msmetadata::observers() {
     _FUNC(
         return _vectorStringToStdVectorString(_msmd->getObservers());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
-vector<string> msmetadata::observatorynames() {
+vector<std::string> msmetadata::observatorynames() {
     _FUNC(
         return _vectorStringToStdVectorString(_msmd->getObservatoryNames());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 record* msmetadata::observatoryposition(const long which) {
@@ -1401,7 +1402,7 @@ void msmetadata::_init(const casacore::MeasurementSet *const &ms, const float ca
     _msmd->setShowProgress(true);
 }
 
-bool msmetadata::open(const string& msname, const float cachesize) {
+bool msmetadata::open(const std::string& msname, const float cachesize) {
     _FUNC2(
 
         _ms.reset(new MeasurementSet(msname));
@@ -1429,11 +1430,11 @@ variant* msmetadata::polidfordatadesc(long ddid) {
     return NULL;
 }
 
-vector<string> msmetadata::projects() {
+vector<std::string> msmetadata::projects() {
     _FUNC(
         return _vectorStringToStdVectorString(_msmd->getProjects());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 record* msmetadata::propermotions() {
@@ -1652,7 +1653,7 @@ record* msmetadata::scansforfields(long obsid, long arrayid) {
     return nullptr;
 }
 
-vector<long> msmetadata::scansforintent(const string& intent, long obsid, long arrayid) {
+vector<long> msmetadata::scansforintent(const std::string& intent, long obsid, long arrayid) {
     _FUNC(
         _checkObsId(obsid, false);
         _checkArrayId(arrayid, false);
@@ -1740,12 +1741,12 @@ vector<long> msmetadata::scansfortimes(
     return vector<long>();
 }
 
-vector<string> msmetadata::schedule(long obsid) {
+vector<std::string> msmetadata::schedule(long obsid) {
     _FUNC(
         _checkObsId(obsid, true);
         return _vectorStringToStdVectorString(_msmd->getSchedules()[obsid]);
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 long msmetadata::sideband(long spw) {
@@ -1810,11 +1811,11 @@ vector<long> msmetadata::sourceidsfromsourcetable() {
     return vector<long>();
 }
 
-vector<string> msmetadata::sourcenames() {
+vector<std::string> msmetadata::sourcenames() {
     _FUNC(
         return _vectorStringToStdVectorString(_msmd->getSourceNames());
     )
-    return vector<string>();
+    return vector<std::string>();
 }
 
 variant* msmetadata::spwfordatadesc(long ddid) {
@@ -1831,7 +1832,7 @@ variant* msmetadata::spwfordatadesc(long ddid) {
     return NULL;
 }
 
-variant* msmetadata::spwsforbaseband(long bb, const string& sqldmode) {
+variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
     _FUNC(
         String mode = sqldmode;
         mode.downcase();
@@ -1876,7 +1877,7 @@ variant* msmetadata::spwsforbaseband(long bb, const string& sqldmode) {
     return 0;
 }
 
-vector<long> msmetadata::spwsforintent(const string& intent) {
+vector<long> msmetadata::spwsforintent(const std::string& intent) {
     _FUNC(
         Bool expand = intent.find('*') != std::string::npos;
         if (expand) {
@@ -1931,7 +1932,7 @@ record* msmetadata::spwsfornames(const variant& names) {
     _FUNC(
         variant::TYPE myType = names.type();
         auto allNames = _msmd->getSpwNames();
-        set<string> spwNames;
+        set<std::string> spwNames;
         if (
             (myType == variant::STRING && names.toString().empty())
             || myType == variant::BOOLVEC
@@ -2128,7 +2129,7 @@ record* msmetadata::summary() {
     return NULL;
 }
 
-vector<double> msmetadata::timesforintent(const string& intent) {
+vector<double> msmetadata::timesforintent(const std::string& intent) {
     _FUNC(
         return _setDoubleToVectorDouble(_msmd->getTimesForIntent(intent));
     )
@@ -2321,7 +2322,7 @@ msmetadata::msmetadata(
     _init(ms, cachesize);
 }
 
-vector<string> msmetadata::_fieldNames(const set<int>& ids) {
+vector<std::string> msmetadata::_fieldNames(const set<int>& ids) {
     if (*min_element(ids.begin(), ids.end()) < 0) {
         throw AipsError("All provided IDs must be greater than 0");
     }
@@ -2356,7 +2357,7 @@ std::vector<double> msmetadata::_setDoubleToVectorDouble(
 std::vector<std::string> msmetadata::_setStringToVectorString(
     const std::set<casacore::String>& inset
 ) {
-    vector<string> output;
+    vector<std::string> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
 }
@@ -2380,7 +2381,7 @@ std::vector<long> msmetadata::_setIntToVectorInt(const std::set<casacore::Int>& 
 }
 
 std::vector<std::string> msmetadata::_vectorStringToStdVectorString(const std::vector<casacore::String>& inset) {
-    vector<string> output;
+    vector<std::string> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
 }

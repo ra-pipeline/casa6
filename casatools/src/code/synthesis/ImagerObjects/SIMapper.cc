@@ -1,3 +1,4 @@
+#include <memory>
 //# SIMapper.cc: Implementation of SIMapper.h
 //# Copyright (C) 1997-2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -64,9 +65,9 @@ using namespace std;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
-  SIMapper::SIMapper( CountedPtr<SIImageStore>& imagestore, 
-		      CountedPtr<FTMachine>& ftm, 
-		      CountedPtr<FTMachine>& iftm) : useViVb2_p(false)
+  SIMapper::SIMapper( std::shared_ptr<SIImageStore>& imagestore,
+		      std::shared_ptr<FTMachine>& ftm,
+		      std::shared_ptr<FTMachine>& iftm) : useViVb2_p(false)
   {
     //    LogIO os( LogOrigin("SIMapper","Construct a mapper",WHERE) );
     ft_p=ftm;
@@ -76,9 +77,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cft_p=NULL;
     itsImages=imagestore;
   }
-  SIMapper::SIMapper( CountedPtr<SIImageStore>& imagestore, 
-		      CountedPtr<refim::FTMachine>& ftm, 
-		      CountedPtr<refim::FTMachine>& iftm) : useViVb2_p(true)
+  SIMapper::SIMapper( std::shared_ptr<SIImageStore>& imagestore,
+		      std::shared_ptr<refim::FTMachine>& ftm,
+		      std::shared_ptr<refim::FTMachine>& iftm) : useViVb2_p(true)
   {
     //LogIO os( LogOrigin("SIMapper","Construct a mapper",WHERE) );
     ft2_p=ftm;
@@ -98,12 +99,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages=NULL;
 
     if(whichMachine=="SimpleComponentFTMachine"){
-      cft_p=new SimpleComponentFTMachine();
-      cft2_p=new refim::SimpleComponentFTMachine();
+      cft_p.reset(new SimpleComponentFTMachine());
+      cft2_p.reset(new refim::SimpleComponentFTMachine());
     }
     else{
       //SD style component gridding
-      cft_p=new SimpleComponentGridMachine();
+      cft_p.reset(new SimpleComponentGridMachine());
       /////NEED to be done here
       //cft2_p=
     }
@@ -128,7 +129,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
        //Componentlist FTM has nothing to do
 
-       if(ift2_p.null())
+       if((ift2_p == nullptr))
        	return;
 
        ift2_p->initializeToSkyNew( dopsf, vb, itsImages);
@@ -146,7 +147,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
        //Componentlist FTM has nothing to do
-       if(ift_p.null())
+       if((ift_p == nullptr))
        	return;
 
        ift_p->initializeToSkyNew( dopsf, vb, itsImages);
@@ -159,7 +160,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void SIMapper::handleNewMs(const casacore::MeasurementSet &ms)
   {
-    if (not ift2_p.null()) {
+    if (not (ift2_p == nullptr)) {
         ift2_p->handleNewMs(ms, imageStore());
     }
   }
@@ -173,7 +174,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      //Componentlist FTM has no gridding to do
      (void)whichFTM;
 
-     if(ift2_p.null())
+     if((ift2_p == nullptr))
        return;
      
      ift2_p->put(vb, -1, dopsf, col);
@@ -190,7 +191,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      //Componentlist FTM has no gridding to do
      (void)whichFTM;
 
-     if(ift_p.null())
+     if((ift_p == nullptr))
        return;
      
      ift_p->put(vb, -1, dopsf, col);
@@ -202,7 +203,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //LogIO os( LogOrigin("SIMapper","finalizeGrid",WHERE) );
       if(!useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
-      if(ift2_p.null())
+      if((ift2_p == nullptr))
       	return;
 
       ift2_p->finalizeToSkyNew( dopsf, vb, itsImages );
@@ -214,7 +215,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //LogIO os( LogOrigin("SIMapper","finalizeGrid",WHERE) );
        if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
-      if(ift_p.null())
+      if((ift_p == nullptr))
       	return;
 
       ift_p->finalizeToSkyNew( dopsf, vb, itsImages );
@@ -226,7 +227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //LogIO os( LogOrigin("SIMapper", "initializeDegrid",WHERE) );
      if(!useViVb2_p)
        throw(AipsError("Programmer Error: using vi2 mode with vii constructor")); 
-    if(ft2_p.null() && cft2_p.null())
+    if((ft2_p == nullptr) && (cft2_p == nullptr))
       return;
     
     if(ft2_p)
@@ -240,7 +241,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(useViVb2_p)
        throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
 
-    if(ft_p.null() && cft_p.null())
+    if((ft_p == nullptr) && (cft_p == nullptr))
       return;
     if(ft_p)
       ft_p->initializeToVisNew(vb, itsImages);
@@ -255,7 +256,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     
       ///This should not be called even but heck let's ignore
-      if(ft2_p.null() and cft2_p.null())
+      if((ft2_p == nullptr) and (cft2_p == nullptr))
       	return;
 
       Cube<Complex> origCube;
@@ -265,8 +266,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       Cube<Complex> mod(vb.nCorrelations(), vb.nChannels(), vb.nRows(), Complex(0.0));
       vb.setVisCubeModel( mod);
-      if( ! ft2_p.null() ) { ft2_p->get(vb); }
-      if( ! cft2_p.null() ) { cft2_p->get(vb, cl_p); }
+      if( ! (ft2_p == nullptr) ) { ft2_p->get(vb); }
+      if( ! (cft2_p == nullptr) ) { cft2_p->get(vb, cl_p); }
       
       origCube+=vb.visCubeModel();
       vb.setVisCubeModel(origCube);
@@ -309,7 +310,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(useViVb2_p)
        throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
       ///This should not be called even but heck let's ignore
-      if(ft_p.null() and cft_p.null())
+      if((ft_p == nullptr) and (cft_p == nullptr))
       	return;
 
       Cube<Complex> origCube;
@@ -317,8 +318,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       vb.setModelVisCube( Complex(0.0,0.0) );
       
-      if( ! ft_p.null() ) { ft_p->get(vb); }
-      if( ! cft_p.null() ) { cft_p->get(vb, cl_p); }
+      if( ! (ft_p == nullptr) ) { ft_p->get(vb); }
+      if( ! (cft_p == nullptr) ) { cft_p->get(vb, cl_p); }
       
       vb.modelVisCube()+=origCube;
 
@@ -338,9 +339,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Bool SIMapper::getFTMRecord(Record& rec, const String diskimage)
   {
     //LogIO os( LogOrigin("SIMapper","getFTMRecord",WHERE) );
-    if(ft_p.null() && !useViVb2_p)
+    if((ft_p == nullptr) && !useViVb2_p)
     	return false;
-     if(ft2_p.null() && useViVb2_p)
+     if((ft2_p == nullptr) && useViVb2_p)
     	return false;
     String err;
     if(!useViVb2_p)
@@ -351,7 +352,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   Bool SIMapper::getCLRecord(Record& rec)
   {
-    if(cft_p.null() && cft2_p.null())
+    if((cft_p == nullptr) && (cft2_p == nullptr))
       return false;
     String err;
     return cl_p.toRecord(err, rec);

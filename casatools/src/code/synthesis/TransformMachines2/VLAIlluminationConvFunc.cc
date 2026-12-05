@@ -1,3 +1,4 @@
+#include <sstream>
 // -*- C++ -*-
 //# VLAIlluminationConvFunc.cc: Implementation for VLAIlluminationConvFunc
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
@@ -545,7 +546,7 @@ namespace casa{
   
   void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<Complex>& theImg)
   {
-    ostringstream reName,imName;
+    std::ostringstream reName,imName;
     reName << "re" << fileName;
     imName << "im" << fileName;
     {
@@ -570,7 +571,7 @@ namespace casa{
   void VLAIlluminationConvFunc::storePB(String& fileName)
   {
     {
-      ostringstream Name;
+      std::ostringstream Name;
       Name << "re" << fileName;
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
@@ -580,7 +581,7 @@ namespace casa{
       tmp.copyData(le);
     }
     {
-      ostringstream Name;
+      std::ostringstream Name;
       Name << "im" << fileName;
       
       IPosition newShape(convFunc_p.shape());

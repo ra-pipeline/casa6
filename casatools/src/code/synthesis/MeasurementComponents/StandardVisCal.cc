@@ -2051,7 +2051,7 @@ void TOpac::setApply(const Record& applypar) {
     setApplied(true);
 
     LogMessage message;
-    { ostringstream o;
+    { std::ostringstream o;
       o<< "Invoking opacity application without a caltable (e.g., " << endl
        << " via opacity=[...] in calibration tasks) will soon be disabled." << endl
        << " Please begin using gencal to generate an opacity caltable, " << endl
@@ -2101,7 +2101,7 @@ String TOpac::applyinfo() {
   if (opacity_.nelements()==0)
     return TJones::applyinfo();
   else {
-    ostringstream o;
+    std::ostringstream o;
     o << typeName();
     o << ": opacity=" << opacity_;
     o << boolalpha

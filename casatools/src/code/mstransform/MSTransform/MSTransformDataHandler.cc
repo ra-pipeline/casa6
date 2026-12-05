@@ -1,3 +1,4 @@
+#include <sstream>
 //# MSTransformDataHandler.cc: This file contains the implementation of the MSTransformDataHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -271,7 +272,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 		}
 		else if (!doAny)
 		{
-			ostringstream ostr;
+			std::ostringstream ostr;
 			ostr << "Desired column (" << MS::columnName(wanted[i])
                              << ") not found in the input MS (" << msref.tableName()
                              << ").";
@@ -2757,7 +2758,7 @@ bool MSTransformDataHandler::copyFeed()
 // -----------------------------------------------------------------------
 Int MSTransformDataHandler::getProcessorId(Int dataDescriptionId, String msname)
 {
-    ostringstream taql;
+    std::ostringstream taql;
     taql << "SELECT PROCESSOR_ID from " << msname;
     taql << " WHERE DATA_DESC_ID ==" << dataDescriptionId;
     taql << " LIMIT 1";

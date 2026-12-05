@@ -1,3 +1,4 @@
+#include <memory>
 //# SimpleSimVi2.cc: Rudimentary data simulator--implementation
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -1061,7 +1062,7 @@ const casacore::Vector<casacore::Float>& SimpleSimVi2::feed_pa (casacore::Double
   //   +=========================+
 
 
-CountedPtr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
+std::shared_ptr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
   return WeightScaling::generateUnityWeightScaling();
 }
 

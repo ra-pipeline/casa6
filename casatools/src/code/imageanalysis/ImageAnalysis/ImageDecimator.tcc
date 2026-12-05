@@ -1,3 +1,4 @@
+#include <sstream>
 #include <imageanalysis/ImageAnalysis/ImageDecimator.h>
 
 #include <imageanalysis/ImageAnalysis/ImageCollapser.h>
@@ -152,7 +153,7 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
         }
     }
     if (! this->_getSuppressHistory()) {
-        ostringstream os;
+        std::ostringstream os;
         os << "Decimated axis " << _axis << " by keeping only every nth plane, "
             << "where n=" << _factor << ". ";
         if (_function == ImageDecimatorData::COPY) {

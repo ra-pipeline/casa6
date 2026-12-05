@@ -284,7 +284,7 @@ void VisCal::setCallib(const Record& callib,const MeasurementSet& /*selms*/) {
 
 String VisCal::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName() << " <pre-computed>";
 
   return String(o);

@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWVisResamplerHPG.h: Definition of the AWVisResamplerHPG class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -187,7 +188,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
-    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(casacore::CountedPtr<casa::refim::CFBuffer>& cfb,
+    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(std::shared_ptr<casa::refim::CFBuffer>& cfb,
 								    VBStore& vbs, Int& nGridPol, Int& nDataPol,
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
@@ -233,7 +234,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     hpg::Device HPGDevice_p;
     bool isHPGCustodian_p;
     hpg::CFSimpleIndexer cfsi_p;
-    casacore::CountedPtr<ImageInterface<Complex> > modelImage_p;
+    std::shared_ptr<ImageInterface<Complex> > modelImage_p;
   };
   }; //# NAMESPACE CASA - END
 };

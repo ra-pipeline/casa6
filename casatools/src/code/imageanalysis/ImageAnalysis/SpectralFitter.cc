@@ -1,3 +1,4 @@
+#include <sstream>
 //# SpectralCollapser.cc: Implementation of class SpectralCollapser
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -360,7 +361,7 @@ Bool SpectralFitter::_prepareElems(const Bool fitGauss, const Bool fitPoly, cons
 }
 
 String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String &xUnit, const String &yUnit, const String &yPrefixUnit) const{
-	ostringstream sstream;
+	std::ostringstream sstream;
 
 	String spTypeStr;
 	String intUnit(""), slopeUnit(""), xStreamUnit(""), yStreamUnit("");

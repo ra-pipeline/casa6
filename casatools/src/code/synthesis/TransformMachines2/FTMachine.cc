@@ -1,3 +1,4 @@
+#include <memory>
 //# FTMachine.cc: Implementation of FTMachine class
 //# Copyright (C) 1997-2016
 //# Associated Universities, Inc. Washington DC, USA.
@@ -106,11 +107,11 @@ using namespace casa::vi;
     isPseudoI_p=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
-    pop_p = new PolOuterProduct;
+    pop_p.reset(new PolOuterProduct);
     ft_p=FFT2D(true);
   }
 
-  FTMachine::FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cf):
+  FTMachine::FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cf):
     isDryRun(false), image(0), uvwMachine_p(0),
     tangentSpecified_p(false), fixMovingSource_p(false),
     ephemTableName_p(""),
@@ -128,7 +129,7 @@ using namespace casa::vi;
     isPseudoI_p=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
-    pop_p = new PolOuterProduct;
+    pop_p.reset(new PolOuterProduct);
     ft_p=FFT2D(true);
   }
 
@@ -291,9 +292,9 @@ using namespace casa::vi;
       // Set the frame for the UVWMachine
       if(vb.isAttached()){
 	//mFrame_p=MeasFrame(MEpoch(Quantity(vb.time()(0), "s"), MSColumns(vb.ms()).timeMeas()(0).getRef()), mLocation_p);
-	if(vbutil_p.null())
-	  vbutil_p=new VisBufferUtil(vb);
-	romscol_p=new MSColumns(vb.ms());
+	if((vbutil_p == nullptr))
+	  vbutil_p.reset(new VisBufferUtil(vb));
+	romscol_p.reset(new MSColumns(vb.ms()));
 	romscolMSId_p=vb.msId();
 	Unit epochUnit=(romscol_p->time()).keywordSet().asArrayString("QuantumUnits")(IPosition(1,0));
 	if(!mFrame_p.epoch())
@@ -522,12 +523,12 @@ using namespace casa::vi;
     }
     AlwaysAssert(uvwMachine_p, AipsError);
 
-    phaseShifter_p=new UVWMachine(*uvwMachine_p);
+    phaseShifter_p.reset(new UVWMachine(*uvwMachine_p));
   }
 
   void FTMachine::initBriggsWeightor(vi::VisibilityIterator2& vi){
     ///Lastly initialized Briggs cube weighting scheme
-    if(!briggsWeightor_p.null()){
+    if(!(briggsWeightor_p == nullptr)){
       String error;
       Record rec;
       AlwaysAssert(image, AipsError);
@@ -607,7 +608,7 @@ using namespace casa::vi;
   }
 
 
-  Long FTMachine::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+  Long FTMachine::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
     //not set up yet
     if(!image && !imstor)
       return -1;
@@ -854,7 +855,7 @@ using namespace casa::vi;
         //If BriggsWeightor is used weight is already interpolated so we can bypass this
          InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=freqInterpMethod_p;
 
-  if(!briggsWeightor_p.null()){
+  if(!(briggsWeightor_p == nullptr)){
     weightinterp= InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
   }
       //InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
@@ -1134,14 +1135,14 @@ using namespace casa::vi;
 	    	//Use the safest way  for now.
 	  uvwMachine_p=new UVWMachine(inFieldPhaseCenter, vbutil_p->getPhaseCenter(vb, phaseCenterTime_p), mFrame_p,
 					true, false);
-	    phaseShifter_p=new UVWMachine(mImage_p, phasecenter, mFrame_p,
-					true, false);
+	    phaseShifter_p.reset(new UVWMachine(mImage_p, phasecenter, mFrame_p,
+					true, false));
 	}
 	else{
 	  uvwMachine_p=new UVWMachine(inFieldPhaseCenter, vbutil_p->getPhaseCenter(vb, phaseCenterTime_p),  mFrame_p,
 				      false, false);
-	  phaseShifter_p=new UVWMachine(mImage_p, phasecenter,  mFrame_p,
-				      false, false);
+	  phaseShifter_p.reset(new UVWMachine(mImage_p, phasecenter,  mFrame_p,
+				      false, false));
 	}
       }
 
@@ -1531,7 +1532,7 @@ using namespace casa::vi;
     cmplxImage_p=NULL;
     inRecord.get("tovis", toVis_p);
     if(inRecord.isDefined("image")){
-      cmplxImage_p=new TempImage<Complex>();
+      cmplxImage_p.reset(new TempImage<Complex>());
       image=&(*cmplxImage_p);
 
       const Record rec=inRecord.asRecord("image");
@@ -1563,14 +1564,14 @@ using namespace casa::vi;
 	  if(!isExistant)
 	    throw(AipsError("Could not locate mage"));
 	}
-	cmplxImage_p=new PagedImage<Complex> (theDiskImage);
+	cmplxImage_p.reset(new PagedImage<Complex> (theDiskImage));
 	image=&(*cmplxImage_p);
       }
       catch(...){
 	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
       }
     }
-    if(toVis_p && !cmplxImage_p.null()) {
+    if(toVis_p && !(cmplxImage_p == nullptr)) {
 	griddedData.resize(image->shape());
 	griddedData=image->get();
     }
@@ -1713,7 +1714,7 @@ using namespace casa::vi;
 
   void FTMachine::getImagingWeight(Matrix<Float>& imwgt, const vi::VisBuffer2& vb){
     //cerr << "BRIGGSweightor " << briggsWeightor_p.null()  << " or " << !briggsWeoght_p << endl;
-    if(briggsWeightor_p.null()){
+    if((briggsWeightor_p == nullptr)){
       imwgt=vb.imagingWeight();
     }
     else{
@@ -1803,8 +1804,8 @@ using namespace casa::vi;
 
 
   void FTMachine::refreshMSColumns(const vi::VisBuffer2& vb){
-    if(romscol_p.null() || romscolMSId_p != vb.msId()){
-      romscol_p=new MSColumns(vb.ms());
+    if((romscol_p == nullptr) || romscolMSId_p != vb.msId()){
+      romscol_p.reset(new MSColumns(vb.ms()));
       romscolMSId_p=vb.msId();
     }
   }
@@ -2308,7 +2309,7 @@ using namespace casa::vi;
   //------------  Also, Correlation / Stokes conversions and gS/ggS normalizations.
 
 
-  void FTMachine::setSkyJones(Vector<CountedPtr<casa::refim::SkyJones> >& sj){
+  void FTMachine::setSkyJones(Vector<std::shared_ptr<casa::refim::SkyJones> >& sj){
     sj_p.resize();
     sj_p=sj;
     cout << "FTM : Set Sky Jones of length " << sj_p.nelements() << " and types ";
@@ -2485,7 +2486,7 @@ using namespace casa::vi;
 
   // Vectorized InitializeToVis
   void FTMachine::initializeToVisNew(const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
 
@@ -2525,7 +2526,7 @@ using namespace casa::vi;
   // Vectorized InitializeToSky
   void FTMachine::initializeToSkyNew(const Bool dopsf,
 				     const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
 
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2545,7 +2546,7 @@ using namespace casa::vi;
   // Vectorized finalizeToSky
   void FTMachine::finalizeToSkyNew(Bool dopsf,
 				   const VisBuffer2& vb,
-				   CountedPtr<SIImageStore> imstore  )
+				   std::shared_ptr<SIImageStore> imstore  )
   {
     // Check vector lengths.
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2558,7 +2559,7 @@ using namespace casa::vi;
     if(sj_p.nelements() == 0 )
       {
         // cerr << "TYPEID " << typeid( *(imstore->psf())).name() << "     " << typeid(typeid( *(imstore->psf())).name()).name() << endl;
-        shared_ptr<ImageInterface<Float> > theim=dopsf ? imstore->psf() : imstore->residual();
+        shared_ptr<ImageInterface<Float> > theim(dopsf ? imstore->psf() : imstore->residual());
         //static_cast<decltype(imstore->residual())>(theim)->lock();
         { LatticeLocker lock1 (*theim, FileLocker::Write);
           correlationToStokes( getImage(sumWeights, false) , *theim, dopsf);
@@ -2665,7 +2666,7 @@ using namespace casa::vi;
 
 /////------------------------------------------------
 void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
-				   CountedPtr<SIImageStore> imstore  )
+				   std::shared_ptr<SIImageStore> imstore  )
   {
     // Check vector lengths.
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2755,8 +2756,8 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     if( sj_p.nelements()==0 )
       {throw(AipsError("Internal Error : Checking changedSkyJones, but it is not yet set."));}
 
-    CountedPtr<SkyJones> ej = sj_p[0];
-    if(ej.null())
+    std::shared_ptr<SkyJones> ej (sj_p[0]);
+    if((ej == nullptr))
       return false;
     if(ej->changed(vb,0))
       firstRow=true;
@@ -2779,7 +2780,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     return std::shared_ptr<double>();
   }
 
-  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
+  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

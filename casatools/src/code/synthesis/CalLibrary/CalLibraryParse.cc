@@ -1,3 +1,4 @@
+#include <sstream>
 //# CalLibraryParse.cc: Class to hold results from cal library parser
 //# Copyright (C) 1994,1995,1997,1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -84,7 +85,7 @@ void CalLibraryParse::addDefaultMap(String key) {
 
 void CalLibraryParse::issueKeywordWarning(String key) {
     LogIO logIO;
-    stringstream ss;
+    std::stringstream ss;
     ss << "Cal Library: undefined keyword " << key << " will be ignored.";
     logIO << ss.str() << LogIO::WARN << LogIO::POST;
 }

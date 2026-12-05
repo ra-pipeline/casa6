@@ -1,3 +1,4 @@
+#include <sstream>
 //# VisSet.cc: Implementation of VisSet
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2005
 //# Associated Universities, Inc. Washington DC, USA.
@@ -446,7 +447,7 @@ void VisSet::initCalSet(Int /*calSet*/)
   iter_p->originChunks();
   iter_p->setRowBlocking(0);
 
-  ostringstream os;
+  std::ostringstream os;
   os << "Initialized " << nRows << " rows."; 
   message.message(os.str());
   logSink.post(message);
@@ -499,7 +500,7 @@ void VisSet::selectChannel(const Matrix<Int>& chansel) {
     Int nchan=end-start+1;
     const Int& step=chansel(ispw,3);
     
-    ostringstream os;
+    std::ostringstream os;
     os << ".  Spw " << spw << ":" << start << "~" << end 
        << " (" << nchan << " channels, step by " << step << ")";
     message.message(os);
@@ -514,7 +515,7 @@ void VisSet::selectAllChans() {
 
   LogSink logSink;
   LogMessage message(LogOrigin("VisSet","selectAllChans"));
-  ostringstream os;
+  std::ostringstream os;
   os << ".  Selecting all channels in selected spws.";
   message.message(os);
   logSink.post(message);
@@ -820,7 +821,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress, Bool doModelData) {
         delete data;
     }
 
-  ostringstream os;
+  std::ostringstream os;
   os << "Initialized " << ms.nrow() << " rows"; 
   message.message(os.str());
   logSink.post(message);

@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for table...
@@ -65,7 +66,7 @@ using namespace casac;
 using namespace casacore;
 namespace casac {
 
-table::table(const string &tablename, const record &lockoptions, bool nomodify)
+table::table(const std::string &tablename, const record &lockoptions, bool nomodify)
 {
    itsLog = new casacore::LogIO;
    if ( tablename.size() > 0 ) {
@@ -725,7 +726,7 @@ table::query(const std::string& query, const std::string& name,
 ::casac::variant*
 table::calc(const std::string& expr, const std::string& prefix, const bool showtaql)
 {
-  string str;
+  std::string str;
  *itsLog << LogOrigin(__func__, name());
  ::casac::variant *rstat(0);
  try {
@@ -847,7 +848,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
 	 Array<String> oString;
 	 oString=result.node().getColumnString(rownrs);
      std::vector<ssize_t> shape(oString.shape().begin( ),oString.shape().end( ));
-	 std::vector<string> s_string(oString.begin(), oString.end());
+	 std::vector<std::string> s_string(oString.begin(), oString.end());
 	 rstat=new ::casac::variant(s_string, shape);
        }	
 	 break;
@@ -994,13 +995,13 @@ table::summary(const bool recurse)
      *itsLog << LogOrigin("summary",name()) << LogIO::NORMAL
              << "Shape: " << ncols() << " columns by " << nrows() << LogIO::POST;
      Record tabinfo = itsTable->tableInfo();
-     ostringstream tabinfo_string;
+     std::ostringstream tabinfo_string;
      tabinfo_string << tabinfo;
      *itsLog << LogOrigin("summary",name()) << LogIO::NORMAL
              << "Info: " << tabinfo_string.str() << LogIO::POST;
      Record tabkeys = itsTable->getKeywordSet(String());
      if(tabkeys.nfields() > 0){
-       ostringstream keys_string;
+       std::ostringstream keys_string;
        keys_string << tabkeys;
        *itsLog << LogOrigin("summary", name()) 
                << LogIO::NORMAL 
@@ -1020,7 +1021,7 @@ table::summary(const bool recurse)
                if(theString.contains("Table:")){
                  table *subtab = new table;
                  record dummy;
-                 subtab->open(string(theString.from((size_t)7).chars()),
+                 subtab->open(std::string(theString.from((size_t)7).chars()),
                               dummy);
                  subtab->summary(false);
                  subtab->close();
@@ -1034,7 +1035,7 @@ table::summary(const bool recurse)
          }
        }
      }
-     vector<string> cols = colnames();
+     vector<std::string> cols = colnames();
      if(cols.size() > 0){
        *itsLog << LogOrigin("summary",name()) << LogIO::NORMAL << "Columns: ";
        for(unsigned int i = 0; i < cols.size(); ++i)
@@ -1042,7 +1043,7 @@ table::summary(const bool recurse)
        *itsLog << LogIO::POST;
        for(unsigned int i = 0; i < cols.size(); ++i){
          Record colkeys = itsTable->getKeywordSet(cols[i]);
-         ostringstream outs;
+         std::ostringstream outs;
          if(colkeys.nfields() > 0)
            outs << cols[i] << " keywords: " << colkeys; 
          else
@@ -2215,7 +2216,7 @@ table::getLockOptions(casac::record &lockoptions){
 
 	return new TableLock(opt, interval, maxWait);
 }
-bool table::fromascii(const std::string& tablename, const std::string& asciifile, const std::string& headerfile, const bool autoheader, const std::vector<long>& /*autoshape*/, const std::string& sep, const std::string& commentmarker, const long firstline, const long lastline, const bool /*nomodify*/, const std::vector<string> &columnnames, const std::vector<string> &datatypes){
+bool table::fromascii(const std::string& tablename, const std::string& asciifile, const std::string& headerfile, const bool autoheader, const std::vector<long>& /*autoshape*/, const std::string& sep, const std::string& commentmarker, const long firstline, const long lastline, const bool /*nomodify*/, const std::vector<std::string> &columnnames, const std::vector<std::string> &datatypes){
 
    bool rstatus(false);
 
@@ -2274,7 +2275,7 @@ void test_record(Record &/*myRecord*/)
 
 void write_table(Table &outTab)
 {
-    string tabName=outTab.tableName();
+    std::string tabName=outTab.tableName();
     cout << "TableName: " << tabName << endl;
     if (!(tabName.find("ScanTable") == std::string::npos))
     {

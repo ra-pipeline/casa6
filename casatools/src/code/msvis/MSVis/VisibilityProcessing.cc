@@ -275,7 +275,7 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
             // String::format up the inputs portion of the message, if applicable.
             // Determine the appropriate text to join up the previous text.
 
-            string conjunction = (unconnectedInputs.empty()) ? ""
+            std::string conjunction = (unconnectedInputs.empty()) ? ""
                                                              : "\n and";
 
              message += String::format ("%s has unconnected outputs: %s",
@@ -1148,7 +1148,7 @@ VpData::add (const VpPort & port, VbPtr vb)
 String
 VpData::getNames () const
 {
-    string names = join (begin(), end(),
+    std::string names = join (begin(), end(),
                      compose (mem_fn (& VpPort::getName),
                               casa::utilj::firstFunctor<VpPort, VbPtr>()),
                      ",");

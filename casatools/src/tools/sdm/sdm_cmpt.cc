@@ -1,3 +1,4 @@
+#include <string>
 #include <iostream>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -85,53 +86,53 @@ static vector<char> logIndent;
 
 // A facility to get rid of blanks at start and end of a string.
 //
-static string lrtrim(std::string& s,const std::string& drop = " ") {
+static std::string lrtrim(std::string& s,const std::string& drop = " ") {
   std::string r=s.erase(s.find_last_not_of(drop)+1);
   return r.erase(0,r.find_first_not_of(drop));
 }
 
-template<typename T> string TO_STRING(const T &v) {
+template<typename T> std::string TO_STRING(const T &v) {
     char buffer[128];
     sprintf(buffer,"%d",v);
-    return string(buffer);
+    return std::string(buffer);
 }
 
-string TO_STRING(const long unsigned int &v) {
+std::string TO_STRING(const long unsigned int &v) {
     char buffer[128];
     sprintf(buffer,"%ld",v);
-    return string(buffer);
+    return std::string(buffer);
 }
 
-string TO_STRING(const long int &v) {
+std::string TO_STRING(const long int &v) {
     char buffer[128];
     sprintf(buffer,"%ld",v);
-    return string(buffer);
+    return std::string(buffer);
 }
 
-string TO_STRING(const long long &v) {
+std::string TO_STRING(const long long &v) {
     char buffer[128];
     sprintf(buffer,"%lld",v);
-    return string(buffer);
+    return std::string(buffer);
 }
 
-string TO_STRING(const float &v) {
+std::string TO_STRING(const float &v) {
     const float shift = 100000000;
     const float rnd = .000000005;
     char buffer[128];
     int whole = int(v);
     int fraction = int((v-whole+rnd)*shift);
     sprintf(buffer,"%d.%08d",whole,fraction);
-    return string(buffer);
+    return std::string(buffer);
 }
 
-string TO_STRING(const double &d) {
+std::string TO_STRING(const double &d) {
     char buffer[128];
     sprintf(buffer,"%g",d);
-    return string(buffer);
+    return std::string(buffer);
 }
 
 template<typename Enum, typename EnumHelper>
-void output1 (typename  std::vector<Enum>::iterator begin, typename std::vector<Enum>::iterator end, ostringstream & oss) {
+void output1 (typename  std::vector<Enum>::iterator begin, typename std::vector<Enum>::iterator end, std::ostringstream & oss) {
   if (begin == end) return;
   oss << ',' << EnumHelper::name(*begin);
   output1<Enum, EnumHelper>(begin+1, end, oss);
@@ -146,14 +147,14 @@ void output (typename std::vector<Enum>::iterator begin, typename std::vector<En
 
 
 template<typename T>
-void output1 (typename std::vector<T>::iterator begin, typename std::vector<T>::iterator end, ostringstream& oss) {
+void output1 (typename std::vector<T>::iterator begin, typename std::vector<T>::iterator end, std::ostringstream& oss) {
   if (begin == end) return;
   oss << "," << *begin;
   output1<T> (begin+1, end, oss);
 }
 
 template<typename T>
-void output (typename std::vector<T>::iterator begin, typename std::vector<T>::iterator end, ostringstream& oss) {
+void output (typename std::vector<T>::iterator begin, typename std::vector<T>::iterator end, std::ostringstream& oss) {
   if (begin == end) return;
   oss << *begin;
   output1<T> (begin+1, end, oss);
@@ -705,10 +706,10 @@ vector<int> IConverter::toVectorI(vector<Tag>& v) {
 
 class SConverter {
 public :
-    template<class Enum, class EnumHelper> static vector<string> toVectorS(const vector<Enum>& vEnum) {
-        vector<string> result(vEnum.size());
+    template<class Enum, class EnumHelper> static vector<std::string> toVectorS(const vector<Enum>& vEnum) {
+        vector<std::string> result(vEnum.size());
         typename vector<Enum>::const_iterator iiter = vEnum.begin();
-        vector<string>::iterator     oiter = result.begin();
+        vector<std::string>::iterator     oiter = result.begin();
         for (; iiter != vEnum.begin(); ++iiter, ++oiter)
             *oiter = EnumHelper::name(*iiter);
         return result;
@@ -717,12 +718,12 @@ public :
 
 class PolTypeMapper {
 private :
-    vector<string> polType;
+    vector<std::string> polType;
 public :
     PolTypeMapper();
     ~PolTypeMapper();
     static char value(PolarizationTypeMod::PolarizationType p);
-    vector<string> toStringVector(const vector<PolarizationTypeMod::PolarizationType>& v);
+    vector<std::string> toStringVector(const vector<PolarizationTypeMod::PolarizationType>& v);
 };
 
 
@@ -732,7 +733,7 @@ char PolTypeMapper::value(PolarizationTypeMod::PolarizationType p) {
     return (CPolarizationType::name(p)).at(0);
 }
 
-vector<string> PolTypeMapper::toStringVector(const vector<PolarizationTypeMod::PolarizationType>& v) {
+vector<std::string> PolTypeMapper::toStringVector(const vector<PolarizationTypeMod::PolarizationType>& v) {
     polType.clear();
     for (size_t i = 0; i < v.size(); i++) {
         polType.push_back((CPolarizationType::name(v.at(i))));
@@ -827,11 +828,11 @@ class MSMainRowsInSubscanChecker {
 public:
     MSMainRowsInSubscanChecker(const casac::sdm &o) : obj(o) { }
     virtual ~MSMainRowsInSubscanChecker();
-    void check(const sdmbin::VMSData* vmsData_p, MainRow* mainRow_p, unsigned int mainRowIndex, const string& BDFName);
-    const vector<string>& report() const;
+    void check(const sdmbin::VMSData* vmsData_p, MainRow* mainRow_p, unsigned int mainRowIndex, const std::string& BDFName);
+    const vector<std::string>& report() const;
     void reset();
 private:
-    vector<string> report_v;
+    vector<std::string> report_v;
     const casac::sdm &obj;
 };
 
@@ -845,7 +846,7 @@ void MSMainRowsInSubscanChecker::reset() {
 void MSMainRowsInSubscanChecker::check( const sdmbin::VMSData* vmsData_p,
                                         MainRow* mainRow_p,
                                         unsigned int mainRowIndex,
-                                        const string& BDFName ) {
+                                        const std::string& BDFName ) {
     LOGENTER("MSMainRowsInSubscanChecker::check");
     SubscanTable & subscanTable = mainRow_p->getTable().getContainer().getSubscan();
 
@@ -871,18 +872,18 @@ void MSMainRowsInSubscanChecker::check( const sdmbin::VMSData* vmsData_p,
     // Now detect one of two abnormal situations : the 1st data time is anterior to the subscan start time or the last data time
     // is posterior to the subscan end time. 
     if ( (vmsData_p->v_time[0] < subscanStartTime) || (subscanEndTime < vmsData_p->v_time[vmsData_p->v_time.size() - 1])) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "Main row #" << mainRowIndex
             << " - The BDF '" << BDFName << "' contained data not in the time range of scan=" << mainRow_p->getScanNumber()
             << ", subscan=" << mainRow_p->getSubscanNumber() << ".";
-        string s = oss.str();
+        std::string s = oss.str();
         if (!(report_v.size() > 0 && s == report_v.back()))
             report_v.push_back(s);
     }
     LOGEXIT("MSMainRowsInSubscanChecker::check");
 }
 
-const vector<string>& MSMainRowsInSubscanChecker::report() const { return report_v; }
+const vector<std::string>& MSMainRowsInSubscanChecker::report() const { return report_v; }
 
 
 namespace casac {
@@ -927,9 +928,9 @@ namespace casac {
                       bool bdfflags, bool with_pointing_correction, bool convert_ephem2geo,
                       double polyephem_tabtimestep, bool use_durations ) {
 
-        string dsName;
-        string msNamePrefix;
-        string msNameExtension;
+        std::string dsName;
+        std::string msNamePrefix;
+        std::string msNameExtension;
 
         ofstream ofs;
 
@@ -940,8 +941,8 @@ namespace casac {
         bool ac_xc_per_timestamp = false; // for the time being the option is 'preserve the old order'
 
         bool      checkRowUniqueness               = false; 
-        string    scansOptionInfo;
-        string    asisOption;
+        std::string    scansOptionInfo;
+        std::string    asisOption;
         bool      ignoreTime                       = false;
         bool      processSysPower                  = true;
         bool      processCalDevice                 = true;
@@ -986,11 +987,11 @@ namespace casac {
             bool lazyModeOK = true;
 
             // Selection of correlation mode of data to be considered on input.
-            istringstream iss;
-            string token;
+            std::istringstream iss;
+            std::string token;
 
             // this always has a value because of defaults
-            string icm_opt = corr_mode;
+            std::string icm_opt = corr_mode;
             iss.clear();
             iss.str(icm_opt);
     
@@ -1016,7 +1017,7 @@ namespace casac {
             // Selection of spectral resolution type of data to be considered.
 
             // this always has a value because of defaults
-            string isrt_opt = srt;
+            std::string isrt_opt = srt;
             iss.clear();
             iss.str(isrt_opt);
 
@@ -1042,7 +1043,7 @@ namespace casac {
 
             // Selection of the time sampling of data to be considered (integration and/or subintegration)
             // this always has a value because of defaults
-            string its_opt = time_sampling;
+            std::string its_opt = time_sampling;
             iss.clear();
             iss.str(its_opt);
 
@@ -1064,7 +1065,7 @@ namespace casac {
 
             // Selection of the correlation mode of data to be produced in the measurement set.
             // this always has a value because of defaults
-            string ocm_opt = ocorr_mode;
+            std::string ocm_opt = ocorr_mode;
             if ( ocm_opt.compare("co") == 0 )
                 e_query_cm = CorrelationModeMod::CROSS_ONLY;
             else if ( ocm_opt.compare("ao") == 0 )
@@ -1078,21 +1079,21 @@ namespace casac {
             }
 
             {
-                string dummy = sdm_path;
+                std::string dummy = sdm_path;
                 dsName = lrtrim(dummy);
                 if (dsName.back()=='/') dsName.erase(dsName.size()-1);
             }
 
             if ( vis.size() > 0 ) {
-                string dummyMSName = vis;
+                std::string dummyMSName = vis;
                 dummyMSName = lrtrim(dummyMSName);
                 if (dummyMSName.back()=='/') dummyMSName.erase(dummyMSName.size()-1);
                 casacore::Path msPath(dummyMSName);
-                string msDirectory = msPath.dirName();
+                std::string msDirectory = msPath.dirName();
                 if (msDirectory.size() == 0) msDirectory = ".";
                 // extract the prefix and extension. Prefix is everything before any final "."
                 // extension is everything after any final ".", including that final dot.
-                string msPathBasename = msPath.baseName();
+                std::string msPathBasename = msPath.baseName();
                 size_t rdot = msPathBasename.find_last_of('.');
                 if (rdot != std::string::npos) {
                     msNameExtension = msPathBasename.substr(rdot,msPathBasename.size()-rdot);
@@ -1300,7 +1301,7 @@ namespace casac {
                     }
                 }
     
-            ostringstream	oss;
+            std::ostringstream	oss;
             oss << "The following scans will be processed : " << endl;
             for ( map<int, set<int> >::const_iterator iter_m = selected_eb_scan_m.begin();
                   iter_m != selected_eb_scan_m.end(); iter_m++ ) {
@@ -1374,7 +1375,7 @@ namespace casac {
         // only AP_UNCORRECTED -> MS name has no particular suffix,
         // AP_CORRECTED and AP_UNCORRECTED -> 2 MSs whith names defined by the two above rules.
         //
-        map<AtmPhaseCorrectionMod::AtmPhaseCorrection, string> msNames;
+        map<AtmPhaseCorrectionMod::AtmPhaseCorrection, std::string> msNames;
         if (hasCorrectedData(es_apc) && es_query_apc[AtmPhaseCorrectionMod::AP_CORRECTED]) {
             msNames[AtmPhaseCorrectionMod::AP_CORRECTED] = msNamePrefix + "-wvr-corrected";
         }
@@ -1398,7 +1399,7 @@ namespace casac {
             // the MS name.
             // And eventually always suffix with ".ms".
             //
-            for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, string>::iterator iter=msNames.begin(); iter != msNames.end(); ++iter) {
+            for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, std::string>::iterator iter=msNames.begin(); iter != msNames.end(); ++iter) {
                 if (withCompression)
                     iter->second = iter->second + ".compressed";
                 iter->second +=  msNameExtension;
@@ -1418,7 +1419,7 @@ namespace casac {
         ExecBlockTable& temp_execBlockT = ds->getExecBlock();
         //take first row of the table (assuming telescope name is all the same)
         ExecBlockRow* temp_ebtrow = temp_execBlockT.get()[0];
-        string telName  = temp_ebtrow->getTelescopeName();
+        std::string telName  = temp_ebtrow->getTelescopeName();
         //cout<<"telName="<<telName<<endl;
 
         int maxNumCorr =1;
@@ -1451,7 +1452,7 @@ namespace casac {
         if (!false) {
             try {
                 if (lazy)  casa::AsdmStMan::registerClass();
-                for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, string>::iterator iter = msNames.begin(); iter != msNames.end(); ++iter) {
+                for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, std::string>::iterator iter = msNames.begin(); iter != msNames.end(); ++iter) {
                     info("About to create a filler for the measurement set '" + msNames[iter->first] + "'");
                     msFillers[iter->first] = new ASDM2MSFiller( msNames[iter->first], 0.0, complexData,
                                                                 withCompression, telName, maxNumCorr, maxNumChan, ds->getSpectralWindow(),
@@ -1610,7 +1611,7 @@ namespace casac {
                     /*
                     ** "&" are not recommanded in antenna names in order to avoid bumps with MS Selection syntax.
                     */ 
-                    string aName = r->getName();
+                    std::string aName = r->getName();
                     if (aName.find_first_of('&')) replace(aName.begin(), aName.end(), '&', '#');
 	
                     static_cast<void>(iter->second->addAntenna( aName, r->getStationUsingStationId()->getName(),
@@ -1674,7 +1675,7 @@ namespace casac {
 
                 int numCorr = r->getNumCorr();
                 if (numCorr < 1 || numCorr > 4) {
-                    ostringstream oss ;
+                    std::ostringstream oss ;
                     oss << "a polarization row cannot be processed due to  'numCorr = " << numCorr << "'.";
                     throw ASDM2MSException(oss.str());
                 }
@@ -1792,7 +1793,7 @@ namespace casac {
         // Process the ExecBlock table,
         // in order to build the MS Observation table.
         // 
-        string telescopeName; 
+        std::string telescopeName;
         try {
             const ExecBlockTable& execBlockT = ds->getExecBlock(); 
             ExecBlockRow* r = 0;
@@ -1806,7 +1807,7 @@ namespace casac {
                 if ( selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue()) != selected_eb_scan_m.end() )
                     v.push_back(*iter_v);
     
-            vector<string> schedule; schedule.resize(2);
+            vector<std::string> schedule; schedule.resize(2);
 
             infostream << v.size() << " of them in the selected exec blocks / scans ... ";
             info(infostream.str());
@@ -1818,14 +1819,14 @@ namespace casac {
                 telescopeName	     = r->getTelescopeName();
                 double	startTime    = r->getStartTime().getMJD()*86400;
                 double	endTime      = r->getEndTime().getMJD()*86400;
-                string	observerName = r->getObserverName();
+                std::string	observerName = r->getObserverName();
 
-                vector<string> observingLog = r->getObservingLog();
+                vector<std::string> observingLog = r->getObservingLog();
 
-                string scheduleType(r->getTelescopeName());
+                std::string scheduleType(r->getTelescopeName());
                 schedule[0] = "SchedulingBlock " + ds->getSBSummary().getRowByKey(r->getSBSummaryId())->getSbSummaryUID().getEntityId().toString();
                 schedule[1] = "ExecBlock " + r->getExecBlockUID().getEntityId().toString();
-                string project(r->getProjectUID().getEntityId().toString());
+                std::string project(r->getProjectUID().getEntityId().toString());
                 double releaseDate = r->isReleaseDateExists() ? r->getReleaseDate().getMJD():0.0;
 
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
@@ -1834,14 +1835,14 @@ namespace casac {
                                                   scheduleType, schedule, project, releaseDate );
                 }
                 if (i==0) { // assume same telescope for all execBlocks 
-                    if (telescopeName.find("EVLA")!=string::npos) {
+                    if (telescopeName.find("EVLA")!=std::string::npos) {
                         isEVLA=true;
-                    } else if ( telescopeName.find("OSF")!=string::npos || 
-                                telescopeName.find("AOS")!=string::npos || 
-                                telescopeName.find("ATF")!=string::npos ) {
+                    } else if ( telescopeName.find("OSF")!=std::string::npos ||
+                                telescopeName.find("AOS")!=std::string::npos ||
+                                telescopeName.find("ATF")!=std::string::npos ) {
                         isEVLA=false;
                     }
-                    string telname = (isEVLA ? "EVLA" : "ALMA");
+                    std::string telname = (isEVLA ? "EVLA" : "ALMA");
                     infostream.str("");
                     infostream << "Telescope Name:" <<telescopeName << ", process as "<<telname<<" data." ; 
                     info(infostream.str());
@@ -2021,9 +2022,9 @@ namespace casac {
                 // else {
                 time =  ((double) r->getTimeInterval().getStart().get()) / ArrayTime::unitsInASecond + interval/2.0;
                 //}
-                string type = r->getType();
-                string reason = r->getReason();
-                string command = r->getCommand();
+                std::string type = r->getType();
+                std::string reason = r->getReason();
+                std::string command = r->getCommand();
    
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                       iter != msFillers.end(); ++iter ) {
@@ -2067,12 +2068,12 @@ namespace casac {
             for (unsigned int i = 0; i < nHistory; i++) {
                 r = v.at(i);
                 double time        =  ((double) r->getTime().get()) / ArrayTime::unitsInASecond ;
-                string message     = r->getMessage();
-                string priority    = r->getPriority();
-                string origin      = r->getOrigin();
-                string application = r->getApplication();
-                string cliCommand  = r->getCliCommand();
-                string appParams   = r->getAppParms();
+                std::string message     = r->getMessage();
+                std::string priority    = r->getPriority();
+                std::string origin      = r->getOrigin();
+                std::string application = r->getApplication();
+                std::string cliCommand  = r->getCliCommand();
+                std::string appParams   = r->getAppParms();
  
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                       iter != msFillers.end(); ++iter ) {
@@ -2378,8 +2379,8 @@ namespace casac {
                     error(errstream.str());
                 }
 
-                string processorType    = CProcessorType::name(r->getProcessorType());
-                string processorSubType = CProcessorSubType::name(r->getProcessorSubType());
+                std::string processorType    = CProcessorType::name(r->getProcessorType());
+                std::string processorSubType = CProcessorSubType::name(r->getProcessorSubType());
 
                 // fetch correlator name where appropriate and possible
                 // note that this replaces processorSubType in this case
@@ -2507,11 +2508,11 @@ namespace casac {
 
                 int spectralWindowId = swIdx2Idx[r->getSpectralWindowId().getTagValue()];
 
-                string sourceName = r->getSourceName();
+                std::string sourceName = r->getSourceName();
 
                 int calibrationGroup = r->isCalibrationGroupExists() ? r->getCalibrationGroup() : 0;
       
-                string code = r->getCode();
+                std::string code = r->getCode();
 
                 vector<double> direction = DConverter::toVectorD(r->getDirection());
  
@@ -2523,7 +2524,7 @@ namespace casac {
                 //else{
                 //  cout << "No directionCode in input table. Assuming ";
                 //}
-                string directionCode = CDirectionReferenceCode::name(dirRefCode);
+                std::string directionCode = CDirectionReferenceCode::name(dirRefCode);
                 //cout << directionCode << endl;
 
                 vector<double> position ;
@@ -2533,7 +2534,7 @@ namespace casac {
 				
                 vector<double> properMotion = DConverter::toVectorD(r->getProperMotion());
   
-                vector<string> transition;
+                vector<std::string> transition;
                 if (r->isTransitionExists()) {
                     transition = r->getTransition();
                 }
@@ -2718,7 +2719,7 @@ namespace casac {
                     //
                     // Do we have enough elements in calLoadNames ?
                     vector<CalibrationDeviceMod::CalibrationDevice> temp = (*iter)->getCalLoadNames();
-                    vector<string> calLoadNames;
+                    vector<std::string> calLoadNames;
                     if (temp.size() < numCalload) { 
                         errstream  << "In the table CalDevice, the size of the attribute 'calLoadNames' in row #"
                                    << (unsigned int) (iter - calDevices.begin())
@@ -3058,7 +3059,7 @@ namespace casac {
             // Initialize an UVW coordinates engine.
             UvwCoords uvwCoords(ds);
       
-            ostringstream oss;
+            std::ostringstream oss;
             EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection> es_query_ap_uncorrected;
             es_query_ap_uncorrected.fromString("AP_UNCORRECTED");
     
@@ -3081,10 +3082,10 @@ namespace casac {
                     infostream << "ASDM Main row #" << mainRowIndex[i] << " contains data produced by a '" << CProcessorType::name(processorType) << "'." ;
                     info(infostream.str());
 
-                    string dataUID = v[i]->getDataUID().getEntityId().toString();
+                    std::string dataUID = v[i]->getDataUID().getEntityId().toString();
                     replace(dataUID.begin(),dataUID.end(),':','_');
                     replace(dataUID.begin(),dataUID.end(),'/','_');
-                    string absBDFpath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
+                    std::string absBDFpath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
                     infostream.str("");
                     infostream << "ASDM Main row #" << mainRowIndex[i]
                                << " (scan #" << v[i]->getScanNumber()
@@ -3299,8 +3300,8 @@ namespace casac {
             }
       
             // Did we have problem with BDF with data not falling in the time range of their scan/subscan pair ?
-            const vector<string>& report = msMainRowsInSubscanChecker.report();
-            for_each(report.begin(), report.end(), [&](const string &s){ this->warning(s); } ); 
+            const vector<std::string>& report = msMainRowsInSubscanChecker.report();
+            for_each(report.begin(), report.end(), [&](const std::string &s){ this->warning(s); } );
     
             infostream.str("");
             infostream << "The dataset has "  << stateT.size() << " state(s)..." ;
@@ -3319,7 +3320,7 @@ namespace casac {
             if (mainT.size()) {
                 for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                      iter != msFillers.end(); ++iter) {
-                    string kindOfData = (iter->first == AtmPhaseCorrectionMod::AP_UNCORRECTED) ? "wvr uncorrected" : "wvr corrected";
+                    std::string kindOfData = (iter->first == AtmPhaseCorrectionMod::AP_UNCORRECTED) ? "wvr uncorrected" : "wvr corrected";
                     infostream.str("");
                     infostream << "converted in " << iter->second->ms()->nrow() << " main(s) rows in the measurement set containing the " << kindOfData << " data.";
                     info(infostream.str());
@@ -3330,10 +3331,10 @@ namespace casac {
         // Do we also want to store the verbatim copies of some tables of the ASDM dataset ?
         if (asisOption.size() > 0) {
             try {
-                istringstream iss;
+                std::istringstream iss;
                 iss.str(asisOption);
-                string word;
-                vector<string> tablenames;
+                std::string word;
+                vector<std::string> tablenames;
                 while (iss>>word)
                     tablenames.push_back(word);
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin(); iter != msFillers.end(); ++iter ){
@@ -3584,10 +3585,10 @@ namespace casac {
                 }
 
                 if ( scan_p->isFieldNameExists() ) {
-                    std::vector<string> fields = scan_p->getFieldName();
+                    std::vector<std::string> fields = scan_p->getFieldName();
                     if (fields.size() > 0) {
                         infostream << "\tFields : ";
-                        output<string>(fields.begin(), fields.end(), infostream);
+                        output<std::string>(fields.begin(), fields.end(), infostream);
                         infostream << endl;
                     }
                 }
@@ -3645,21 +3646,21 @@ namespace casac {
         return es[AtmPhaseCorrectionMod::AP_UNCORRECTED];
     }
 
-    void sdm::error(const string& message, int status) const {
+    void sdm::error(const std::string& message, int status) const {
         casacore::LogSink::postGlobally(casacore::LogMessage(message, casacore::LogOrigin("sdm",WHERE), casacore::LogMessage::SEVERE));
         //os << LogIO::POST;
         // cout << message << endl;
         throw casacore::AipsError(message);
     }
 
-    void sdm::info(const string& message) const {
+    void sdm::info(const std::string& message) const {
         if (!verbose){
             return;
         }
         casacore::LogSink::postGlobally(casacore::LogMessage(message, casacore::LogOrigin("sdm",WHERE), casacore::LogMessage::NORMAL));
     }
 
-    void sdm::warning (const string& message) const {
+    void sdm::warning (const std::string& message) const {
         casacore::LogSink::postGlobally(casacore::LogMessage(message, casacore::LogOrigin("sdm",WHERE), casacore::LogMessage::WARN));
     }
 
@@ -3676,7 +3677,7 @@ namespace casac {
         if (filler && filler->ms()) {
             casacore::rownr_t newSize = filler->ms()->nrow()+numNewRows;
             if (newSize > std::numeric_limits<unsigned int>::max()) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "MS would exceed the row limit. Adding " << numNewRows << " to " << filler->ms()->tableName()
                     << " would exceed the limit of " << std::numeric_limits<unsigned int>::max() << " rows" << endl;
                 throw SDMMSTooLargeException(oss.str());
@@ -3689,7 +3690,7 @@ namespace casac {
      * given :
      * @parameter ds_p a pointer to the ASDM dataset.
      */
-    void sdm::fillSpectralWindow(ASDM* ds_p, map<unsigned int, double>& effectiveBwPerSpwId_m, const string &telescopeName) {
+    void sdm::fillSpectralWindow(ASDM* ds_p, map<unsigned int, double>& effectiveBwPerSpwId_m, const std::string &telescopeName) {
         LOGENTER("fillSpectralWindow");
 
         effectiveBwPerSpwId_m.clear();
@@ -3880,7 +3881,7 @@ namespace casac {
                 }
       
                 vector<int> assocSpectralWindowId_;
-                vector<string> assocNature_ ;
+                vector<std::string> assocNature_ ;
 
                 if (r->isAssocSpectralWindowIdExists()) { // it exists then the assocNature exists also, given the test
                     // which is done before.
@@ -3916,7 +3917,7 @@ namespace casac {
                 }
 
                 int numChan           = r->getNumChan();
-                string name           = r->isNameExists()?r->getName():"";
+                std::string name           = r->isNameExists()?r->getName():"";
                 double refFreq        = r->getRefFreq().get();
                 int measFreqRef       = r->isMeasFreqRefExists()?FrequencyReferenceMapper(*this).value(r->getMeasFreqRef()):casacore::MFrequency::TOPO;
                 double totalBandwidth = r->getTotBandwidth().get();
@@ -3924,7 +3925,7 @@ namespace casac {
                 int bbcNo             = r->getBasebandName();
                 int ifConvChain       = 0;
                 int freqGroup         = r->isFreqGroupExists()?r->getFreqGroup():0;
-                string freqGroupName  = r->isFreqGroupNameExists()?r->getFreqGroupName().c_str():"";
+                std::string freqGroupName  = r->isFreqGroupNameExists()?r->getFreqGroupName().c_str():"";
                 // windowFunction is a required field
                 std::string windowFunction = CWindowFunction::name(r->getWindowFunction());
                 int numBin = getNumBin(r, telescopeName);
@@ -3984,7 +3985,7 @@ namespace casac {
     }
 
     static std::map<int, double>ephemStartTime_m;
-    void sdm::fillEphemeris(ASDM* ds_p, uint64_t timeStepInNanoSecond, string telescopeName) {
+    void sdm::fillEphemeris(ASDM* ds_p, uint64_t timeStepInNanoSecond, std::string telescopeName) {
         LOGENTER("fillEphemeris");
 
         // remember if a time step was intentionally set to a value > 0 - for use in a logging warning later if necessary
@@ -4042,7 +4043,7 @@ namespace casac {
                 // Let's use the value of 'fieldName' in first element (if any) of relatedField_v to build the name of the MS Ephemeris table to
                 // be created.
                 //
-                string fieldName;
+                std::string fieldName;
                 if (relatedField_v.size() > 0)
                     fieldName = relatedField_v[0]->getFieldName();
 
@@ -4082,7 +4083,7 @@ namespace casac {
  
                 // determine the position reference system
                 double equator =  ephRow_v[0]->getEquinoxEquator();
-                string posref = "unknown";
+                std::string posref = "unknown";
                 if (equator == 2000.) { // the Ephemeris table presently only stores the equator
                     posref = "ICRF/ICRS";
                 }
@@ -4098,7 +4099,7 @@ namespace casac {
                 tstruct = *gmtime(&now);
 
                 strftime(buf, sizeof(buf), "%Y/%m/%d/%H:%M", &tstruct);
-                string creationDate(buf);
+                std::string creationDate(buf);
 
                 tableDesc.rwKeywordSet().define("VS_CREATE", creationDate);
                 tableDesc.rwKeywordSet().define("VS_DATE", creationDate);
@@ -4147,7 +4148,7 @@ namespace casac {
                 diskLatColumn.rwKeywordSet().define("UNIT", "deg");
                 tableDesc.addColumn(diskLatColumn);
   
-                string tableName = "EPHEM"
+                std::string tableName = "EPHEM"
                     + TO_STRING(ephemerisId)
                     + "_"
                     + fieldName
@@ -4162,7 +4163,7 @@ namespace casac {
                 map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*> apc2EphemTable_m;
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                       iter != msFillers.end(); ++iter ) {
-                    string tablePath = (string) iter->second->ms()->tableName() + string("/FIELD/") + tableName;  
+                    std::string tablePath = (std::string) iter->second->ms()->tableName() + std::string("/FIELD/") + tableName;
                     casacore::SetupNewTable tableSetup( tablePath, tableDesc, casacore::Table::New );
 
                     casacore::Table * table_p = new casacore::Table(tableSetup, casacore::TableLock(casacore::TableLock::PermanentLockingWait));
@@ -4696,7 +4697,7 @@ namespace casac {
 
                     // And fill the table
                     table_p->addRow(numRows);
-                    LOG ("Added "+TO_STRING(numRows)+" rows to table "+((string)table_p->tableName()));
+                    LOG ("Added "+TO_STRING(numRows)+" rows to table "+((std::string)table_p->tableName()));
 
                     LOG("Filling column MJD");
                     casacore::Vector<casacore::Double> MJD_V(casacore::IPosition(1, numRows), &mjdMS_v[0], casacore::SHARE);
@@ -4776,7 +4777,7 @@ namespace casac {
                  * Any occurrence of character "&" in a field name is replaced by a character "#" and a warning is emitted in the log
                  * about this replacement.
                  */
-                string fieldName = r->getFieldName();
+                std::string fieldName = r->getFieldName();
                 if (fieldName.front()=='&') {
                     replace(fieldName.begin(), fieldName.end(), '&', '#');
                     infostream.str("");
@@ -4784,7 +4785,7 @@ namespace casac {
                     info(infostream.str());
                 }
 
-                string code = r->getCode();
+                std::string code = r->getCode();
                 DirectionReferenceCodeMod::DirectionReferenceCode dirRefCode = DirectionReferenceCodeMod::J2000;
                 if(r->isDirectionCodeExists()){
                     dirRefCode = r->getDirectionCode();
@@ -4793,7 +4794,7 @@ namespace casac {
                 //       else{
                 // 	cout << "No directionCode in input table. Assuming ";
                 //       }
-                string directionCode = CDirectionReferenceCode::name(dirRefCode);
+                std::string directionCode = CDirectionReferenceCode::name(dirRefCode);
                 //cout << directionCode << endl;
 
                 vector<vector<double> > delayDir     = DConverter::toMatrixD<Angle>(r->getDelayDir());
@@ -4878,7 +4879,7 @@ namespace casac {
     /**
      * Utility function to sort out the numBin value given appropriate for a given row in the SpectralWindow table
      */
-    int sdm::getNumBin(SpectralWindowRow *spwRow, const string &telescopeName) {
+    int sdm::getNumBin(SpectralWindowRow *spwRow, const std::string &telescopeName) {
         // assumes that spRow is already a non-null pointer
         if (spwRow->isNumBinExists()) {
             // use any numBin value that already exists
@@ -4890,9 +4891,9 @@ namespace casac {
             // infer it based on the telescope name
             // both methods require that these 2 scalar values exist
             if (spwRow->isChanWidthExists() && spwRow->isResolutionExists()) {
-                if (telescopeName == string("EVLA")) {
+                if (telescopeName == std::string("EVLA")) {
                     numBin = std::nearbyint(spwRow->getChanWidth().get()/spwRow->getResolution().get());
-                } else if (telescopeName == string("ALMA")) {
+                } else if (telescopeName == std::string("ALMA")) {
                     // only relevant for HANNING
                     if (spwRow->getWindowFunction()==WindowFunctionMod::HANNING) {
                         // also requires that effectiveBw exists
@@ -5030,7 +5031,7 @@ namespace casac {
      * @param msFillers_m a map of ASDM2MSFillers depending on AtmosphericPhaseCorrection.
      *
      */
-    void sdm::fillSysPower(const string asdmDirectory, ASDM* ds_p, bool ignoreTime, const vector<ScanRow *>& selectedScanRow_v, map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>& msFillers_m) {
+    void sdm::fillSysPower(const std::string asdmDirectory, ASDM* ds_p, bool ignoreTime, const vector<ScanRow *>& selectedScanRow_v, map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>& msFillers_m) {
         LOGENTER("fillSysPower");
 
         const SysPowerTable& sysPowerT = ds_p->getSysPower();
@@ -5124,7 +5125,7 @@ namespace casac {
     }
 
 
-    template<typename T> void v2oss( std::vector<T> v, ostringstream& oss, const std::string& oChar,
+    template<typename T> void v2oss( std::vector<T> v, std::ostringstream& oss, const std::string& oChar,
                                      const std::string& cChar, const std::string& sepChar) {
         oss << oChar;
         if (v.size() > 0) {
@@ -5139,20 +5140,20 @@ namespace casac {
 
     typedef struct MainRowCUStruct {
         MainRow* mR_p;             // A pointer on a row of the Main ASDM table,
-        string   bdfName;          // The path to the BDF which contains the data,
+        std::string   bdfName;          // The path to the BDF which contains the data,
         int32_t  index;            // The (0-based) index of the row in the Main ASDM table, 
         bool     uncorrected;       // true if this row contains uncorrected data,
         bool     corrected;        // true if this row contains corrected data,
     } MainRowCUStruct;
 
-    void sdm::fillMainLazily( const string& dsName, ASDM* ds_p,
+    void sdm::fillMainLazily( const std::string& dsName, ASDM* ds_p,
                               std::map<int, std::set<int> >& selected_eb_scan_m,
                               std::map<unsigned int , double>& effectiveBwPerDD_m,
                               Enum<CorrelationModeMod::CorrelationMode> e_query_cm, bool checkdupints) {
 
         LOGENTER("fillMainLazily");
 
-        ostringstream oss;
+        std::ostringstream oss;
 
         MainTable&			mainT	= ds_p->getMain();
         ConfigDescriptionTable&	cfgDscT = ds_p->getConfigDescription();
@@ -5162,10 +5163,10 @@ namespace casac {
         vector<MainRowCUStruct> mRCU_s_v;
 
         vector<int32_t>	mRIndexUncorrected_v;
-        vector<string>	bdfNamesUncorrected_v;
+        vector<std::string>	bdfNamesUncorrected_v;
 
         vector<int32_t>	mRIndexCorrected_v;
-        vector<string>	bdfNamesCorrected_v;
+        vector<std::string>	bdfNamesCorrected_v;
 
         bool	produceUncorrected = msFillers.find(AtmPhaseCorrectionMod::AP_UNCORRECTED) != msFillers.end();
         bool	produceCorrected   = msFillers.find(AtmPhaseCorrectionMod::AP_CORRECTED) != msFillers.end();
@@ -5175,10 +5176,10 @@ namespace casac {
         for ( vector<MainRow *>::const_iterator iter_v = temp.begin(); iter_v != temp.end(); iter_v++) {
             map<int, set<int> >::iterator iter_m = selected_eb_scan_m.find((*iter_v)->getExecBlockId().getTagValue());
             if ( iter_m != selected_eb_scan_m.end() && iter_m->second.find((*iter_v)->getScanNumber()) != iter_m->second.end() ) {
-                string dataUID = (*iter_v)->getDataUID().getEntityId().toString();
+                std::string dataUID = (*iter_v)->getDataUID().getEntityId().toString();
                 replace(dataUID.begin(),dataUID.end(),':','_');
                 replace(dataUID.begin(),dataUID.end(),'/','_');
-                string abspath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
+                std::string abspath = casacore::Path(dsName + "/ASDMBinary/" + dataUID).absoluteName();
 
                 // Are these data radiometric , if yes consider them both for corrected and uncorrected ms?
                 // ProcessorType processorType = procT.getRowByKey(cfgDscT.getRowByKey((*iter_v)->getConfigDescriptionId())->getProcessorId())->getProcessorType();
@@ -5704,7 +5705,7 @@ namespace casac {
 
                         const SDMDataSubset& sdmDataSubset = sdosr.getSubset();
 	  
-                        string time_s = ArrayTime((int64_t) sdmDataSubset.time()).toFITS();
+                        std::string time_s = ArrayTime((int64_t) sdmDataSubset.time()).toFITS();
                         double time = ArrayTime((int64_t) sdmDataSubset.time()).getMJD() * 86400.0;
                         double interval =  sdmDataSubset.interval() / 1000000000.0;
 #if TRANSPOSE_BL_NUM
@@ -6037,7 +6038,7 @@ namespace casac {
         }	  
 
         SubscanIntentMod::SubscanIntent subscanIntent = sscanR_p->getSubscanIntent();
-        string obs_mode;
+        std::string obs_mode;
         if (scanIntent.size() > 0) {
             obs_mode = CScanIntent::name(scanIntent.at(0))+"#"+CSubscanIntent::name(subscanIntent);
    
@@ -6482,9 +6483,9 @@ namespace casac {
         if (debug) cout << "fillMain : exiting" << endl;
     }
 
-    template<class T> void sdm::checkVectorSize( const string& vectorAttrName, const vector<T>& vectorAttr,
-                                                 const string& sizeAttrName, unsigned int sizeAttr,
-                                                 const string& tableName, unsigned int rowNumber ) {
+    template<class T> void sdm::checkVectorSize( const std::string& vectorAttrName, const vector<T>& vectorAttr,
+                                                 const std::string& sizeAttrName, unsigned int sizeAttr,
+                                                 const std::string& tableName, unsigned int rowNumber ) {
         if (vectorAttr.size() != sizeAttr) {
             errstream.str("");
             errstream << "In the '"

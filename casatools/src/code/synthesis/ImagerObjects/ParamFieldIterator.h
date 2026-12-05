@@ -1,3 +1,4 @@
+#include <string>
 /* -*- mode: c++ -*- */
 //# ParamFieldIterator.h: Single field parameter iterator over Records
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -44,7 +45,7 @@ public:
 		, prefix("")
 		, field_index(0) {};
 
-	ParamFieldIterator(casacore::Record *rec, const string &prefix = "")
+	ParamFieldIterator(casacore::Record *rec, const std::string &prefix = "")
 		: record(rec)
 		, prefix(casacore::String(prefix))
 		, field_index(0) {};
@@ -79,11 +80,11 @@ public:
 		return record->rwSubRecord(prefix + casacore::String::toString(field_index));
 	};
 
-	static ParamFieldIterator begin(casacore::Record *rec, const string &prefix = "") {
+	static ParamFieldIterator begin(casacore::Record *rec, const std::string &prefix = "") {
 		return ParamFieldIterator(rec, prefix);
 	};
 
-	static ParamFieldIterator end(casacore::Record *rec, const string &prefix = "") {
+	static ParamFieldIterator end(casacore::Record *rec, const std::string &prefix = "") {
 		ParamFieldIterator result(rec, prefix);
 		result.field_index = rec->nfields();
 		return result;

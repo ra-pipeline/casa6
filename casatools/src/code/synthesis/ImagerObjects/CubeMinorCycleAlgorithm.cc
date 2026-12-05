@@ -105,7 +105,7 @@ void CubeMinorCycleAlgorithm::task(){
           SynthesisDeconvolver subDeconv;
 	  Bool writeBackAutomask=True;
           subDeconv.setupDeconvolution(decPars_p);
-          std::shared_ptr<SIImageStore> subimstor=subImageStore();
+          std::shared_ptr<SIImageStore> subimstor(subImageStore());
           //ImageBeamSet bs=ImageBeamSet::fromRecord(beamsetRec_p);
           ImageBeamSet bs=(subimstor->psf()->imageInfo()).getBeamSet();
           subimstor->setBeamSet(bs);
@@ -218,12 +218,12 @@ String&	CubeMinorCycleAlgorithm::name(){
 }
 
 std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
-  std::shared_ptr<ImageInterface<Float> >subpsf=nullptr;
-  std::shared_ptr<ImageInterface<Float> >subresid=nullptr;
-  std::shared_ptr<ImageInterface<Float> >submodel=nullptr;
-  std::shared_ptr<ImageInterface<Float> > submask=nullptr;
-  std::shared_ptr<ImageInterface<Float> > subpb=nullptr;
-  std::shared_ptr<ImageInterface<Float> > subposmask=nullptr;
+  std::shared_ptr<ImageInterface<Float> >subpsf(nullptr);
+  std::shared_ptr<ImageInterface<Float> >subresid(nullptr);
+  std::shared_ptr<ImageInterface<Float> >submodel(nullptr);
+  std::shared_ptr<ImageInterface<Float> > submask(nullptr);
+  std::shared_ptr<ImageInterface<Float> > subpb(nullptr);
+  std::shared_ptr<ImageInterface<Float> > subposmask(nullptr);
 	Int chanBeg=0;
 	Int chanEnd=0;
 	chanBeg=chanRange_p[0];

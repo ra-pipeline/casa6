@@ -1,3 +1,4 @@
+#include <sstream>
 // -*- C++ -*-
 //# AppRC.cc: Implementation of the AppRC class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -63,7 +64,7 @@ namespace casa{
     addPID_p=addPID; deleteFile_p=deleteFile;
     if (rc_p == NULL)
       {
-	ostringstream tt; 
+	std::ostringstream tt;
 	tt << filename;
 	if (addPID_p) 
 	  {
@@ -126,7 +127,7 @@ namespace casa{
   //
   void AppRC::put(const string& name, const Int& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
   }
   //
@@ -134,7 +135,7 @@ namespace casa{
   //
   void AppRC::put(const string& name, const Float& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
   }
   //
@@ -142,7 +143,7 @@ namespace casa{
   //
   void AppRC::put(const string& name, const Double& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
  
  }
@@ -154,7 +155,7 @@ namespace casa{
     Double memval=-1.0;
     if(def_rc_val.size() >0){
       //This is in MB usually
-      stringstream(def_rc_val) >> memval;     
+      std::stringstream(def_rc_val) >> memval;
       memval*=1e6;
     }
     if(memval < 0.0){

@@ -1,3 +1,4 @@
+#include <sstream>
 // -*- C++ -*-
 //# ConvFuncDiskCache.cc: Implementation of the ConvFuncDiskCache class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -43,7 +44,7 @@ namespace casa{
   //
   void ConvFuncDiskCache::initCache()
   {
-    ostringstream name;
+    std::ostringstream name;
     String line;
     Directory dirObj(Dir);
 
@@ -173,7 +174,7 @@ namespace casa{
 // 	    cout << dc.increment() << " " << ftdc->increment() << endl;
 	    ftCoords.replaceCoordinate(*ftdc, directionIndex);
 	    {
-	      ostringstream name;
+	      std::ostringstream name;
 	      name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << which;
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
@@ -260,7 +261,7 @@ namespace casa{
 	    delete ftdc; ftdc=0;
 	
 	    {
-	      ostringstream name;
+	      std::ostringstream name;
 	      name << Dir << "/" << cfPrefix << "WT" << iw << "_" << which;
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
@@ -398,7 +399,7 @@ namespace casa{
   void ConvFuncDiskCache::finalize()
   {
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/aux.dat";
     try
       {
@@ -428,7 +429,7 @@ namespace casa{
   {
     if (Dir.length() == 0) return;
     finalize();
-    ostringstream Name;
+    std::ostringstream Name;
     Name << Dir <<"/avgPB";
     try
       {
@@ -451,7 +452,7 @@ namespace casa{
   void ConvFuncDiskCache::loadAvgPB(ImageInterface<Float>& avgPB)
   {
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/avgPB";
     //    cout << name.str() << endl;
     try
@@ -511,7 +512,7 @@ namespace casa{
     wConvSize = Nw;
     for(Int iw=0;iw<Nw;iw++)
       {
-	ostringstream name;
+	std::ostringstream name;
 	//	name << Dir << "/CF" << iw << "_" << where;
 	name << Dir << prefix << iw << "_" << where;
 	//	cout << "CF File name = " << name.str() << endl;

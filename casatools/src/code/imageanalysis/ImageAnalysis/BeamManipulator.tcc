@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -64,7 +65,7 @@ template <class T> void BeamManipulator<T>::rotate(
     rotate(angle);
     ImageBeamSet beams = _image->imageInfo().getBeamSet();
     vector<String> msgs;
-    ostringstream oss;
+    std::ostringstream oss;
     auto name = _image->name();
     if (ii.hasSingleBeam()) {
         oss << "Original " << name << " restoring beam: " << oBeams.getBeam();

@@ -1,3 +1,4 @@
+#include <memory>
 //# ImagerMultiMS.cc: Implementation of ImagerMultiMS.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -122,8 +123,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MS::PredefinedColumns whichCol=MS::DATA;
     if(thisms.tableDesc().isColumn("CORRECTED_DATA"))
       whichCol=MS::CORRECTED_DATA;
-    CountedPtr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol), true);
-    //CountedPtr<MeasurementSet> subMS(splitter.makeScratchSubMS(Vector<MS::PredefinedColumns>(1,whichCol), true), true);
+    std::shared_ptr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol));
+    //std::shared_ptr<MeasurementSet> subMS(splitter.makeScratchSubMS(Vector<MS::PredefinedColumns>(1,whichCol), true), true);
     return setDataOnThisMS(*subMS);
 
   }
@@ -226,8 +227,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Will need to rethink this when in parallel mode with multi-cpu access
     blockMSSel_p[numMS_p-1]=thisms;
     //breaking reference
-    if(ms_p.null())
-      ms_p=new MeasurementSet();
+    if((ms_p == nullptr))
+      ms_p.reset(new MeasurementSet());
     else
       (*ms_p)=MeasurementSet();
     (*ms_p)=thisms;
@@ -509,13 +510,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       // Now remake the selected ms
       if(!(exprNode.isNull())){
-	mssel_p = new MeasurementSet(thisms(exprNode));
+	mssel_p.reset(new MeasurementSet(thisms(exprNode)));
       }
       else{
 	// Null take all the ms ...setdata() blank means that
-	mssel_p = new MeasurementSet(thisms);
+	mssel_p.reset(new MeasurementSet(thisms));
       } 
-      AlwaysAssert(!mssel_p.null(), AipsError);
+      AlwaysAssert(!(mssel_p == nullptr), AipsError);
       if(mssel_p->nrow()==0) {
 	//delete mssel_p; 
 	mssel_p=0;
@@ -596,7 +597,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       blockSpw_p.resize(numMS_p, true);
       //point it back to the previous ms
       if(numMS_p >0){
-	mssel_p=new MeasurementSet(blockMSSel_p[numMS_p-1]);
+	mssel_p.reset(new MeasurementSet(blockMSSel_p[numMS_p-1]));
       }
       throw(AipsError(x));
     }
@@ -821,7 +822,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 
               historytab_p=Table(ms_p->historyTableName(), TableLock(), Table::Update);
 
-              hist_p= new MSHistoryHandler(*ms_p, "imager");
+              hist_p.reset(new MSHistoryHandler(*ms_p, "imager"));
           }
       }
 

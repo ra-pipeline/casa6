@@ -88,7 +88,7 @@ double SplatResult::getIntensity() const {
 	return _intensity;
 }
 string SplatResult::toString() const {
-	ostringstream os;
+	std::ostringstream os;
 	os << "Species:      "<< _species << "\n";
 	os << "Chemical Name:"<< _chemicalName << "\n";
 	os << "Frequency:    "<< _frequency.first << " "<<_frequency.second<<"\n";
@@ -103,7 +103,7 @@ string SplatResult::toString() const {
 }
 
 string SplatResult::toLine( string spacer ) const {
-	ostringstream os;
+	std::ostringstream os;
 	const int COLUMN_WIDTH = 30;
 	const int NUM_COLUMN_WIDTH = 16;
 	char speciesStr[COLUMN_WIDTH];

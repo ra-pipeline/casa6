@@ -1,3 +1,4 @@
+#include <string>
 /*
  * sidebandseparator_cmpt.cc
  *
@@ -35,7 +36,7 @@ sidebandseparator::~sidebandseparator()
 }
 
 bool
-sidebandseparator::open(const vector<string>& imagename)
+sidebandseparator::open(const vector<std::string>& imagename)
 {
   Bool rstat(false);
   try {

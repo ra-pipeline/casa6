@@ -1,3 +1,4 @@
+#include <string>
 //# FlagDataHandler.h: This file contains the interface definition of the FlagDataHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -338,7 +339,7 @@ public:
     void setParentCubes(CubeView<casacore::Complex> *leftVis,CubeView<casacore::Complex> *rightVis=NULL);
 
     std::vector< std::vector<casacore::uInt> > getSelectedCorrelations() { return selectedCorrelations_p;}
-    std::vector< string > getSelectedCorrelationStrings() { return selectedCorrelationStrings_p;}
+    std::vector< std::string > getSelectedCorrelationStrings() { return selectedCorrelationStrings_p;}
 
 	casacore::Float operator()(casacore::uInt chan, casacore::uInt row);
 	casacore::Float operator()(casacore::uInt pol, casacore::uInt chan, casacore::uInt row);
@@ -409,7 +410,7 @@ private:
 	// casacore::Complex (casa::VisMapper::*getCorr_p)(casacore::uInt,casacore::uInt);
     std::vector<corrProduct> selectedCorrelationProducts_p;
     std::vector< std::vector<casacore::uInt> > selectedCorrelations_p;
-    std::vector<string> selectedCorrelationStrings_p;
+    std::vector<std::string> selectedCorrelationStrings_p;
 	CubeView<casacore::Complex> *leftVis_p;
 	CubeView<casacore::Complex> *rightVis_p;
 	casacore::IPosition reducedLength_p;
@@ -816,7 +817,7 @@ public:
 
 	// Default constructor
 	// NOTE: casacore::Time interval 0 groups all time steps together in one chunk.
-	FlagDataHandler(string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
+	FlagDataHandler(std::string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
 
 	// Default destructor
 	virtual ~FlagDataHandler();
@@ -893,8 +894,8 @@ public:
 	casacore::String tablename_p;
 	casacore::MSSelection *measurementSetSelection_p;
 	casacore::Vector<casacore::String> *antennaNames_p;
-	std::map< string, std::pair<casacore::Int,casacore::Int> > baselineToAnt1Ant2_p;
-	std::map< std::pair<casacore::Int,casacore::Int>, string > Ant1Ant2ToBaseline_p;
+	std::map< std::string, std::pair<casacore::Int,casacore::Int> > baselineToAnt1Ant2_p;
+	std::map< std::pair<casacore::Int,casacore::Int>, std::string > Ant1Ant2ToBaseline_p;
 	casacore::ScalarMeasColumn<casacore::MPosition> *antennaPositions_p;
 	casacore::Vector<casacore::Double> *antennaDiameters_p;
 	casacore::Vector<casacore::String> *fieldNames_p;

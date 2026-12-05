@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for vlafiller...
@@ -175,10 +176,10 @@ vlafiller::fill(const std::string& msname,
 
       if(!centerNu.empty())
       {
-         istringstream iss(centerNu);
+         std::istringstream iss(centerNu);
 	 casacore::Quantity freq;
          iss >> freq;
-         istringstream issbw(bandwidthNu);
+         std::istringstream issbw(bandwidthNu);
 	 casacore::Quantity qbw;
          issbw >> qbw;
          MVFrequency rf(freq);
@@ -194,7 +195,7 @@ vlafiller::fill(const std::string& msname,
          VLATimeFilter tf;
          Quantum<Double> t;
          Bool timeFiltering = false;
-	 string tstart(start);
+	 std::string tstart(start);
 	 if(start == "")
 		 tstart="1970/1/31/00:00:00";
 
@@ -203,7 +204,7 @@ vlafiller::fill(const std::string& msname,
             tf.startTime(MVEpoch(t));
             timeFiltering = true;
          }
-	 string tstop(stop);
+	 std::string tstop(stop);
 	 if(stop == "")
 		 tstop="2199/1/31/23:59:59";
          if(MVTime::read(t, tstop))
@@ -253,7 +254,7 @@ vlafiller::fill(const std::string& msname,
       switch(freqtol.type()){
           case variant::STRING :     
 		  {
-	      istringstream iss;
+	      std::istringstream iss;
 	      casacore::Quantity qfreqtol;
 	      iss >> qfreqtol;
 	      freqtol2 = qfreqtol.getValue();

@@ -1,3 +1,4 @@
+#include <sstream>
 //# BaselineTable.cc: this code defines baseline table
 //# Copyright (C) 2015
 //# National Astronomical Observatory of Japan
@@ -249,7 +250,7 @@ void BaselineTable::setdata(uInt irow, uInt scanno,
 		            Array<uInt> lfedge)
 {
   if (irow >= (uInt)nrow()) {
-    stringstream ss;
+    std::stringstream ss;
     ss << "row index out of range[irow=" << irow << "][nrow=" << nrow() << "]";
     throw AipsError(ss.str());
   }

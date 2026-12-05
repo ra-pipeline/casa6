@@ -1,3 +1,4 @@
+#include <string>
 //# FlagAgentRFlag.cc: This file contains the implementation of the FlagAgentRFlag class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -598,7 +599,7 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
 											map< pair<Int,Int>,vector<Double> > &counts,
 											map< pair<Int,Int>,Double > &threshold,
 											FlagReport &totalReport,
-											string label,
+											std::string label,
 											Double scale)
 {
     // Set logger origin
@@ -741,7 +742,7 @@ void FlagAgentRFlag::generateThresholds(map< pair<Int,Int>,vector<Double> > &dat
 					map< pair<Int,Int>,vector<Double> > &dataSquared,
 					map< pair<Int,Int>,vector<Double> > &counts,
 					map< pair<Int,Int>,Double > &threshold,
-					string label)
+					std::string label)
 {
     // Set logger origin
     logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));

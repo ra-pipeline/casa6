@@ -1,3 +1,4 @@
+#include <sstream>
 // -*- C++ -*-
 //# Utils.cc: Implementation of global functions from Utils.h 
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -64,7 +65,7 @@ namespace casa{
     ctmp.copyData(le);
     if (writeReIm)
       {
-	ostringstream reName,imName;
+	std::ostringstream reName,imName;
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
@@ -269,7 +270,7 @@ namespace casa{
 	  std::isnan(vb.visCubeModel()(ndx).imag())
 	  )
 	{
-	  ostringstream os;
+	  std::ostringstream os;
 	  os << ndx(2) << " " << vb.antenna1()(ndx(2)) << "-" << vb.antenna2()(ndx(2)) << " "
 	     << vb.flagCube()(ndx) << " " 
 	    //<< vb.flag()(0,ndx(2)) << " " 
@@ -761,7 +762,7 @@ namespace casa{
     T SynthesisUtils::getenv(const char *name, const T defaultVal)
     {
       T val=defaultVal;
-      stringstream defaultStr;
+      std::stringstream defaultStr;
       defaultStr << defaultVal;
       {
 	char *valStr=NULL;
@@ -772,7 +773,7 @@ namespace casa{
 
 	if ((valStr = std::getenv(tt.c_str())) != NULL)
 	  {
-	    stringstream toT2(valStr);
+	    std::stringstream toT2(valStr);
 	    toT2 >> val;
 	  }
       }
@@ -782,7 +783,7 @@ namespace casa{
 	{
 	  uint handle = Aipsrc::registerRC(name, defaultStr.str().c_str());    
 	  String strVal = Aipsrc::get(handle);
-	  stringstream toT(strVal);
+	  std::stringstream toT(strVal);
 	  toT >> val;
 	}
       return val;
@@ -1136,7 +1137,7 @@ namespace casa{
       String::toString(time.dayOfMonth()) + "/" +
       String::toString(time.hours()) + ":" +
       String::toString(time.minutes()) + ":";
-    ostringstream fsec;
+    std::ostringstream fsec;
     fsec << setprecision(2) << time.dseconds();
     tStr = tStr + String(fsec.str());
     //      String::toString(time.dseconds());
@@ -1323,13 +1324,13 @@ namespace casa{
       if ((tok = std::strtok(name,"#"))!=NULL)
 	{
 	  tokens.resize(i+1,true); tokens(i)="";
-	  tokens(i++).assign(tok);
+	  tokens(i++) = tok;
 	}
 
       while ((tok = std::strtok(NULL,"#"))!=NULL)
 	{
 	  tokens.resize(i+1,true); tokens(i)="";
-	  tokens(i++).assign(tok);
+	  tokens(i++) = tok;
 	}
       if (tokens(0)=="")
 	{

@@ -1,3 +1,4 @@
+#include <memory>
 //# AWProjectWBFTNew.h: Definition for AWProjectWBFTNew
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -41,9 +42,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   public:
     AWProjectWBFTNew(casacore::Int nFacets, casacore::Long cachesize,
-		     casacore::CountedPtr<CFCache>& cfcache,
-		     casacore::CountedPtr<ConvolutionFunction>& cf,
-		     casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		     std::shared_ptr<CFCache>& cfcache,
+		     std::shared_ptr<ConvolutionFunction>& cf,
+		     std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		     casacore::Bool applyPointingOffset=true,
 		     vector<float> pointingOffsetSigDev = {10,10},
 		     casacore::Bool doPBCorr=true,

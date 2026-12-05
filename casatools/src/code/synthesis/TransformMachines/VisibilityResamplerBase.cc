@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# VisibilityResamplerBase.cc: Implementation of the VisibilityResamplerBase class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -139,7 +140,7 @@ namespace casa{
 	// baselines will map to a single antenna-type pair.
 	//
 
-	CountedPtr<CFBuffer> cfb_l;
+	std::shared_ptr<CFBuffer> cfb_l;
 	try
 	  {
 	   cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);

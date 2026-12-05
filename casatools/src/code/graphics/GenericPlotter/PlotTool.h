@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotTool.h: Tool class definitions (higher-level event handlers).
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -154,7 +155,7 @@ protected:
     virtual void detach();
 };
 
-typedef casacore::CountedPtr<PlotTool> PlotToolPtr;
+typedef std::shared_ptr<PlotTool> PlotToolPtr;
 
 
 
@@ -211,7 +212,7 @@ public:
     // necessary.
     virtual void handleMouseEvent(const PlotEvent& event) = 0;
 };
-INHERITANCE_POINTER2(PlotMouseTool, PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotMouseToolPtr = std::shared_ptr<PlotMouseTool>;
 
 
 
@@ -342,8 +343,7 @@ protected:
 };
 
 
-INHERITANCE_POINTER(PlotSelectTool, PlotSelectToolPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotSelectToolPtr = std::shared_ptr<PlotSelectTool>;
 
 
 
@@ -422,8 +422,7 @@ protected:
     // Notifies all registered listeners that the zoom has changed.
     virtual void notifyWatchers();
 };
-INHERITANCE_POINTER(PlotZoomTool, PlotZoomToolPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotZoomToolPtr = std::shared_ptr<PlotZoomTool>;
 
 
 
@@ -493,8 +492,7 @@ protected:
     // Notifies all registered listeners that the pan has changed.
     virtual void notifyWatchers();
 };
-INHERITANCE_POINTER(PlotPanTool, PlotPanToolPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotPanToolPtr = std::shared_ptr<PlotPanTool>;
 
 
 
@@ -604,8 +602,7 @@ protected:
     static const casacore::String DEFAULT_FORMAT;
     // </group>
 };
-INHERITANCE_POINTER(PlotTrackerTool, PlotTrackerToolPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotTrackerToolPtr = std::shared_ptr<PlotTrackerTool>;
 
 
 // A PlotFlagAllTool is a concrete subclass of PlotMouseTool that handles
@@ -672,8 +669,7 @@ private:
     void markAsUnflag();
 
 };
-INHERITANCE_POINTER(PlotFlagAllTool, PlotFlagAllToolPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotFlagAllToolPtr = std::shared_ptr<PlotFlagAllTool>;
 
 
 ///////////////////////////////
@@ -849,8 +845,7 @@ protected:
     // Overrides PlotTool::detach().
     virtual void detach();
 };
-INHERITANCE_POINTER(PlotMouseToolGroup, PlotMouseToolGroupPtr, PlotMouseTool,
-                    PlotMouseToolPtr, PlotTool, PlotToolPtr)
+using PlotMouseToolGroupPtr = std::shared_ptr<PlotMouseToolGroup>;
 
 
 // PlotStandardMouseToolGroup is a specialized PlotMouseToolGroup where the
@@ -971,9 +966,7 @@ private:
     // Tracker.
     PlotTrackerToolPtr m_tracker;
 };
-INHERITANCE_POINTER(PlotStandardMouseToolGroup, PlotStandardMouseToolGroupPtr,
-                    PlotMouseToolGroup, PlotMouseToolGroupPtr,
-                    PlotTool, PlotToolPtr)
+using PlotStandardMouseToolGroupPtr = std::shared_ptr<PlotStandardMouseToolGroup>;
 
 }
 

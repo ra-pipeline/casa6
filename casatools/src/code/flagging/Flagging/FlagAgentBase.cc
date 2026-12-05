@@ -1,3 +1,5 @@
+#include <string>
+#include <sstream>
 //# FlagAgentBase.h: This file contains the implementation of the FlagAgentBase class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -837,11 +839,11 @@ FlagAgentBase::setDataSelection(Record config)
 
 		}
 		// Only process the polarization selection as in-row selection if there is no complex operator
-		else if ((polarizationSelection_p.find("REAL") == string::npos) and
-				(polarizationSelection_p.find("IMAG") == string::npos) and
-				(polarizationSelection_p.find("ARG") == string::npos) and
-				(polarizationSelection_p.find("ABS") == string::npos) and
-				(polarizationSelection_p.find("NORM") == string::npos))
+		else if ((polarizationSelection_p.find("REAL") == std::string::npos) and
+				(polarizationSelection_p.find("IMAG") == std::string::npos) and
+				(polarizationSelection_p.find("ARG") == std::string::npos) and
+				(polarizationSelection_p.find("ABS") == std::string::npos) and
+				(polarizationSelection_p.find("NORM") == std::string::npos))
 		{
 			// jagonzal (CAS-4234): Sanitize correlation expressions
 			String sanitizedExpression;
@@ -871,7 +873,7 @@ FlagAgentBase::setDataSelection(Record config)
 					// Request to pre-load CorrType
 					flagDataHandler_p->preLoadColumn(VisBufferComponent2::CorrType);
 
-					ostringstream polarizationListToPrint (ios::in | ios::out);
+					std::ostringstream polarizationListToPrint (ios::in | ios::out);
 					for (const auto &item : polarizationList_p)
                                             polarizationListToPrint << item.first << "=" << item.second << " ";
 					*logger_p << LogIO::DEBUG1 << " correlation selection is " << polarizationSelection_p << LogIO::POST;
@@ -968,7 +970,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 	String sanitizedExpression = String("");
 	bool didSanitize = false;
 
-	if (corrExpression.find("RR") != string::npos)
+	if (corrExpression.find("RR") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("RR")) != corrProducts->end())
 		{
@@ -988,7 +990,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("LL") != string::npos)
+	if (corrExpression.find("LL") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("LL")) != corrProducts->end())
 		{
@@ -1008,7 +1010,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("RL") != string::npos)
+	if (corrExpression.find("RL") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("RL")) != corrProducts->end())
 		{
@@ -1028,7 +1030,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("LR") != string::npos)
+	if (corrExpression.find("LR") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("LR")) != corrProducts->end())
 		{
@@ -1048,7 +1050,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("XX") != string::npos)
+	if (corrExpression.find("XX") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("XX")) != corrProducts->end())
 		{
@@ -1068,7 +1070,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("YY") != string::npos)
+	if (corrExpression.find("YY") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("YY")) != corrProducts->end())
 		{
@@ -1088,7 +1090,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("XY") != string::npos)
+	if (corrExpression.find("XY") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("XY")) != corrProducts->end())
 		{
@@ -1108,7 +1110,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("YX") != string::npos)
+	if (corrExpression.find("YX") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("YX")) != corrProducts->end())
 		{
@@ -1128,7 +1130,7 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 		}
 	}
 
-	if (corrExpression.find("I") != string::npos)
+	if (corrExpression.find("I") != std::string::npos)
 	{
 		if (std::find(corrProducts->begin(),corrProducts->end(),String("I")) != corrProducts->end())
 		{
@@ -1390,10 +1392,10 @@ FlagAgentBase::setAgentParameters(Record config)
 				(dataColumn_p.compare("FLOAT_DATA") == 0))
 		{
 			// Check if expression is one of the supported operators
-			if (	(expression_p.find("IMAG") != string::npos) or
-					(expression_p.find("ARG") != string::npos) or
-					(expression_p.find("ABS") != string::npos) or
-					(expression_p.find("NORM") != string::npos))
+			if (	(expression_p.find("IMAG") != std::string::npos) or
+					(expression_p.find("ARG") != std::string::npos) or
+					(expression_p.find("ABS") != std::string::npos) or
+					(expression_p.find("NORM") != std::string::npos))
 			{
 				*logger_p 	<< LogIO::WARN
 							<< " Unsupported visibility expression: " << expression_p
@@ -1402,14 +1404,14 @@ FlagAgentBase::setAgentParameters(Record config)
 							<< LogIO::POST;
 
 				String new_expression;
-				if (expression_p.find("_") != string::npos)
+				if (expression_p.find("_") != std::string::npos)
 					new_expression = expression_p.after("_");
 				else
 					new_expression = expression_p.after(" ");
 
 				expression_p = "REAL " + new_expression;
 			}
-			else if (expression_p.find("REAL") == string::npos)
+			else if (expression_p.find("REAL") == std::string::npos)
 			{
 				expression_p = "REAL " + expression_p;
 			}
@@ -1417,13 +1419,13 @@ FlagAgentBase::setAgentParameters(Record config)
 		else
 		{
 			// Check if expression is one of the supported operators
-			if ((expression_p.find("REAL") == string::npos) and
-					(expression_p.find("IMAG") == string::npos) and
-					(expression_p.find("ARG") == string::npos) and
-					(expression_p.find("ABS") == string::npos) and
-					(expression_p.find("NORM") == string::npos) and
+			if ((expression_p.find("REAL") == std::string::npos) and
+					(expression_p.find("IMAG") == std::string::npos) and
+					(expression_p.find("ARG") == std::string::npos) and
+					(expression_p.find("ABS") == std::string::npos) and
+					(expression_p.find("NORM") == std::string::npos) and
 					// jagonzal: Rflag does not need complex operator
-					(mode_p.find("rflag") == string::npos) )
+					(mode_p.find("rflag") == std::string::npos) )
 			{
 				*logger_p 	<< LogIO::WARN
 							<< " Unsupported complex operator: " << expression_p
@@ -1436,25 +1438,25 @@ FlagAgentBase::setAgentParameters(Record config)
 
 
 		// Replace "ALL" by applicable correlations
-		if (expression_p.find("ALL") != string::npos)
+		if (expression_p.find("ALL") != std::string::npos)
 		{
-			if (expression_p.find("REAL") != string::npos)
+			if (expression_p.find("REAL") != std::string::npos)
 			{
 				expression_p = String("REAL ");
 			}
-			else if (expression_p.find("IMAG") != string::npos)
+			else if (expression_p.find("IMAG") != std::string::npos)
 			{
 				expression_p = String("IMAG ");
 			}
-			else if (expression_p.find("ARG") != string::npos)
+			else if (expression_p.find("ARG") != std::string::npos)
 			{
 				expression_p = String("ARG ");
 			}
-			else if (expression_p.find("ABS") != string::npos)
+			else if (expression_p.find("ABS") != std::string::npos)
 			{
 				expression_p = String("ABS ");
 			}
-			else if (expression_p.find("NORM") != string::npos)
+			else if (expression_p.find("NORM") != std::string::npos)
 			{
 				expression_p = String("NORM ");
 			}
@@ -2682,7 +2684,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 
 	// If we find I directly in the polarization map we assume is ALMA Water Vapor Radiometer data
 	// And we only process it if the user requested WVR
-	if (expression_p.find("WVR") != string::npos)
+	if (expression_p.find("WVR") != std::string::npos)
 	{
 		if (polMap->find(Stokes::I) != polMap->end())
 		{
@@ -2703,7 +2705,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 	}
 
 	// After WVR - I products check we go ahead with the rest of the generic cases
-	if (expression_p.find("XX") != string::npos)
+	if (expression_p.find("XX") != std::string::npos)
 	{
 		if (polMap->find(Stokes::XX) != polMap->end())
 		{
@@ -2716,7 +2718,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("YY") != string::npos)
+	else if (expression_p.find("YY") != std::string::npos)
 	{
 		if (polMap->find(Stokes::YY) != polMap->end())
 		{
@@ -2730,7 +2732,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 		}
 
 	}
-	else if (expression_p.find("XY") != string::npos)
+	else if (expression_p.find("XY") != std::string::npos)
 	{
 		if (polMap->find(Stokes::XY) != polMap->end())
 		{
@@ -2743,7 +2745,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("YX") != string::npos)
+	else if (expression_p.find("YX") != std::string::npos)
 	{
 		if (polMap->find(Stokes::YX) != polMap->end())
 		{
@@ -2756,7 +2758,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("RR") != string::npos)
+	else if (expression_p.find("RR") != std::string::npos)
 	{
 		if (polMap->find(Stokes::RR) != polMap->end())
 		{
@@ -2769,7 +2771,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("LL") != string::npos)
+	else if (expression_p.find("LL") != std::string::npos)
 	{
 		if (polMap->find(Stokes::LL) != polMap->end())
 		{
@@ -2782,7 +2784,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("LR") != string::npos)
+	else if (expression_p.find("LR") != std::string::npos)
 	{
 		if (polMap->find(Stokes::LR) != polMap->end())
 		{
@@ -2795,7 +2797,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("RL") != string::npos)
+	else if (expression_p.find("RL") != std::string::npos)
 	{
 		if (polMap->find(Stokes::RL) != polMap->end())
 		{
@@ -2808,7 +2810,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("I") != string::npos)
+	else if (expression_p.find("I") != std::string::npos)
 	{
 		if (polMap->find(Stokes::I) != polMap->end())
 		{
@@ -2830,7 +2832,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("Q") != string::npos)
+	else if (expression_p.find("Q") != std::string::npos)
 	{
 		if (polMap->find(Stokes::Q) != polMap->end())
 		{
@@ -2851,7 +2853,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("U") != string::npos)
+	else if (expression_p.find("U") != std::string::npos)
 	{
 		if (polMap->find(Stokes::U) != polMap->end())
 		{
@@ -2872,7 +2874,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if ((expression_p.find("V") != string::npos) and (expression_p.find("WVR") == string::npos))
+	else if ((expression_p.find("V") != std::string::npos) and (expression_p.find("WVR") == std::string::npos))
 	{
 		if (polMap->find(Stokes::V) != polMap->end())
 		{
@@ -2893,7 +2895,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("SOL1") != string::npos)
+	else if (expression_p.find("SOL1") != std::string::npos)
 	{
 		if (polMap->find(VisMapper::CALSOL1) != polMap->end())
 		{
@@ -2905,7 +2907,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("SOL2") != string::npos)
+	else if (expression_p.find("SOL2") != std::string::npos)
 	{
 		if (polMap->find(VisMapper::CALSOL2) != polMap->end())
 		{
@@ -2917,7 +2919,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("SOL3") != string::npos)
+	else if (expression_p.find("SOL3") != std::string::npos)
 	{
 		if (polMap->find(VisMapper::CALSOL3) != polMap->end())
 		{
@@ -2929,7 +2931,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 			return false;
 		}
 	}
-	else if (expression_p.find("SOL4") != string::npos)
+	else if (expression_p.find("SOL4") != std::string::npos)
 	{
 		if (polMap->find(VisMapper::CALSOL4) != polMap->end())
 		{

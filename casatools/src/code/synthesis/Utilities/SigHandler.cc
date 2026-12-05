@@ -1,3 +1,4 @@
+#include <iostream>
 // -*- C++ -*-
 //# SigHandler.cc: Implementation of the signal handling  class
 //# Copyright (C) 2012
@@ -66,7 +67,7 @@ namespace casa {
   void SigHandler::theHandler(int sig){
     String smoke="n ABORT ";
     if(sig==SIGINT) smoke="n INTERRUPT ";
-    cerr << ("Caught a"+smoke+ " signal. Please wait ...");
+    std::cerr << ("Caught a"+smoke+ " signal. Please wait ...");
     killOn_p=true;
   }
 

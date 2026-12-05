@@ -1,3 +1,4 @@
+#include <sstream>
 //# SolveDataBuffer.cc: Implementation of SolveDataBuffer.h
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -1066,7 +1067,7 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
   //cout << endl;
 
   // Assemble message
-  ostringstream ostr;
+  std::ostringstream ostr;
   ostr << "There is usable (unflagged) data in " << nGoodSDB << " (of " << nSDB_ << " total) data segments, with " 
        << goodChan << " good (of " << nChannels() << " total) channels (" << floor(10000.0*Double(goodChan)/Double(nChannels()))/100.0 << "%) having at least " 
        << medGoodBL << " good (of " << nBln << " total) baselines (" << floor(10000.0*Double(medGoodBL)/Double(nBln))/100.0 <<"%).";

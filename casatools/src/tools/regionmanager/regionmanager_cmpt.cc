@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for regionmaager...
  *
@@ -352,7 +353,7 @@ regionmanager::done()
 
 record*
 regionmanager::fromtextfile(
-	const string& filename, const vector<long>& shape,
+	const std::string& filename, const vector<long>& shape,
 	const record& csys
 ) {
     	setup();
@@ -388,7 +389,7 @@ regionmanager::fromtextfile(
 
 record*
 regionmanager::fromtext(
-	const string& text, const vector<long>& shape,
+	const std::string& text, const vector<long>& shape,
 	const record& csys
 ) {
 
@@ -424,7 +425,7 @@ regionmanager::fromtext(
 ::casac::record*
 regionmanager::fromfiletorecord(
 	const std::string& filename, const bool,
-	const string& regionName
+	const std::string& regionName
 ) {
 
 	setup();
@@ -676,7 +677,7 @@ regionmanager::makeunion(const ::casac::variant& regions, const std::string& com
 }
 
 vector<long> regionmanager::selectedchannels(
-	const string& specification, const vector<long>& shape
+	const std::string& specification, const vector<long>& shape
 ) {
 	*_log << LogOrigin("regionmanager", __func__);
 	setup();
@@ -863,8 +864,8 @@ regionmanager::wpolygon(const ::casac::variant& x, const ::casac::variant& y,
 
 record* regionmanager::frombcs(
 	const ::casac::record& csys, const vector<long>& shape,
-	const string& box, const string& chans,
-	const string& stokes, const string& stokescontrol,
+	const std::string& box, const std::string& chans,
+	const std::string& stokes, const std::string& stokescontrol,
 	const variant& region
 ) {
 	setup();

@@ -166,7 +166,7 @@ if(itsPgplotter){
   itsPgplotter->iden();
   {
     itsPgplotter->sci(1);
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Sigma ";
     itsPgplotter->text(0.85*xMax,
                        (0.9*itsCurrentSigmaScale), oos);
@@ -183,7 +183,7 @@ if(itsPgplotter){
   itsPgplotter->box("BCST", 0, 0, "BCNST", 0, 0);
   itsPgplotter->lab(" ", "Peak Resid (Jy)", " ");
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "MaxRes ";
     itsPgplotter->text(0.85*xMax,
 		       (0.9*itsCurrentMaxResidualScale), oos);
@@ -199,7 +199,7 @@ if(itsPgplotter){
   itsPgplotter->box("BCNST", 0, 0, "BCNST", 0, 0);
   itsPgplotter->lab("Number of iterations", "Total Flux", " ");
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Total Flux ";
     itsPgplotter->text(0.85*xMax,
 		       (0.9*itsCurrentFluxScale), oos);

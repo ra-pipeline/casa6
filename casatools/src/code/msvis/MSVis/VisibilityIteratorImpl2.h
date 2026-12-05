@@ -1,3 +1,4 @@
+#include <memory>
 // -*- mode: c++ -*-
 //# VisibilityIterator.h: Step through the MeasurementEquation by visibility
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -47,7 +48,7 @@
 namespace casacore{
 
 template <typename T> class ArrayColumn;
-template <typename T> class CountedPtr;
+
 class VisModelDataI;
 template <typename T> class ArrayColumn;
 template <typename T, Int N> class RigidVector;
@@ -565,9 +566,9 @@ public:
     sigmaSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> & sigsp) const override;
 
 	virtual void
-	setWeightScaling(casacore::CountedPtr<WeightScaling> weightscaling) override;
+	setWeightScaling(std::shared_ptr<WeightScaling> weightscaling) override;
 
-	virtual casacore::CountedPtr<WeightScaling>
+	virtual std::shared_ptr<WeightScaling>
 	getWeightScaling() const override;
 
 	virtual casacore::Bool
@@ -1076,7 +1077,7 @@ protected:
 		std::vector<casacore::MSMainEnums::PredefinedColumns> columnIds);
 
 	void
-	setMsColumnCacheSizes(const casacore::MeasurementSet&, const string &);
+	setMsColumnCacheSizes(const casacore::MeasurementSet&, const std::string &);
 
 	// Throws exception if there is a pending (i.e., unapplied) change to
 	// the VI's properties.  Called when the VI is advanced since the user
@@ -1349,7 +1350,7 @@ protected:
     // true if casacore::MS Iter is a start of first MS
     casacore::Bool msIterAtOrigin_p;
     // casacore::MS Iter that underlies the VI (sweeps in chunks)
-    casacore::CountedPtr<casacore::MSIter> msIter_p;
+    std::shared_ptr<casacore::MSIter> msIter_p;
     // Helper class holding casacore::MS derived values.
     mutable casacore::MSDerivedValues msd_p;
     casacore::Int nCorrelations_p;
@@ -1382,7 +1383,7 @@ protected:
     VisBufferType vbType;
     // [own] VisBuffer attached to this VI
     VisBuffer2 * vb_p;
-    casacore::CountedPtr<WeightScaling> weightScaling_p;
+    std::shared_ptr<WeightScaling> weightScaling_p;
     casacore::Bool writable_p;
     // Determine several metadata uniqueness. For each metadata
     // the valus could be unique in each chunk or subchunk,

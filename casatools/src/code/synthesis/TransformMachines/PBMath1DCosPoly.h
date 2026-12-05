@@ -1,3 +1,4 @@
+#include <memory>
 //# PBMath1DCosPoly.h: Definitions of 1-D CosPolynomial PBMath objects
 //# Copyright (C) 1996,1997,1998,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -121,7 +122,7 @@ public:
   PBMath1DCosPoly& operator=(const PBMath1DCosPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // destructor
   ~PBMath1DCosPoly();

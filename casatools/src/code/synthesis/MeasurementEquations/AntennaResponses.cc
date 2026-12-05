@@ -434,8 +434,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.firstchar()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
-	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
+	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
       functionChannel = FuncChannel_p(row)(subBand);
       nomFreq = MFrequency(NomFreq_p(row)(subBand),MFrequency::TOPO);
@@ -476,8 +476,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.firstchar()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
-	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
+	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
       functionChannel = FuncChannel_p(row)(subBand);
       nomFreq = MFrequency(NomFreq_p(row)(subBand),MFrequency::TOPO);
@@ -519,8 +519,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.firstchar()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
-	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
+	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
       functionChannel = FuncChannel_p(row)(subBand);
       nomFreq = MFrequency(NomFreq_p(row)(subBand),MFrequency::TOPO);

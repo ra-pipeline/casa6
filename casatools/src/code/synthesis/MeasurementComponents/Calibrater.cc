@@ -376,7 +376,7 @@ Calibrater* Calibrater::factory(String msname, Bool old) {
 LogIO& Calibrater::logSink() {return sink_p;};
 
 String Calibrater::timerString() {
-  ostringstream o;
+  std::ostringstream o;
   o <<" [user:   " << timer_p.user () << 
     "  system: " << timer_p.system () <<
     "  real:   " << timer_p.real () << "]"; 
@@ -2807,7 +2807,7 @@ void Calibrater::fluxscale(const String& infile,
 	Vector<Int> allflds = concatenateArray(refField,tranField);
 	
 	// Assemble TaQL
-	ostringstream selectstr;
+	std::ostringstream selectstr;
 	selectstr << "FIELD_ID IN [";
 	for (Int iFld=0; iFld<allflds.shape(); iFld++) {
 	  if (iFld>0) selectstr << ", ";
@@ -2824,7 +2824,7 @@ void Calibrater::fluxscale(const String& infile,
 	fsvj_ = createSolvableVisCal("T",*msmc_p);
       } else {
 	// Can't process other than G and T (add B?)
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Type " << caltype 
 	       << " not supported in fluxscale.";
 
@@ -2870,7 +2870,7 @@ void Calibrater::fluxscale(const String& infile,
 
     } else {
       // Table not found/unreadable, or not Calibration
-      ostringstream tabErr;
+      std::ostringstream tabErr;
       tabErr << "File " << infile
 	     << " does not exist or is not a Calibration Table.";
 
@@ -3497,7 +3497,7 @@ void Calibrater::reportClosureStatistics(const casacore::Vector<casacore::Float>
   Bool warn_ = False;
   Int num_bins = histogram.nelements();
 
-  ostringstream os;
+  std::ostringstream os;
   os.precision(4);
   os << "Global rms: " << rms << " +- " << srms;
   logSink() << os << LogIO::POST;
@@ -3507,7 +3507,7 @@ void Calibrater::reportClosureStatistics(const casacore::Vector<casacore::Float>
     if (histogram(bin) > 0) {
       Int low=100.0/num_bins * bin;
       Int upp=low + 100.0/num_bins;
-      ostringstream os;
+      std::ostringstream os;
       os.precision(4);
       os << histogram(bin) << " of the times had " << low << " - " << upp << "% above " << closure_threshold << " times their rms";
       logSink() << os << LogIO::POST;
@@ -5369,7 +5369,7 @@ void OldCalibrater::fluxscale(const String& infile,
 	Vector<Int> allflds = concatenateArray(refField,tranField);
 	
 	// Assemble TaQL
-	ostringstream selectstr;
+	std::ostringstream selectstr;
 	selectstr << "FIELD_ID IN [";
 	for (Int iFld=0; iFld<allflds.shape(); iFld++) {
 	  if (iFld>0) selectstr << ", ";
@@ -5386,7 +5386,7 @@ void OldCalibrater::fluxscale(const String& infile,
 	fsvj_ = createSolvableVisCal("T",*vs_p);
       } else {
 	// Can't process other than G and T (add B?)
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Type " << caltype 
 	       << " not supported in fluxscale.";
 
@@ -5432,7 +5432,7 @@ void OldCalibrater::fluxscale(const String& infile,
 
     } else {
       // Table not found/unreadable, or not Calibration
-      ostringstream tabErr;
+      std::ostringstream tabErr;
       tabErr << "File " << infile
 	     << " does not exist or is not a Calibration Table.";
 
@@ -5502,7 +5502,7 @@ void OldCalibrater::accumulate(const String& intab,
 
       if (intype!=caltype) {
       
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Table " << intab
 		<< " is not the same type as "
 		<< incrtab << " (" << caltype << ")";
@@ -5536,7 +5536,7 @@ void OldCalibrater::accumulate(const String& intab,
     
     // TBD: move to svj.setAccumulate?
     if ( !(incal_->accumulatable()) ) {
-      ostringstream typeErr;
+      std::ostringstream typeErr;
       typeErr << "Type " << caltype 
 	      << " not yet supported in accumulate.";
       throw(AipsError(typeErr.str()));

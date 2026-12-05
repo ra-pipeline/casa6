@@ -74,7 +74,7 @@ template<class T> void ImageHistory<T>::addHistory(
 
 template<class T> void ImageHistory<T>::addHistory(
     const casacore::String& origin,
-    const std::vector<string>& history
+    const std::vector<std::string>& history
 ) {
     std::vector<casacore::String> x;
     for( casacore::String h: history ) {
@@ -174,11 +174,11 @@ ImageHistory<T>::getApplicationHistory(
     return appHistory;
 }
 
-template<class T> vector<string> ImageHistory<T>::getAsStdStrings(
+template<class T> vector<std::string> ImageHistory<T>::getAsStdStrings(
         casacore::Bool list
 ) const {
     vector<casacore::String> hist = get(list);
-    vector<string> x;
+    vector<std::string> x;
     for( casacore::String s: hist ) {
         x.push_back(s.c_str());
     }

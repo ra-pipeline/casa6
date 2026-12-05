@@ -1,3 +1,4 @@
+#include <string>
 #include <stdio.h>
 #include <sys/types.h>
 #include <string.h>
@@ -41,7 +42,7 @@ extern "C" char *command_generator (const char *text, int state)
 /* Return the next name which partially matches from the
 *      command list. */
 
-   vector<string> commands = BaseInterface::getcommands();
+   vector<std::string> commands = BaseInterface::getcommands();
    while (!amatch && list_index < commands.size()) {
       name = commands[list_index].c_str();
       list_index++;
@@ -75,7 +76,7 @@ extern "C" char **casactl_completion (const char *text, int start, int /*end*/)
 //
 // Need to sync up the commands list with Joe's python inputs
 //
-vector<string> BaseInterface::commands(0);
+vector<std::string> BaseInterface::commands(0);
 
 BaseInterface::BaseInterface(Record &/*descParams*/)
 {

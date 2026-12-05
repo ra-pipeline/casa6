@@ -1,3 +1,4 @@
+#include <memory>
 //# SimplePBConvFunc.cc: implementation of SimplePBConvFunc
 //# Copyright (C) 2007-2020
 //# Associated Universities, Inc. Washington DC, USA.
@@ -224,7 +225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
 
-    void SimplePBConvFunc::setWeightImage(CountedPtr<TempImage<Float> >& wgtimage) {
+    void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage) {
       convWeightImage_p = wgtimage;
       filledFluxScale_p = false;
       calcFluxScale_p = true;
@@ -796,13 +797,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         convSizes_p.resize(actualConvIndex_p + 1);
         //Only one beam for now...but later this should be able to
         // take all the beams for the different antennas.
-        convSupportBlock_p[actualConvIndex_p] = new Vector<Int>(1);
-        convSizes_p[actualConvIndex_p] = new Vector<Int>(1);
+        convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>(1));
+        convSizes_p[actualConvIndex_p].reset(new Vector<Int>(1));
         (*(convSupportBlock_p[actualConvIndex_p]))[0] = convSupport_p;
         convFunctions_p.resize(actualConvIndex_p + 1);
         convWeights_p.resize(actualConvIndex_p + 1);
-        convFunctions_p[actualConvIndex_p] = new Array<Complex>();
-        convWeights_p[actualConvIndex_p] = new Array<Complex>();
+        convFunctions_p[actualConvIndex_p].reset(new Array<Complex>());
+        convWeights_p[actualConvIndex_p].reset(new Array<Complex>());
         Int newConvSize = 2 * (convSupport_p + 2) * convSampling;
         //NEED to chop this right ...and in the centre
         if (newConvSize >= tempConvSize)
@@ -1228,10 +1229,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         convFunctionMap_p.clear();
         vbConvIndex_p.erase(vbConvIndex_p.begin(), vbConvIndex_p.end());
         for (Int k = 0; k < numConv; ++k) {
-          convFunctions_p[k] = new Array<Complex>();
-          convWeights_p[k] = new Array<Complex>();
-          convSizes_p[k] = new Vector<Int>();
-          convSupportBlock_p[k] = new Vector<Int>();
+          convFunctions_p[k].reset(new Array<Complex>());
+          convWeights_p[k].reset(new Array<Complex>());
+          convSizes_p[k].reset(new Vector<Int>());
+          convSupportBlock_p[k].reset(new Vector<Int>());
           rec.get("convfunctions" + String::toString(k), *(convFunctions_p[k]));
           rec.get("convsupportblock" + String::toString(k), *(convSupportBlock_p[k]));
           rec.get("convweights" + String::toString(k), *(convWeights_p[k]));

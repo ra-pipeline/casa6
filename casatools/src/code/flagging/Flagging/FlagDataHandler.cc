@@ -1,3 +1,4 @@
+#include <string>
 //# FlagDataHandler.h: This file contains the implementation of the FlagDataHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -37,7 +38,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagDataHandler::FlagDataHandler(string tablename, uShort iterationApproach, Double timeInterval):
+FlagDataHandler::FlagDataHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
 		tablename_p(tablename), iterationApproach_p(iterationApproach)
 {
 	// Initialize logger
@@ -1829,23 +1830,23 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	bool matchExpression = false;
 
 	// Parse complex unitary function
-	if (expression_p.find("REAL") != string::npos)
+	if (expression_p.find("REAL") != std::string::npos)
 	{
 		applyVisExpr_p = &VisMapper::real;
 	}
-	else if (expression_p.find("IMAG") != string::npos)
+	else if (expression_p.find("IMAG") != std::string::npos)
 	{
 		applyVisExpr_p = &VisMapper::imag;
 	}
-	else if (expression_p.find("ARG") != string::npos)
+	else if (expression_p.find("ARG") != std::string::npos)
 	{
 		applyVisExpr_p = &VisMapper::arg;
 	}
-	else if (expression_p.find("ABS") != string::npos)
+	else if (expression_p.find("ABS") != std::string::npos)
 	{
 		applyVisExpr_p = &VisMapper::abs;
 	}
-	else if (expression_p.find("NORM") != string::npos)
+	else if (expression_p.find("NORM") != std::string::npos)
 	{
 		applyVisExpr_p = &VisMapper::norm;
 	}
@@ -1855,7 +1856,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	}
 
 	// Parse polarization
-	if (expression_p.find("WVR") != string::npos)
+	if (expression_p.find("WVR") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::I) != polMap_p->end())
 		{
@@ -1863,7 +1864,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::I]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i);
-			selectedCorrelationStrings_p.push_back(string("I"));
+			selectedCorrelationStrings_p.push_back(std::string("I"));
 			matchExpression = true;
 		}
 		else
@@ -1871,7 +1872,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (WVR - I) not available");
 		}
 	}
-	if (expression_p.find("XX") != string::npos)
+	if (expression_p.find("XX") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::XX) != polMap_p->end())
 		{
@@ -1879,7 +1880,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_xx);
-			selectedCorrelationStrings_p.push_back(string("XX"));
+			selectedCorrelationStrings_p.push_back(std::string("XX"));
 			matchExpression = true;
 		}
 		else
@@ -1887,7 +1888,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (XX) not available");
 		}
 	}
-	if (expression_p.find("YY") != string::npos)
+	if (expression_p.find("YY") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::YY) != polMap_p->end())
 		{
@@ -1895,7 +1896,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_yy);
-			selectedCorrelationStrings_p.push_back(string("YY"));
+			selectedCorrelationStrings_p.push_back(std::string("YY"));
 			matchExpression = true;
 		}
 		else
@@ -1903,7 +1904,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (YY) not available");
 		}
 	}
-	if (expression_p.find("XY") != string::npos)
+	if (expression_p.find("XY") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::XY) != polMap_p->end())
 		{
@@ -1911,7 +1912,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_xy);
-			selectedCorrelationStrings_p.push_back(string("XY"));
+			selectedCorrelationStrings_p.push_back(std::string("XY"));
 			matchExpression = true;
 		}
 		else
@@ -1919,7 +1920,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (XY) not available");
 		}
 	}
-	if (expression_p.find("YX") != string::npos)
+	if (expression_p.find("YX") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::YX) != polMap_p->end())
 		{
@@ -1927,7 +1928,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_yx);
-			selectedCorrelationStrings_p.push_back(string("YX"));
+			selectedCorrelationStrings_p.push_back(std::string("YX"));
 			matchExpression = true;
 		}
 		else
@@ -1935,7 +1936,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (YX) not available");
 		}
 	}
-	if (expression_p.find("RR") != string::npos)
+	if (expression_p.find("RR") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::RR) != polMap_p->end())
 		{
@@ -1943,7 +1944,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_rr);
-			selectedCorrelationStrings_p.push_back(string("RR"));
+			selectedCorrelationStrings_p.push_back(std::string("RR"));
 			matchExpression = true;
 		}
 		else
@@ -1951,7 +1952,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (RR) not available");
 		}
 	}
-	if (expression_p.find("LL") != string::npos)
+	if (expression_p.find("LL") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::LL) != polMap_p->end())
 		{
@@ -1959,7 +1960,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_ll);
-			selectedCorrelationStrings_p.push_back(string("LL"));
+			selectedCorrelationStrings_p.push_back(std::string("LL"));
 			matchExpression = true;
 		}
 		else
@@ -1967,7 +1968,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (LL) not available");
 		}
 	}
-	if (expression_p.find("LR") != string::npos)
+	if (expression_p.find("LR") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::LR) != polMap_p->end())
 		{
@@ -1975,7 +1976,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_lr);
-			selectedCorrelationStrings_p.push_back(string("LR"));
+			selectedCorrelationStrings_p.push_back(std::string("LR"));
 			matchExpression = true;
 		}
 		else
@@ -1983,7 +1984,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (LR) not available");
 		}
 	}
-	if (expression_p.find("RL") != string::npos)
+	if (expression_p.find("RL") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::RL) != polMap_p->end())
 		{
@@ -1991,7 +1992,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_rl);
-			selectedCorrelationStrings_p.push_back(string("RL"));
+			selectedCorrelationStrings_p.push_back(std::string("RL"));
 			matchExpression = true;
 		}
 		else
@@ -1999,7 +2000,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested correlation product (RL) not available");
 		}
 	}
-	if (expression_p.find("I") != string::npos)
+	if (expression_p.find("I") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::I) != polMap_p->end())
 		{
@@ -2007,7 +2008,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::I]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i);
-			selectedCorrelationStrings_p.push_back(string("I"));
+			selectedCorrelationStrings_p.push_back(std::string("I"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::XX) != polMap_p->end()) and (polMap_p->find(Stokes::YY) != polMap_p->end()))
@@ -2017,7 +2018,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i_from_linear);
-			selectedCorrelationStrings_p.push_back(string("I = (XX+YY)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("I = (XX+YY)/2"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::RR) != polMap_p->end()) and (polMap_p->find(Stokes::LL) != polMap_p->end()))
@@ -2027,7 +2028,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i_from_circular);
-			selectedCorrelationStrings_p.push_back(string("I = (RR+LL)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("I = (RR+LL)/2"));
 			matchExpression = true;
 		}
 		else
@@ -2035,7 +2036,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Stokes parameter (I) cannot be computed from available polarizations");
 		}
 	}
-	if (expression_p.find("Q") != string::npos)
+	if (expression_p.find("Q") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::Q) != polMap_p->end())
 		{
@@ -2043,7 +2044,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::Q]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_q);
-			selectedCorrelationStrings_p.push_back(string("Q"));
+			selectedCorrelationStrings_p.push_back(std::string("Q"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::XX) != polMap_p->end()) and (polMap_p->find(Stokes::YY) != polMap_p->end()))
@@ -2053,7 +2054,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_q_from_linear);
-			selectedCorrelationStrings_p.push_back(string("Q = (XX-YY)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("Q = (XX-YY)/2"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::RL) != polMap_p->end()) and (polMap_p->find(Stokes::LR) != polMap_p->end()))
@@ -2063,7 +2064,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_q_from_circular);
-			selectedCorrelationStrings_p.push_back(string("Q = (RL-LR)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("Q = (RL-LR)/2"));
 			matchExpression = true;
 		}
 		else
@@ -2071,7 +2072,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Stokes parameter (Q) cannot be computed from available polarizations");
 		}
 	}
-	if (expression_p.find("U") != string::npos)
+	if (expression_p.find("U") != std::string::npos)
 	{
 		if (polMap_p->find(Stokes::U) != polMap_p->end())
 		{
@@ -2079,7 +2080,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::U]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_u);
-			selectedCorrelationStrings_p.push_back(string("U"));
+			selectedCorrelationStrings_p.push_back(std::string("U"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::XY) != polMap_p->end()) and (polMap_p->find(Stokes::YX) != polMap_p->end()))
@@ -2089,7 +2090,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_u_from_linear);
-			selectedCorrelationStrings_p.push_back(string("U = (XY-YX)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("U = (XY-YX)/2"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::RL) != polMap_p->end()) and (polMap_p->find(Stokes::LR) != polMap_p->end()))
@@ -2099,7 +2100,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_u_from_circular);
-			selectedCorrelationStrings_p.push_back(string(" U = (RL-LR)/2i"));
+			selectedCorrelationStrings_p.push_back(std::string(" U = (RL-LR)/2i"));
 			matchExpression = true;
 		}
 		else
@@ -2107,7 +2108,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Stokes parameter (U) cannot be computed from available polarizations");
 		}
 	}
-	if ((expression_p.find("V") != string::npos) and (expression_p.find("WVR") == string::npos))
+	if ((expression_p.find("V") != std::string::npos) and (expression_p.find("WVR") == std::string::npos))
 	{
 		if (polMap_p->find(Stokes::V) != polMap_p->end())
 		{
@@ -2115,7 +2116,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::V]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_v);
-			selectedCorrelationStrings_p.push_back(string("V"));
+			selectedCorrelationStrings_p.push_back(std::string("V"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::XY) != polMap_p->end()) and (polMap_p->find(Stokes::YX) != polMap_p->end()))
@@ -2125,7 +2126,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_v_from_linear);
-			selectedCorrelationStrings_p.push_back(string("V = (XY-YX)/2i"));
+			selectedCorrelationStrings_p.push_back(std::string("V = (XY-YX)/2i"));
 			matchExpression = true;
 		}
 		else if ((polMap_p->find(Stokes::RR) != polMap_p->end()) and (polMap_p->find(Stokes::LL) != polMap_p->end()))
@@ -2135,7 +2136,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_v_from_circular);
-			selectedCorrelationStrings_p.push_back(string("V = (RR-LL)/2"));
+			selectedCorrelationStrings_p.push_back(std::string("V = (RR-LL)/2"));
 			matchExpression = true;
 		}
 		else
@@ -2143,7 +2144,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Stokes parameter (V) cannot be computed from available polarizations");
 		}
 	}
-	if (expression_p.find("SOL1") != string::npos)
+	if (expression_p.find("SOL1") != std::string::npos)
 	{
 		if (polMap_p->find(VisMapper::CALSOL1) != polMap_p->end())
 		{
@@ -2151,7 +2152,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL1]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol1);
-			selectedCorrelationStrings_p.push_back(string("Calibration Solution 1"));
+			selectedCorrelationStrings_p.push_back(std::string("Calibration Solution 1"));
 			matchExpression = true;
 		}
 		else
@@ -2159,7 +2160,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Calibration solution element (Sol1) not available");
 		}
 	}
-	if (expression_p.find("SOL2") != string::npos)
+	if (expression_p.find("SOL2") != std::string::npos)
 	{
 		if (polMap_p->find(VisMapper::CALSOL2) != polMap_p->end())
 		{
@@ -2167,7 +2168,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL2]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol2);
-			selectedCorrelationStrings_p.push_back(string("Calibration Solution 2"));
+			selectedCorrelationStrings_p.push_back(std::string("Calibration Solution 2"));
 			matchExpression = true;
 		}
 		else
@@ -2175,7 +2176,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Calibration solution element (Sol1) not available");
 		}
 	}
-	if (expression_p.find("SOL3") != string::npos)
+	if (expression_p.find("SOL3") != std::string::npos)
 	{
 		if (polMap_p->find(VisMapper::CALSOL3) != polMap_p->end())
 		{
@@ -2183,7 +2184,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL3]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol3);
-			selectedCorrelationStrings_p.push_back(string("Calibration Solution 3"));
+			selectedCorrelationStrings_p.push_back(std::string("Calibration Solution 3"));
 			matchExpression = true;
 		}
 		else
@@ -2191,7 +2192,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			//throw AipsError("Requested Calibration solution element (Sol1) not available");
 		}
 	}
-	if (expression_p.find("SOL4") != string::npos)
+	if (expression_p.find("SOL4") != std::string::npos)
 	{
 		if (polMap_p->find(VisMapper::CALSOL4) != polMap_p->end())
 		{
@@ -2199,7 +2200,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL4]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol4);
-			selectedCorrelationStrings_p.push_back(string("Calibration Solution 4"));
+			selectedCorrelationStrings_p.push_back(std::string("Calibration Solution 4"));
 			matchExpression = true;
 		}
 		else

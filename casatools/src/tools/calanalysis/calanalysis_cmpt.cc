@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for calanalysis...
@@ -101,7 +102,7 @@ std::string calanalysis::calname( void ) {
   if ( poCA == NULL ) {
     LogIO log( LogOrigin( "CalAnalysis", "calname()", WHERE ) );
     log << LogIO::WARN << "Open caltable first" << LogIO::POST;
-    return( string() );
+    return( std::string() );
   }
 
   return( poCA->calName() );
@@ -117,7 +118,7 @@ std::string calanalysis::msname( void ) {
   if ( poCA == NULL ) {
     LogIO log( LogOrigin( "CalAnalysis", "msname()", WHERE ) );
     log << LogIO::WARN << "Open caltable first" << LogIO::POST;
-    return( string() );
+    return( std::string() );
   }
 
   return( poCA->msName() );
@@ -133,7 +134,7 @@ std::string calanalysis::viscal( void ) {
   if ( poCA == NULL ) {
     LogIO log( LogOrigin( "CalAnalysis", "viscal()", WHERE ) );
     log << LogIO::WARN << "Open caltable first" << LogIO::POST;
-    return( string() );
+    return( std::string() );
   }
 
   return( poCA->visCal() );
@@ -150,7 +151,7 @@ std::string calanalysis::partype( void ) {
   if ( poCA == NULL ) {
     LogIO log( LogOrigin( "CalAnalysis", "partype()", WHERE ) );
     log << LogIO::WARN << "Open caltable first" << LogIO::POST;
-    return( string() );
+    return( std::string() );
   }
 
   return( poCA->parType() );
@@ -167,7 +168,7 @@ std::string calanalysis::polbasis( void ) {
   if ( poCA == NULL ) {
     LogIO log( LogOrigin( "CalAnalysis", "polbasis()", WHERE ) );
     log << LogIO::WARN << "Open caltable first" << LogIO::POST;
-    return( string() );
+    return( std::string() );
   }
 
   return( poCA->polBasis() );
@@ -863,7 +864,7 @@ std::vector<long> calanalysis::numchannel( void ) {
 // --- //
 
 std::string calanalysis::uint2string(const unsigned int &number) {
-   stringstream ss;
+   std::stringstream ss;
    ss << number;
    return( ss.str() );
 }

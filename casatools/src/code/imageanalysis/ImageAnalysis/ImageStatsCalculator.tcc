@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -309,7 +311,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     }
     Bool doVelocity = csys.hasSpectralAxis()
         && csys.spectralCoordinate().restFrequency() > 0;
-    ostringstream oss;
+    std::ostringstream oss;
     // CSSC wants "#" in log file but not in logger output, sigh
     for (auto ax : reportAxes) {
         if (ax == freqCol) {
@@ -423,7 +425,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             spc.pixelToVelocity(vels, indices);
             vector<String> sv;
             for (const auto& v : vels) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << setprecision(prec) << v;
                 sv.push_back(oss.str());
             }
@@ -478,7 +480,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             << std::setw(width) << retval.asArrayDouble("min")(arrayIndex) << " "
             << std::setw(width) << retval.asArrayDouble("max")(arrayIndex);
         if (alg == StatisticsData::CHAUVENETCRITERION) {
-            ostringstream pos;
+            std::ostringstream pos;
             pos << position;
             oss << std::setw(6) << " " << chauvIters[pos.str()];
             ++count;
@@ -500,7 +502,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
 ) {
     LogOrigin myOrigin(_class, __func__);
     *this->_getLog() << myOrigin;
-    CountedPtr<ImageRegion> region, mask;
+    std::shared_ptr<ImageRegion> region, mask;
     String mtmp = this->_getMask();
     if (mtmp == "false" || mtmp == "[]") {
         mtmp = "";
@@ -725,7 +727,7 @@ template <class T> void ImageStatsCalculator<T>::_logStartup(
     }
     // Only write to the logger if the user wants it displayed.
     Vector<String> x(5);
-    ostringstream y;
+    std::ostringstream y;
     x[0] = "Regions --- ";
     y << "         -- bottom-left corner (pixel) [blc]:  " << blc;
     x[1] = y.str();

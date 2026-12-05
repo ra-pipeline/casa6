@@ -1,3 +1,4 @@
+#include <memory>
 //# IlluminationConvFunc.h: Definition for IlluminationConvFunc
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -84,7 +85,7 @@ namespace casa{
     {(void)vb;(void)skyCoord;return 0;};
     void makeConvFunction(const casacore::ImageInterface<std::complex<float> >&,
 			  const casa::VisBuffer&, casacore::Int,
-			  const casacore::CountedPtr<PolOuterProduct>& ,//pop,
+			  const std::shared_ptr<PolOuterProduct>& ,//pop,
 			  casacore::Float, casacore::Float,
 			  const casacore::Vector<casacore::Double>& /*uvScale*/, const casacore::Vector<casacore::Double>& /*uvOffset*/,
 			  const casacore::Matrix<casacore::Double>& /*freqSelection*/,

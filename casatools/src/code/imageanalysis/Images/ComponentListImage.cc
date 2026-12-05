@@ -1,3 +1,4 @@
+#include <sstream>
 //# ComponentListImage.cc: defines the PagedImage class
 //# Copyright (C) 1994,1995,1996,1997,1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -897,7 +898,7 @@ void ComponentListImage::_getDirValsDoCache(
             else {
                 std::shared_ptr<MVDirection> newDirVal(new MVDirection);
                 if (! dirCoord.toWorld(*newDirVal, pixelDir)) {
-                    ostringstream oss;
+                    std::ostringstream oss;
                     oss << "Unable to convert to world direction at pixel "
                         << pixelDir;
                     ThrowCc(oss.str());
@@ -926,7 +927,7 @@ void ComponentListImage::_getDirValsNoCache(
             pixelDir[0]<=endLong; ++pixelDir[0], ++iPixelDir[0], ++d
         ) {
             if (! dirCoord.toWorld(dirVals[d], pixelDir)) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Unable to convert to world direction at pixel "
                     << pixelDir;
                 ThrowCc(oss.str());

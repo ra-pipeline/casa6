@@ -44,7 +44,7 @@ using namespace casacore;
 using namespace casacore;
 namespace casa {
 
-BLParameterParser::BLParameterParser(string const file_name)
+BLParameterParser::BLParameterParser(std::string const file_name)
 {
   initialize();
   parse(file_name);
@@ -92,12 +92,12 @@ uint16_t BLParameterParser::get_max_order(size_t const bltype)
   throw(AipsError("The baseline type is not in file."));
 }
 
-void BLParameterParser::parse(string const file_name)
+void BLParameterParser::parse(std::string const file_name)
 {
   LogIO os(_ORIGIN);
   ifstream ifs(file_name.c_str(),ifstream::in);
   AlwaysAssert(!ifs.fail(), AipsError);
-  string linestr;
+  std::string linestr;
   while (getline(ifs, linestr)) {
     // parse line here to construct BLParameterSet
     // The order should be
@@ -132,12 +132,12 @@ void BLParameterParser::parse(string const file_name)
   }
 }
 
-void BLParameterParser::SplitLine(string const &linestr,
+void BLParameterParser::SplitLine(std::string const &linestr,
                                   char const separator,
-                                  vector<string> &strvec)
+                                  vector<std::string> &strvec)
 {
   istringstream iss(linestr);
-  string selem;
+  std::string selem;
   size_t ielem(0);
   while(getline(iss, selem, separator)) {
     if (ielem >= strvec.size()) {
@@ -148,18 +148,18 @@ void BLParameterParser::SplitLine(string const &linestr,
   }
 }
 
-void BLParameterParser::ConvertLineToParam(string const &linestr,
+void BLParameterParser::ConvertLineToParam(std::string const &linestr,
                                            size_t &rowid, size_t &polid,
                                            BLParameterSet &paramset){
   //split a line by ',' and make a vector of strings
-  std::vector<string> svec(BLParameters_kNumElements,"");
+  std::vector<std::string> svec(BLParameters_kNumElements,"");
   SplitLine(linestr,',', svec);
   // parse mandatory data
   rowid = ConvertString<size_t>(svec[BLParameters_kRow]);
   polid = ConvertString<size_t>(svec[BLParameters_kPol]);
   paramset.baseline_mask = svec[BLParameters_kMask];
   size_t num_piece=USHRT_MAX;//SIZE_MAX;
-  string const bltype_str = svec[BLParameters_kBaselineType];
+  std::string const bltype_str = svec[BLParameters_kBaselineType];
   if (bltype_str == "cspline")
   {
     if (svec[BLParameters_kNPiece].size()==0)
@@ -182,7 +182,7 @@ void BLParameterParser::ConvertLineToParam(string const &linestr,
       std::string(matches[0]) + 
       ". Please refer the sdbaseline documentation. Ex. [1,2]"));
     // Split, convert and fill in the paramset_nwave
-    std::vector<string> tmp_nwave;
+    std::vector<std::string> tmp_nwave;
     // regex result: matches[0] is the entire match 
     // matches[1] is the content inside the square brackets
     SplitLine(matches[1], ',', tmp_nwave);
@@ -264,7 +264,7 @@ bool BLParameterParser::GetFitParameter(size_t const rowid,size_t const polid, B
   return true;
 }
 
-BLTableParser::BLTableParser(string const file_name) : BLParameterParser(file_name)
+BLTableParser::BLTableParser(std::string const file_name) : BLParameterParser(file_name)
 {
   initialize();
   blparam_file_ = file_name;
@@ -321,7 +321,7 @@ void BLTableParser::parse()
 {
   uInt const npol = 2;
   size_t nrow = bt_->nrow();
-  std::map<string, std::map<double, uInt> > sorted;
+  std::map<std::string, std::map<double, uInt> > sorted;
 
   for (uInt irow = 0; irow < nrow; ++irow) {
     stringstream ss;
@@ -351,7 +351,7 @@ void BLTableParser::parse()
     }
   }
 
-  for (std::map<string, std::map<double, uInt> >::iterator it = sorted.begin(); it != sorted.end(); ++it) {
+  for (std::map<std::string, std::map<double, uInt> >::iterator it = sorted.begin(); it != sorted.end(); ++it) {
     sortedTimes_[it->first].clear();
     timeSortedIdx_[it->first].clear();
     numRows_[it->first] = 0;
@@ -373,7 +373,7 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
   bool found = false;
   stringstream ss;
   ss << spwid << "," << antid << "," << beamid;
-  string key = ss.str();
+  std::string key = ss.str();
   if (numRows_.count(key) == 0) {
     return false;
   }

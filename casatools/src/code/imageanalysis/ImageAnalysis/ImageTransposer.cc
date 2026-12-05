@@ -1,3 +1,4 @@
+#include <sstream>
 /*
  * ImageReorderer.cc
  *
@@ -149,7 +150,7 @@ Vector<Int> ImageTransposer::_getOrder(uInt order) const {
     uInt naxes = _getImage()->ndim();
     uInt raxes = uInt(log10(order)) + 1;
     if (naxes != raxes) {
-        istringstream is;
+        std::istringstream is;
         is >> order;
         if (! String(is.str()).contains("0")) {
             raxes++;

@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for imager...
  *
@@ -69,7 +70,7 @@ imager::~imager()
 
 bool
 imager::advise( const bool takeadvice, const double amplitudeloss, const ::casac::variant& fieldofview,
-	       long& pixels, ::casac::record& cell, long& facets, string& phasecenter )
+	       long& pixels, ::casac::record& cell, long& facets, std::string& phasecenter )
 {
    Bool rstat(false);
    if(hasValidMS_p){
@@ -92,7 +93,7 @@ imager::advise( const bool takeadvice, const double amplitudeloss, const ::casac
       //std::cerr << facets << std::endl;
       //std::cerr << mphaseCenter << std::endl;
          if(!MDirection2str(mphaseCenter, phasecenter)){ // <- try preferred format
-           ostringstream oss;
+           std::ostringstream oss;
            mphaseCenter.print(oss);     // Much less friendly format.
            phasecenter = oss.str();
          }
@@ -219,7 +220,7 @@ bool imager::calcuvw(const std::vector<long>& fields, const std::string& refcode
     rstat = visfixer.calc_uvw(String(refcode), reuse);
 
     // Update HISTORY table of modfied MS 
-    ostringstream param;
+    std::ostringstream param;
     param << "fields = " << Vector<Int>(fields) << ", refcode = " << refcode
           << ", reuse = " << reuse;// << ", observation = " << obs; 
     String paramstr=param.str();
@@ -496,7 +497,7 @@ bool imager::fixvis(const std::vector<long>& fields,
     rstat = visfixer.fixvis(refcode);
 
     // Update HISTORY table of modfied MS 
-    ostringstream param;
+    std::ostringstream param;
     Vector<String> phasedirsStr(nPhDirs);
     for(int i = 0;  i < nPhDirs; ++i){
       phasedirsStr[i] = phaseDirs[i];

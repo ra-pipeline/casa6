@@ -1,3 +1,4 @@
+#include <sstream>
 //# CTPatchPanel.cc: Implementation of CTPatchPanel.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -531,7 +532,7 @@ Bool CalLibSlice::validateCLS(const Record& clslice) {
 
 String CalLibSlice::state() {
 
-  ostringstream o;
+  std::ostringstream o;
 
   o << "     MS: obs="+obs+" scan="+scan+" fld="+fld+" intent="+ent+" spw="+spw << endl
     << "     CT: tinterp="+tinterp << " finterp="+finterp << endl

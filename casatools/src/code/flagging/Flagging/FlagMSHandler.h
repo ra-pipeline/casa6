@@ -1,3 +1,4 @@
+#include <string>
 //# FlagMSHandler.h: This file contains the interface definition of the FlagMSHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -40,7 +41,7 @@ public:
 
 	// Default constructor
 	// NOTE: casacore::Time interval 0 groups all time steps together in one chunk.
-	FlagMSHandler(string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
+	FlagMSHandler(std::string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
 
 	// Default destructor
 	~FlagMSHandler();

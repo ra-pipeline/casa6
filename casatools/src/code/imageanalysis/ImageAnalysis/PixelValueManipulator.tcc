@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -755,7 +756,7 @@ template<class T> Bool PixelValueManipulator<T>::putRegion(
     for (casacore::uInt i = 0; i < dataDim; ++i) {
         if (dataShape[i] != latRegionShape[i]) {
             if (!(i == dataDim - 1 && dataShape[i] == 1)) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Data array shape (" << dataShape
                     << ") including inc, does not"
                     << " match the shape of the region bounding box ("

@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -427,7 +428,7 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
         if (
             ! stats.getConvertedStatistic(data, lattStatType, false)
         ) {
-            ostringstream oss;
+            std::ostringstream oss;
             oss << "Unable to calculate flux density: "
                 << stats.getMessages();
             ThrowCc(oss.str());

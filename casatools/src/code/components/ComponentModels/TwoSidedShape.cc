@@ -1,3 +1,4 @@
+#include <sstream>
 //# TwoSidedShape.cc:
 //# Copyright (C) 1999,2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -695,7 +696,7 @@ String TwoSidedShape::sizeToString(
 	uInt precision1 = precisionForValueErrorPairs(majVec, minVec);
 	uInt precision2 = precisionForValueErrorPairs(paVec, Vector<Double>(0));
 
-	ostringstream summary;
+	std::ostringstream summary;
 	summary << std::fixed << std::setprecision(precision1);
 	summary << "       --- major axis FWHM:     " << major.getValue();
 	if (includeUncertainties) {

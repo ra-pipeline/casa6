@@ -2056,7 +2056,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     for(uInt i=0;i<colNames.nelements();i++)
       if (!ms_p.tableDesc().isColumn(MS::columnName(colNames[i])))
 	{
-	  ostringstream ostr;
+	  std::ostringstream ostr;
 	  ostr << "Desired column (" << MS::columnName(colNames[i])
                << ") not found in the input MS (" << ms_p.tableName() << ").";
 	  throw(AipsError(ostr.str()));
@@ -2884,7 +2884,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			       const Int width,
 			       const Int startC
 			       ){
-    ostringstream oss;
+    std::ostringstream oss;
 
 //     cout << "regridCenterC " <<  regridCenterC << " regridBandwidth " << regridBandwidth 
 //  	 << " regridChanWidthC " << regridChanWidthC << endl;
@@ -4697,7 +4697,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
       mObsPos = Xpos;
       if(!writeTables){
-	ostringstream oss;
+	std::ostringstream oss;
 	oss <<  "   " << mObsPos << " (ITRF)";
 	os << LogIO::NORMAL << oss.str() << LogIO::POST;
       }
@@ -5176,7 +5176,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    
 	    // prepare parameter string for later entry into MS history and report to logger
 	    {    
-	      ostringstream param;
+	      std::ostringstream param;
 	      param << "Regridded spectral window "
 		    << nextSPWId - origNumSPWs << " will be created for field " 
 		    << theFieldId << " with parameters " << endl
@@ -5373,7 +5373,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
 
       // prepare parameter string for later entry into MS history
-      ostringstream param;
+      std::ostringstream param;
       param << "Added " << numNewDataDesc
             << " new rows to the DATA_DESCRIPTION table and deleted "
             << origNumDataDescs << " old ones." << endl
@@ -5579,7 +5579,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       if(verbose){
 	os << LogIO::NORMAL << "Input SPWs sorted by first (lowest) channel frequency:" << LogIO::POST;
 
-	ostringstream oss; // needed for iomanip functions
+	std::ostringstream oss; // needed for iomanip functions
 	oss << "   SPW " << std::setw(3) << id0 << ": " << std::setw(5) << newNUM_CHAN 
 	    << " channels, first channel = " << std::setprecision(9) << std::setw(14) << std::scientific << newCHAN_FREQ(0) << " Hz";
 	if(newNUM_CHAN>1){
@@ -5629,7 +5629,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//Double newTOTAL_BANDWIDTHi = totalBandwidthColr(idi);
 
 	if(verbose){
-	  ostringstream oss; // needed for iomanip functions
+	  std::ostringstream oss; // needed for iomanip functions
 	  oss << "   SPW " << std::setw(3) << idi << ": " << std::setw(5) << newNUM_CHANi 
 	      << " channels, first channel = " << std::setprecision(9) << std::setw(14) << std::scientific << newCHAN_FREQi(0) << " Hz";
 	  if(newNUM_CHANi>1){
@@ -6931,7 +6931,7 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
       my_colNameVect[nFound - 1] = wanted[i];
     }
     else if(!doAny){
-      ostringstream ostr;
+      std::ostringstream ostr;
       ostr << "Desired column (" << MS::columnName(wanted[i])
            << ") not found in the input MS (" << msref.tableName() << ").";
       throw(AipsError(ostr.str()));
@@ -7593,7 +7593,7 @@ void SubMS::remapColumn(ScalarColumn<Int>& outcol,
   uInt nrows = incol.nrow();
     
   if(nrows != outcol.nrow()){
-    ostringstream ostr;
+    std::ostringstream ostr;
 
     ostr << "SubMS::remapColumn(): the # of input rows, " << nrows
          << ", != the # of output rows, " << outcol.nrow();
@@ -7627,7 +7627,7 @@ void SubMS::remapColumn(ScalarColumn<Int>& outcol,
   uInt nrows = incol.nrow();
     
   if(nrows != outcol.nrow()){
-    ostringstream ostr;
+    std::ostringstream ostr;
 
     ostr << "SubMS::remapColumn(): the # of input rows, " << nrows
          << ", != the # of output rows, " << outcol.nrow();

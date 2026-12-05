@@ -1,3 +1,4 @@
+#include <memory>
 //# AWProjectWBFT.h: Definition for AWProjectWBFT
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -49,9 +50,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // <group>
     //
     AWProjectWBFT(casacore::Int nFacets, casacore::Long cachesize,
-		  casacore::CountedPtr<CFCache>& cfcache,
-		  casacore::CountedPtr<ConvolutionFunction>& cf,
-		  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		  std::shared_ptr<CFCache>& cfcache,
+		  std::shared_ptr<ConvolutionFunction>& cf,
+		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		  casacore::Bool applyPointingOffset=true,
 		  casacore::Bool doPBCorr=true,
 		  casacore::Int tilesize=16, 
@@ -164,7 +165,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::String::toString(qualifier_p)+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected) {};
-    virtual void setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+    virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
 
   protected:
     virtual void ftWeightImage(casacore::Lattice<casacore::Complex>& wtImage, 
@@ -186,7 +187,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<casacore::Int> fieldIds_p;
     casacore::TempImage<casacore::Complex> griddedWeights, griddedConjWeights;
     CFStore rotatedCFWts_p;
-    casacore::CountedPtr<VisibilityResamplerBase> visResamplerWt_p;
+    std::shared_ptr<VisibilityResamplerBase> visResamplerWt_p;
     // //
     // // These ugly methods (ugly due to their flirtation with FORTRAN) should go!
     // //

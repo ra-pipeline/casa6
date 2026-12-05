@@ -1,3 +1,4 @@
+#include <memory>
 //# SDAlgorithmMEM.cc: Implementation of SDAlgorithmMEM classes
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -75,10 +76,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if(entropy=="entropy") {
       //      os << "Deconvolving image using maximum entropy algorithm" << LogIO::POST;
-      itsEnt = new EntropyI;
+      itsEnt.reset(new EntropyI);
     }
     else if (entropy=="emptiness") {
-      itsEnt = new EntropyEmptiness;
+      itsEnt.reset(new EntropyEmptiness);
     }
     else {
       // Put check in Deconvolver parameter object.
@@ -186,12 +187,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     memer.setMask(*(itsImages->mask()));
 
-    CountedPtr<ResidualEquation<Lattice<Float> > > residEqn;
+    std::shared_ptr<ResidualEquation<Lattice<Float> > > residEqn;
 
     if (imagePlane) {
-      residEqn = new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn.reset(new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     } else {
-      residEqn = new LatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn.reset(new LatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     }    
     
     //Bool result=

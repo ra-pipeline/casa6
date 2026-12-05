@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWVisResampler.h: Definition of the AWVisResampler class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -215,7 +216,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				     casacore::Vector<casacore::Int>& cfShape,
 				     casacore::Vector<int>& support,
 				     int& muellerElement,
-				     CountedPtr<CFBuffer>& cfb,
+				     std::shared_ptr<CFBuffer>& cfb,
 				     casacore::Double& wVal, casacore::Int& fndx, 
 				     casacore::Int& wndx,
 				     PolMapType& mNdx, PolMapType& conjMNdx,

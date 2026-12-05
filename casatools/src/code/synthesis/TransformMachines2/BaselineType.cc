@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 // -*- C++ -*-
 //# BaselineType.cc: Implementation of the PhaseGrad class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -163,7 +165,7 @@ namespace casa{
 
 
   Matrix<vector<int> > BaselineType::findAntennaGroups(const vi::VisBuffer2& vb, 
-						      const CountedPtr<PointingOffsets>& pointingOffsets_p, 
+						      const std::shared_ptr<PointingOffsets>& pointingOffsets_p,
 						      const double& sigmaDev)
     {
       if (doPointing_p==false) return antennaGroups_p;
@@ -349,7 +351,7 @@ namespace casa{
 	  pointingOffsets_p->setAntGridPointingOffsets(casa_antGrdPointing_l);
 	  {
 	    LogIO log_l(LogOrigin("BaselineType", "findAntennaGroups"));
-	    ostringstream ostr;
+	    std::ostringstream ostr;
 		    
 	    for(int ii=0; ii<binsx_p; ii++)
 	      for(int jj=0; jj<binsy_p; jj++)

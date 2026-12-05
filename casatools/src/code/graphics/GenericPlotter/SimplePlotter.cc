@@ -38,7 +38,7 @@ namespace casa {
 // Constructors/Destructors //
 
 SimplePlotter::SimplePlotter(PlotFactoryPtr factory): m_factory(factory) {
-    if(!m_factory.null()) {
+    if(!(m_factory == nullptr)) {
         m_plotter = m_factory->plotter();
         m_canvas = m_plotter->canvas();
         m_mouseTools = m_canvas->standardMouseTools();
@@ -144,42 +144,42 @@ void SimplePlotter::setAreaFill(const String& color,
 
 ScatterPlotPtr SimplePlotter::plotxy(double*& x, double*& y, unsigned int n,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(float*& x, float*& y, unsigned int n,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(int*& x, int*& y, unsigned int n,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(Vector<double>& x, Vector<double>& y,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(Vector<float>& x, Vector<float>& y,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(Vector<int>& x, Vector<int>& y,
                                      bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return plotxy(m_factory->data(x, y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::plotxy(PlotPointDataPtr data, bool overplot) {
-    if(m_factory.null() || data.null() || !data->isValid())
+    if((m_factory == nullptr) || (data == nullptr) || !data->isValid())
         return ScatterPlotPtr();
     
     ScatterPlotPtr plot = m_factory->scatterPlot(data);
@@ -192,39 +192,39 @@ ScatterPlotPtr SimplePlotter::plotxy(PlotPointDataPtr data, bool overplot) {
 
 ScatterPlotPtr SimplePlotter::ploty(double*& y, unsigned int n,
                                     bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(float*& y, unsigned int n,
                                     bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(int*& y, unsigned int n,
                                     bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y, n), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(Vector<double>& y, bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(Vector<float>& y, bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(Vector<int>& y, bool overplot) {
-    if(m_factory.null()) return ScatterPlotPtr();
+    if((m_factory == nullptr)) return ScatterPlotPtr();
     else return ploty(m_factory->data(y), overplot);
 }
 
 ScatterPlotPtr SimplePlotter::ploty(PlotPointDataPtr data, bool overplot) {
-    if(m_factory.null() || data.null() || !data->isValid())
+    if((m_factory == nullptr) || (data == nullptr) || !data->isValid())
         return ScatterPlotPtr();
     
     ScatterPlotPtr plot = m_factory->scatterPlot(data);
@@ -237,42 +237,42 @@ ScatterPlotPtr SimplePlotter::ploty(PlotPointDataPtr data, bool overplot) {
 
 BarPlotPtr SimplePlotter::barPlot(double*& x, double*& y, unsigned int n,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y, n), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(float*& x, float*& y, unsigned int n,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y, n), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(int*& x, int*& y, unsigned int n,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y, n), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(Vector<double>& x, Vector<double>& y,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(Vector<float>& x, Vector<float>& y,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(Vector<int>& x, Vector<int>& y,
                                   bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->data(x, y), overplot);
 }
 
 BarPlotPtr SimplePlotter::barPlot(PlotPointDataPtr data, bool overplot) {
-    if(data.null()|| !data->isValid() || m_factory.null()) return BarPlotPtr();
+    if((data == nullptr)|| !data->isValid() || (m_factory == nullptr)) return BarPlotPtr();
     
     BarPlotPtr bar = m_factory->barPlot(data);
     bar->setLine(m_line);
@@ -284,73 +284,73 @@ BarPlotPtr SimplePlotter::barPlot(PlotPointDataPtr data, bool overplot) {
 
 BarPlotPtr SimplePlotter::histogramPlot(double*& data, unsigned int n,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, n, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(float*& data, unsigned int n,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, n, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(int*& data, unsigned int n,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, n, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(Vector<double>& data,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(Vector<float>& data,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(Vector<int>& data,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, bins), overplot);
 }
 
 BarPlotPtr SimplePlotter::histogramPlot(PlotSingleDataPtr data,
         unsigned int bins, bool overplot) {
-    if(m_factory.null()) return BarPlotPtr();
+    if((m_factory == nullptr)) return BarPlotPtr();
     else return barPlot(m_factory->histogramData(data, bins), overplot);
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<double>& d, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<double>(
             d)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<float>& d, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<float>(
             d)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<int>& data, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<int>(
             data)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<uInt>& data, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(
             data)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<double>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<double>(data));
     d->setXRange(fromX, toX);
@@ -360,7 +360,7 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<double>& data, double fromX,
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<float>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<float>(data));
     d->setXRange(fromX, toX);
@@ -370,7 +370,7 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<float>& data, double fromX,
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<int>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<int>(data));
     d->setXRange(fromX, toX);
@@ -380,7 +380,7 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<int>& data, double fromX,
 
 RasterPlotPtr SimplePlotter::rasterPlot(Matrix<uInt>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
     d->setXRange(fromX, toX);
@@ -389,7 +389,7 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<uInt>& data, double fromX,
 }
 
 RasterPlotPtr SimplePlotter::rasterPlot(PlotRasterDataPtr data, bool overplot){
-    if(data.null() || !data->isValid() || m_factory.null())
+    if((data == nullptr) || !data->isValid() || (m_factory == nullptr))
         return RasterPlotPtr();
     
     RasterPlotPtr raster = m_factory->rasterPlot(data);
@@ -400,7 +400,7 @@ RasterPlotPtr SimplePlotter::rasterPlot(PlotRasterDataPtr data, bool overplot){
 
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<double>& d,
         Vector<double>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -411,7 +411,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<double>& d,
 
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<float>& d,
         Vector<float>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -422,7 +422,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<float>& d,
 
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data,
         Vector<int>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -433,7 +433,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data,
 
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<uInt>& data,
         Vector<uInt>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -445,7 +445,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<uInt>& data,
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<double>& data, double fromX,
         double toX, double fromY, double toY, Vector<double>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -459,7 +459,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<double>& data, double fromX,
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<float>& data, double fromX,
         double toX, double fromY,double toY, Vector<float>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -473,7 +473,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<float>& data, double fromX,
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data, double fromX,
         double toX, double fromY, double toY, Vector<int>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -487,7 +487,7 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data, double fromX,
 RasterPlotPtr SimplePlotter::contourPlot(Matrix<uInt>& data, double fromX,
         double toX, double fromY, double toY, Vector<uInt>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -502,7 +502,7 @@ RasterPlotPtr SimplePlotter::contourPlot(PlotRasterDataPtr data,
         std::vector<double>& contours, bool overplot) {
     if(contours.size() == 0) return rasterPlot(data, overplot);
     
-    if(data.null() || !data->isValid() || m_factory.null())
+    if((data == nullptr) || !data->isValid() || (m_factory == nullptr))
         return RasterPlotPtr();
     
     RasterPlotPtr raster = m_factory->rasterPlot(data);
@@ -513,33 +513,33 @@ RasterPlotPtr SimplePlotter::contourPlot(PlotRasterDataPtr data,
 }
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& d,bool overplot){
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<double>(
             d)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& d, bool overplot){
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<float>(
             d)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data,bool overplot){
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<int>(
             data)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(
             data)), overplot);
 }
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& data,
         double fromX, double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<double>(data));
     d->setXRange(fromX, toX);
@@ -549,7 +549,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& data,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& data,double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<float>(data));
     d->setXRange(fromX, toX);
@@ -559,7 +559,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& data,double fromX,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<int>(data));
     d->setXRange(fromX, toX);
@@ -569,7 +569,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
     d->setXRange(fromX, toX);
@@ -579,7 +579,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data, double fromX,
 
 RasterPlotPtr SimplePlotter::spectrogram(PlotRasterDataPtr data,
         bool overplot) {
-    if(data.null() || !data->isValid() || m_factory.null())
+    if((data == nullptr) || !data->isValid() || (m_factory == nullptr))
         return RasterPlotPtr();
     
     RasterPlotPtr spect = m_factory->spectrogramPlot(data);
@@ -590,7 +590,7 @@ RasterPlotPtr SimplePlotter::spectrogram(PlotRasterDataPtr data,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& d,
         Vector<double>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -601,7 +601,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& d,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& d,
         Vector<float>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -612,7 +612,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& d,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data,
         Vector<int>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -623,7 +623,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data,
 
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data,
         Vector<uInt>& contours, bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -635,7 +635,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data,
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& da, double fromX,
         double toX, double fromY, double toY, Vector<double>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -649,7 +649,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<double>& da, double fromX,
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& data,double fromX,
         double toX, double fromY,double toY, Vector<float>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -663,7 +663,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<float>& data,double fromX,
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
         double toX, double fromY, double toY, Vector<int>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -677,7 +677,7 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
 RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data, double fromX,
         double toX, double fromY, double toY, Vector<uInt>& contours,
         bool overplot) {
-    if(m_factory.null()) return RasterPlotPtr();
+    if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
@@ -692,7 +692,7 @@ RasterPlotPtr SimplePlotter::spectrogram(PlotRasterDataPtr data,
         std::vector<double>& contours, bool overplot) {
     if(contours.size() == 0) return spectrogram(data, overplot);
     
-    if(data.null() || !data->isValid() || m_factory.null())
+    if((data == nullptr) || !data->isValid() || (m_factory == nullptr))
         return RasterPlotPtr();
     
     RasterPlotPtr spect = m_factory->spectrogramPlot(data);
@@ -703,7 +703,7 @@ RasterPlotPtr SimplePlotter::spectrogram(PlotRasterDataPtr data,
 }
 
 PlotPointPtr SimplePlotter::plotPoint(double x, double y) {
-    if(m_factory.null()) return PlotPointPtr();
+    if((m_factory == nullptr)) return PlotPointPtr();
     
     PlotPointPtr point = m_factory->point(x, y);
     point->setSymbol(m_symbol);

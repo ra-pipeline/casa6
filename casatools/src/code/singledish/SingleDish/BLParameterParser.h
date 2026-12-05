@@ -62,7 +62,7 @@ struct LineFinderParameter {
 };
 
 struct BLParameterSet {
-  BLParameterSet(string const blmask="", uint16_t const nfit_max=0,
+  BLParameterSet(std::string const blmask="", uint16_t const nfit_max=0,
                  float const clipthres=3.0,
                  LineFinderParameter lf_param=LineFinderParameter(),
                  size_t const bl_type = BaselineType_kNumElements,
@@ -98,7 +98,7 @@ struct BLParameterSet {
        << casacore::LogIO::POST;
   }
 
-  string baseline_mask;
+  std::string baseline_mask;
   uint16_t num_fitting_max;
   float clip_threshold_sigma;
   LineFinderParameter line_finder;
@@ -112,7 +112,7 @@ struct BLParameterSet {
 class BLParameterParser {
 public:
 
-  explicit BLParameterParser(string const file_name);
+  explicit BLParameterParser(std::string const file_name);
   ~BLParameterParser();
 
   //Returns false if there is no fitting parameters for the row and pol.
@@ -122,7 +122,7 @@ public:
                        BLParameterSet &bl_param);
 
   //Returns the name of file that stores 
-  inline string get_file_name(){return blparam_file_;};
+  inline std::string get_file_name(){return blparam_file_;};
   //Returns a list of baseline type in the file
   inline std::vector<size_t> get_function_types(){return baseline_types_;};
   //Returns the maximum fit order of specified baseline type to construct BaselineContext
@@ -133,18 +133,18 @@ protected:
   void initialize();
   void Clearup();
   // parse a file
-  void parse(string const file_name);
+  void parse(std::string const file_name);
   // split string by separator character
-  void SplitLine(string const &linestr, char const separator,
-                 std::vector<string> &strvec);
+  void SplitLine(std::string const &linestr, char const separator,
+                 std::vector<std::string> &strvec);
   // convert a line of string to a BLParameterSet data structure
-  void ConvertLineToParam(string const &linestr, size_t &rowid,
+  void ConvertLineToParam(std::string const &linestr, size_t &rowid,
                           size_t &polid, BLParameterSet &paramset);
   //Returns order or npiece in BLParameterSet structure depending on datatype.
   uint16_t GetTypeOrder(BLParameterSet const &bl_param);
 
   // Member variables
-  string blparam_file_;
+  std::string blparam_file_;
   std::map<const std::pair<size_t, size_t>, BLParameterSet*> bl_parameters_;
   std::vector<size_t> baseline_types_;
   uint16_t max_orders_[BaselineType_kNumElements];
@@ -168,7 +168,7 @@ protected:
 
   //
   template<typename DataType>
-  inline DataType ConvertString(string const &svalue)
+  inline DataType ConvertString(std::string const &svalue)
   {
     DataType out_value;
     std::istringstream istr(svalue.data());
@@ -181,7 +181,7 @@ protected:
 
 class BLTableParser : public BLParameterParser {
  public:
-  explicit BLTableParser(string const file_name);
+  explicit BLTableParser(std::string const file_name);
   ~BLTableParser();
   bool GetFitParameterIdx(double const time, double const interval, 
                           size_t const scanid, size_t const beamid, 
@@ -199,9 +199,9 @@ class BLTableParser : public BLParameterParser {
   uint16_t GetTypeOrder(size_t const &baseline_type, 
                         casacore::uInt const irow, casacore::uInt const ipol);
   BaselineTable *bt_;
-  std::map<string, std::vector<double> > sortedTimes_;
-  std::map<string, std::vector<casacore::uInt> > timeSortedIdx_;
-  std::map<string, size_t> numRows_;
+  std::map<std::string, std::vector<double> > sortedTimes_;
+  std::map<std::string, std::vector<casacore::uInt> > timeSortedIdx_;
+  std::map<std::string, size_t> numRows_;
 };
 
 } //# NAMESPACE CASA - END

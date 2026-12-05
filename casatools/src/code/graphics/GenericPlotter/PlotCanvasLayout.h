@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotCanvasLayout.h: Different layouts for PlotCanvases.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -222,11 +223,9 @@ protected:
 // SMART POINTER DEFINITIONS //
 ///////////////////////////////
 
-typedef casacore::CountedPtr<PlotCanvasLayout> PlotCanvasLayoutPtr;
-INHERITANCE_POINTER2(PlotLayoutSingle, PlotLayoutSinglePtr, PlotCanvasLayout,
-                     PlotCanvasLayoutPtr)
-INHERITANCE_POINTER2(PlotLayoutGrid, PlotLayoutGridPtr, PlotCanvasLayout,
-                     PlotCanvasLayoutPtr)
+typedef std::shared_ptr<PlotCanvasLayout> PlotCanvasLayoutPtr;
+using PlotLayoutSinglePtr = std::shared_ptr<PlotLayoutSingle>;
+using PlotLayoutGridPtr = std::shared_ptr<PlotLayoutGrid>;
 
 }
 

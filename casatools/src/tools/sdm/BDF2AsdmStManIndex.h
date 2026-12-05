@@ -1,3 +1,4 @@
+#include <string>
 #ifndef BDF2ASDMSTMANINDEX
 #define BDF2ASDMSTMANINDEX
 #include <alma/Enumerations/CPrimitiveDataType.h>
@@ -18,16 +19,16 @@ namespace casac {
     class BDF2AsdmStManIndex {
       public:
         BDF2AsdmStManIndex();
-        BDF2AsdmStManIndex(const std::vector<std::string>& bdfNames, bool isBigEndian, const string& fname);
+        BDF2AsdmStManIndex(const std::vector<std::string>& bdfNames, bool isBigEndian, const std::string& fname);
         virtual ~BDF2AsdmStManIndex();
-        void init (const std::vector<std::string>& bdfNames, bool isBigEndian, const string& fname);
+        void init (const std::vector<std::string>& bdfNames, bool isBigEndian, const std::string& fname);
         void setNumberOfDataDescriptions(unsigned int numberOfDataDescriptions);
         void						done();
         void						clearIndexes();
         void						clearAutoIndexes();
         void						clearCrossIndexes();
         void appendAutoIndex(unsigned int             iDD,
-                             const string&		bdfName,
+                             const std::string&		bdfName,
                              unsigned int		nBl,
                              unsigned int		nSpw,
                              unsigned int		nChan,
@@ -39,7 +40,7 @@ namespace casac {
                              uint32_t                 spwOffset);
 
         void appendWVRIndex(unsigned int              iDD,
-                            const string&		bdfName,
+                            const std::string&		bdfName,
                             unsigned int		nBl,
                             unsigned int		nSpw,
                             unsigned int		nChan,
@@ -51,7 +52,7 @@ namespace casac {
                             uint32_t                  spwOffset);
 
         void appendCrossIndex(unsigned int            iDD,
-                              const string&		bdfName,
+                              const std::string&		bdfName,
                               unsigned int		nBl,
                               unsigned int		nSpw,
                               unsigned int		nChan,

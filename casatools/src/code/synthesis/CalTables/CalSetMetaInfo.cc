@@ -193,7 +193,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Bool CalSetMetaInfo::verify(CalSetMetaInfo& otherCSMI)
   {
     Bool spwVerified=false, antennaVerified=false, fieldVerified=false;
-    ostringstream spwMesg, antMesg, fieldMesg;
+    std::ostringstream spwMesg, antMesg, fieldMesg;
     // Verify that the entires in the SPW table are identical
     {
       Vector<String> thisSpwNames=getSpwNames(),
@@ -252,7 +252,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     if ((!spwVerified) || (!antennaVerified) || (!fieldVerified))
       {
-	ostringstream mesg;
+	std::ostringstream mesg;
 	if (spwMesg.str() != "")  mesg << spwMesg.str() << endl;
 	if (antMesg.str() != "")  mesg << antMesg.str() << endl;
 	if (fieldMesg.str() != "")mesg << fieldMesg.str() << endl;

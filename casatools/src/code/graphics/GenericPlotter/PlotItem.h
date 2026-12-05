@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotItem.h: Top of hierarchy for objects that can be drawn on a canvas.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -95,7 +96,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     virtual unsigned int drawSegments(unsigned int segmentThreshold) const;
 };
-typedef casacore::CountedPtr<PlotItem> PlotItemPtr;
+typedef std::shared_ptr<PlotItem> PlotItemPtr;
 
 }
 

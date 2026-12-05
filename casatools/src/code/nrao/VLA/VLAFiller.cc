@@ -394,7 +394,7 @@ void VLAFiller::fill(Int verbose){
     releaseDate += MVEpoch(Quantum<Double>(1.5, "a"));
     obsTimeRange(1).set(releaseDate);
     obsCols.releaseDateMeas().put(newRow, obsTimeRange(1));
-    ostringstream oos;
+    std::ostringstream oos;
 
     // Tidy up FIELD name duplicates
     fixFieldDuplicates(itsMS.field());
@@ -2124,7 +2124,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     if (qRefFreq.getValue() < 1) {
       qRefFreq.convert("MHz");
     }
-    ostringstream str;
+    std::ostringstream str;
     str << nChan
 	<< "*" << std::setprecision(3) << qChanWidth
 	<< " channels @ " << qRefFreq 
@@ -2420,14 +2420,14 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
     if (nMatch>1) {
       Int suffix(0);
       {
-	ostringstream newname;
+	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
 	name(nameMatches(0))=String(newname);
 	fldcol.name().put(nameMatches(0),name(nameMatches(0)));
       }
       for (Int imatch=1;imatch<nMatch;++imatch) {
 	suffix++;
-	ostringstream newname;
+	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
 	name(nameMatches(imatch))=String(newname);
 	fldcol.name().put(nameMatches(imatch),name(nameMatches(imatch)));

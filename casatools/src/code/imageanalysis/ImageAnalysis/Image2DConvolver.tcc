@@ -1,3 +1,4 @@
+#include <sstream>
 //# Image2DConvolver.cc:  convolution of an image by given Array
 //# Copyright (C) 1995,1996,1997,1998,1999,2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -97,7 +98,7 @@ std::vector<casacore::Quantity> Image2DConvolver<T>::_getConvolvingBeamForTarget
         }
     }
     catch (const casacore::AipsError& x) {
-        ostringstream os;
+        std::ostringstream os;
         os << "Unable to reach target resolution of " << targetBeam << " Input "
             << "image beam " << inputBeam << " is (nearly) identical to or "
             << "larger than the output beam size";
@@ -274,7 +275,7 @@ template <class T> void Image2DConvolver<T>::_convolve(
 template <class T> void Image2DConvolver<T>::_logBeamInfo(
     const ImageInfo& imageInfo, const String& desc
 ) const {
-    ostringstream oss;
+    std::ostringstream oss;
     const auto& beamSet = imageInfo.getBeamSet();
     if (! imageInfo.hasBeam()) {
         oss << desc << " has no beam";
@@ -318,7 +319,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
         );
         if (! _suppressWarnings) {
             *this->_getLog() << LogOrigin("Image2DConvolver<T>", __func__);
-            ostringstream oss;
+            std::ostringstream oss;
             oss << "Convolving image that has a beam of "
                 << inputBeam << " with a Gaussian of "
                 << GaussianBeam(Vector<Quantity>(kernelParms))
@@ -336,7 +337,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
         kernelType, kernelParmsV, cSys, inputBeam,
         imageIn.units(), true
     );
-    ostringstream oss;
+    std::ostringstream oss;
     if (! _suppressWarnings) {
         oss << "Scaling pixel values by ";
     }
@@ -691,7 +692,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
         if (minAx < diag) {
             diag.convert(minAx.getFullUnit());
             if (! _suppressWarnings) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Convolving kernel has minor axis " << minAx << " which "
                     << "is less than the pixel diagonal length of " << diag
                     << ". Thus, the kernel is poorly sampled, and so the "
@@ -707,7 +708,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
         ) {
             diag.convert(beamIn.getMinor().getFullUnit());
             if (! _suppressWarnings) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Input beam has minor axis "
                     << beamIn.getMinor() << " which is less than the pixel "
                     << "diagonal length of " << diag << ". Thus, the beam is "
@@ -719,7 +720,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
         }
     }
     if (emitMessage && ! _suppressWarnings) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "You are " << (hasSky ? "" : " not ") << "convolving the sky";
         _log(oss.str(), LogIO::NORMAL);
     }

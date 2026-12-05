@@ -1,3 +1,4 @@
+#include <memory>
 //# AWProjectFT.h: Definition for AWProjectFT
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -40,9 +41,9 @@ namespace casa
     {
     public:
       AWProjectWBFTHPG(casacore::Int nFacets, casacore::Long cachesize,
-		       casacore::CountedPtr<CFCache>& cfcache,
-		       casacore::CountedPtr<ConvolutionFunction>& cf,
-		       casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		       std::shared_ptr<CFCache>& cfcache,
+		       std::shared_ptr<ConvolutionFunction>& cf,
+		       std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		       casacore::Bool applyPointingOffset=true,
 		       vector<float> pointingOffsetSigDev = {10,10},
 		       casacore::Bool doPBCorr=true,
@@ -94,7 +95,7 @@ namespace casa
 
       ///re implement the initializetoVis as there is no FFT needed for model on gpu
       virtual void initializeToVisNew(const vi::VisBuffer2& vb,
-					     casacore::CountedPtr<SIImageStore> imstore);
+					     std::shared_ptr<SIImageStore> imstore);
 	  
 	  virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,
 				 casacore::Matrix<casacore::Float>& weight,

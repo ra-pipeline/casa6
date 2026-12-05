@@ -1,3 +1,4 @@
+#include <sstream>
 #include <imageanalysis/ImageAnalysis/ImageMomentsTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageMoments.h>
@@ -116,7 +117,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
             MDoppler::Types velType;
             if (! MDoppler::getType(velType, _velocityType)) {
                 LogOrigin logOrigin(getClass(), __func__);
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Illegal velocity type " << _velocityType << ". Using RADIO";
                 auto msg = oss.str();
                 *this->_getLog() << logOrigin << LogIO::WARN << msg << LogIO::POST;

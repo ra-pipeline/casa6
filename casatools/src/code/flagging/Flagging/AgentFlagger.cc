@@ -1,3 +1,4 @@
+#include <string>
 ///# AgentFlagger.cc: this defines AgentFlagger
 //# Copyright (C) 2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -484,7 +485,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 
 	if (dbg){
 		for (size_t i=0; i < agents_config_list_p.size(); i++) {
-			ostringstream os;
+			std::ostringstream os;
 			agents_config_list_p.at(i).print(os);
 			String str(os.str());
 			cout << str << endl;
@@ -596,7 +597,7 @@ void AgentFlagger::checkAveragingConfig(const std::string &mode, const Record &a
 
     if ("clip" == mode or "rflag" == mode or "tfcrop" == mode) {
         if ((tavg or cavg) and not anyNotAvg.empty()) {
-            ostringstream msg;
+            std::ostringstream msg;
             msg << "Cannot use " << mode << " mode with timeavg=True or channelavg=True "
                 "and additional modes other than extend, display, and antint. timeavg="
                 << tavg << ", channelavg=" << cavg <<  ", and the following mode has been "
@@ -605,7 +606,7 @@ void AgentFlagger::checkAveragingConfig(const std::string &mode, const Record &a
         }
     } else {
         if ((tavg or cavg)) {
-            ostringstream msg;
+            std::ostringstream msg;
             msg << "Cannot use timeavg or channelavg in mode " << mode << ". timeavg="
                 << tavg << ", channelavg=" << cavg <<  ". These averaging "
                 "options are only allowed for auto-flagging methods. Refusing this "
@@ -692,7 +693,7 @@ AgentFlagger::initAgents()
 		Record agent_rec = agents_config_list_p[i];
 		if (dbg){
 			os<< LogIO::NORMAL<< "Record["<<i<<"].nfields()="<<agent_rec.nfields()<<LogIO::POST;
-			ostringstream os;
+			std::ostringstream os;
 			agent_rec.print(os);
 			String str(os.str());
 			cout << str << endl;
@@ -783,7 +784,7 @@ AgentFlagger::initAgents()
 			// Send out a useful message, and stop adding agents to the list.
 			// All valid agents before the problematic one, will remain in agents_list_p
 			// A subsequent call to initAgents() will add to the list.
-			ostringstream oss;
+			std::ostringstream oss;
 			agent_rec.print(oss);
 			String recstr(oss.str());
 			while(recstr.contains('\n'))
@@ -928,7 +929,7 @@ bool
 AgentFlagger::isExpressionPolarizationAll(String correlation)
 {
 
-	if (correlation.find("ALL") == string::npos){
+	if (correlation.find("ALL") == std::string::npos){
 		return false;
 	}
 
@@ -948,23 +949,23 @@ AgentFlagger::getExpressionFunction(String expression)
 	String func;
 
 	// Parse complex unitary function
-	if (expression.find("REAL") != string::npos)
+	if (expression.find("REAL") != std::string::npos)
 	{
 		func = "REAL";
 	}
-	else if (expression.find("IMAG") != string::npos)
+	else if (expression.find("IMAG") != std::string::npos)
 	{
 		func = "IMAG";
 	}
-	else if (expression.find("ARG") != string::npos)
+	else if (expression.find("ARG") != std::string::npos)
 	{
 		func = "ARG";
 	}
-	else if (expression.find("ABS") != string::npos)
+	else if (expression.find("ABS") != std::string::npos)
 	{
 		func = "ABS";
 	}
-	else if (expression.find("NORM") != string::npos)
+	else if (expression.find("NORM") != std::string::npos)
 	{
 		func = "NORM";
 	}
@@ -1055,7 +1056,7 @@ AgentFlagger::printFlagSelections()
 		// TODO: loop through list
 		// Duplicate the vector... ???
 		for (size_t i=0; i < agents_config_list_copy_p.size(); i++) {
-			ostringstream out;
+			std::ostringstream out;
 			Record agent_rec;
 			agent_rec = agents_config_list_copy_p.at(i);
 			agent_rec.print(out);

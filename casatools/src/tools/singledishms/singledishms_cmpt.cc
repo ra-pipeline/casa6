@@ -39,7 +39,7 @@ singledishms::~singledishms()
 }
 
 bool
-singledishms::open(string const& ms_name)
+singledishms::open(std::string const& ms_name)
 {
   bool rstat(false);
   *itsLog << _ORIGIN;
@@ -89,8 +89,8 @@ singledishms::assert_valid_ms()
 
 Record
 singledishms::get_time_averaging_record(const bool& timeaverage,
-					const string& timebin,
-					const string& timespan)
+					const std::string& timebin,
+					const std::string& timespan)
 {
       Record average_param;
       average_param.define("timeaverage", timeaverage);
@@ -108,7 +108,7 @@ singledishms::get_time_averaging_record(const bool& timeaverage,
       return average_param;
 }
 
-string
+std::string
 singledishms::name()
 {
   *itsLog << _ORIGIN;
@@ -123,14 +123,14 @@ singledishms::name()
 }
 
 bool
-singledishms::subtract_baseline(string const& datacolumn,
-                                string const& outfile,
-                                string const& bloutput,
+singledishms::subtract_baseline(std::string const& datacolumn,
+                                std::string const& outfile,
+                                std::string const& bloutput,
                                 bool const dosubtract,
                                 ::casac::variant const& spw,
                                 bool const updateweight,
-                                string const& sigmavalue,
-                                string const& blfunc,
+                                std::string const& sigmavalue,
+                                std::string const& blfunc,
                                 long const order,
                                 float const clip_threshold_sigma,
                                 long const num_fitting_max,
@@ -170,13 +170,13 @@ singledishms::subtract_baseline(string const& datacolumn,
 }
 
 bool
-singledishms::subtract_baseline_cspline(string const& datacolumn,
-                                        string const& outfile,
-                                        string const& bloutput,
+singledishms::subtract_baseline_cspline(std::string const& datacolumn,
+                                        std::string const& outfile,
+                                        std::string const& bloutput,
                                         bool const dosubtract,
                                         ::casac::variant const& spw,
                                         bool const updateweight,
-                                        string const& sigmavalue,
+                                        std::string const& sigmavalue,
                                         long const npiece,
                                         float const clip_threshold_sigma,
                                         long const num_fitting_max,
@@ -215,17 +215,17 @@ singledishms::subtract_baseline_cspline(string const& datacolumn,
 }
 
 bool
-singledishms::subtract_baseline_sinusoid(string const& datacolumn,
-                                         string const& outfile,
-                                         string const& bloutput,
+singledishms::subtract_baseline_sinusoid(std::string const& datacolumn,
+                                         std::string const& outfile,
+                                         std::string const& bloutput,
                                          bool const dosubtract,
                                          ::casac::variant const& spw,
                                          bool const updateweight,
-                                         string const& sigmavalue,
-                                         string const& addwn,
-                                         string const& rejwn,
+                                         std::string const& sigmavalue,
+                                         std::string const& addwn,
+                                         std::string const& rejwn,
                                          bool const applyfft,
-                                         string const& fftmethod,
+                                         std::string const& fftmethod,
                                          ::casac::variant const& fftthresh,
                                          float const clip_threshold_sigma,
                                          long const num_fitting_max,
@@ -268,14 +268,14 @@ singledishms::subtract_baseline_sinusoid(string const& datacolumn,
 }
 
 bool
-singledishms::subtract_baseline_variable(string const& datacolumn,
-                                         string const& outfile,
-                                         string const& bloutput,
+singledishms::subtract_baseline_variable(std::string const& datacolumn,
+                                         std::string const& outfile,
+                                         std::string const& bloutput,
                                          bool const dosubtract,
                                          ::casac::variant const& spw,
                                          bool const updateweight,
-                                         string const& sigmavalue,
-                                         string const& blparam,
+                                         std::string const& sigmavalue,
+                                         std::string const& blparam,
 					 bool const verbose)
 {
   bool rstat(false);
@@ -301,12 +301,12 @@ singledishms::subtract_baseline_variable(string const& datacolumn,
 }
 
 bool
-singledishms::apply_baseline_table(string const& bltable,
-				   string const& datacolumn,
+singledishms::apply_baseline_table(std::string const& bltable,
+				   std::string const& datacolumn,
 				   ::casac::variant const& spw,
                                    bool const updateweight,
-                                   string const& sigmavalue,
-				   string const& outfile)
+                                   std::string const& sigmavalue,
+				   std::string const& outfile)
 {
   bool rstat(false);
   *itsLog << _ORIGIN;
@@ -328,21 +328,21 @@ singledishms::apply_baseline_table(string const& bltable,
 }
 
 bool
-singledishms::fit_line(string const& datacolumn,
+singledishms::fit_line(std::string const& datacolumn,
 		       ::casac::variant const& spw,
 		       ::casac::variant const& pol,
-                       string const& timebin,
-                       string const& timespan,
-                       string const& polaverage,
-		       string const& fitfunc,
-		       string const& nfit,
+                       std::string const& timebin,
+                       std::string const& timespan,
+                       std::string const& polaverage,
+		       std::string const& fitfunc,
+		       std::string const& nfit,
 		       bool const linefinding,
 		       float const threshold,
 		       long const avg_limit,
 		       long const minwidth,
 		       vector<long> const& edge,
-		       string const& tempfile,
-		       string const& tempoutfile)
+		       std::string const& tempfile,
+		       std::string const& tempoutfile)
 {
   bool rstat(false);
   *itsLog << _ORIGIN;
@@ -384,7 +384,7 @@ singledishms::set_selection(::casac::variant const& spw,
 		    ::casac::variant const& beam,
 		    ::casac::variant const& intent,
         ::casac::variant const& feed,
-		    string const& taql,
+		    std::string const& taql,
 			bool const reindex)
 {
   bool rstat(false);
@@ -456,8 +456,8 @@ singledishms::set_selection(::casac::variant const& spw,
 }
 
 bool
-singledishms::smooth(string const &type, float const width,
-        string const &datacolumn, string const &outfile)
+singledishms::smooth(std::string const &type, float const width,
+        std::string const &datacolumn, std::string const &outfile)
 {
     bool rstat(false);
     *itsLog << _ORIGIN;
@@ -475,7 +475,7 @@ singledishms::smooth(string const &type, float const width,
 
 bool
 singledishms::atmcor(const ::casac::record& config,
-        string const &datacolumn, string const &outfile)
+        std::string const &datacolumn, std::string const &outfile)
 {
     bool rstat(false);
     *itsLog << _ORIGIN;
@@ -493,7 +493,7 @@ singledishms::atmcor(const ::casac::record& config,
 }
 
 bool
-singledishms::importasap(string const &infile, string const &outfile, bool const parallel)
+singledishms::importasap(std::string const &infile, std::string const &outfile, bool const parallel)
 {
     bool rstat(false);
     *itsLog << _ORIGIN;
@@ -508,7 +508,7 @@ singledishms::importasap(string const &infile, string const &outfile, bool const
 }
 
 bool
-singledishms::importnro(string const &infile, string const &outfile, bool const parallel)
+singledishms::importnro(std::string const &infile, std::string const &outfile, bool const parallel)
 {
     bool rstat(false);
     *itsLog << _ORIGIN;

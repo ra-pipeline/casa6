@@ -78,7 +78,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   WPConvFunc::~WPConvFunc(){
-    //usage of CountedPtr keeps this simple
+    //usage of std::shared_ptr keeps this simple
 
   }
 
@@ -102,9 +102,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       convFunctions_p.resize(numConv, true, false);
       convSupportBlock_p.resize(numConv, true, false);
       for (uInt k=0; k < numConv; ++k){
-	convFunctions_p[k]=new Cube<Complex>();
+	convFunctions_p[k].reset(new Cube<Complex>());
 	*(convFunctions_p[k])=*(other.convFunctions_p[k]);
-	convSupportBlock_p[k]=new Vector<Int> ();
+	convSupportBlock_p[k].reset(new Vector<Int> ());
 	*(convSupportBlock_p[k]) = *(other.convSupportBlock_p[k]);
       }
      
@@ -384,10 +384,10 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 	  << " pixels in Fourier plane"
 	  << LogIO::POST;
     convSupportBlock_p.resize(actualConvIndex_p+1);
-    convSupportBlock_p[actualConvIndex_p]= new Vector<Int>();
+    convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>());
     convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
     convFunctions_p.resize(actualConvIndex_p+1);
-    convFunctions_p[actualConvIndex_p]= new Cube<Complex>(convFunc);
+    convFunctions_p[actualConvIndex_p].reset(new Cube<Complex>(convFunc));
     convSizes_p.resize(actualConvIndex_p+1, true);
     convSizes_p(actualConvIndex_p)=convSize;
     Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
@@ -871,10 +871,10 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   //tim.show("After pbsumming ");
 
   convSupportBlock_p.resize(actualConvIndex_p+1);
-  convSupportBlock_p[actualConvIndex_p]= new Vector<Int>();
+  convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>());
   convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
   convFunctions_p.resize(actualConvIndex_p+1);
-  convFunctions_p[actualConvIndex_p]= new Cube<Complex>();
+  convFunctions_p[actualConvIndex_p].reset(new Cube<Complex>());
   Int newConvSize=2*(max(convSupport)+2)*convSampling;
   
   if(newConvSize < convSize){
@@ -924,7 +924,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
 
   //Images with same number of pixels and increments can have the same conv functions
-  ostringstream oos;
+  std::ostringstream oos;
   oos << std::setprecision(6);
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
@@ -995,8 +995,8 @@ Bool WPConvFunc::toRecord(RecordInterface& rec){
     convSupportBlock_p.resize(numConv, true, false);
     convFunctionMap_p.clear( );
     for (Int k=0; k < numConv; ++k){
-      convFunctions_p[k]=new Cube<Complex>();
-      convSupportBlock_p[k]=new Vector<Int>();
+      convFunctions_p[k].reset(new Cube<Complex>());
+      convSupportBlock_p[k].reset(new Vector<Int>());
       rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
       rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
       String key;

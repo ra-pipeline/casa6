@@ -1,3 +1,4 @@
+#include <string>
 #include <stdio.h>
 #include <sys/types.h>
 #include <string.h>
@@ -88,7 +89,7 @@ extern "C" char **casactl_completion (const char *text, int start, int end)
 //
 // Need to sync up the commands list with Joe's python inputs
 //
-vector<string> stdBaseInterface::commands(0);
+vector<std::string> stdBaseInterface::commands(0);
 
 stdBaseInterface::stdBaseInterface(record &/*descParams*/)
 {
@@ -171,7 +172,7 @@ void stdBaseInterface::init(){
 
 }
 
-void dumpRecord(ostream &oss, const record &theRec, string spaces){
+void dumpRecord(ostream &oss, const record &theRec, std::string spaces){
    spaces += "   ";
    for(::casac::rec_map::const_iterator rec_it = theRec.begin(); rec_it != theRec.end(); rec_it++){
       switch((*rec_it).second.type()){
@@ -248,10 +249,10 @@ void dumpRecord(ostream &oss, const record &theRec, string spaces){
          case ::casac::variant::STRINGVEC :
             {
             auto shapeVec((*rec_it).second.arrayshape());
-            vector<string>theVec((*rec_it).second.getStringVec());
+            vector<std::string>theVec((*rec_it).second.getStringVec());
             unsigned int i(0);
 	    oss << spaces <<  (*rec_it).first << " :string vector: [";
-            for(vector<string>::iterator iter = theVec.begin();
+            for(vector<std::string>::iterator iter = theVec.begin();
                iter != theVec.end(); iter++)
                oss << theVec[i++] << " ";
 	    oss << "]" << endl;
@@ -288,7 +289,7 @@ bool stdBaseInterface::verifyOne(record &inputs, record &constraints, casacore::
    return rstat;
 }
 
-bool stdBaseInterface::checkQuanta(const string &param, variant &user, record &constraintsRec, casacore::LogIO &itsLog, bool silent){
+bool stdBaseInterface::checkQuanta(const std::string &param, variant &user, record &constraintsRec, casacore::LogIO &itsLog, bool silent){
 	bool rstat(true);
 	/*
 	cerr << "***********" << endl;
@@ -318,7 +319,7 @@ bool stdBaseInterface::checkQuanta(const string &param, variant &user, record &c
 		case variant::STRINGVEC :
 			{
 			casacore::Quantity uqa;
-			vector<string> userVec = user.asStringVec();
+			vector<std::string> userVec = user.asStringVec();
 			for(unsigned int i=0;i<userVec.size();i++){
 		            if(uqa.read(uqa, userVec[i])){
 			       if(!silent && !uqa.isConform(casacore::Unit(dflt.asString()))){
@@ -418,7 +419,7 @@ variant *stdBaseInterface::expandEnum(variant &allowed, const variant &value, ca
    return rstat;
 }
 
-bool stdBaseInterface::checkme(const string &param, variant &user, record &constraintsRec, casacore::LogIO &itsLog, bool silent){
+bool stdBaseInterface::checkme(const std::string &param, variant &user, record &constraintsRec, casacore::LogIO &itsLog, bool silent){
 	bool rstat(true);
 	//
 	//Ah but if we're an any type then we don't want to check against the default value type
@@ -427,14 +428,14 @@ bool stdBaseInterface::checkme(const string &param, variant &user, record &const
 	variant  &dflt = constraintsRec["value"];
 	if(constraintsRec["type"].asString() == "any" || constraintsRec["type"].asString()  == "variant"){
 	   if(constraintsRec.count("limittypes") &&  constraintsRec["type"].asString().size()){
-	      string theAllowedTypes = constraintsRec["limittypes"].asString();
-	      string myType = user.typeString();
-	      if(theAllowedTypes.find(myType) != string::npos){
+	      std::string theAllowedTypes = constraintsRec["limittypes"].asString();
+	      std::string myType = user.typeString();
+	      if(theAllowedTypes.find(myType) != std::string::npos){
 		      rstat = true;
 	      } else {
-	         if(myType == "int" && theAllowedTypes.find("double") != string::npos){
+	         if(myType == "int" && theAllowedTypes.find("double") != std::string::npos){
 			rstat = true;
-	          } else if(myType == "intvec" && theAllowedTypes.find("doublevec") != string::npos){
+	          } else if(myType == "intvec" && theAllowedTypes.find("doublevec") != std::string::npos){
 			rstat = true;
 		  } else {
 		      rstat = false;
@@ -616,7 +617,7 @@ bool stdBaseInterface::checkme(const string &param, variant &user, record &const
                             ignorecase=true;
 		         }
 		      }
-		      vector<string> &theEnums = dflt.asStringVec();
+		      vector<std::string> &theEnums = dflt.asStringVec();
 		      while(i<theEnums.size()){
 			// std::cerr << i << "*"<< theEnums[i] << "*"<< user.asString() << "*"<< std::endl;
 			if(ignorecase){
@@ -649,8 +650,8 @@ bool stdBaseInterface::checkme(const string &param, variant &user, record &const
 		     break;
 		  case variant::STRINGVEC :
 		     {
-		      vector<string> &theEnums = dflt.asStringVec();
-		      vector<string> &userVals = user.asStringVec();
+		      vector<std::string> &theEnums = dflt.asStringVec();
+		      vector<std::string> &userVals = user.asStringVec();
 		      unsigned int j(0);
 		      while(j<userVals.size()){
 		         unsigned int i=0;
@@ -857,7 +858,7 @@ bool stdBaseInterface::checkme(const string &param, variant &user, record &const
 	      if(constraintsRec["mustexist"].asBool()){
 	         struct stat mystat;
 		 if(user.type() == variant::STRINGVEC){
-			 vector<string> files = user.asStringVec();
+			 vector<std::string> files = user.asStringVec();
 			 for(unsigned int i = 0; i<files.size(); i++){
 			     if(blanksok && files[i] == "")
 				continue;

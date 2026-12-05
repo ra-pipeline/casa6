@@ -1,3 +1,4 @@
+#include <string>
 ///# Flagger.cc: this defines Flagger
 //# Copyright (C) 2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -418,7 +419,7 @@ Bool Flagger::selectdata(Bool useoriginalms,
 
 	/* Correlations */
 	correlations_p.resize(0);
-	string tcorr[50];
+	std::string tcorr[50];
 	Regex delim("(,| )+");
 	Int ncorr = split(correlation, tcorr, 50, delim);
 	correlations_p.resize(ncorr);
@@ -1192,7 +1193,7 @@ Bool Flagger::printflagselections()
 	if ( agents_p )
 	{
 		os << "Current list of agents : " << agents_p << LogIO::POST;
-		ostringstream out;
+		std::ostringstream out;
 		agents_p->print(out);
 		os << out.str() << LogIO::POST;
 	}
@@ -1210,7 +1211,7 @@ Bool Flagger::addAgent(RecordInterface &newAgent)
 		if (dbg) cout << "creating new agent" << endl;
 	}
 
-	ostringstream fieldName;
+	std::ostringstream fieldName;
 	fieldName << agentCount_p++;
 	agents_p->defineRecord(fieldName.str(), newAgent);
 
@@ -1550,11 +1551,10 @@ Record Flagger::run (Bool trial, Bool reset)
 			else
 				agcounts.define(agent_id,1);
 			// create agent based on name
-			std::shared_ptr<RFABase> agent =
-					createAgent(agent_id,
+			std::shared_ptr<RFABase> agent (createAgent(agent_id,
 							chunk,
 							parms,
-							only_selector);
+							only_selector));
 			if ( agent.get() == NULL )
 				os<<"Unrecognized method name '"<<agents.name(i)<<"'\n"<<LogIO::EXCEPTION;
 			agent->init();
@@ -1902,7 +1902,7 @@ Record Flagger::run (Bool trial, Bool reset)
 
 				LogIO osss(LogOrigin("Flagger", "run"),logSink_p);
 
-				stringstream ss;
+				std::stringstream ss;
 				ss << "Chunk = " << chunk.nchunk()
 				 << ", Field = " << field_id << " (" << chunk.visIter().fieldName() << ")"
 				 << ", Spw Id = "  << spw_id << ", Corrs = [" << chunk.getCorrString() << "]"

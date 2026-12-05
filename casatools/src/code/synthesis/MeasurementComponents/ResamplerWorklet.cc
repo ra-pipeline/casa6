@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# ResamplerWorklet.cc: Implementation of the ResamplerWorklet class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -54,7 +55,7 @@ namespace casa{
   }
   
   void ResamplerWorklet::initThread(Int& id, 
-				    CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+				    std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 				    VisibilityResamplerBase* resampler)
   {
     //      LogIO log_p(LogOrigin("ResamplerWorklet","initThread"));
@@ -83,7 +84,7 @@ namespace casa{
     mySumWt_p = sumwt;
   }
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<DComplex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)
@@ -100,7 +101,7 @@ namespace casa{
       //      log_p << "Gridder worklet # " << id << " ready." << LogIO::POST;
     };
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<Complex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)

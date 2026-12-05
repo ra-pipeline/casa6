@@ -42,26 +42,26 @@ PlotterPtr PlotFactory::plotter(PlotCanvasPtr canvas,const String& windowTitle,
         bool showGUI, int logEventFlags, bool smartDelete) {
     PlotterPtr p = plotter(windowTitle, false, showGUI, logEventFlags,
                            smartDelete);
-    if(!canvas.null()) p->setCanvasLayout(new PlotLayoutSingle(canvas));
+    if(!(canvas == nullptr)) p->setCanvasLayout(std::make_shared<PlotLayoutSingle>(canvas));
     return p;
 }
 
 
 MaskedScatterPlotPtr PlotFactory::maskedPlot(PlotMaskedPointDataPtr data,
         const String& title, bool smartDelete) const {
-    return scatterPlot(data, title, smartDelete); }
+    return std::dynamic_pointer_cast<MaskedScatterPlot>(scatterPlot(data, title, smartDelete)); }
 
 ErrorPlotPtr PlotFactory::errorPlot(PlotErrorDataPtr data,
         const String& title, bool smartDelete) const {
-    return scatterPlot(data, title, smartDelete); }
+    return std::dynamic_pointer_cast<ErrorPlot>(scatterPlot(data, title, smartDelete)); }
 
 ColoredPlotPtr PlotFactory::coloredPlot(PlotBinnedDataPtr data,
         const String& title, bool smartDelete) const {
-    return scatterPlot(data, title, smartDelete); }
+    return std::dynamic_pointer_cast<ColoredPlot>(scatterPlot(data, title, smartDelete)); }
 
 BarPlotPtr PlotFactory::histogramPlot(PlotSingleDataPtr data,
         unsigned int numBins, const String& title, bool smartDelete) const {
-    return barPlot(new PlotHistogramData(data, numBins), title, smartDelete); }
+    return barPlot(std::make_shared<PlotHistogramData>(data, numBins), title, smartDelete); }
 
 RasterPlotPtr PlotFactory::contourPlot(PlotRasterDataPtr data,
         const std::vector<double>& contours, const String& title,
@@ -157,23 +157,23 @@ PlotPointPtr PlotFactory::point(unsigned int x, unsigned int y,
 
 PlotColorPtr PlotFactory::color(const PlotColorPtr copy,
         bool smartDelete) const {
-    if(!copy.null()) return color(*copy, smartDelete);
+    if(!(copy == nullptr)) return color(*copy, smartDelete);
     else             return copy;
 }
 
 PlotFontPtr PlotFactory::font(const PlotFontPtr copy, bool smartDelete) const {
-    if(!copy.null()) return font(*copy, smartDelete);
+    if(!(copy == nullptr)) return font(*copy, smartDelete);
     else             return copy;
 }
 
 PlotAreaFillPtr PlotFactory::areaFill(const PlotAreaFillPtr copy,
         bool smartDelete) const {
-    if(!copy.null()) return areaFill(*copy, smartDelete);
+    if(!(copy == nullptr)) return areaFill(*copy, smartDelete);
     else             return copy;
 }
 
 PlotLinePtr PlotFactory::line(const PlotLinePtr copy, bool smartDelete) const {
-    if(!copy.null()) return line(*copy, smartDelete);
+    if(!(copy == nullptr)) return line(*copy, smartDelete);
     else             return copy;
 }
 
@@ -208,7 +208,7 @@ PlotSymbolPtr PlotFactory::uSymbol(unsigned short unicode,
 
 PlotSymbolPtr PlotFactory::symbol(const PlotSymbolPtr copy,
         bool smartDelete) const {
-    if(!copy.null()) return symbol(*copy, smartDelete);
+    if(!(copy == nullptr)) return symbol(*copy, smartDelete);
     else             return copy;
 }
 
@@ -223,8 +223,7 @@ PlotStandardMouseToolGroupPtr   PlotFactory::standardMouseTools(
     sel->setRectLine(line("black", PlotLine::SOLID, 1.0));
     sel->setRectFill(areaFill("black", PlotAreaFill::MESH3));
     return PlotStandardMouseToolGroupPtr(new PlotStandardMouseToolGroup(
-            sel, zoomTool(), panTool(), flagAllTool(), trackerTool(), activeTool),
-            smartDelete);
+            sel, zoomTool(), panTool(), flagAllTool(), trackerTool(), activeTool), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 
@@ -245,52 +244,48 @@ PlotStandardMouseToolGroupPtr   PlotFactory::standardMouseTools(
     return PlotStandardMouseToolGroupPtr(new PlotStandardMouseToolGroup(
             sel, zoomTool(xAxis, yAxis, sys), panTool(xAxis, yAxis, sys),
             flagAllTool(xAxis, yAxis, sys),
-            trackerTool(xAxis, yAxis, sys), activeTool), smartDelete);
+            trackerTool(xAxis, yAxis, sys), activeTool), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 PlotSelectToolPtr PlotFactory::selectTool(bool smartDelete) const {
-    return PlotSelectToolPtr(new PlotSelectTool(), smartDelete); }
+    return PlotSelectToolPtr(new PlotSelectTool(), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; }); }
 
 PlotZoomToolPtr PlotFactory::zoomTool(bool smartDelete) const { 
-    return PlotZoomToolPtr(new PlotZoomTool(), smartDelete); }
+    return PlotZoomToolPtr(new PlotZoomTool(), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; }); }
 
 PlotPanToolPtr PlotFactory::panTool(bool smartDelete) const {
-    return PlotPanToolPtr(new PlotPanTool(), smartDelete); }
+    return PlotPanToolPtr(new PlotPanTool(), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; }); }
 
 PlotFlagAllToolPtr PlotFactory::flagAllTool(bool smartDelete) const {
-    return PlotFlagAllToolPtr(new PlotFlagAllTool(), smartDelete); }
+    return PlotFlagAllToolPtr(new PlotFlagAllTool(), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; }); }
 
 PlotTrackerToolPtr PlotFactory::trackerTool(bool smartDelete) const {
-    return PlotTrackerToolPtr(new PlotTrackerTool(), smartDelete); }
+    return PlotTrackerToolPtr(new PlotTrackerTool(), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; }); }
 
 PlotSelectToolPtr PlotFactory::selectTool(PlotAxis xAxis, PlotAxis yAxis,
         PlotCoordinate::System system, bool smartDelete) const {
-    return PlotSelectToolPtr(new PlotSelectTool(xAxis, yAxis, system),
-            smartDelete);
+    return PlotSelectToolPtr(new PlotSelectTool(xAxis, yAxis, system), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 PlotZoomToolPtr PlotFactory::zoomTool(PlotAxis xAxis, PlotAxis yAxis,
         PlotCoordinate::System system, bool smartDelete) const {
-    return PlotZoomToolPtr(new PlotZoomTool(xAxis, yAxis, system),
-            smartDelete);
+    return PlotZoomToolPtr(new PlotZoomTool(xAxis, yAxis, system), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 PlotPanToolPtr PlotFactory::panTool(PlotAxis xAxis, PlotAxis yAxis,
         PlotCoordinate::System system, bool smartDelete) const {
     
     (void)smartDelete;
-    return PlotPanToolPtr(new PlotPanTool(xAxis, yAxis, system), false); }
+    return PlotPanToolPtr(new PlotPanTool(xAxis, yAxis, system), [](auto*) {}); }
 
 PlotFlagAllToolPtr PlotFactory::flagAllTool(PlotAxis xAxis, PlotAxis yAxis,
         PlotCoordinate::System system, bool smartDelete) const {
-    return PlotFlagAllToolPtr(new PlotFlagAllTool(xAxis, yAxis, system),
-        smartDelete);
+    return PlotFlagAllToolPtr(new PlotFlagAllTool(xAxis, yAxis, system), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 PlotTrackerToolPtr PlotFactory::trackerTool(PlotAxis xAxis, PlotAxis yAxis,
         PlotCoordinate::System system, bool smartDelete) const {
-    return PlotTrackerToolPtr(new PlotTrackerTool(xAxis, yAxis, system),
-            smartDelete);
+    return PlotTrackerToolPtr(new PlotTrackerTool(xAxis, yAxis, system), [deleteObject = smartDelete](auto* pointer) { if (deleteObject) delete pointer; });
 }
 
 
@@ -298,109 +293,109 @@ PlotTrackerToolPtr PlotFactory::trackerTool(PlotAxis xAxis, PlotAxis yAxis,
 #define PF_DATA_DEF(TYPE)                                                     \
 PlotPointDataPtr PlotFactory::data(TYPE *& y, unsigned int n,                 \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(y, n, shouldDelete); }               \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(y, n, shouldDelete); }               \
                                                                               \
 PlotPointDataPtr PlotFactory::data(Vector< TYPE >& y,                         \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(y, shouldDelete); }                  \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(y, shouldDelete); }                  \
                                                                               \
 PlotPointDataPtr PlotFactory::data(std::vector< TYPE >& y,                    \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(y, shouldDelete); }                  \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(y, shouldDelete); }                  \
                                                                               \
 PlotPointDataPtr PlotFactory::data(TYPE *& x, TYPE *& y, unsigned int n,      \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(x, y, n, shouldDelete); }            \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(x, y, n, shouldDelete); }            \
                                                                               \
 PlotPointDataPtr PlotFactory::data(Vector< TYPE >& x, Vector< TYPE >& y,      \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(x, y, shouldDelete); }               \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(x, y, shouldDelete); }               \
                                                                               \
 PlotPointDataPtr PlotFactory::data(std::vector< TYPE >& x, std::vector< TYPE >& y,      \
         bool shouldDelete) const {                                            \
-    return new PlotPointDataImpl< TYPE >(x, y, shouldDelete); }               \
+    return std::make_shared<PlotPointDataImpl< TYPE >>(x, y, shouldDelete); }               \
                                                                               \
 PlotSingleDataPtr PlotFactory::singleData(TYPE *& data, unsigned int n,       \
         bool shouldDelete) const {                                            \
-    return new PlotSingleDataImpl< TYPE >(data, n, shouldDelete); }           \
+    return std::make_shared<PlotSingleDataImpl< TYPE >>(data, n, shouldDelete); }           \
                                                                               \
 PlotSingleDataPtr PlotFactory::singleData(Vector< TYPE >& data,               \
         bool shouldDelete) const {                                            \
-    return new PlotSingleDataImpl< TYPE >(data, shouldDelete); }              \
+    return std::make_shared<PlotSingleDataImpl< TYPE >>(data, shouldDelete); }              \
                                                                               \
 PlotSingleDataPtr PlotFactory::singleData(std::vector< TYPE >& data,               \
         bool shouldDelete) const {                                            \
-    return new PlotSingleDataImpl< TYPE >(data, shouldDelete); }              \
+    return std::make_shared<PlotSingleDataImpl< TYPE >>(data, shouldDelete); }              \
                                                                               \
 PlotPointDataPtr PlotFactory::histogramData(TYPE *& data, unsigned int n,     \
         unsigned int numBins, bool shouldDel) const {                         \
-    return new PlotHistogramData(singleData(data, n, shouldDel), numBins); }  \
+    return std::make_shared<PlotHistogramData>(singleData(data, n, shouldDel), numBins); }  \
                                                                               \
 PlotPointDataPtr PlotFactory::histogramData(Vector< TYPE >& data,             \
         unsigned int numBins, bool shouldDel) const {                         \
-    return new PlotHistogramData(singleData(data, shouldDel), numBins); }     \
+    return std::make_shared<PlotHistogramData>(singleData(data, shouldDel), numBins); }     \
                                                                               \
 PlotPointDataPtr PlotFactory::histogramData(std::vector< TYPE >& data,             \
         unsigned int numBins, bool shouldDel) const {                         \
-    return new PlotHistogramData(singleData(data, shouldDel), numBins); }     \
+    return std::make_shared<PlotHistogramData>(singleData(data, shouldDel), numBins); }     \
                                                                               \
 PlotMaskedPointDataPtr PlotFactory::data(TYPE *& x, TYPE*& y, bool*& mask,    \
         unsigned int n, bool shouldDelete) const {                            \
-    return new PlotMaskedPointDataImpl< TYPE >(x, y, mask, n, shouldDelete); }\
+    return std::make_shared<PlotMaskedPointDataImpl< TYPE >>(x, y, mask, n, shouldDelete); }\
                                                                               \
 PlotMaskedPointDataPtr PlotFactory::data(Vector< TYPE >& x, Vector< TYPE >& y,\
         Vector<bool>& mask, bool shouldDelete) const {                        \
-    return new PlotMaskedPointDataImpl< TYPE >(x, y, mask, shouldDelete); }   \
+    return std::make_shared<PlotMaskedPointDataImpl< TYPE >>(x, y, mask, shouldDelete); }   \
                                                                               \
 PlotMaskedPointDataPtr PlotFactory::data(std::vector< TYPE >& x, std::vector< TYPE >& y,\
         std::vector<bool>& mask, bool shouldDelete) const {                        \
-    return new PlotMaskedPointDataImpl< TYPE >(x, y, mask, shouldDelete); }   \
+    return std::make_shared<PlotMaskedPointDataImpl< TYPE >>(x, y, mask, shouldDelete); }   \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(TYPE *& x, TYPE *& y, unsigned int n,      \
         TYPE xLeftError, TYPE xRightError, TYPE yBottomError, TYPE yTopError, \
         bool shouldDelete) const {                                            \
-    return new PlotScalarErrorDataImpl< TYPE >(x, y, n, xLeftError,           \
+    return std::make_shared<PlotScalarErrorDataImpl< TYPE >>(x, y, n, xLeftError,           \
             xRightError, yBottomError, yTopError, shouldDelete); }            \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(Vector< TYPE >& x, Vector< TYPE >& y,      \
         TYPE xLeftError, TYPE xRightError, TYPE yBottomError, TYPE yTopError, \
         bool shouldDelete) const {                                            \
-    return new PlotScalarErrorDataImpl< TYPE >(x, y, xLeftError,              \
+    return std::make_shared<PlotScalarErrorDataImpl< TYPE >>(x, y, xLeftError,              \
             xRightError, yBottomError, yTopError, shouldDelete); }            \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(std::vector< TYPE >& x, std::vector< TYPE >& y,      \
         TYPE xLeftError, TYPE xRightError, TYPE yBottomError, TYPE yTopError, \
         bool shouldDelete) const {                                            \
-    return new PlotScalarErrorDataImpl< TYPE >(x, y, xLeftError,              \
+    return std::make_shared<PlotScalarErrorDataImpl< TYPE >>(x, y, xLeftError,              \
             xRightError, yBottomError, yTopError, shouldDelete); }            \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(TYPE *& x, TYPE *& y, TYPE *& xLeftError,  \
         TYPE *& xRightError, TYPE *& yBottomError, TYPE *& yTopError,         \
         unsigned int n, bool shouldDelete) const {                            \
-    return new PlotErrorDataImpl< TYPE >(x, y, xLeftError, xRightError,       \
+    return std::make_shared<PlotErrorDataImpl< TYPE >>(x, y, xLeftError, xRightError,       \
             yBottomError, yTopError, n, shouldDelete); }                      \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(Vector< TYPE >& x, Vector< TYPE >& y,      \
         Vector< TYPE >& xLeftError, Vector< TYPE >& xRightError,              \
         Vector< TYPE >& yBottomError, Vector< TYPE >& yTopError,              \
         bool shouldDelete) const {                                            \
-    return new PlotErrorDataImpl< TYPE >(x, y, xLeftError, xRightError,       \
+    return std::make_shared<PlotErrorDataImpl< TYPE >>(x, y, xLeftError, xRightError,       \
             yBottomError, yTopError, shouldDelete); }                         \
                                                                               \
 PlotErrorDataPtr PlotFactory::data(std::vector< TYPE >& x, std::vector< TYPE >& y,      \
         std::vector< TYPE >& xLeftError, std::vector< TYPE >& xRightError,              \
         std::vector< TYPE >& yBottomError, std::vector< TYPE >& yTopError,              \
         bool shouldDelete) const {                                            \
-    return new PlotErrorDataImpl< TYPE >(x, y, xLeftError, xRightError,       \
+    return std::make_shared<PlotErrorDataImpl< TYPE >>(x, y, xLeftError, xRightError,       \
             yBottomError, yTopError, shouldDelete); }                         \
                                                                               \
 PlotRasterDataPtr PlotFactory::data(Matrix< TYPE >& data,                     \
         bool shouldDelete) const {                                            \
-    return new PlotRasterMatrixData< TYPE >(data, shouldDelete); }            \
+    return std::make_shared<PlotRasterMatrixData< TYPE >>(data, shouldDelete); }            \
                                                                               \
 PlotRasterDataPtr PlotFactory::data(Matrix< TYPE >& data, double fromX,       \
         double toX, double fromY, double toY, bool shouldDelete) const {      \
-    PlotRasterMatrixData< TYPE >* d = new PlotRasterMatrixData< TYPE > (      \
+    auto d = std::make_shared<PlotRasterMatrixData<TYPE>>(      \
             data, shouldDelete);                                              \
     d->setXRange(fromX, toX);                                                 \
     d->setYRange(fromY, toY);                                                 \
@@ -417,6 +412,6 @@ PF_DATA_DEF(unsigned int)
     
 PlotPointDataPtr PlotFactory::histogramData(PlotSingleDataPtr data,
         unsigned int numBins) const {
-    return new PlotHistogramData(data, numBins); }
+    return std::make_shared<PlotHistogramData>(data, numBins); }
 
 }

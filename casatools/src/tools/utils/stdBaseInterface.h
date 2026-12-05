@@ -25,7 +25,7 @@ namespace casacore{
 namespace casac {
 
 
-void dumpRecord(ostream &oss, const record &theRec, string spaces = "    ");
+void dumpRecord(ostream &oss, const record &theRec, std::string spaces = "    ");
 
 struct COMMAND {
 	char *name;
@@ -37,12 +37,12 @@ class stdBaseInterface {
        ~stdBaseInterface();
         int inputs(record &);
 	bool go(const record &);
-	static vector<string> &getcommands(){return commands;}
-        static vector<string> commands;
+	static vector<std::string> &getcommands(){return commands;}
+        static vector<std::string> commands;
 	static bool verify(record &theRec, record &theContraints, casacore::LogIO &itsLog);
 	static bool verifyOne(record &theRec, record &theContraints, casacore::LogIO &itsLog, bool silent=true);
-	static bool checkme(const string &name, variant &user, record &constraint, casacore::LogIO &itsLog, bool silent=false);
-	static bool checkQuanta(const string &name, variant &user, record &constraint, casacore::LogIO &itsLog, bool silent=false);
+	static bool checkme(const std::string &name, variant &user, record &constraint, casacore::LogIO &itsLog, bool silent=false);
+	static bool checkQuanta(const std::string &name, variant &user, record &constraint, casacore::LogIO &itsLog, bool silent=false);
 	static variant *expandEnum(variant &allowed, const variant &value, casacore::LogIO &itsLog, bool silent=false);
    private :
 	void init();
@@ -53,7 +53,7 @@ class stdBaseInterface {
 			      // Help text
 			      // parameters - record
         //map< string, int (runfunction *)(record &) > stand_alones;
-        map< string, int> stand_alones;
+        map< std::string, int> stand_alones;
 };
 
 

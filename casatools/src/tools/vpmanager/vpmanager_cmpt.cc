@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for vpmanager...
@@ -486,7 +487,7 @@ std::vector<std::string> vpmanager::getanttypes(const std::string& telescope,
 						const casac::variant& freq, 
 						const casac::variant& obsdirection)
 {
-  std::vector<string> rval(0);
+  std::vector<std::string> rval(0);
   Vector<String> antTypes;
 
   *itsLog << LogOrigin("vp", "getanttypes");

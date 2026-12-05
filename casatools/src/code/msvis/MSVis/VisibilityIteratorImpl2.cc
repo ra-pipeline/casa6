@@ -1,3 +1,4 @@
+#include <memory>
 //# VisibilityIterator2.cc: Step through MeasurementEquation by visibility
 //# Copyright (C) 1996-2012
 //# Associated Universities, Inc. Washington DC, USA.
@@ -1199,7 +1200,7 @@ VisibilityIteratorImpl2 &
 VisibilityIteratorImpl2::operator=(const VisibilityIteratorImpl2& vii)
 {
     // clone msIter_p
-    msIter_p = vii.msIter_p->clone();
+    msIter_p.reset(vii.msIter_p->clone());
 
     // copy cache
     cache_p = vii.cache_p;
@@ -1465,14 +1466,14 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
 
         // This version uses the MSSmartInterval for time comparisons in the
         // Table sort/iteration
-        msIter_p = new MSIter2(measurementSets_p,
+        msIter_p = std::make_shared<MSIter2>(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
                 false);
     else
         // The old-fashioned version
-        msIter_p = new MSIter(measurementSets_p,
+        msIter_p = std::make_shared<MSIter>(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
@@ -1529,7 +1530,7 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss)
         (*tileCacheIsSet_p)[k] = false;
     }
 
-    msIter_p = new MSIter(measurementSets_p,
+    msIter_p = std::make_shared<MSIter>(measurementSets_p,
                 sortColumns_p.sortingDefinition());
 
     subtableColumns_p = new SubtableColumns(msIter_p);
@@ -1776,8 +1777,7 @@ Vector<Int>
 VisibilityIteratorImpl2::getChannels(Double time, Int /*frameOfReference*/,
                                      Int spectralWindowId, Int msId) const
 {
-	std::shared_ptr<ChannelSelector> channelSelector =
-		determineChannelSelection(time, spectralWindowId, -1, msId);
+	std::shared_ptr<ChannelSelector> channelSelector (determineChannelSelection(time, spectralWindowId, -1, msId));
 
 	return channelSelector->getChannels();
 }
@@ -2453,9 +2453,8 @@ VisibilityIteratorImpl2::configureNewSubchunk()
             // Compute the channel selector for this row so it can be compared
             // with the previous row's channel selector.
 
-            std::shared_ptr<ChannelSelector> newSelector =
-                    determineChannelSelection(rowTime, msIter_p->spectralWindowId(),
-                                              msIter_p->polarizationId(), msId());
+            std::shared_ptr<ChannelSelector> newSelector (determineChannelSelection(rowTime, msIter_p->spectralWindowId(),
+                                              msIter_p->polarizationId(), msId()));
 
             if (newSelector.get() != channelSelectors_p[0].get()) {
 
@@ -2626,9 +2625,8 @@ VisibilityIteratorImpl2::determineChannelSelection(
 
 	// See if the appropriate channel selector is in the cache.
 
-	std::shared_ptr<ChannelSelector> cachedSelector =
-		channelSelectorCache_p->find(time, msId, frameOfReference,
-		                             spectralWindowId);
+	std::shared_ptr<ChannelSelector> cachedSelector (channelSelectorCache_p->find(time, msId, frameOfReference,
+		                             spectralWindowId));
 
 	if (cachedSelector != nullptr) {
 		return cachedSelector;
@@ -3881,7 +3879,7 @@ VisibilityIteratorImpl2::sigmaSpectrum(Vector<Cube<Float>> & spectrum) const
 
 void
 VisibilityIteratorImpl2::setWeightScaling(
-	CountedPtr<WeightScaling> weightScaling)
+	std::shared_ptr<WeightScaling> weightScaling)
 {
 	weightScaling_p = weightScaling;
 }
@@ -3889,10 +3887,10 @@ VisibilityIteratorImpl2::setWeightScaling(
 Bool
 VisibilityIteratorImpl2::hasWeightScaling() const
 {
-	return !weightScaling_p.null();
+	return !(weightScaling_p == nullptr);
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 VisibilityIteratorImpl2::getWeightScaling() const
 {
 	return weightScaling_p;
@@ -4292,7 +4290,7 @@ VisibilityIteratorImpl2::writeModel(
 	 chansel.column(1)=firstChannels;
 	 chansel.column(2)=nChannels;
 	 chansel.column(3)=channelIncrement;
-	CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+	std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
 
 	/*visModelData->putModelI(
 		ms(), rec, fields, selectedWindows, firstChannels, nChannels,

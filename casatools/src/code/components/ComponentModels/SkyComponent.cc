@@ -1,3 +1,4 @@
+#include <sstream>
 //# SkyComponent.cc:  this defines SkyComponent
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -210,7 +211,7 @@ Vector<Double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
 
 
 Bool SkyComponent::ok() const {
-  if (itsCompPtr.null()) {
+  if ((itsCompPtr == nullptr)) {
     LogIO logErr(LogOrigin("SkyComponent", "ok()"));
     logErr << LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << LogIO::POST;
@@ -228,11 +229,11 @@ Bool SkyComponent::ok() const {
 String SkyComponent::summarize(
 	const DirectionCoordinate *const &dc, Bool longErrOnGreatCircle
 ) const {
-	ostringstream ldpar;
+	std::ostringstream ldpar;
 	if (shape().type()==ComponentType::LDISK) {
 		ldpar << " (limb-darkening exponent: "<<optionalParameters()(0) <<" )"<<endl;
 	}
-	ostringstream summary;
+	std::ostringstream summary;
 	summary << "SUMMARY OF COMPONENT " << label() << endl;
 	summary << "Shape: " << shape().ident() << ldpar.str() <<endl;
 	const Flux<Double> myFlux = flux();
@@ -252,7 +253,7 @@ String SkyComponent::positionToString(
 ) const {
     pixelCoords.reset();
 	// FIXME essentially cut and paste of Gareth's python code. Needs work.
-	ostringstream position;
+	std::ostringstream position;
 	MDirection mdir = shape().refDirection();
 
 	Quantity lat = mdir.getValue().getLat("rad");

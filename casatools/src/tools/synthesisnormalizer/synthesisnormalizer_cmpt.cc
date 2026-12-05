@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for imager...
  *
@@ -107,9 +108,9 @@ bool synthesisnormalizer::gatherweightdensity()
   }
   return rstat;
 }
-string synthesisnormalizer::scatterweightdensity()
+std::string synthesisnormalizer::scatterweightdensity()
 {
-  string rstat="";
+  std::string rstat="";
   try {
     rstat=itsNormalizer->scatterWeightDensity( ); 
   } catch  (AipsError x) {

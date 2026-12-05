@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -98,7 +99,7 @@ void PVGenerator::setEndpoints(
 }
 
 String PVGenerator::_pairToString(const std::pair<Double, Double>& p) {
-    ostringstream os;
+    std::ostringstream os;
     os << "[" << p.first << ", " << p.second << "]";
     return os.str();
 }
@@ -382,9 +383,9 @@ SPIIF PVGenerator::_dropDegen(SPIIF collapsed, Int collapsedAxis) const {
         }
     }
     // now remove the degenerate linear axis
-    std::shared_ptr<const SubImage<Float> > cDropped = SubImageFactory<Float>::createSubImageRO(
+    std::shared_ptr<const SubImage<Float> > cDropped (SubImageFactory<Float>::createSubImageRO(
         *collapsed, Record(), "", 0, AxesSpecifier(keep, axisPath), false, true
-    );
+    ));
     std::unique_ptr<ArrayLattice<Bool> > newMask;
     if (dynamic_cast<TempImage<Float> *>(collapsed.get())->hasPixelMask()) {
         // because the mask doesn't lose its degenerate axis when subimaging.

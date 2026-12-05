@@ -1,3 +1,4 @@
+#include <memory>
 //# SynthesisUtilMethods.cc: 
 //# Copyright (C) 2013-2018
 //# Associated Universities, Inc. Washington DC, USA.
@@ -228,11 +229,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os(LogOrigin("SynthesisUtilMethods", "taylorCoeffsToCube"));
 
     // Set up imstores
-    CountedPtr<SIImageStore> cube_imstore;
-    cube_imstore = CountedPtr<SIImageStore>(new SIImageStore( cubename, true, true ));  
+    std::shared_ptr<SIImageStore> cube_imstore;
+    cube_imstore = std::shared_ptr<SIImageStore>(new SIImageStore( cubename, true, true ));
 
-    CountedPtr<SIImageStoreMultiTerm> mt_imstore;
-    mt_imstore = CountedPtr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, nterms, true, true )); 
+    std::shared_ptr<SIImageStoreMultiTerm> mt_imstore;
+    mt_imstore = std::shared_ptr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, nterms, true, true ));
 
     // Check that .model exists. 
     try{
@@ -289,7 +290,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //For each pol, do the Taylor-to-Cube calculation.    
     for(Int pol=0; pol<cube_shp[2]; pol++)
       {
-	Vector< CountedPtr <ImageInterface<Float> > > mt_subims(nterms);
+	Vector< std::shared_ptr <ImageInterface<Float> > > mt_subims(nterms);
 	for(Int i=0;i<nterms;i++)
 	  {
 	    mt_subims[i] = mt_imstore->makeSubImage(0,1, 
@@ -300,10 +301,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	for(Int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    CountedPtr<ImageInterface<Float> > cube_subim=cube_imstore->makeSubImage(0,1, 
+	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
 								       chan, cube_shp[3],
 								       pol, cube_shp[2], 
-								       *cube_imstore->model() );
+								       *cube_imstore->model() ));
 	
 	    Double wt = (freqlist[chan] - refval) / refval;
 
@@ -342,11 +343,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     
     // Set up imstores
-    CountedPtr<SIImageStore> cube_imstore;
-    cube_imstore = CountedPtr<SIImageStore>(new SIImageStore( cubename, true, true ));  
+    std::shared_ptr<SIImageStore> cube_imstore;
+    cube_imstore = std::shared_ptr<SIImageStore>(new SIImageStore( cubename, true, true ));
 
-    CountedPtr<SIImageStoreMultiTerm> mt_imstore;
-    mt_imstore = CountedPtr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, nterms, true, true )); 
+    std::shared_ptr<SIImageStoreMultiTerm> mt_imstore;
+    mt_imstore = std::shared_ptr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, nterms, true, true ));
     //For psf   avg pb has to be done already
     // doing residual too for sensitivity  this is independent of beam spectral index removal
     Float maxPB=1.0;
@@ -365,7 +366,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(imtype==0 || imtype==3){out_nterms=2 * nterms - 1;} // the psfs fill the upper triangle of the Hessian with 2 nterms-1 elements. Also sumwt.
     if(imtype==2){out_nterms=1;} // For the PB, for mtmfs_via_cube, we need only tt0.  Later, if we need all terms to calculate PB alpha, then change this to nterms, and add the invHesian math (elsewhere) to later convert the RHS vector into the coefficients. 
 
-    CountedPtr <ImageInterface<Float> > use_cube, use_mt;
+    std::shared_ptr <ImageInterface<Float> > use_cube, use_mt;
     // If dopsf=True, check that .psf cube and mt's exist.  If dopsf=False, check residual images. 
     try{
       switch(imtype)
@@ -460,7 +461,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // per pol sumwt across channels
       Float wtsum=sum(sumwtVal.row(pol));
       if(wtsum > 0.0){
-	Vector< CountedPtr <ImageInterface<Float> > > mt_subims(out_nterms);
+	Vector< std::shared_ptr <ImageInterface<Float> > > mt_subims(out_nterms);
 	for(Int i=0;i<out_nterms;i++)
 	  {
 	  switch(imtype)
@@ -478,16 +479,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	for(Int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    CountedPtr<ImageInterface<Float> > cube_subim=cube_imstore->makeSubImage(0,1, 
+	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
-										     *use_cube);
+										     *use_cube));
         if(imtype < 2){
-          CountedPtr<ImageInterface<Float> > pb_subim=cube_imstore->makeSubImage(0,1, 
+          std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
-										     *(cube_imstore->pb()));
-          CountedPtr<ImageInterface<Float> > tmplat = new TempImage<Float>(cube_subim->shape(), cube_subim->coordinates());
+										     *(cube_imstore->pb())));
+          std::shared_ptr<ImageInterface<Float> > tmplat (new TempImage<Float>(cube_subim->shape(), cube_subim->coordinates()));
           tmplat->copyData(LatticeExpr<Float>((*pb_subim) *(*cube_subim)));
           cube_subim = tmplat;
           
@@ -517,9 +518,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    LatticeExpr<Float> eachterm;
 	    if (imtype < 2) {
-              CountedPtr<ImageInterface<Float> > pb_mt_subims =
-                  mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
-                                           cube_shp[2], *(mt_imstore->pb(0)));
+              std::shared_ptr<ImageInterface<Float> > pb_mt_subims (mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
+                                           cube_shp[2], *(mt_imstore->pb(0))));
               eachterm = LatticeExpr<Float>( iif( (*(pb_mt_subims)) > pblimit , (*mt_subims[tt]) / wtsum/(*(pb_mt_subims)),  0.0));
 	    }
 	    else{
@@ -558,11 +558,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os(LogOrigin("SynthesisUtilMethods", "removeFreqDepPB"));
 
     // Set up imstores
-    CountedPtr<SIImageStore> cube_imstore;
-    cube_imstore = CountedPtr<SIImageStore>(new SIImageStore( cubename, true, true ));  
+    std::shared_ptr<SIImageStore> cube_imstore;
+    cube_imstore = std::shared_ptr<SIImageStore>(new SIImageStore( cubename, true, true ));
 
-    CountedPtr<SIImageStoreMultiTerm> mt_imstore;
-    mt_imstore = CountedPtr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, 1, true, true )); 
+    std::shared_ptr<SIImageStoreMultiTerm> mt_imstore;
+    mt_imstore = std::shared_ptr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, 1, true, true ));
 
     try{
       cube_imstore->residual();  // Residual Cube
@@ -585,10 +585,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(Int pol=0; pol<cube_shp[2]; pol++)
       {
 
-	CountedPtr<ImageInterface<Float> >  mt_subim = mt_imstore->makeSubImage(0,1, 
+	std::shared_ptr<ImageInterface<Float> >  mt_subim (mt_imstore->makeSubImage(0,1,
 										0, cube_shp[3],
 										pol, cube_shp[2], 
-										(*mt_imstore->pb(0)) );
+										(*mt_imstore->pb(0)) ));
 
 	LatticeExprNode mtpbmax( max( *mt_subim ) );
 	Float mtpbmaxval = mtpbmax.getFloat();
@@ -597,14 +597,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	for(Int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    CountedPtr<ImageInterface<Float> > cube_subim=cube_imstore->makeSubImage(0,1, 
+	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
-										     *cube_imstore->residual() );
-	    CountedPtr<ImageInterface<Float> > pb_subim=cube_imstore->makeSubImage(0,1, 
+										     *cube_imstore->residual() ));
+	    std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
-										     *cube_imstore->pb() );
+										     *cube_imstore->pb() ));
 
 	    LatticeExprNode pbmax( max( *pb_subim ) );
 	    Float pbmaxval = pbmax.getFloat();
@@ -632,11 +632,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os(LogOrigin("SynthesisUtilMethods", "applyFreqDepPB"));
 
     // Set up imstores
-    CountedPtr<SIImageStore> cube_imstore;
-    cube_imstore = CountedPtr<SIImageStore>(new SIImageStore( cubename, true, true ));  
+    std::shared_ptr<SIImageStore> cube_imstore;
+    cube_imstore = std::shared_ptr<SIImageStore>(new SIImageStore( cubename, true, true ));
 
-    CountedPtr<SIImageStoreMultiTerm> mt_imstore;
-    mt_imstore = CountedPtr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, 1, true, true )); 
+    std::shared_ptr<SIImageStoreMultiTerm> mt_imstore;
+    mt_imstore = std::shared_ptr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, 1, true, true ));
 
     try{
       cube_imstore->model();  // Model Cube
@@ -658,10 +658,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //For each pol, do the freq-dep PB math.//////////////////////////
     for(Int pol=0; pol<cube_shp[2]; pol++)
       {
-	CountedPtr<ImageInterface<Float> >  mt_subim = mt_imstore->makeSubImage(0,1, 
+	std::shared_ptr<ImageInterface<Float> >  mt_subim (mt_imstore->makeSubImage(0,1,
 										0, cube_shp[3],
 										pol, cube_shp[2], 
-										(*mt_imstore->pb(0)) );
+										(*mt_imstore->pb(0)) ));
 
 	LatticeExprNode mtpbmax( max( *mt_subim ) );
 	Float mtpbmaxval = mtpbmax.getFloat();
@@ -672,14 +672,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    for(Int chan=0; chan<cube_shp[3]; chan++)
 	      {
-		CountedPtr<ImageInterface<Float> > cube_subim=cube_imstore->makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
 											 chan, cube_shp[3],
 											 pol, cube_shp[2], 
-											 *cube_imstore->model() );
-		CountedPtr<ImageInterface<Float> > pb_subim=cube_imstore->makeSubImage(0,1, 
+											 *cube_imstore->model() ));
+		std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										       chan, cube_shp[3],
 										       pol, cube_shp[2], 
-										       *cube_imstore->pb() );
+										       *cube_imstore->pb() ));
 		
 		
 		LatticeExprNode pbmax( max( *pb_subim ) );
@@ -782,7 +782,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    * @return integer value (memory amount, etc.)
    */
   Int SynthesisUtilMethods::parseProcStatusLine(const std::string &str) {
-    istringstream is(str);
+    std::istringstream is(str);
     std::string token;
     is >> token;
     is >> token;
@@ -989,7 +989,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        vmHWM = usage.ru_maxrss;
      }
 
-     ostringstream oss;
+     std::ostringstream oss;
      oss << "PID: " << pid ;
      oss << " MemRSS (VmRSS): " << vmRSS << " MB.";
      oss << " VmWHM: " << vmHWM << " MB.";
@@ -1012,12 +1012,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
              casalog << g_enableOptMemProfile << " is enabled, initializing output file for "
                  "imager profiling information (memory and run time): " << fname <<
                  LogIO::NORMAL <<  LogIO::POST;
-             ostringstream header;
+             std::ostringstream header;
              header << "# PID, MemRSS_(VmRSS)_MB, VmWHM_MB, VirtMem_(VmSize)_MB, VmPeak_MB, "
                  "VmSwap_MB, ProcTime_sec, FDSize, label_checkpoint";
              ofile << header.str() << '\n';
          }
-         ostringstream line;
+         std::ostringstream line;
          line << pid << ',' << vmRSS << ',' << vmHWM << ',' << vmSize << ','
               << vmPeak << ','<< vmSwap << ',' << now.tv_sec << '.' << now.tv_usec << ','
               << fdSize << ',' << '[' << label << ']';
@@ -1117,7 +1117,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    //	    rowBeg=rowNumbers[rowBegID]; rowEnd = rowNumbers[rowEndID];
 	    rowBeg=rowBegID+1; rowEnd = rowEndID+1;
-	    stringstream taql;
+	    std::stringstream taql;
 	    taql << "ROWNUMBER() >= " << rowBeg << " && ROWNUMBER() <= " << rowEnd;
 	    timeSelPerPart[msID][partNo] = taql.str();
 
@@ -1129,7 +1129,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
 	//rowBeg=rowNumbers[rowBegID]; rowEnd = rowNumbers[nRows-1];
-	stringstream taql;
+	std::stringstream taql;
 	rowBeg=rowBegID+1; rowEnd = nRows-1+1;
 	taql << "ROWNUMBER() >= " << rowBeg << " && ROWNUMBER() <= " << rowEnd;
 	timeSelPerPart[msID][partNo] = taql.str();
@@ -1410,7 +1410,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     MVAngle mvRa=direction.getAngle().getValue()(0);
     MVAngle mvDec=direction.getAngle().getValue()(1);
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "     ";
     Int widthRA=20;
     Int widthDec=20;
@@ -3638,7 +3638,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          <<" inStep="<<inStep<<" restfreq="<<restfreq<<" freqframe="<<freqframe
          <<" dataFrame="<<dataFrame <<" veltype="<<veltype<<" nchan="<<nchan
          << LogIO::POST;
-      ostringstream ostr;
+      std::ostringstream ostr;
       ostr << " phaseCenter='" << phaseCenter;
       os << String(ostr)<<"' ";
 

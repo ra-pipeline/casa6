@@ -1,3 +1,4 @@
+#include <sstream>
 //# PlotTool.cc: Tool class definitions (higher-level event handlers).
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -182,7 +183,7 @@ void PlotSelectTool::setSelectLine(PlotLinePtr line) {
     if(line != m_selLine) {
         m_selLine = line;
         if(m_canvas != NULL) {
-            if(!line.null() && !m_subtraction_mode /*DSW:not sure if this test is needed. fix also next method.*/) m_canvas->setSelectLine(line);
+            if(!(line == nullptr) && !m_subtraction_mode /*DSW:not sure if this test is needed. fix also next method.*/) m_canvas->setSelectLine(line);
             else             m_canvas->setSelectLineShown(false);
         }
     }
@@ -193,7 +194,7 @@ void PlotSelectTool::setSubtractLine(PlotLinePtr line) {
     if(line != m_subLine) {
         m_subLine = line;
         if(m_canvas != NULL) {
-            if(!line.null() && m_subtraction_mode) m_canvas->setSelectLine(line);
+            if(!(line == nullptr) && m_subtraction_mode) m_canvas->setSelectLine(line);
             else             m_canvas->setSelectLineShown(false);
         }
     }
@@ -307,10 +308,10 @@ void PlotSelectTool::setActive(bool active) {
     
     if (active)   {
         if (m_subtraction_mode)  {
-            if (!m_subLine.null())  m_canvas->setSelectLine(m_subLine);
+            if (!(m_subLine == nullptr))  m_canvas->setSelectLine(m_subLine);
         }
         else    {
-            if (!m_selLine.null())  m_canvas->setSelectLine(m_selLine);
+            if (!(m_selLine == nullptr))  m_canvas->setSelectLine(m_selLine);
         }
     }
     else { 
@@ -409,11 +410,11 @@ void PlotSelectTool::attach(PlotCanvas* canvas) {
         for(unsigned int i = 0; i < m_rects.size(); i++)
             canvas->drawShape(m_rects[i]);
         if (m_subtraction_mode)  {
-            if(!m_selLine.null()) m_canvas->setSelectLine(m_subLine);
+            if(!(m_selLine == nullptr)) m_canvas->setSelectLine(m_subLine);
             else                  m_canvas->setSelectLineShown(true);
         }
         else  {
-            if(!m_subLine.null()) m_canvas->setSelectLine(m_selLine);
+            if(!(m_subLine == nullptr)) m_canvas->setSelectLine(m_selLine);
             else                  m_canvas->setSelectLineShown(true);
         }
     }
@@ -469,7 +470,7 @@ void PlotZoomTool::setSelectLine(PlotLinePtr line) {
     if(line != m_selLine) {
         m_selLine = line;
         if(m_canvas != NULL) {
-            if(!line.null()) m_canvas->setSelectLine(line);
+            if(!(line == nullptr)) m_canvas->setSelectLine(line);
             else             m_canvas->setSelectLineShown(false);
         }
     }
@@ -500,7 +501,7 @@ void PlotZoomTool::setActive(bool active) {
     if(active != m_active) {
         PlotMouseTool::setActive(active);
         if(m_canvas != NULL) {
-            if(active && !m_selLine.null()) m_canvas->setSelectLine(m_selLine);
+            if(active && !(m_selLine == nullptr)) m_canvas->setSelectLine(m_selLine);
             else                          m_canvas->setSelectLineShown(active);
             if(!active) m_canvas->setCursor(NORMAL_CURSOR);
             if(active && m_stack->size() <= 1)
@@ -579,7 +580,7 @@ void PlotZoomTool::attach(PlotCanvas* canvas) {
     PlotMouseTool::attach(canvas);
     if(canvas != NULL) m_stack = &canvas->axesStack();
     if(canvas != NULL && m_active) {
-        if(!m_selLine.null()) m_canvas->setSelectLine(m_selLine);
+        if(!(m_selLine == nullptr)) m_canvas->setSelectLine(m_selLine);
         else                  m_canvas->setSelectLineShown(false);
         if(m_stack->size() == 0)
             m_stack->setBase(m_canvas->axesRanges(m_xAxis, m_yAxis),
@@ -761,7 +762,7 @@ void PlotTrackerTool::setFormat(const String& format) { m_format = format; }
 PlotAnnotationPtr PlotTrackerTool::getAnnotation() { return m_annotation; }
 
 PlotCoordinate PlotTrackerTool::getCoordinate(PlotCoordinate::System s) const {
-    if(m_annotation.null() || m_canvas == NULL) return PlotCoordinate();
+    if((m_annotation == nullptr) || m_canvas == NULL) return PlotCoordinate();
     PlotCoordinate c = m_annotation->coordinate();
     if(s == c.system()) return c;
     else                return m_canvas->convertCoordinate(c, s);
@@ -770,7 +771,7 @@ PlotCoordinate PlotTrackerTool::getCoordinate(PlotCoordinate::System s) const {
 void PlotTrackerTool::setActive(bool active) {
     if(active != m_active) {
         PlotMouseTool::setActive(active);
-        if(m_canvas != NULL && !m_annotation.null())
+        if(m_canvas != NULL && !(m_annotation == nullptr))
             m_canvas->removeAnnotation(m_annotation);
     }
 }
@@ -782,7 +783,7 @@ void PlotTrackerTool::handleMouseEvent(const PlotEvent& ev) {
     const PlotMouseMoveEvent* m = dynamic_cast<const PlotMouseMoveEvent*>(&ev);
     if(m != NULL) {
         bool autorescale = m_canvas->axesAutoRescale();
-        if(m_drawText && !m_annotation.null()) {
+        if(m_drawText && !(m_annotation == nullptr)) {
             m_canvas->removeAnnotation(m_annotation);
             m_canvas->setAxesAutoRescale(false);
         }
@@ -807,7 +808,7 @@ void PlotTrackerTool::attach(PlotCanvas* canvas) {
     if(m_canvas != NULL) {
         m_annotation = m_factory->annotation("", PlotCoordinate());
         if(m_active) {
-            PlotMouseMoveEventHandlerPtr h(this, false);
+            PlotMouseMoveEventHandlerPtr h(this, [](auto*) {});
             m_canvas->registerMouseMoveHandler(h, m_coordSystem);
         }
     }
@@ -815,7 +816,7 @@ void PlotTrackerTool::attach(PlotCanvas* canvas) {
 
 void PlotTrackerTool::detach() {
     if(m_canvas != NULL && m_active) {
-        PlotMouseMoveEventHandlerPtr h(this, false);
+        PlotMouseMoveEventHandlerPtr h(this, [](auto*) {});
         m_canvas->unregisterMouseMoveHandler(h);
         m_canvas->removePlotItem(m_annotation);
     }
@@ -833,7 +834,7 @@ void PlotTrackerTool::notifyWatchers() {
 
 String PlotTrackerTool::formattedString(const String& format, double x,
         double y, PlotCanvas* canvas, PlotAxis xAxis, PlotAxis yAxis) {
-    stringstream ss;
+    std::stringstream ss;
     
     unsigned int i = 0, j = 0;
     String token;
@@ -880,7 +881,7 @@ String PlotTrackerTool::formattedString(const String& format, double x,
                 ss << Plotter::formattedDateString(format, y, scale);
             else ss << y;
             
-        } else if(token.substr(0, FORMAT_PRECISION.size())== FORMAT_PRECISION){
+        } else if(token.compare(0, FORMAT_PRECISION.size(), FORMAT_PRECISION) == 0){
             if(token.size() == FORMAT_PRECISION.size()) // invalid
                 ss << FORMAT_DIVIDER << FORMAT_PRECISION << FORMAT_DIVIDER;
             else {
@@ -993,7 +994,7 @@ void PlotFlagAllTool::handleMouseEvent(const PlotEvent& event) {
         return;
       }
 
-      if (m_defaultBackground.null()) {
+      if ((m_defaultBackground == nullptr)) {
         m_defaultBackground = canvas->defaultBackground();
       }
 
@@ -1039,7 +1040,7 @@ vector<PlotMouseToolPtr> PlotMouseToolGroup::tools() const { return m_tools; }
 
 
 unsigned int PlotMouseToolGroup::addTool(PlotMouseToolPtr tool) {
-    if(tool.null()) return m_tools.size();
+    if((tool == nullptr)) return m_tools.size();
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(m_tools[i] == tool) return i;    
     
@@ -1056,7 +1057,7 @@ unsigned int PlotMouseToolGroup::addTool(PlotMouseToolPtr tool) {
 
 
 bool PlotMouseToolGroup::removeTool(PlotMouseToolPtr tool) {
-    if (tool.null()) return false;
+    if ((tool == nullptr)) return false;
     for (unsigned int i = 0; i < m_tools.size(); i++)   {
         if (m_tools[i] == tool) {
             m_tools.erase(m_tools.begin() + i);
@@ -1080,7 +1081,7 @@ PlotMouseToolPtr PlotMouseToolGroup::toolAt(unsigned int index) const {
 
 
 unsigned int PlotMouseToolGroup::indexOf(PlotMouseToolPtr tool) const {
-    if(tool.null()) return m_tools.size();
+    if((tool == nullptr)) return m_tools.size();
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(m_tools[i] == tool) return i;
     return m_tools.size();
@@ -1096,7 +1097,7 @@ void PlotMouseToolGroup::setActiveTool(PlotMouseToolPtr tool,  ToolCode toolcode
     for (unsigned int i = 0; i < m_tools.size(); i++)
         m_tools[i]->setActive(false);
         
-    if (!tool.null())   {
+    if (!(tool == nullptr))   {
         PlotSelectTool* seltool = dynamic_cast<PlotSelectTool*> (&*tool);
         if (seltool!=NULL)  {
             seltool->m_subtraction_mode = (toolcode==SUBTRACT_TOOL);
@@ -1109,7 +1110,7 @@ void PlotMouseToolGroup::setActiveTool(PlotMouseToolPtr tool,  ToolCode toolcode
 
 void PlotMouseToolGroup::setActive(bool isActive) {
     PlotMouseTool::setActive(isActive);
-    if(!m_activeTool.null()) m_activeTool->setActive(isActive);
+    if(!(m_activeTool == nullptr)) m_activeTool->setActive(isActive);
 }
 
 
@@ -1123,7 +1124,7 @@ void PlotMouseToolGroup::setBlocking(bool blocking) {
 
 
 void PlotMouseToolGroup::handleMouseEvent(const PlotEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleMouseEvent(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1132,7 +1133,7 @@ void PlotMouseToolGroup::handleMouseEvent(const PlotEvent& event) {
 
 
 void PlotMouseToolGroup::handleSelect(const PlotSelectEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleSelect(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1141,7 +1142,7 @@ void PlotMouseToolGroup::handleSelect(const PlotSelectEvent& event) {
 
 
 void PlotMouseToolGroup::handleClick(const PlotClickEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleClick(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1150,7 +1151,7 @@ void PlotMouseToolGroup::handleClick(const PlotClickEvent& event) {
 
 
 void PlotMouseToolGroup::handleMousePress(const PlotMousePressEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleMousePress(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1159,7 +1160,7 @@ void PlotMouseToolGroup::handleMousePress(const PlotMousePressEvent& event) {
 
 
 void PlotMouseToolGroup::handleMouseRelease(const PlotMouseReleaseEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleMouseRelease(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1168,7 +1169,7 @@ void PlotMouseToolGroup::handleMouseRelease(const PlotMouseReleaseEvent& event) 
 
 
 void PlotMouseToolGroup::handleMouseDrag(const PlotMouseDragEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleMouseDrag(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1177,7 +1178,7 @@ void PlotMouseToolGroup::handleMouseDrag(const PlotMouseDragEvent& event) {
 
 
 void PlotMouseToolGroup::handleMouseMove(const PlotMouseMoveEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleMouseMove(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1186,7 +1187,7 @@ void PlotMouseToolGroup::handleMouseMove(const PlotMouseMoveEvent& event) {
 
 
 void PlotMouseToolGroup::handleWheel(const PlotWheelEvent& event) {
-    if(m_active && !m_activeTool.null()) {
+    if(m_active && !(m_activeTool == nullptr)) {
         m_activeTool->handleWheel(event);
         m_lastEventHandled = m_activeTool->lastEventWasHandled();
     } else m_lastEventHandled = false;
@@ -1195,7 +1196,7 @@ void PlotMouseToolGroup::handleWheel(const PlotWheelEvent& event) {
 
 
 PlotAxis PlotMouseToolGroup::getXAxis() const {
-    if(!m_activeTool.null()) return m_activeTool->getXAxis();
+    if(!(m_activeTool == nullptr)) return m_activeTool->getXAxis();
     else if(m_tools.size() > 0) return m_tools[0]->getXAxis();
     else return m_xAxis;
 }
@@ -1203,7 +1204,7 @@ PlotAxis PlotMouseToolGroup::getXAxis() const {
 
 
 PlotAxis PlotMouseToolGroup::getYAxis() const {
-    if(!m_activeTool.null()) return m_activeTool->getYAxis();
+    if(!(m_activeTool == nullptr)) return m_activeTool->getYAxis();
     else if(m_tools.size() > 0) return m_tools[0]->getYAxis();
     else return m_yAxis;
 }
@@ -1211,7 +1212,7 @@ PlotAxis PlotMouseToolGroup::getYAxis() const {
 
 
 PlotCoordinate::System PlotMouseToolGroup::getCoordinateSystem() const {
-    if(!m_activeTool.null()) return m_activeTool->getCoordinateSystem();
+    if(!(m_activeTool == nullptr)) return m_activeTool->getCoordinateSystem();
     else if(m_tools.size() > 0) return m_tools[0]->getCoordinateSystem();
     else return m_coordSystem;
 }
@@ -1219,7 +1220,7 @@ PlotCoordinate::System PlotMouseToolGroup::getCoordinateSystem() const {
 
 
 bool PlotMouseToolGroup::lastEventWasHandled() const {
-    if(!m_activeTool.null()) return m_activeTool->lastEventWasHandled();
+    if(!(m_activeTool == nullptr)) return m_activeTool->lastEventWasHandled();
     else return false;
 }
 
@@ -1259,12 +1260,12 @@ void PlotMouseToolGroup::detach() {
 PlotStandardMouseToolGroup::PlotStandardMouseToolGroup(ToolCode activeTool,
         PlotCoordinate::System system)     {
             
-    addTool(new PlotSelectTool(system));
-    addTool(new PlotZoomTool(system));
-    addTool(new PlotPanTool(system));
-    addTool(new PlotFlagAllTool(system));
+    addTool(std::make_shared<PlotSelectTool>(system));
+    addTool(std::make_shared<PlotZoomTool>(system));
+    addTool(std::make_shared<PlotPanTool>(system));
+    addTool(std::make_shared<PlotFlagAllTool>(system));
     setActiveTool(activeTool);
-    m_tracker = new PlotTrackerTool(system);
+    m_tracker = std::make_shared<PlotTrackerTool>(system);
     m_tracker->setBlocking(false);
     m_coordSystem = system;
 }
@@ -1276,12 +1277,12 @@ PlotStandardMouseToolGroup::PlotStandardMouseToolGroup(PlotAxis xAxis,
         ToolCode activeTool, 
         PlotCoordinate::System system)    {
             
-    addTool(new PlotSelectTool(xAxis, yAxis, system));
-    addTool(new PlotZoomTool(xAxis, yAxis, system));
-    addTool(new PlotPanTool(xAxis, yAxis, system));
-    addTool(new PlotFlagAllTool(xAxis, yAxis, system));
+    addTool(std::make_shared<PlotSelectTool>(xAxis, yAxis, system));
+    addTool(std::make_shared<PlotZoomTool>(xAxis, yAxis, system));
+    addTool(std::make_shared<PlotPanTool>(xAxis, yAxis, system));
+    addTool(std::make_shared<PlotFlagAllTool>(xAxis, yAxis, system));
     setActiveTool(activeTool);
-    m_tracker = new PlotTrackerTool(xAxis, yAxis, system);
+    m_tracker = std::make_shared<PlotTrackerTool>(xAxis, yAxis, system);
     m_tracker->setBlocking(false);
     m_xAxis = xAxis;
     m_yAxis = yAxis;
@@ -1298,12 +1299,12 @@ PlotStandardMouseToolGroup::PlotStandardMouseToolGroup(
         PlotTrackerToolPtr trackerTool,
         ToolCode activeTool)    {
             
-    addTool(!selectTool.null() ? selectTool : new PlotSelectTool());
-    addTool(!zoomTool.null()   ? zoomTool   : new PlotZoomTool());
-    addTool(!panTool.null()    ? panTool    : new PlotPanTool());
-    addTool(!flagAllTool.null() ? flagAllTool : new PlotFlagAllTool());
+    addTool(!(selectTool == nullptr) ? selectTool : std::make_shared<PlotSelectTool>());
+    addTool(!(zoomTool == nullptr)   ? zoomTool   : std::make_shared<PlotZoomTool>());
+    addTool(!(panTool == nullptr)    ? panTool    : std::make_shared<PlotPanTool>());
+    addTool(!(flagAllTool == nullptr) ? flagAllTool : std::make_shared<PlotFlagAllTool>());
     setActiveTool(activeTool);
-    m_tracker = !trackerTool.null() ? trackerTool : new PlotTrackerTool();
+    m_tracker = !(trackerTool == nullptr) ? trackerTool : std::make_shared<PlotTrackerTool>();
     m_tracker->setBlocking(false);
 }
 
@@ -1336,7 +1337,7 @@ void PlotStandardMouseToolGroup::setActiveTool(ToolCode toolcode) {
 
 
 ToolCode  PlotStandardMouseToolGroup::activeToolType()   const {
-    if(m_activeTool.null()) return NONE_TOOL;
+    if((m_activeTool == nullptr)) return NONE_TOOL;
     if(dynamic_cast<const PlotSelectTool*>(&*m_activeTool)!=NULL)  return SELECT_TOOL;
     if(dynamic_cast<const PlotZoomTool*>(&*m_activeTool) != NULL)  return ZOOM_TOOL;
     if(dynamic_cast<const PlotPanTool*>(&*m_activeTool) != NULL)   return PAN_TOOL;
@@ -1409,10 +1410,10 @@ void PlotStandardMouseToolGroup::setAllFlagged() {
 PlotSelectToolPtr PlotStandardMouseToolGroup::selectTool()   {
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(dynamic_cast<PlotSelectTool*>(&*m_tools[i]) != NULL)
-            return PlotSelectToolPtr(m_tools[i]);
+            return std::dynamic_pointer_cast<PlotSelectTool>(m_tools[i]);
 
     // shouldn't happen!
-    PlotSelectToolPtr t = new PlotSelectTool();
+    PlotSelectToolPtr t = std::make_shared<PlotSelectTool>();
     m_tools.push_back(t);
     return t;
 }
@@ -1421,10 +1422,10 @@ PlotSelectToolPtr PlotStandardMouseToolGroup::selectTool()   {
 PlotZoomToolPtr PlotStandardMouseToolGroup::zoomTool() {
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(dynamic_cast<PlotZoomTool*>(&*m_tools[i]) != NULL)
-            return PlotZoomToolPtr(m_tools[i]);
+            return std::dynamic_pointer_cast<PlotZoomTool>(m_tools[i]);
 
     // shouldn't happen!
-    PlotZoomToolPtr t = new PlotZoomTool();
+    PlotZoomToolPtr t = std::make_shared<PlotZoomTool>();
     m_tools.push_back(t);
     return t;
 }
@@ -1433,10 +1434,10 @@ PlotZoomToolPtr PlotStandardMouseToolGroup::zoomTool() {
 PlotPanToolPtr PlotStandardMouseToolGroup::panTool() {
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(dynamic_cast<PlotPanTool*>(&*m_tools[i]) != NULL)
-            return PlotPanToolPtr(m_tools[i]);
+            return std::dynamic_pointer_cast<PlotPanTool>(m_tools[i]);
 
     // shouldn't happen!
-    PlotPanToolPtr t = new PlotPanTool();
+    PlotPanToolPtr t = std::make_shared<PlotPanTool>();
     m_tools.push_back(t);
     return t;
 }
@@ -1444,10 +1445,10 @@ PlotPanToolPtr PlotStandardMouseToolGroup::panTool() {
 PlotFlagAllToolPtr PlotStandardMouseToolGroup::flagAllTool() {
     for(unsigned int i = 0; i < m_tools.size(); i++)
         if(dynamic_cast<PlotFlagAllTool*>(&*m_tools[i]) != NULL)
-            return PlotFlagAllToolPtr(m_tools[i]);
+            return std::dynamic_pointer_cast<PlotFlagAllTool>(m_tools[i]);
 
     // shouldn't happen!
-    PlotFlagAllToolPtr t = new PlotFlagAllTool();
+    PlotFlagAllToolPtr t = std::make_shared<PlotFlagAllTool>();
     m_tools.push_back(t);
     return t;
 }

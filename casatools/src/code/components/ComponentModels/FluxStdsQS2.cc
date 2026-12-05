@@ -1,3 +1,4 @@
+#include <sstream>
 //# FluxStdsQS2.cc: Definition of the flux standards some of which may varies in time
 //# depend on time.
 //# Copyright (C) 2013
@@ -225,7 +226,7 @@ Bool FluxStdPerleyButler2013::setSourceCoeffs()
       stddatapath = "./"+stdTabName;
   }
   if (!Table::isReadable(stddatapath)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2013," <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
       throw(AipsError(String(oss)));
@@ -285,7 +286,7 @@ Bool FluxStdScaifeHeald2012::setSourceCoeffs()
       stddatapath = "./"+stdTabName;
   }
   if (!Table::isReadable(stddatapath)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Scaife-Heald 2012," <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
       throw(AipsError(String(oss)));
@@ -359,7 +360,7 @@ Bool FluxStdPerleyButler2017::setSourceCoeffs()
       stddatapath = "./"+stdTabName;
   }
   if (!Table::isReadable(stddatapath)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2017, " <<  stdTabName
           << " is not found in the current directory or in datapath/measurespath.";
       throw(AipsError(String(oss)));

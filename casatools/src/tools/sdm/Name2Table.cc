@@ -46,7 +46,7 @@ using namespace casacore;
 
 namespace asdm {
 
-    map<string, ASDM_TABLE_BASE*> Name2Table::name2Table_;
+    map<std::string, ASDM_TABLE_BASE*> Name2Table::name2Table_;
     bool Name2Table::init_ = Name2Table::init();
     set<ASDM_TABLE_BASE*> Name2Table::table_;
 
@@ -197,10 +197,10 @@ namespace asdm {
       return true;
     }
 
-    const set<ASDM_TABLE_BASE*>& Name2Table::find (const vector<string>& name, bool verbose) {
+    const set<ASDM_TABLE_BASE*>& Name2Table::find (const vector<std::string>& name, bool verbose) {
 
       // LogSinkInterface& lsif = LogSink::globalSink();
-      ostringstream infostream; 
+      std::ostringstream infostream;
 
       // Empty the set just to be sure.
       table_.clear();
@@ -208,10 +208,10 @@ namespace asdm {
       // Process each string given as input
       for (unsigned int i = 0; i < name.size(); i++) {
         // Replace any possible wildcard (*) by a sequences '(.)*'
-        stringstream ss(name.at(i));
-        string token;
+        std::stringstream ss(name.at(i));
+        std::string token;
         bool first = true;
-        ostringstream oss;
+        std::ostringstream oss;
         while (getline(ss,token,'*')) {
           if (!first) {
             oss << "(.)*";
@@ -227,12 +227,12 @@ namespace asdm {
         std::regex expression(oss.str().c_str()); 
 
         // For each table name
-        for (map<string, ASDM_TABLE_BASE*>::const_iterator iter = name2Table_.begin();
+        for (map<std::string, ASDM_TABLE_BASE*>::const_iterator iter = name2Table_.begin();
 	     iter!= name2Table_.end(); iter++) {
           // Is there a match between the string and the name of the table ?
           std::cmatch what; 
           if(std::regex_match(iter->first.c_str(), what, expression)) {
-      	    string uppername = iter->first;
+            std::string uppername = iter->first;
             std::transform(uppername.begin(),uppername.end(), uppername.begin(), [](unsigned char c) { return std::toupper(c);});
       	    if (verbose) {
       		    infostream.str("");

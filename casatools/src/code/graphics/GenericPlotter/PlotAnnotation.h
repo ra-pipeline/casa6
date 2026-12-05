@@ -100,7 +100,7 @@ public:
     // Convenience methods for setting font.
     // <group>
     virtual void setFont(const PlotFontPtr font) {
-        if(!font.null()) setFont(*font); }
+        if(!(font == nullptr)) setFont(*font); }
     virtual void setFontColor(const casacore::String& color) {
         PlotFontPtr f = font();
         f->setColor(color);
@@ -111,7 +111,7 @@ public:
     // Convenience methods for setting the outline.
     // <group>
     virtual void setOutline(const PlotLinePtr line) {
-        if(!line.null()) setOutline(*line);
+        if(!(line == nullptr)) setOutline(*line);
         else             setOutlineShown(false);
     }
     virtual void setOutline(const casacore::String& color,
@@ -127,7 +127,7 @@ public:
     // Convenience methods for setting the background.
     // <group>
     virtual void setBackground(const PlotAreaFillPtr area) {
-        if(!area.null()) setBackground(*area); }
+        if(!(area == nullptr)) setBackground(*area); }
     virtual void setBackground(const casacore::String& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL) {
         PlotAreaFillPtr bg = background();
@@ -137,7 +137,7 @@ public:
     }
     // </group>
 };
-INHERITANCE_POINTER2(PlotAnnotation, PlotAnnotationPtr, PlotItem, PlotItemPtr)
+using PlotAnnotationPtr = std::shared_ptr<PlotAnnotation>;
 
 }
 

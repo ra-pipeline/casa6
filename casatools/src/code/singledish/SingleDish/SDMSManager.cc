@@ -1,3 +1,4 @@
+#include <sstream>
 //# SDMSManager.cc: this defines single dish MS transform manager
 //#                inheriting MSTransformManager.
 //#
@@ -362,7 +363,7 @@ void SDMSManager::setIterationApproach() {
     [](ColumnId const &i) {return static_cast<Int>(i);}
   );
 
-  ostringstream oss;
+  std::ostringstream oss;
   for (size_t i = 0; i < sortColumns_p.nelements(); ++i) {
     oss << sortColumns_p[i] << ", ";
   }
@@ -391,7 +392,7 @@ void SDMSManager::setSmoothing(string const &kernelType, float const &kernelWidt
 
   // Fail if type is neither GAUSSIAN nor BOXCAR since other ones are yet to be supported
   if ((type != VectorKernel::GAUSSIAN) && (type != VectorKernel::BOXCAR)) {
-    stringstream oss;
+    std::stringstream oss;
     oss << "Smoothing kernel type \"" << kernelType << "\" is not supported yet.";
     throw AipsError(oss.str());
   }
@@ -481,7 +482,7 @@ Vector<Int> SDMSManager::inspectNumChan() {
     numChanList[i] = numChan;
     os << LogIO::DEBUGGING << "examine spw " << spwId << ": nchan = " << numChan << LogIO::POST;
     if (numChan == 1) {
-      stringstream ss;
+      std::stringstream ss;
       ss << "smooth: Failed due to wrong spw " << i;
       throw AipsError(ss.str());
     }

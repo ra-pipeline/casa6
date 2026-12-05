@@ -1,3 +1,4 @@
+#include <memory>
 //# PBMath1DIPoly.h: Definitions of 1-D Inverse casacore::Polynomial PBMath objects
 //# Copyright (C) 1996,1997,1998,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -143,7 +144,7 @@ public:
   PBMath1DIPoly& operator=(const PBMath1DIPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
 
   ~PBMath1DIPoly();  

@@ -1,3 +1,4 @@
+#include <memory>
 //# MultiTermFT.h: Definition for MultiTermFT
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -144,7 +145,7 @@ protected:
   // have to call the initmaps of subftm
   virtual void initMaps(const VisBuffer& vb);
   //// New MTFT specific internal parameters and functions
-  casacore::CountedPtr<FTMachine> subftm_p; 
+  std::shared_ptr<FTMachine> subftm_p;
   casacore::String  subFTMname_p;
   casacore::Int nterms_p;
   casacore::Int thisterm_p;

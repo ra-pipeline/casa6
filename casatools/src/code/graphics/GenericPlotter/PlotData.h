@@ -33,7 +33,7 @@
 #include <casacore/casa/Arrays/Vector.h>
 
 #include <casacore/casa/BasicSL/String.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/BasicMath/Math.h>
 
 namespace casa {
@@ -70,7 +70,7 @@ public:
     // deconstruction or not.
     virtual void setDeleteData(bool del = true) = 0;
 };
-typedef casacore::CountedPtr<PlotData> PlotDataPtr;
+typedef std::shared_ptr<PlotData> PlotDataPtr;
 
 
 // A single source of data that basically provides indexing of its values.
@@ -92,7 +92,7 @@ public:
     // Gets the minimum and maximum values.  Returns false for error.
     virtual bool minMax(double& min, double& max) = 0;
 };
-INHERITANCE_POINTER2(PlotSingleData, PlotSingleDataPtr, PlotData, PlotDataPtr)
+using PlotSingleDataPtr = std::shared_ptr<PlotSingleData>;
 
 
 // A source of data used to supply x and y values.  Basically consists of
@@ -129,7 +129,7 @@ public:
     // are performance gains.
     virtual void xAndYAt(unsigned int index, double& x, double& y) const;
 };
-INHERITANCE_POINTER2(PlotPointData, PlotPointDataPtr, PlotData, PlotDataPtr)
+using PlotPointDataPtr = std::shared_ptr<PlotPointData>;
 
 
 // casacore::Data that adds masking functionality on top of normal point data.
@@ -173,8 +173,7 @@ public:
     virtual void xyAndMaskAt(unsigned int index, double& x, double& y,
                              bool& mask) const;
 };
-INHERITANCE_POINTER(PlotMaskedPointData, PlotMaskedPointDataPtr, PlotPointData,
-                    PlotPointDataPtr, PlotData, PlotDataPtr)
+using PlotMaskedPointDataPtr = std::shared_ptr<PlotMaskedPointData>;
 
 
 // casacore::Data that adds error functionality on top of normal plot data.
@@ -212,8 +211,7 @@ public:
             double& xLeftError, double& xRightError, double& yBottomError,
             double& yTopError) const;
 };
-INHERITANCE_POINTER(PlotErrorData, PlotErrorDataPtr, PlotPointData,
-                    PlotDataPtr, PlotData, PlotDataPtr)
+using PlotErrorDataPtr = std::shared_ptr<PlotErrorData>;
 
 
 // casacore::Data that differentiates different points into different "bins" on top of
@@ -246,8 +244,7 @@ public:
     // Returns true if the data is binned, false otherwise.
     virtual bool isBinned() const { return numBins() > 1; }
 };
-INHERITANCE_POINTER(PlotBinnedData, PlotBinnedDataPtr, PlotPointData,
-                    PlotDataPtr, PlotData, PlotDataPtr)
+using PlotBinnedDataPtr = std::shared_ptr<PlotBinnedData>;
 
 
 // casacore::Data for raster plots, which can be thought of as three-dimensional.  Used
@@ -302,7 +299,7 @@ public:
     // Gets color bar values.
     virtual std::vector<double>* colorBarValues(unsigned int max = 1000) const = 0;
 };
-INHERITANCE_POINTER2(PlotRasterData, PlotRasterDataPtr, PlotData, PlotDataPtr)
+using PlotRasterDataPtr = std::shared_ptr<PlotRasterData>;
 
 
 /////////////////////////////

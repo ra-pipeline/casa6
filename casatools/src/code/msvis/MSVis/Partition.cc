@@ -896,7 +896,7 @@ void Partition::verifyColumns(const MeasurementSet&, // ms,
 	LogIO os(LogOrigin("Partition", "verifyColumns()"));
 	for(uInt i = 0; i < colNames.nelements(); ++i){
 		if(!ms_p.tableDesc().isColumn(MS::columnName(colNames[i]))){
-			ostringstream ostr;
+			std::ostringstream ostr;
 			ostr << "Desired column (" << MS::columnName(colNames[i])
 			<< ") not found in the input MS (" << ms_p.tableName() << ").";
 			throw(AipsError(ostr.str()));

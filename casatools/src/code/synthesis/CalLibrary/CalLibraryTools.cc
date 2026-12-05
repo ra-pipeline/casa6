@@ -1,3 +1,4 @@
+#include <sstream>
 //# CalLibraryTools.cc: access to cal library file parser
 //# Copyright (C) 2015
 //# Associated Universities, Inc. Washington DC, USA.
@@ -84,8 +85,8 @@ Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibr
 
             myfile.open(calLibrary.chars());
             if (myfile.is_open()) {
-                string line;
-                string inputstr="";
+                std::string line;
+                std::string inputstr="";
                 while (getline(myfile, line)) {
                     inputstr += line + "\n"; // caltable terminator
                 }
@@ -124,7 +125,7 @@ void clearBuf(char* buf, int size) {
 }
 
 void CalLibraryGramerror(const char* s) {
-    stringstream ss;
+    std::stringstream ss;
     ss << "Cal Library file: Parse error on line " << callib_linenum <<  ": " << s;
     throw (AipsError(ss.str()));
 }

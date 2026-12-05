@@ -1,3 +1,4 @@
+#include <memory>
 
 // -*- C++ -*-
 //# AWVisResampler.cc: Implementation of the AWVisResampler class
@@ -828,7 +829,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
       Double fIncr, wIncr;
-      CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
+      std::shared_ptr<CFBuffer> cfb ((*vb2CFBMap_p)[0]);
   
      
       // This loads the all-importnat conjMNDx and mNdx maps

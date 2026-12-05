@@ -1,3 +1,4 @@
+#include <memory>
 //# GridFT.cc: Implementation of GridFT class
 //# Copyright (C) 1997-2016
 //# Associated Universities, Inc. Washington DC, USA.
@@ -214,7 +215,7 @@ GridFT::GridFT(const GridFT& other) : FTMachine(), machineName_p("GridFT")
   }
 
   //===============================
- Long GridFT::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long GridFT::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=FTMachine::estimateRAM(imstor);
    mem=mem*padding_p*padding_p;
    return mem;
@@ -417,7 +418,7 @@ void GridFT::finalizeToVis()
 
     AlwaysAssert(imageCache, AipsError);
     AlwaysAssert(image, AipsError);
-    ostringstream o;
+    std::ostringstream o;
     imageCache->flush();
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
@@ -484,7 +485,7 @@ void GridFT::finalizeToSky()
     AlwaysAssert(image, AipsError);
     AlwaysAssert(imageCache, AipsError);
     imageCache->flush();
-    ostringstream o;
+    std::ostringstream o;
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
   }

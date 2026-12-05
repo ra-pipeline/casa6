@@ -1,3 +1,4 @@
+#include <memory>
 //# VisibilityIterator.cc: Step through MeasurementEquation by visibility
 //# Copyright (C) 1996-2012
 //# Associated Universities, Inc. Washington DC, USA.
@@ -3411,7 +3412,7 @@ VisibilityIteratorWriteImpl::putModel(const RecordInterface& rec, Bool iscompone
   chansel.column(2)=nchan;
   chansel.column(3)=incr;
 
-  CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+  std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
 
   //visModelData->putModelI (getReadImpl()->ms (), rec, fields, spws, starts, nchan, incr,
   //                           iscomponentlist, incremental);

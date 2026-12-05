@@ -1,3 +1,4 @@
+#include <memory>
 //# SDGrid.h: Definition for SDGrid
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -571,7 +572,7 @@ private:
     ConvertFirst processingScheme;
 
     casacore::MSPointing ramPointingTable;
-    casacore::CountedPtr<casacore::MSPointingColumns> ramPointingColumnsPtr;
+    std::shared_ptr<casacore::MSPointingColumns> ramPointingColumnsPtr;
 
     // Control logic
     // Decide if we must convert the user-specified pointing column

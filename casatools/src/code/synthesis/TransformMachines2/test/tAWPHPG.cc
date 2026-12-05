@@ -1,3 +1,4 @@
+#include <memory>
 //# tAWPFTM.cc: Tests the AWProject class of FTMachines
 //# Copyright (C) 2016
 //# Associated Universities, Inc. Washington DC, USA.
@@ -76,7 +77,7 @@ using namespace std;
 /*
 void createAWPFTMachine(const String ftmName,
 			const String modelImageName,
-			CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
+			std::shared_ptr<refim::FTMachine>& theFT, std::shared_ptr<refim::FTMachine>& theIFT,
 			const String& telescopeName,
 			MPosition& observatoryLocation,
 			const String cfCache= "testCF.cf",
@@ -123,18 +124,18 @@ void createAWPFTMachine(const String ftmName,
   
   // MSObservationColumns msoc(mss4vi_p[0].observation());
   // String telescopeName=msoc.telescopeName()(0);
-  CountedPtr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
+  std::shared_ptr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName,
 									 aTermOn,
 									 psTermOn, true, mTermOn, wbAWP,
 									 false);
-   CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
+   std::shared_ptr<refim::PointingOffsets> po = new refim::PointingOffsets();
    po->setOverSampling(awConvFunc->getOversampling());
    po->setDoPointing(doPointing);
    // awConvFunc->setPointingOffsets(po);
   //
   // Construct the appropriate re-sampler.
   //
-  CountedPtr<refim::VisibilityResamplerBase> visResampler;
+  std::shared_ptr<refim::VisibilityResamplerBase> visResampler;
       if (ftmName == "awphpg")
     visResampler = new refim::AWVisResamplerHPG();
     else
@@ -144,7 +145,7 @@ void createAWPFTMachine(const String ftmName,
   //
   // Construct and initialize the CF cache object.
   //
-  CountedPtr<refim::CFCache> cfCacheObj;
+  std::shared_ptr<refim::CFCache> cfCacheObj;
   
   //
   // Finally construct the FTMachine with the CFCache, ConvFunc and
@@ -516,7 +517,7 @@ Int main(int argc, char **argv)
       // for ftmName='awproject' or AWVisResamplerHPG for
       // ftmName='awphpg')
       //
-      CountedPtr<refim::FTMachine> ftm,iftm;
+      std::shared_ptr<refim::FTMachine> ftm,iftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
@@ -580,8 +581,8 @@ Int main(int argc, char **argv)
       					 
           Vector<Double> uvScale, uvOffset;
 	  Matrix<Double> vbFreqSelection;
-	  CountedPtr<refim::CFStore2> cfs2 = CountedPtr<refim::CFStore2>(&cfc->memCache2_p[0],false);
-	  CountedPtr<refim::CFStore2> cfwts2 =  CountedPtr<refim::CFStore2>(&cfc->memCacheWt2_p[0],false);
+	  std::shared_ptr<refim::CFStore2> cfs2 = std::shared_ptr<refim::CFStore2>(&cfc->memCache2_p[0],false);
+	  std::shared_ptr<refim::CFStore2> cfwts2 =  std::shared_ptr<refim::CFStore2>(&cfc->memCacheWt2_p[0],false);
           casa::refim::AWConvFunc::makeConvFunction2(cfCache, uvScale, uvOffset, vbFreqSelection,
 					       *cfs2, *cfwts2, True, True, False);
           ftm->setDryRun(false);

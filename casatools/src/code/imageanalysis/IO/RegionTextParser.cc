@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 //# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 //# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
 //# License for more details.
@@ -222,7 +224,7 @@ void RegionTextParser::_parse(const String& contents, const String& fileDesc, bo
     for(auto iter=lines.cbegin(); iter!=lines.cend(); ++iter) {
         ++lineCount;
         Bool annOnly = false;
-        ostringstream preambleoss;
+        std::ostringstream preambleoss;
         preambleoss << fileDesc + " line# " << lineCount << ": ";
         const auto preamble = preambleoss.str();
         Bool difference = false;
@@ -592,8 +594,8 @@ RegionTextParser::ParamSet RegionTextParser::getParamSet(
         );
         const auto equalPos = consumeMe.find('=');
         auto keyword = consumeMe.substr(0, equalPos);
-        keyword.trim();
-        keyword.downcase();
+        TrimInPlace(keyword);
+        ToLowerCaseInPlace(keyword);
         consumeMe.del(0, (Int)equalPos + 1);
         consumeMe.trim();
         if (keyword == "label") {
@@ -750,7 +752,7 @@ RegionTextParser::ParamSet RegionTextParser::getParamSet(
                 key = AnnotationBase::LABELOFF;
             }
             else {
-                ThrowCc(preamble + "Unrecognized key " + keyword);
+                ThrowCc(std::string(preamble) + "Unrecognized key " + keyword);
             }
         }
         consumeMe.trim();
@@ -813,7 +815,7 @@ void RegionTextParser::_createAnnotation(
     const Bool annOnly, const Bool isDifference,
     const String& preamble, Bool requireImageRegion
 ) {
-    CountedPtr<AnnotationBase> annotation;
+    std::shared_ptr<AnnotationBase> annotation;
     Vector<Stokes::StokesTypes> stokes(0);
     if (
         currentParamSet.find(AnnotationBase::CORR) != currentParamSet.end()
@@ -841,7 +843,7 @@ void RegionTextParser::_createAnnotation(
     try {
     switch (annType) {
         case AnnotationBase::RECT_BOX:
-            annotation = new AnnRectBox(
+            annotation = std::make_shared<AnnRectBox>(
                 qDirs[0], qDirs[1], qDirs[2], qDirs[3],
                 dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq, stokes,
@@ -849,7 +851,7 @@ void RegionTextParser::_createAnnotation(
             );
             break;
         case AnnotationBase::CENTER_BOX:
-            annotation = new AnnCenterBox(
+            annotation = std::make_shared<AnnCenterBox>(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq, stokes,
@@ -857,7 +859,7 @@ void RegionTextParser::_createAnnotation(
             );
             break;
         case AnnotationBase::ROTATED_BOX:
-            annotation = new AnnRotBox(
+            annotation = std::make_shared<AnnRotBox>(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 quantities[2], dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
@@ -871,7 +873,7 @@ void RegionTextParser::_createAnnotation(
                     x[i] = qDirs[2*i];
                     y[i] = qDirs[2*i + 1];
                 }
-                annotation = new AnnPolygon(
+                annotation = std::make_shared<AnnPolygon>(
                     x, y, dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
                 );
@@ -884,14 +886,14 @@ void RegionTextParser::_createAnnotation(
             ) {
                 // radius specified in pixels and pixels are not square, use
                 // an AnnEllipse
-                annotation = new AnnEllipse(
+                annotation = std::make_shared<AnnEllipse>(
                     qDirs[0], qDirs[1], quantities[0], quantities[0], Quantity(0, "deg"),
                     dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
                 );
             }
             else {
-                annotation = new AnnCircle(
+                annotation = std::make_shared<AnnCircle>(
                     qDirs[0], qDirs[1], quantities[0],
                     dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
@@ -899,21 +901,21 @@ void RegionTextParser::_createAnnotation(
             }
             break;
         case AnnotationBase::ANNULUS:
-            annotation = new AnnAnnulus(
+            annotation = std::make_shared<AnnAnnulus>(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
             );
             break;
         case AnnotationBase::ELLIPSE:
-            annotation = new AnnEllipse(
+            annotation = std::make_shared<AnnEllipse>(
                 qDirs[0], qDirs[1], quantities[0], quantities[1], quantities[2],
                 dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
             );
             break;
         case AnnotationBase::LINE:
-            annotation = new AnnLine(
+            annotation = std::make_shared<AnnLine>(
                 qDirs[0], qDirs[1], qDirs[2],
                 qDirs[3], dirRefFrame,  _csys,
                 qFreqs.first, qFreqs.second,
@@ -921,7 +923,7 @@ void RegionTextParser::_createAnnotation(
             );
             break;
         case AnnotationBase::VECTOR:
-            annotation = new AnnVector(
+            annotation = std::make_shared<AnnVector>(
                 qDirs[0], qDirs[1], qDirs[2],
                 qDirs[3], dirRefFrame,  _csys,
                 qFreqs.first, qFreqs.second,
@@ -929,14 +931,14 @@ void RegionTextParser::_createAnnotation(
             );
             break;
         case AnnotationBase::TEXT:
-            annotation = new AnnText(
+            annotation = std::make_shared<AnnText>(
                 qDirs[0], qDirs[1], dirRefFrame,
                 _csys, textString, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes
             );
             break;
         case AnnotationBase::SYMBOL:
-            annotation = new AnnSymbol(
+            annotation = std::make_shared<AnnSymbol>(
                 qDirs[0], qDirs[1], dirRefFrame,
                 _csys, textString.firstchar(),
                 qFreqs.first, qFreqs.second, freqRefFrame,
@@ -1033,13 +1035,13 @@ Vector<String> RegionTextParser::_extractSinglePair(const String& string) {
     Int firstBegin = string.find('[', 0) + 1;
     Int firstEnd = string.find(',', firstBegin);
     auto first = string.substr(firstBegin, firstEnd - firstBegin);
-    first.trim();
-    first.trim(quotes, 2);
+    TrimInPlace(first);
+    TrimInPlace(first, std::string_view(quotes, 2));
     Int secondBegin = firstEnd + 1;
     Int secondEnd = string.find(']', secondBegin);
     auto second = string.substr(secondBegin, secondEnd - secondBegin);
-    second.trim();
-    second.trim(quotes, 2);
+    TrimInPlace(second);
+    TrimInPlace(second, std::string_view(quotes, 2));
     Vector<String> ret(2);
     ret[0] = first;
     ret[1] = second;
@@ -1051,14 +1053,14 @@ String RegionTextParser::_doLabel(
 ) {
     const auto firstChar = consumeMe.firstchar();
     if (firstChar != '\'' && firstChar != '"') {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << preamble << "keyword 'label' found but first non-whitespace "
             << "character after the '=' is not a quote. It must be.";
         throw AipsError(oss.str());
     }
     const auto posCloseQuote = consumeMe.find(firstChar, 1);
     if (posCloseQuote == String::npos) {
-        ostringstream err;
+        std::ostringstream err;
         err << preamble << "Could not find closing quote ("
             << String(firstChar) << ") for label";
         throw AipsError(err.str());
@@ -1074,7 +1076,7 @@ String RegionTextParser::_getKeyValue(
     String value;
     if (consumeMe.startsWith("[")) {
         if (! consumeMe.contains("]")) {
-            ostringstream err;
+            std::ostringstream err;
             err << preamble << "Unmatched open bracket: "
                 << consumeMe;
             ThrowCc(err.str());
@@ -1344,7 +1346,7 @@ RegionTextParser::_stokesFromString(
     const String& stokes, const String& preamble
 ) {
     const auto maxn = Stokes::NumberOfTypes;
-    std::unique_ptr<string[]> res(new string[maxn]);
+    std::unique_ptr<std::string[]> res(new std::string[maxn]);
     Int nStokes = split(stokes, res.get( ), maxn, ",");
     Vector<Stokes::StokesTypes> myTypes(nStokes);
     for (Int i=0; i<nStokes; ++i) {
@@ -1390,7 +1392,7 @@ void RegionTextParser::_setInitialGlobals() {
         ParamValue restfreq;
         // truncates value, not enough precision
         // restfreq.stringVal = String::toString(spectral.restFrequency()) + "Hz";
-        ostringstream oss;
+        std::ostringstream oss;
         oss << std::setprecision(20) << spectral.restFrequency() << "Hz";
         restfreq.stringVal = oss.str();
         _currentGlobals[AnnotationBase::RESTFREQ] = restfreq;

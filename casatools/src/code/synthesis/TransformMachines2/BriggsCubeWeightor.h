@@ -1,3 +1,4 @@
+#include <memory>
 //# BriggsCubeWeight.h: Definition for Briggs weighting for cubes
 //# Copyright (C) 2018-2019
 //# Associated Universities, Inc. Washington DC, USA.
@@ -73,7 +74,7 @@ class BriggsCubeWeightor{
     void initializeFTMachine(const casacore::uInt index, const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inrec);
     void cube2Matrix(const casacore::Cube<casacore::Bool>& fcube, casacore::Matrix<casacore::Bool>& fMat);
 
-    casacore::String makeScratchImagingWeightTable(casacore::CountedPtr<casacore::Table>& weightTable, const casacore::String& postfix);
+    casacore::String makeScratchImagingWeightTable(std::shared_ptr<casacore::Table>& weightTable, const casacore::String& postfix);
 	void getWeightUniform(const casacore::Array<casacore::Float>& wgtDensity, casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
 	void readWeightColumn(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
   void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, const casacore::Int obsid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
@@ -81,10 +82,10 @@ class BriggsCubeWeightor{
   casacore::Bool compareframe(const casacore::MFrequency::Types frame,
                               const vi::VisBuffer2& vb);
   casacore::Block<
-      casacore::CountedPtr<casacore::ImageInterface<casacore::Float>>>
+      std::shared_ptr<casacore::ImageInterface<casacore::Float>>>
       grids_p;
 
-  casacore::Block<casacore::CountedPtr<refim::GridFT>> ft_p;
+  casacore::Block<std::shared_ptr<refim::GridFT>> ft_p;
   std::map<casacore::String, casacore::Int> multiFieldMap_p;
   std::map<casacore::Int, std::set<casacore::Int>> msObsMap_p;
   casacore::Block<casacore::Vector<casacore::Float>> f2_p, d2_p;
@@ -105,7 +106,7 @@ class BriggsCubeWeightor{
   VisImagingWeight visWgt_p;
 
   casacore::Double fracBW_p;
-  casacore::CountedPtr<casacore::Table> wgtTab_p;
+  std::shared_ptr<casacore::Table> wgtTab_p;
   std::map<std::pair<casacore::uInt, casacore::rownr_t>, casacore::rownr_t>
       vbrowms2wgtrow_p;
   casacore::String imWgtColName_p;

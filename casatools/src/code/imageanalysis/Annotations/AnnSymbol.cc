@@ -1,3 +1,4 @@
+#include <sstream>
 //# GaussianShape.cc:
 //# Copyright (C) 1998,1999,2000
 //# Associated Universities, Inc. Washington DC, USA.
@@ -147,7 +148,7 @@ Char AnnSymbol::symbolToChar(const AnnSymbol::Symbol s) {
 			return iter->first;
 		}
 	}
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << _class << "::" << __FUNCTION__
 		<< ": Logic error. No corresponding character found for symbol " << s;
 	throw AipsError(oss.str());

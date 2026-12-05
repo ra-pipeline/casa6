@@ -1,3 +1,4 @@
+#include <sstream>
 //# UVContSubTVI.h: This file contains the implementation of the UVContSubTVI class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -94,7 +95,7 @@ bool isFieldIndex(const std::string &str) {
  */
 std::vector<int> stringToFieldIdxs(const std::string &str)
 {
-    stringstream stream(str);
+    std::stringstream stream(str);
     vector<int> result;
     while(stream.good()) {
         string token;
@@ -160,7 +161,7 @@ std::vector<unsigned int> stringToSPWIdxs(const std::string &spwStr,
     }
 
     vector<unsigned int> result;
-    stringstream stream(spwStr);
+    std::stringstream stream(spwStr);
     while(stream.good()) {
         string token;
         getline(stream, token, ',' );

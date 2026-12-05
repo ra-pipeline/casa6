@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -153,7 +154,7 @@ Statistics<T>::get_stats(const casacore::Vector<T> v,
                          bool &supported)
 {
     if (v.shape() != flags.shape()) {
-      stringstream ss;
+      std::stringstream ss;
       ss << "Incompatible array vs. flags shapes: " << v.shape() << " vs. " << flags.shape();
       throw casacore::AipsError(ss.str());
     }
@@ -172,7 +173,7 @@ Statistics<T>::get_stats(const casacore::Vector<T> v,
         
         apply_flags(data_float, flags);
         if (data_float.shape() == 0) {
-          stringstream ss;
+          std::stringstream ss;
           ss << "All selected rows are flagged.";
           throw casacore::AipsError(ss.str());
         }
@@ -211,7 +212,7 @@ Statistics<T>::get_stats_complex(const casacore::Vector<casacore::Complex> v,
     }
 
     if (v.shape() != flags.shape()) {
-      stringstream ss;
+      std::stringstream ss;
       ss << "Incompatible array vs flags shapes: " << v.shape() << " vs " << flags.shape();
       throw casacore::AipsError(ss.str());
     }
@@ -255,7 +256,7 @@ Statistics<T>::get_stats_complex(const casacore::Vector<casacore::Complex> v,
       
       apply_flags(data_float, flags);
       if (data_float.shape() == 0) {
-        stringstream ss;
+        std::stringstream ss;
         ss << "All selected rows are flagged.";
         throw casacore::AipsError(ss.str());
       }
@@ -311,7 +312,7 @@ Statistics<T>::get_stats_array(const casacore::Matrix<T> v,
     casacore::Record result;
 
     if (v.shape()(1) != flags.shape()(0)) {
-      stringstream ss;
+      std::stringstream ss;
       ss << "Incompatible number of values (" << v.shape()(1) <<
         ") and flags (" << flags.shape()(0) << ") given";
       throw casacore::AipsError(ss.str());
@@ -396,7 +397,7 @@ Statistics<T>::get_statistics(const casacore::Table &table,
     casacore::DataType dt1 = rotc.columnDesc().dataType();
     
     {
-        ostringstream formatter;
+        std::ostringstream formatter;
         formatter << dt1;
         type += casacore::String(formatter);
     }

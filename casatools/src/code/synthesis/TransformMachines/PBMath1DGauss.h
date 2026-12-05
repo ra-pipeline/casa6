@@ -1,3 +1,4 @@
+#include <memory>
 //# PBMath1DGauss.h: Definitions of 1-D Gauss PBMath objects
 //# Copyright (C) 1996,1997,1998,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -121,7 +122,7 @@ public:
   PBMath1DGauss& operator=(const PBMath1DGauss& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // destructor
   ~PBMath1DGauss();  

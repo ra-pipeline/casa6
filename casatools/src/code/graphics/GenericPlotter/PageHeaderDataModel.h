@@ -1,7 +1,7 @@
 #ifndef PAGEHEADERDATAMODEL_H_
 #define PAGEHEADERDATAMODEL_H_
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 
 namespace casa {
@@ -20,7 +20,7 @@ protected:
 	virtual ~PageHeaderDataModel() {}
 };
 
-typedef casacore::CountedPtr<PageHeaderDataModel> PageHeaderDataModelPtr;
+typedef std::shared_ptr<PageHeaderDataModel> PageHeaderDataModelPtr;
 
 }
 

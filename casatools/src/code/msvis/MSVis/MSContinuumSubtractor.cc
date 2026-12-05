@@ -1,3 +1,4 @@
+#include <sstream>
 //# MSContinuumSubtractor.cc:  Subtract continuum from spectral line data
 //# Copyright (C) 2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -228,7 +229,7 @@ void MSContinuumSubtractor::subtract()
 	<< LogIO::POST;
   }
 
-  ostringstream select;
+  std::ostringstream select;
   select <<"select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements()>0) {
     select<<" && FIELD_ID IN ["<<itsFieldIds(0);
@@ -420,7 +421,7 @@ void MSContinuumSubtractor::subtract2()
   }
 
   // Use taQL for selection (no DDiD sel in MSSelection)
-  ostringstream select;
+  std::ostringstream select;
   select << "select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements() > 0) {
     select << " && FIELD_ID IN [" << itsFieldIds(0);

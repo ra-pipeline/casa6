@@ -1,3 +1,4 @@
+#include <sstream>
 /*
  * Utilj.cc
  *
@@ -13,7 +14,7 @@
 #include <casacore/casa/aips.h>
 #include <casacore/casa/aipstype.h>
 #include <casacore/casa/BasicSL/String.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <sys/time.h>
 #include <execinfo.h>
 #include <algorithm>
@@ -184,7 +185,7 @@ printBacktrace (ostream & os, const String & prefix)
 AipsError
 repackageAipsError (AipsError & error, const String & message, const String & file, Int line, const String & func)
 {
-    ostringstream os;
+    std::ostringstream os;
 
     AipsError tmp (message, file, line);
     os << func << ": " << tmp.what() << "\n   " << error.what();
@@ -454,7 +455,7 @@ MemoryStatistics::update ()
 IoStatistics::IoStatistics ()
 {
     Int pid = getpid();
-    ostringstream os;
+    std::ostringstream os;
 
     statFile_p = String::format ("/proc/%d/io", pid);
 

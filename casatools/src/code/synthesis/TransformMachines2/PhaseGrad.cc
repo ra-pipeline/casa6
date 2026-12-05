@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# PhaseGrad.cc: Implementation of the PhaseGrad class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -66,18 +67,18 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   // bool PhaseGrad::ComputeFieldPointingGrad(const Vector<double>& pointingOffset,
-  // 					   const CountedPtr<CFBuffer>& cfb,
+  // 					   const std::shared_ptr<CFBuffer>& cfb,
   // 					   const Vector<int>&cfShape,
   // 					   const Vector<int>& convOrigin,
   // 					   const double& /*cfRefFreq*/,
   // 					   const double& /*imRefFreq*/,
   // 					   const int& spwID, const int& fieldId)
-  // bool PhaseGrad::ComputeFieldPointingGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p,
-  // 					   const CountedPtr<CFBuffer>& cfb,
+  // bool PhaseGrad::ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p,
+  // 					   const std::shared_ptr<CFBuffer>& cfb,
   // 					   const VisBuffer2& vb,
   // 					   const int& row,
   // 					   const pair<int,int> antGrp)
-  bool PhaseGrad::ComputeFieldPointingGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p,
+  bool PhaseGrad::ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p,
 					   const VisBuffer2& vb,
 					   const int& row,
 					   const pair<int,int> antGrp)

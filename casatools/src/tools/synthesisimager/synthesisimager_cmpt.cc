@@ -1,3 +1,5 @@
+#include <string>
+#include <memory>
 /***
  * Framework independent implementation file for imager...
  *
@@ -727,7 +729,7 @@ std::string synthesisimager::getImageName(const long facetId, const std::string&
     std::string rstat = "";
     try {
         itsImager = makeSI();
-        CountedPtr<SIImageStore> itsImStore = itsImager->imageStore(facetId);
+        std::shared_ptr<SIImageStore> itsImStore (itsImager->imageStore(facetId));
         if (imageId == "MASK") {
             rstat = itsImStore->mask((casacore::uInt)taylorTerm)->name();
         } else if (imageId == "PSF") {
@@ -795,9 +797,9 @@ long synthesisimager::updatenchan()
   return rstat;
 }
        
-  string synthesisimager::getweightdensity()
+  std::string synthesisimager::getweightdensity()
   {
-    string rstat("");
+    std::string rstat("");
     
     try {
       

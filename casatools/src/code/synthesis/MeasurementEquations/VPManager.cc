@@ -1,3 +1,4 @@
+#include <sstream>
 //# VPManager.cc: Implementation of VPManager.h
 //# Copyright (C) 1996-2016
 //# Associated Universities, Inc. Washington DC, USA.
@@ -300,7 +301,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else{
 	  os << i << "     ";
 	}
-        os << String(telName+ "           ").resize(11);
+        std::string paddedName = std::string(telName) + "           ";
+        paddedName.resize(11);
+        os << paddedName;
 	os << antRec.asString("name");
 	
 	if(antRec.asString("name")=="REFERENCE"){
@@ -332,7 +335,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	os << LogIO::POST;
         if (verbose) {
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  antRec.print(oss);
 	  os << oss.str() << LogIO::POST;
         }

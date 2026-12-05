@@ -1,3 +1,4 @@
+#include <sstream>
 //# MsAverager.cc: Implementation of MsAverager.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -803,7 +804,7 @@ void MsAverager::setAverager(
       //showAveMap(aveRowMap, aveChanMap); 
 
       {
-         ostringstream os;
+         std::ostringstream os;
          os << "TOTAL " 
             << "Chunks=" << iChunk << " Iters=" << iIter 
             << " Rows=" << iRow << " nAveTime=" << nAveTime 
@@ -819,7 +820,7 @@ void MsAverager::setAverager(
       //showAveMap(aveRowMap, aveChanMap); 
 
       {
-         ostringstream os;
+         std::ostringstream os;
          os << aveRowMap;
          //SLog::slog()->out(os, fnname, clname, LogMessage::DEBUG1);
       }

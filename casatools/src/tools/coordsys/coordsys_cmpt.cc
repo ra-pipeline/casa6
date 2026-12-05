@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for coordsys...
  *
@@ -365,7 +366,7 @@ coordsys::convert(const std::vector<double>& coordin,
   return rstat;
 }
 
-record* coordsys::convertdirection(const string& frame) {
+record* coordsys::convertdirection(const std::string& frame) {
 	try {
 		_setup(__func__);
 		if (! _csys->hasDirectionCoordinate()) {
@@ -497,7 +498,7 @@ coordsys::coordinatetype(const long which)
     for (Int i=0; i<n; i++) types(i) = _csys->showType(i);
   } else {
     if (which2 < 0 || which2+1 > n) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "There are only " << n << " coordinates available";
       *_log << String(oss) << LogIO::EXCEPTION;
     }
@@ -561,7 +562,7 @@ coordsys::epoch()
   return rstat;
 }
 
-long coordsys::findaxisbyname(const string& name, bool allowfriendlynames) {
+long coordsys::findaxisbyname(const std::string& name, bool allowfriendlynames) {
 	try {
 		_setup(__func__);
 		Vector<String> names(1, name);
@@ -3150,7 +3151,7 @@ bool coordsys::transpose(const vector<long>& order) {
 std::string
 coordsys::type()
 {
-  static const string rstat = "coordsys";
+  static const std::string rstat = "coordsys";
   return rstat;
 }
 
@@ -3158,7 +3159,7 @@ std::vector<std::string> coordsys::units(
 	const std::string& cordtype
 ) {
 	try {
-		std::vector<string> rstat;
+		std::vector<std::string> rstat;
 		  _setup(__func__);
 
 		Vector<String> units = _csys->worldAxisUnits();
@@ -3172,7 +3173,7 @@ std::vector<std::string> coordsys::units(
 			std::vector<long> pixelaxes = rec->find("pixel")->second.toIntVec();
 			std::vector<long> worldaxes = rec->find("world")->second.toIntVec();
 			int n = pixelaxes.size();
-			vector<string> rstat(0);
+			vector<std::string> rstat(0);
 			for (int i = 0; i < n; i++) {
 				rstat.push_back(units[pixelaxes[i]]);
 			}
@@ -3267,7 +3268,7 @@ coordsys::addCoordinate (CoordinateSystem& cSys, Bool direction, Bool spectral,
     Vector<Double> refPix(linear);
     Vector<Double> incr(linear);
     for (Int i=0; i<linear; i++) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << i; //+1;
       names(i) = "LinAxis" + String(oss);
       units(i) = "km";
@@ -3723,7 +3724,7 @@ void coordsys::recordToWorldVector (Vector<Double>& out, String& type,
 
   //
   if (!done) {
-    ostringstream os;
+    std::ostringstream os;
     os << rec;
     *_log << "Unrecognized format for world coordinate " << endl
 	    << "Rec=[" << os.str() << "]" << LogIO::EXCEPTION;

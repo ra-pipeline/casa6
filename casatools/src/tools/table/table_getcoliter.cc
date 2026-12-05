@@ -1,3 +1,4 @@
+#include <string>
 //# table_getcoliter.cc
 //# Copyright (C) 2023
 //# Associated Universities, Inc. Washington DC, USA.
@@ -342,7 +343,7 @@ namespace casac {
     // ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----
     // table object member function which returns the iterator
     // ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----
-    PyObj* table::getcoliter( const vector<string>& _columnnames, long _startrow, long _nrow, long _rowincr, bool _torecord ) {
+    PyObj* table::getcoliter( const vector<std::string>& _columnnames, long _startrow, long _nrow, long _rowincr, bool _torecord ) {
 
         // if the user has not opened the table, this function can still be called
         // but the itsTable TableProxy member will be NULL

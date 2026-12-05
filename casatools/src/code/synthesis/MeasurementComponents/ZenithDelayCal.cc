@@ -1,3 +1,4 @@
+#include <sstream>
 //# ZenithDelayCal.cc: Implementation of Standard VisCal types
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003,2011,2026
 //# Associated Universities, Inc. Washington DC, USA.
@@ -111,7 +112,7 @@ String ZenithDelayJones::applyinfo() {
 
   // *****SPECIALIZE?
   
-  ostringstream o;
+  std::ostringstream o;
   o << typeName();
   o << ": clockdelays=" << clockdelay0_ << "," << clockdelay1_;
   o << ": zenithdelays=" << zenithdelay_;

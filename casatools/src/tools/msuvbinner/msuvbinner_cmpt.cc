@@ -1,3 +1,4 @@
+#include <string>
 /*
 //# msuvbinner_cmpt tool for binding to python 
 //# Copyright (C) 2022
@@ -52,7 +53,7 @@ using namespace casacore;
 namespace casac {
 
 	
-	msuvbinner::msuvbinner(const ::casac::variant& phasecenter, long nx, long ny, long ncorr, long nchan, const string& cellx, const string& celly, const string& fstart, const string& fstep, double memfrac, bool wproject, bool doflag ){
+	msuvbinner::msuvbinner(const ::casac::variant& phasecenter, long nx, long ny, long ncorr, long nchan, const std::string& cellx, const std::string& celly, const std::string& fstart, const std::string& fstep, double memfrac, bool wproject, bool doflag ){
 		 itsLog = new LogIO();
 		 try{
 			casacore::MDirection phaseCenter;
@@ -77,7 +78,7 @@ namespace casac {
 		
 	}
 	////////////////////////////
-	bool msuvbinner::selectdata(const string& msname, const string& spw, const string& field, const string& baseline, const string& scan, const string& uvrange, const string& taql){
+	bool msuvbinner::selectdata(const std::string& msname, const std::string& spw, const std::string& field, const std::string& baseline, const std::string& scan, const std::string& uvrange, const std::string& taql){
 		try{
 			itsBinner.selectData(msname, spw, field, baseline, scan, uvrange, taql);
 			return true;
@@ -90,7 +91,7 @@ namespace casac {
 		
 	}
 	///////////////////////////////////
-	bool msuvbinner::setoutputms(const string& outms){
+	bool msuvbinner::setoutputms(const std::string& outms){
 		try{
 			itsBinner.setOutputMS(outms);
 			return true;

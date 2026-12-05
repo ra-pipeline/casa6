@@ -46,7 +46,7 @@
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <sstream>
 
@@ -343,7 +343,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     
 
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "Residual" << cycle;
       PagedImage<Float> thisCycleImage(residual(0).shape(),
 				       residual(0).coordinates(),
@@ -357,7 +357,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
 	maxggS[model] = LEN.getFloat();
  
 	if(0) {
-	  ostringstream name;
+	  std::ostringstream name;
 	  name << "ggS";
 	  PagedImage<Float> thisImage(residual(0).shape(),
 				      residual(0).coordinates(),
@@ -371,7 +371,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     }
 
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "ggSxResidual" << cycle;
       PagedImage<Float> thisCycleImage(residual(0).shape(),
 				       residual(0).coordinates(),
@@ -702,7 +702,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
       }
     }
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "Delta" << cycle;
       PagedImage<Float> thisCycleDeltaImage(residual(1).shape(),
 					    residual(1).coordinates(),

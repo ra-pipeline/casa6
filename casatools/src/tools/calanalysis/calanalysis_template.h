@@ -1,3 +1,4 @@
+#include <string>
 
 // --- //
 
@@ -130,7 +131,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
     oValue[a] = oOutput.oOut(row,col).oData.oValue[a];
   }
 
-  oRecIter.insert( string("value"), oValue );
+  oRecIter.insert( std::string("value"), oValue );
 
 
   // Write the value errors (either real, amplitude, or phase errors)
@@ -141,7 +142,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
     oValueErr[a] = oOutput.oOut(row,col).oData.oValueErr[a];
   }
 
-  oRecIter.insert( string("valueErr"), oValueErr );
+  oRecIter.insert( std::string("valueErr"), oValueErr );
 
 
   // Write the flags
@@ -152,7 +153,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
     oFlag[a] = oOutput.oOut(row,col).oData.oFlag[a];
   }
 
-  oRecIter.insert( string("flag"), oFlag );
+  oRecIter.insert( std::string("flag"), oFlag );
 
 
   // Return true

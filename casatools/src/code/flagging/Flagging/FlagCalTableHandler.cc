@@ -1,3 +1,4 @@
+#include <string>
 //# FlagCalTableHandler.h: This file contains the implementation of the FlagCalTableHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -37,7 +38,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagCalTableHandler::FlagCalTableHandler(string tablename, uShort iterationApproach, Double timeInterval):
+FlagCalTableHandler::FlagCalTableHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
 		FlagDataHandler(tablename,iterationApproach,timeInterval)
 {
 	selectedCalTable_p = NULL;

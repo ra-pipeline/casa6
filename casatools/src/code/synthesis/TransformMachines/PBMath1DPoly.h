@@ -1,3 +1,4 @@
+#include <memory>
 //# PBMath1DPoly.h: Definitions of 1-D casacore::Polynomial PBMath objects
 //# Copyright (C) 1996,1997,1998,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -118,7 +119,7 @@ public:
   PBMath1DPoly& operator=(const PBMath1DPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // Destructor
   virtual ~PBMath1DPoly();  

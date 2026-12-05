@@ -1,3 +1,4 @@
+#include <sstream>
 // -*- C++ -*-
 //# EVLAAperture.cc: Implementation of the EVLAAperture class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -93,7 +94,7 @@ namespace casa{
 	  else if ((refFreq >=26.5E9) && (refFreq <=40.8E9))  return BeamCalc_EVLA_A;
 	  else if ((refFreq >=40.0E9) && (refFreq <=50.0E9))  return BeamCalc_EVLA_Q;
 	}
-    ostringstream mesg;
+    std::ostringstream mesg;
     log_l << telescopeName << "/" << refFreq << "(Hz) combination not recognized." << LogIO::EXCEPTION;
     return -1;
   }

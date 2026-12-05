@@ -1,3 +1,4 @@
+#include <string>
 #include <vector>
 #include <map>
 
@@ -210,7 +211,7 @@ namespace casac {
                 if( a != b ) return false;
                 return true;
             }
-            string show(){
+            std::string show(){
                 std::ostringstream os;
                 for(unsigned int n=0; n<v_ant.size(); n++)os << v_ant[n].toString() << " ";
                 os << " nrepeat " << nrepeat;

@@ -2,7 +2,7 @@
 #include <coordsys_cmpt.h>
 #undef NO_INITIALIZE_STATICS
 #include <stdcasa/StdCasa/CasacSupport.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <imageanalysis/ImageTypedefs.h>
 #include <imageanalysis/ImageAnalysis/ImageDecimatorData.h>
 #include <casacore/measures/Measures/Stokes.h>

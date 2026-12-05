@@ -110,7 +110,7 @@ void EGainCurve::setApply(const Record& applypar) {
 
   if (usertab=="") {
 
-    { ostringstream o;
+    { std::ostringstream o;
       o<< "Invoking gaincurve application without a caltable (e.g., " << endl
        << " via gaincurve=T in calibration tasks) will soon be disabled." << endl
        << " Please begin using gencal to generate a gaincurve caltable, " << endl

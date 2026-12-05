@@ -183,22 +183,22 @@ Plotter::~Plotter() { }
 
 PlotCanvasPtr Plotter::canvasAt(const PlotLayoutCoordinate& coord) {
     PlotCanvasLayoutPtr layout = canvasLayout();
-    if(!layout.null()) return layout->canvasAt(coord);
+    if(!(layout == nullptr)) return layout->canvasAt(coord);
     else               return PlotCanvasPtr();
 }
 
 PlotCanvasPtr Plotter::canvas() {
     PlotCanvasLayoutPtr layout = canvasLayout();
-    if(!layout.null()) return layout->canvas();
+    if(!(layout == nullptr)) return layout->canvas();
     else               return PlotCanvasPtr();
 }
 
 void Plotter::setCanvasCachedAxesStackImageSize( int width, int height ){
 	PlotCanvasLayoutPtr layout = canvasLayout();
-	if ( !layout.null() ) {
+	if ( !(layout == nullptr) ) {
 		vector<PlotCanvasPtr> canv = layout->allCanvases();
 	    for(unsigned int i = 0; i < canv.size(); i++){
-	    	if(!canv[i].null()){
+                if(!(canv[i] == nullptr)){
 	    		canv[i]->setCachedAxesStackImageSize(width,height);
 	    	}
 	    }
@@ -206,7 +206,7 @@ void Plotter::setCanvasCachedAxesStackImageSize( int width, int height ){
 }
 
 void Plotter::setCanvas(PlotCanvasPtr canvas) {
-    if(!canvas.null())
+    if(!(canvas == nullptr))
         setCanvasLayout(PlotCanvasLayoutPtr(new PlotLayoutSingle(canvas)));
 }
 
@@ -255,8 +255,8 @@ void Plotter::setLogFilterEventFlags(int flags) {
     logger()->setFilterEventFlags(flags); }
 
 PlotLoggerPtr Plotter::logger() const {
-    if(m_logger.null())
-        const_cast<PlotLoggerPtr&>(m_logger) = new PlotLogger(
+    if((m_logger == nullptr))
+        const_cast<PlotLoggerPtr&>(m_logger) = std::make_shared<PlotLogger>(
                 const_cast<Plotter*>(this));
     return m_logger;
 }

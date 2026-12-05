@@ -84,10 +84,10 @@ std::shared_ptr<casacore::ImageInterface<T> > ImageCropper<T>::crop(
 ) const {
 	*this->_getLog() << casacore::LogOrigin(_class, __FUNCTION__, WHERE);
 
-	std::shared_ptr<const casacore::SubImage<T> > subImage = SubImageFactory<T>::createSubImageRO(
+	std::shared_ptr<const casacore::SubImage<T> > subImage (SubImageFactory<T>::createSubImageRO(
 		*this->_getImage(), *this->_getRegion(), this->_getMask(),
 		this->_getLog().get(), casacore::AxesSpecifier(), this->_getStretch(), true
-	);
+	));
 	*this->_getLog() << casacore::LogOrigin(_class, __FUNCTION__, WHERE);
 	casacore::Array<casacore::Bool> mask = subImage->getMask();
 	if (! anyTrue(mask)) {
@@ -131,10 +131,10 @@ std::shared_ptr<casacore::ImageInterface<T> > ImageCropper<T>::crop(
 		AlwaysAssert(minFound && maxFound, casacore::AipsError);
 	}
 	casacore::LCBox lcbox(blc, trc, shape);
-	std::shared_ptr<const casacore::SubImage<T> > cropped = SubImageFactory<T>::createSubImageRO(
+	std::shared_ptr<const casacore::SubImage<T> > cropped (SubImageFactory<T>::createSubImageRO(
 		*subImage, lcbox.toRecord(""), "",
 		this->_getLog().get(), casacore::AxesSpecifier(), false, true
-	);
+	));
     this->_reportOldNewImageShapes(*cropped);
 	std::shared_ptr<casacore::ImageInterface<T> > outImage( this->_prepareOutputImage(*cropped));
 	if (! wantReturn) {

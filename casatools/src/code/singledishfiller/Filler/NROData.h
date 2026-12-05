@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_NRODATA_H_
 #define SINGLEDISH_FILLER_NRODATA_H_
 
+#include <string>
+
 #define NRO_ARYMAX 35
 #define SCNLEN_HEADER_SIZE 424
 
@@ -15,30 +17,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 namespace sdfiller { //# NAMESPACE SDFILLER - BEGIN
 
 struct NRODataObsHeader {
-  string LOFIL0;
-  string VER0;
-  string GROUP0;
-  string PROJ0;
-  string SCHED0;
-  string OBSVR0;
-  string LOSTM0;
-  string LOETM0;
+  std::string LOFIL0;
+  std::string VER0;
+  std::string GROUP0;
+  std::string PROJ0;
+  std::string SCHED0;
+  std::string OBSVR0;
+  std::string LOSTM0;
+  std::string LOETM0;
   int ARYNM0;
   int NSCAN0;
-  string TITLE0;
-  string OBJ0;
-  string EPOCH0;
+  std::string TITLE0;
+  std::string OBJ0;
+  std::string EPOCH0;
   double RA00;
   double DEC00;
   double GL00;
   double GB00;
   int NCALB0;
   int SCNCD0;
-  string SCMOD0;
+  std::string SCMOD0;
   double VEL0;
-  string VREF0;
-  string VDEF0;
-  string SWMOD0;
+  std::string VREF0;
+  std::string VDEF0;
+  std::string SWMOD0;
   double FRQSW0;
   double DBEAM0;
   double MLTOF0;
@@ -47,7 +49,7 @@ struct NRODataObsHeader {
   double CMTSOM0;
   double CMTNODE0;
   double CMTI0;
-  string CMTTMO0;
+  std::string CMTTMO0;
   double SBDX0;
   double SBDY0;
   double SBDZ10;
@@ -60,24 +62,24 @@ struct NRODataObsHeader {
   double ALCTM0;
   double IPTIM0;
   double PA0;
-  string RX0[NRO_ARYMAX];
+  std::string RX0[NRO_ARYMAX];
   double HPBW0[NRO_ARYMAX];
   double EFFA0[NRO_ARYMAX];
   double EFFB0[NRO_ARYMAX];
   double EFFL0[NRO_ARYMAX];
   double EFSS0[NRO_ARYMAX];
   double GAIN0[NRO_ARYMAX];
-  string HORN0[NRO_ARYMAX];
-  string POLTP0[NRO_ARYMAX];
+  std::string HORN0[NRO_ARYMAX];
+  std::string POLTP0[NRO_ARYMAX];
   double POLDR0[NRO_ARYMAX];
   double POLAN0[NRO_ARYMAX];
   double DFRQ0[NRO_ARYMAX];
-  string SIDBD0[NRO_ARYMAX];
+  std::string SIDBD0[NRO_ARYMAX];
   int REFN0[NRO_ARYMAX];
   int IPINT0[NRO_ARYMAX];
   int MULTN0[NRO_ARYMAX];
   double MLTSCF0[NRO_ARYMAX];
-  string LAGWIN0[NRO_ARYMAX];
+  std::string LAGWIN0[NRO_ARYMAX];
   double BEBW0[NRO_ARYMAX];
   double BERES0[NRO_ARYMAX];
   double CHWID0[NRO_ARYMAX];
@@ -90,24 +92,24 @@ struct NRODataObsHeader {
   int SCNLEN0;
   int SBIND0;
   int IBIT0;
-  string SITE0;
-  string TRK_TYPE;
-  string SCAN_COORD;
+  std::string SITE0;
+  std::string TRK_TYPE;
+  std::string SCAN_COORD;
   int NBEAM;
   int NPOL;
   int NSPWIN;
   int CHMAX;
-  string VERSION;
+  std::string VERSION;
   int16_t ARRYTB[36];
-  string POLNAME[12];
-  string CDMY1;
+  std::string POLNAME[12];
+  std::string CDMY1;
 };
 
 struct NRODataScanData {
-  string LSFIL0;
+  std::string LSFIL0;
   int ISCN0;
-  string LAVST0;
-  string SCNTP0;
+  std::string LAVST0;
+  std::string SCNTP0;
   double DSCX0;
   double DSCY0;
   double SCX0;
@@ -118,7 +120,7 @@ struct NRODataScanData {
   double REL0;
   double XX0;
   double YY0;
-  string ARRYT0;
+  std::string ARRYT0;
   float TEMP0;
   float PATM0;
   float PH200;
@@ -138,11 +140,11 @@ struct NRODataScanData {
   int IDMY0;
   int IDMY2;
   double DPFRQ0;
-  string ARRYSCN;
-  string CDMY1;
+  std::string ARRYSCN;
+  std::string CDMY1;
   double SFCTR0;
   double ADOFF0;
-  string LDATA;
+  std::string LDATA;
 };
  
 } //# NAMESPACE SDFILLER - END

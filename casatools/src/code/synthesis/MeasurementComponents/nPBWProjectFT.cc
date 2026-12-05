@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# nPBWProjectFT.cc: Implementation of nPBWProjectFT class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -2009,7 +2010,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isTiled=false;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
+        lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else 
       {
@@ -2025,7 +2026,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
 
@@ -2159,7 +2160,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	AlwaysAssert(imageCache, AipsError);
 	AlwaysAssert(image, AipsError);
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->flush();
 	imageCache->showCacheStatistics(o);
 	logIO() << o.str() << LogIO::POST;
@@ -2208,14 +2209,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     PAIndex = -1;
@@ -2237,7 +2238,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	AlwaysAssert(image, AipsError);
 	AlwaysAssert(imageCache, AipsError);
 	imageCache->flush();
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->showCacheStatistics(o);
 	logIO() << o.str() << LogIO::POST;
       }
@@ -3930,7 +3931,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+          lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
 	else 
 	  {
 	    //
@@ -3948,7 +3949,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	

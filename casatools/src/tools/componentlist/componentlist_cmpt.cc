@@ -1,3 +1,4 @@
+#include <string>
 //# componentlist_cmpt.cc...interface class for componentlist tools 
 //# Copyright (C) 2007
 //# Associated Universities, Inc. Washington DC, USA.
@@ -589,7 +590,7 @@ bool componentlist::done()
   return rstat;
 }
 
-bool componentlist::haskeyword(const string& keyword) {
+bool componentlist::haskeyword(const std::string& keyword) {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
     try {
         return itsList->hasKeyword(String(keyword));
@@ -601,7 +602,7 @@ bool componentlist::haskeyword(const string& keyword) {
     return false;
 }
 
-void componentlist::putkeyword(const string& keyword, const variant& value) {
+void componentlist::putkeyword(const std::string& keyword, const variant& value) {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
     try {
         itsList->putKeyword(String(keyword), value);
@@ -992,7 +993,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
     if(itsList && itsBin){
       _checkIndex(which);
       casacore::MDirection refdir = itsList->component(which).shape().refDirection();
-      ostringstream oss;
+      std::ostringstream oss;
       refdir.print(oss);
       *itsLog << LogIO::NORMAL3 << String(oss) << LogIO::POST;
       MeasureHolder dirhold(refdir);
@@ -1897,7 +1898,7 @@ bool componentlist::summarize(const long which) {
 	try{
 		if(itsList && itsBin) {
 			if(uInt(which) >= itsList->nelements() ) {
-				ostringstream oss;
+				std::ostringstream oss;
 				oss << "List has only " << itsList->nelements()
     					<< " components, but zero-based component " << which << " specified. "
     					<< "Please specify a component less than " << itsList->nelements();

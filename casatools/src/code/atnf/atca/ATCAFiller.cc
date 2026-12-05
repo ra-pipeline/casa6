@@ -1,3 +1,4 @@
+#include <sstream>
 //# ATCAFiller.cc: ATCA filler - reads rpfits, creates MeasurementSet
 //# Copyright (C) 2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -1063,7 +1064,7 @@ void ATCAFiller::storeHeader(bool last) {
         if (instrument=="ATCA" || cabb_p) {
           String antName;
           // construct antenna name
-          ostringstream ostr; ostr << "CA0" <<i+1;
+          std::ostringstream ostr; ostr << "CA0" <<i+1;
           String str = ostr.str();
           msc_p->antenna().name().put(n,str);
             msc_p->antenna().station().put(n,atcaPosToStation(xyz));         
@@ -1161,7 +1162,7 @@ void ATCAFiller::storeATCAHeader(Bool last) {
     // read antenna number (if present)
     Int ant = 0;
     pos=card.find("CA0");
-    if (pos!=String::npos) istringstream(card.substr(pos+2,2))>> ant;
+    if (pos!=String::npos) std::istringstream(card.substr(pos+2,2))>> ant;
     ant-=1; // zero based indexing
     if (ant>=nAnt) ant = -1;
     for (Int j=0; j<nTypes; j++) {
@@ -1169,53 +1170,59 @@ void ATCAFiller::storeATCAHeader(Bool last) {
         foundAny=true;
         //cout << "Found card :"<<types[j]<<", ant="<<ant<<endl;
         switch (j) {
-        case 0: obsLog+=card.substr(8,72).before(trailing);
+        case 0: {
+                  std::string message = card.substr(8,72);
+                  RTrimInPlace(message, ' ');
+                  obsLog += message;
+                }
                 obsLog+="\n";
                 break;
         case 1: { //ATTEN
                   String::size_type pos=card.find("FINE=");
                   if (pos!=String::npos && ant>=0) {
                     for (Int k=0; k<nIF; k++) {
-                      istringstream(card.substr(pos+5+k*2,1))>>fine(0,k,ant);
-                      istringstream(card.substr(pos+6+k*2,1))>>fine(1,k,ant);
+                      std::istringstream(card.substr(pos+5+k*2,1))>>fine(0,k,ant);
+                      std::istringstream(card.substr(pos+6+k*2,1))>>fine(1,k,ant);
                     }
                   }
                   pos=card.find("COARSE=");
                   if (pos!=String::npos && ant>=0) {
                     for (Int k=0; k<nIF; k++) {
-                     istringstream(card.substr(pos+7+k*2,1))>>coarse(0,k,ant);
-                      istringstream(card.substr(pos+8+k*2,1))>>coarse(1,k,ant);
+                     std::istringstream(card.substr(pos+7+k*2,1))>>coarse(0,k,ant);
+                      std::istringstream(card.substr(pos+8+k*2,1))>>coarse(1,k,ant);
                     }
                   }
                   pos=card.find("MM=");
                   if (pos!=String::npos && ant>=0) {
-                    istringstream(card.substr(pos+3,2))>>mmAtt(0,ant);
-                    istringstream(card.substr(pos+6,2))>>mmAtt(1,ant);
+                    std::istringstream(card.substr(pos+3,2))>>mmAtt(0,ant);
+                    std::istringstream(card.substr(pos+6,2))>>mmAtt(1,ant);
                   }
                 }
                 break;
         case 2: { //SUBREFL
                   String::size_type pos=card.find("POS=");
                   if (pos!=String::npos && ant>=0) {
-                    istringstream(card.substr(pos+4,6))>>subrPos(ant);
+                    std::istringstream(card.substr(pos+4,6))>>subrPos(ant);
                   }
                   pos=card.find("TILT=");
                   if (pos!=String::npos && ant>=0) {
-                    istringstream(card.substr(pos+5,6))>>subrTilt(ant);
+                    std::istringstream(card.substr(pos+5,6))>>subrTilt(ant);
                   }
                 }
                 break;
         case 3: {// CORR_CFG
                   String::size_type pos=card.find("=");
                   if (pos!=String::npos) {
-                    config=card.substr(pos+3,80-pos-3).before(trailing);
+                    config = card.substr(pos+3,80-pos-3);
+                    RTrimInPlace(config, ' ');
                   }
                 }
                 break;
         case 4: {// SCANTYPE
                    String::size_type pos=card.find("=");
                    if (pos!=String::npos) {
-                     scanType=card.substr(pos+2,80-pos-3).before(trailing);
+                     scanType = card.substr(pos+2,80-pos-3);
+                     RTrimInPlace(scanType, ' ');
                    }
                    if (scanType=="PADDLE"||scanType=="POINT"||scanType=="XPOINT"
                        ||scanType=="EARLY") {
@@ -1226,7 +1233,8 @@ void ATCAFiller::storeATCAHeader(Bool last) {
         case 5: {// COORDTYP
                   String::size_type pos=card.find("=");
                   if (pos!=String::npos) {
-                    coordType=card.substr(pos+2,80-pos-3).before(trailing);
+                    coordType = card.substr(pos+2,80-pos-3);
+                    RTrimInPlace(coordType, ' ');
                   }
                 }
                 break;
@@ -1241,25 +1249,26 @@ void ATCAFiller::storeATCAHeader(Bool last) {
         case 7: {// CACALCNT
                   String::size_type pos=card.find("=");
                   if (pos!=String::npos) {
-                    istringstream(card.substr(pos+1,7))>>cacalCnt;
+                    std::istringstream(card.substr(pos+1,7))>>cacalCnt;
                   }
                 }
                 break;
         case 8: {// POINTCOR
                   String::size_type pos=card.find("Az=");
                   if (pos!=String::npos && ant>=0) {
-                    istringstream(card.substr(pos+3,6))>>pointCorr(0,ant);
+                    std::istringstream(card.substr(pos+3,6))>>pointCorr(0,ant);
                     newPointingCorr_p=true;
                   }
                   pos=card.find("El=");
                   if (pos!=String::npos && ant>=0) {
-                    istringstream(card.substr(pos+3,6))>>pointCorr(1,ant);
+                    std::istringstream(card.substr(pos+3,6))>>pointCorr(1,ant);
                     newPointingCorr_p=true;
                   }
                 }
                 break;
         case 9: {// POINTINF
-                  pointInfo = card.substr(9).before(trailing);
+                  pointInfo = card.substr(9);
+                  RTrimInPlace(pointInfo, ' ');
                 }
                 break;
         default:
@@ -1346,11 +1355,11 @@ String ATCAFiller::atcaPosToStation(Vector<Double>& xyz) {
   Bool invalid = (n>392);
   if (!invalid) {
     if (north) {
-      ostringstream ostr; ostr << "N"<<n;
+      std::ostringstream ostr; ostr << "N"<<n;
       station = ostr.str();
     } else {
       if (east) n = 106 -n; else n += 106;
-      ostringstream ostr; ostr << "W"<<n;
+      std::ostringstream ostr; ostr << "W"<<n;
       station = ostr.str();  
     }
   }   
@@ -1457,10 +1466,10 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       corrProduct.resize(2,npol); corrProduct=0;
       for (Int i=0; i<npol; i++) {
         Stokes::StokesTypes s=Stokes::type(corrType(i));
-        Fallible<Int> receptor=Stokes::receptor1(s);
-        if (receptor.isValid()) corrProduct(0,i)=receptor;
+        auto receptor=Stokes::receptor1(s);
+        if (receptor) corrProduct(0,i)=*receptor;
         receptor=Stokes::receptor2(s);
-        if (receptor.isValid()) corrProduct(1,i)=receptor;
+        if (receptor) corrProduct(1,i)=*receptor;
         if (i>0 && log) os_p << " , ";
         if (log) os_p << Stokes::name(s)<< " - " << corrType(i);
       } 

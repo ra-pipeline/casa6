@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# VisibilityResamplerBase.h: Definition of the VisibilityResamplerBase class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -170,7 +171,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 				const casacore::Vector<casacore::Double>& pointingOffset);
 
     void setFieldPhaseGrad(const casacore::Matrix<casacore::Complex>& phaseGrad) {cached_phaseGrad_p.reference(phaseGrad);};
-    void setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap);
+    void setVB2CFMap(const std::shared_ptr<refim::VB2CFBMap>& thisMap);
     //    virtual void setModelImage(const std::unique_ptr<hpg::GridValueArray> /*HPGModelImage*/) {};
     virtual void setModelImage(const std::string& /*HPGModelImage*/) {};
     virtual void setModelImage(std::shared_ptr<casacore::ImageInterface<casacore::Complex> > /*HPGModelImage*/) {};
@@ -194,7 +195,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //    VBRow2CFMapType vbRow2CFMap_p;
     double paTolerance_p;
     casacore::Matrix<casacore::Complex> cached_phaseGrad_p;
-    casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
+    std::shared_ptr<refim::VB2CFBMap> vb2CFBMap_p;
 
     void sgrid(casacore::Int& ndim, 
 	       casacore::Double* __restrict__  pos, 

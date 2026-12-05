@@ -1,3 +1,4 @@
+#include <string>
 #include <iostream>
 
 #include <casacore/casa/Containers/RecordField.h>
@@ -28,7 +29,7 @@ spectralline::~spectralline() {
 	delete _table;
 }
 
-casac::spectralline* spectralline::splattotable(const vector<string>& filenames, const string& tablename) {
+casac::spectralline* spectralline::splattotable(const vector<std::string>& filenames, const std::string& tablename) {
 	try {
 		if (tablename.empty()) {
 			throw AipsError("Output table name cannot be blank.");
@@ -51,7 +52,7 @@ casac::spectralline* spectralline::splattotable(const vector<string>& filenames,
 	}
 }
 
-bool spectralline::open(const string& tablename) {
+bool spectralline::open(const std::string& tablename) {
 	try {
 		if(_table) {
 			close();
@@ -113,14 +114,14 @@ bool spectralline::done() {
 }
 
 spectralline* spectralline::search(
-	const string& outfile, const vector<double>& freqRange,
+	const std::string& outfile, const vector<double>& freqRange,
 	const variant& species, const bool recommendedOnly,
-	const variant& chemNames, const vector<string>& qns,
+	const variant& chemNames, const vector<std::string>& qns,
 	const vector<double>& intensityRange,
 	const vector<double>& smu2Range, const vector<double>& logaRange,
 	const vector<double>& elRange, const vector<double>& euRange, 
 	const bool includeRRLs, const bool onlyRRLs,
-	const bool verbose, const string& logfile, const bool append
+	const bool verbose, const std::string& logfile, const bool append
 ) {
 	std::unique_ptr<spectralline> tool;
 	std::unique_ptr<SplatalogueTable> table;
@@ -244,7 +245,7 @@ record* spectralline::torecord() {
 }
 
 
-record* spectralline::species(const bool verbose, const string& logfile, const bool append) {
+record* spectralline::species(const bool verbose, const std::string& logfile, const bool append) {
 	try {
 		if (_detached()) {
 			return 0;
@@ -262,7 +263,7 @@ record* spectralline::species(const bool verbose, const string& logfile, const b
 	}
 }
 
-record* spectralline::chemnames(const bool verbose, const string& logfile, const bool append) {
+record* spectralline::chemnames(const bool verbose, const std::string& logfile, const bool append) {
 	try {
 		if (_detached()) {
 			return 0;
@@ -300,7 +301,7 @@ bool spectralline::_detached() const {
 }
 
 void spectralline::_checkLowHigh(
-	double& low, double& high, const vector<double> pair, const string label
+	double& low, double& high, const vector<double> pair, const std::string label
 ) const {
 	vector<double> copy = pair;
 	if (copy.size() == 1 && copy[0] < 0) {

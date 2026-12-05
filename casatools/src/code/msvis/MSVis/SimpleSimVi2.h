@@ -1,3 +1,4 @@
+#include <memory>
 //# SimpleSimVi2.h: Rudimentary data simulator
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -300,9 +301,9 @@ public:
   virtual void sigmaSpectrum (casacore::Cube<casacore::Float> & wtsp) const override;
   virtual void sigmaSpectrum (casacore::Vector<casacore::Cube<casacore::Float>> & wtsp) const override;
 
-  virtual void setWeightScaling (casacore::CountedPtr<WeightScaling>) override { SSVi2NotPossible() };
+  virtual void setWeightScaling (std::shared_ptr<WeightScaling>) override { SSVi2NotPossible() };
   virtual casacore::Bool hasWeightScaling () const override { return false; };
-  virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const override; //  { SSVi2NotPossible() };
+  virtual std::shared_ptr<WeightScaling> getWeightScaling () const override; //  { SSVi2NotPossible() };
 
   //   +------------------------+
   //   |                        |

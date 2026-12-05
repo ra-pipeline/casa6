@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for imager...
  *
@@ -41,7 +42,7 @@ synthesismaskhandler::~synthesismaskhandler()
   done();
 }
 
-  casac::record* synthesismaskhandler::pruneregions(const string& inmaskname, double prunesize, const std::vector<bool>& chanflag, const string& outmaskname)
+  casac::record* synthesismaskhandler::pruneregions(const std::string& inmaskname, double prunesize, const std::vector<bool>& chanflag, const std::string& outmaskname)
 {
 
   casac::record* rstat(0);

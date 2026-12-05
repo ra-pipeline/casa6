@@ -1,10 +1,11 @@
+#include <string>
 std::ostringstream infostream;
 std::ostringstream errstream;
 std::string sdm_path;
 
 typedef struct SpectralWindowSummaryStruct {
   int		numChan;
-  string	measFreqRef;
+  std::string	measFreqRef;
   asdm::Frequency     firstChan;
   asdm::Frequency	chanWidth;
   asdm::Frequency	refFreq;
@@ -60,7 +61,7 @@ void fillEphemeris( asdm::ASDM* ds_p, uint64_t timeStepInNanoSecond, std::string
 void fillField( asdm::ASDM* ds_p );
 void fillSysPower( const std::string asdmDirectory, asdm::ASDM* ds_p, bool ignoreTime, const std::vector<asdm::ScanRow *>& selectedScanRow_v,
                    std::map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>& msFillers_m );
-void fillMainLazily( const string& dsName, asdm::ASDM* ds_p, std::map<int, std::set<int> >& selected_eb_scan_m,
+void fillMainLazily( const std::string& dsName, asdm::ASDM* ds_p, std::map<int, std::set<int> >& selected_eb_scan_m,
                      std::map<unsigned int , double>& effectiveBwPerDD_m, Enum<CorrelationModeMod::CorrelationMode> e_query_cm, bool checkdupints );
 void fillState( asdm::MainRow* r_p );
 void fillMain( asdm::MainRow* r_p, sdmbin::SDMBinData &sdmBinData, const sdmbin::VMSData *vmsData_p, UvwCoords &uvwCoords,
@@ -80,7 +81,7 @@ bool gen_ms( const std::string &vis, bool createmms, const std::string &separati
              bool verbose, bool overwrite, bool bdfflags,
              bool with_pointing_correction, bool convert_ephem2geo, double polyephem_tabtimestep, bool use_durations );
 bool bd_flagger( const std::string &ms, const std::string &ocm, const std::string &scansOptionValue, bool lazy, bool processUncorrectedData );
-void loadBDFlags( std::map<string, unsigned int>& abbrev2bitpos );
+void loadBDFlags( std::map<std::string, unsigned int>& abbrev2bitpos );
 void processCorrelatorFlagsPerSlices( asdm::MainRow *mR_p, unsigned int iASDMIndex, const std::vector<int32_t> &mainRowIndex,
                                       const std::string &bdfPath, uint64_t bdfSliceSizeInMb, const std::vector<std::string> &antennas,
                                       const std::vector<std::pair<std::string, std::string> > &dataDescriptions, MSFlagEval &flagEval,

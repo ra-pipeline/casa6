@@ -1,3 +1,4 @@
+#include <memory>
 //# SDGrid.cc: Implementation of SDGrid class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -478,7 +479,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 	pointIndex = getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row), vb.antenna1()(row));
     }
     if (!nullPointingTable && ((pointIndex < 0) || (pointIndex >= Int(act_mspc.time().nrow())))) {
-      ostringstream o;
+      std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
       logIO_p << String(o) << LogIO::EXCEPTION;
@@ -1276,7 +1277,7 @@ void SDGrid::convertPointingColumn(
     // 1 day before it was actually recorded
     // to pre-set static variables in casacore functions like dUT1
     // so that we are sure they will be updated when we convert the column
-      stringstream dummyConversion; // TaQL command
+      std::stringstream dummyConversion; // TaQL command
       { // Create it
           dummyConversion <<
               "using style python\n"
@@ -1312,7 +1313,7 @@ void SDGrid::convertPointingColumn(
   }
 
   { // Now convert the column
-      stringstream convertColumn; // TaQL command
+      std::stringstream convertColumn; // TaQL command
       { // Create it
           convertColumn <<
                   "using style python\n"
@@ -1394,9 +1395,9 @@ void SDGrid::convertPointingColumn(
   }
 
   void SDGrid::handleNewMs(const MeasurementSet & ms,
-               CountedPtr<SIImageStore> imstore)
+               std::shared_ptr<SIImageStore> imstore)
   {
-    if (imstore.null()) return;
+    if ((imstore == nullptr)) return;
 
     if (mustConvertPointingColumn(ms)) {
       const auto coordinateSystem = imstore->getCSys();

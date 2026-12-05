@@ -1,3 +1,4 @@
+#include <sstream>
 /*
  * NRO2MSReader.cc
  *
@@ -663,7 +664,7 @@ Bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
 
   record.station = "";
   String header_antenna_name = obs_header_.SITE0;
-  ostringstream oss;
+  std::ostringstream oss;
   oss << header_antenna_name << "-BEAM" << beam_id_counter_;
   record.name = String(oss);
   record.mount = "ALT-AZ";

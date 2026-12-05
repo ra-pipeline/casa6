@@ -1,3 +1,5 @@
+#include <string>
+#include <sstream>
 //# FlagMSHandler.h: This file contains the implementation of the FlagMSHandler class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -48,7 +50,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagMSHandler::FlagMSHandler(string tablename, uShort iterationApproach, Double timeInterval):
+FlagMSHandler::FlagMSHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
 		FlagDataHandler(tablename,iterationApproach,timeInterval)
 {
 	selectedMeasurementSet_p = NULL;
@@ -368,7 +370,7 @@ FlagMSHandler::selectData()
 
 	if (!polarizationSelection_p.empty())
 	{
-		ostringstream polarizationListToPrint (ios::in | ios::out);
+		std::ostringstream polarizationListToPrint (ios::in | ios::out);
 		polarizationListToPrint << measurementSetSelection_p->getPolMap();
 		*logger_p << LogIO::DEBUG1 << " Selected correlation ids are " << polarizationListToPrint.str() << LogIO::POST;
 	}

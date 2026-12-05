@@ -1,3 +1,4 @@
+#include <memory>
 //# BeamSkyJones.cc: Implementation for BeamSkyJones
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -285,7 +286,7 @@ void BeamSkyJones::update(const VisBuffer& vb, Int row)
   lastMSId_p=vb.msId();
   lastTime_p=vb.time()(0);
   if(!vbutil_p){
-    vbutil_p=new VisBufferUtil(vb);
+    vbutil_p.reset(new VisBufferUtil(vb));
   }
   // The pointing direction depends on feed, antenna, pointing errors, etc  
   //MDirection pointingDirection1_p = vb.direction1()(row);
@@ -517,13 +518,13 @@ BeamSkyJones::apply(SkyComponent& in,
                fs[k]=MVFrequency(Quantity(freqs(k), "Hz"));
 	     
 	   }
-	   CountedPtr<SpectralModel> spModel;
+	   std::shared_ptr<SpectralModel> spModel;
 	   if(fs.nelements() >1){
-	     spModel=new TabularSpectrum();
+	     spModel.reset(new TabularSpectrum());
 	     static_cast<TabularSpectrum *>(spModel.get())->setValues(fs, vals, MFrequency::Ref(MFrequency::LSRK));
 	   }
 	   else{
-	      spModel=new ConstantSpectrum();
+	      spModel.reset(new ConstantSpectrum());
 	   }
 	   out=tmp.copy();
 	   spModel->setRefFrequency(MFrequency(fs[nchan-1], MFrequency::LSRK));

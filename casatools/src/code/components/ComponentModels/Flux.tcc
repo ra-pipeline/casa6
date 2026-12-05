@@ -909,7 +909,7 @@ toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) cons
 
 template<class T> casacore::Bool Flux<T>::
 ok() const {
-  if (itsFluxPtr.null() == true) {
+  if ((itsFluxPtr == nullptr) == true) {
     casacore::LogIO logErr(casacore::LogOrigin("Flux", "ok()"));
     logErr << casacore::LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << casacore::LogIO::POST;

@@ -1,3 +1,4 @@
+#include <sstream>
 //# MSTransformManager.cc: This file contains the implementation of the MSTransformManager class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -2870,7 +2871,7 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 {
 
   // Print characteristics of input SPW
-  ostringstream oss;
+  std::ostringstream oss;
   oss << msg;
   oss << " SPW: " << std::setw(5) << originalCHAN_FREQ.size()
       << " channels, first channel = "
@@ -2933,7 +2934,7 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 	     << LogIO::EXCEPTION;
   }
 
-  ostringstream oss_debug;
+  std::ostringstream oss_debug;
   oss_debug << "after calcChanFreqs, phaseCenter_p=" << phaseCenter_p << endl
 	    << " inputReferenceFrame_p=" << inputReferenceFrame_p << endl
 	    << " referenceTime_p=" << referenceTime_p << endl
@@ -4155,7 +4156,7 @@ void MSTransformManager::doPreAveragingBeforeRegridding(uInt widthFactor, Int sp
   calculateIntermediateFrequencies(spwId, originalCHAN_FREQ, originalCHAN_WIDTH,
 				   inputCHAN_FREQ, inputCHAN_WIDTH);
 
-  ostringstream oss;
+  std::ostringstream oss;
   oss 	<< "Averaged SPW: " << std::setw(5) << inputCHAN_WIDTH.size()
 	<< " channels, first channel = "
 	<< std::setprecision(9) << std::setw(14) << std::scientific
@@ -6004,10 +6005,10 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 		fftShift_p = - absoluteShift / bandwidth;
 
-                ostringstream current;
+                std::ostringstream current;
                 current << setprecision(numeric_limits<double>::max_digits10)
                         << newCentralFrequencyBeforeRegriddingAtCurrentTime;
-                ostringstream reference;
+                std::ostringstream reference;
                 reference << setprecision(numeric_limits<double>::max_digits10)
                           << newCentralFrequencyBeforeRegriddingAtReferenceTime;
                 logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager",__FUNCTION__)
@@ -8248,7 +8249,7 @@ void MSTransformManager::transformStripeOfData(Int inputSpw,
                                             outputFlagsStripe);
     auto shapeAfter = outputDataStripe.shape();
     if (shapeAfter != shapeBefore) {
-        ostringstream msg;
+        std::ostringstream msg;
         msg << "Shape of output complex data stripe changed after applying "
             << "transformation. Output shape expected before transformation: "
             << shapeBefore

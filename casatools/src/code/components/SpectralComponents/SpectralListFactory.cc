@@ -53,8 +53,8 @@ SpectralList SpectralListFactory::create(
 	vector<double> myampest = toVectorDouble(pampest, "pampest");
 	vector<double> mycenterest = toVectorDouble(pcenterest, "pcenterest");
 	vector<double> myfwhmest = toVectorDouble(pfwhmest, "pfwhmest");
-	vector<string> myfix = toVectorString(pfix, "pfix");
-	vector<string> myfunc = toVectorString(pfunc, "pfunc");
+	vector<std::string> myfix = toVectorString(pfix, "pfix");
+	vector<std::string> myfunc = toVectorString(pfunc, "pfunc");
 	vector<double> myplpest = toVectorDouble(plpest, "plpest");
 	vector<bool> myplpfix = toVectorBool(plpfix, "plpfix");
 	vector<double> myltpest = toVectorDouble(ltpest, "ltpest");
@@ -67,7 +67,7 @@ SpectralList SpectralListFactory::create(
 	vector<double> mygmampcon = toVectorDouble(gmampcon, "gmampcon");
 	vector<double> mygmcentercon = toVectorDouble(gmcentercon, "gmcentercon");
 	vector<double> mygmfwhmcon = toVectorDouble(gmfwhmcon, "gmfwhmcon");
-	vector<string> mygmfix = toVectorString(gmfix, "gmfix");
+	vector<std::string> mygmfix = toVectorString(gmfix, "gmfix");
 	Bool makeSpectralList = (
 		mygmncomps.size() + myplpest.size() + myltpest.size() > 0
 		|| ! (
@@ -166,7 +166,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 	vector<double>& mygmfwhmcon,
 	const vector<double>& gmampest,
 	const vector<double>& gmcenterest, const vector<double>& gmfwhmest,
-	const vector<string>& mygmfix
+	const vector<std::string>& mygmfix
 ) {
 	uInt sum = 0;
 	for (uInt i=0; i<mygmncomps.size(); i++) {

@@ -824,10 +824,9 @@ void SynthesisNormalizer::gatherWeightDensity(){
     auto objectname = part.imageInfo().objectName();
     auto miscinfo = part.miscInfo();
     if (itsMapperType == "multiterm") {
-      std::shared_ptr<SIImageStore> multiTermStore =
-          std::make_shared<SIImageStoreMultiTerm>(
+      std::shared_ptr<SIImageStore> multiTermStore (std::make_shared<SIImageStoreMultiTerm>(
               imagename, csys, shape, objectname, miscinfo, itsNFacets, false,
-              itsNTaylorTerms, useweightimage);
+              itsNTaylorTerms, useweightimage));
       return multiTermStore;
     } else {
       return std::make_shared<SIImageStore>(imagename, csys, shape, objectname,

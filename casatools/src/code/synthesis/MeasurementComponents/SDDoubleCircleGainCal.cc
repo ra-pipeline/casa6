@@ -231,7 +231,7 @@ void SDDoubleCircleGainCal::setSolve(const Record &solve) {
 }
 
 String SDDoubleCircleGainCal::solveinfo() {
-  ostringstream o;
+  std::ostringstream o;
   o << typeName() << ": " << calTableName() << " smooth="
       << (smooth_ ? "True" : "False") << endl << " radius="
       << central_disk_size_;

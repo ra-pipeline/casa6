@@ -1,3 +1,4 @@
+#include <sstream>
 #include <synthesis/Utilities/FixVis.h>
 #include <msvis/MSVis/MSUVWGenerator.h>
 #include <msvis/MSVis/SubMS.h>
@@ -132,7 +133,7 @@ void FixVis::convertFieldDirs(const MDirection::Types outType)
   logSink() << LogIO::DEBUG1
             << "PHASE_DIR[0] before = " << pd0.tellMe() << " ";
   {
-    ostringstream os;
+    std::ostringstream os;
     os << *(pd0.getData()) << endl;
     logSink() << os.str() << LogIO::POST;
   }
@@ -190,7 +191,7 @@ void FixVis::convertFieldDirs(const MDirection::Types outType)
   logSink() << LogIO::DEBUG1
             << "PHASE_DIR[0] after =  " << pd0.tellMe() << " ";
   {
-    ostringstream os;
+    std::ostringstream os;
     os << *(pd0.getData()) << endl;
     logSink() << os.str() << LogIO::POST;
   }

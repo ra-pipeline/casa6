@@ -27,8 +27,8 @@ class BaseInterface {
        ~BaseInterface();
         casacore::Int inputs(casacore::Record &);
 	bool go(const casacore::Record &);
-	static vector<string> &getcommands(){return commands;}
-        static vector<string> commands;
+	static vector<std::string> &getcommands(){return commands;}
+        static vector<std::string> commands;
    private :
 	void init();
 	void parse_it(casacore::Record &params, const char *line);
@@ -38,7 +38,7 @@ class BaseInterface {
 			      // Help text
 			      // parameters - record
         //map< string, int (runfunction *)(casacore::Record &) > stand_alones;
-        map< string, int> stand_alones;
+        map< std::string, int> stand_alones;
 };
 
 

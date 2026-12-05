@@ -233,7 +233,7 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
       nants_offset_p = 0;
       uvgetvr_c(uv_handle_p,H_INT, "nants", (char *)&nants_p,1);
       if (nants_p > MAXANT) {
-	ostringstream  msg;
+	std::ostringstream  msg;
 	msg << "Importmiriad: Too many antennas, "<< nants_p << " > "<< MAXANT<<endl;
     	throw(AipsError(msg.str()));
 	return;
@@ -415,10 +415,10 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
   // Figure out the correlation products from the polarizations
   corrProduct_p.resize(2,numCorr); corrProduct_p=0;
   for (i=0; i<numCorr; i++) {
-    Fallible<Int> receptor=Stokes::receptor1(Stokes::type(corrType_p(i)));
-    if (receptor.isValid()) corrProduct_p(0,i)=receptor;
+    auto receptor=Stokes::receptor1(Stokes::type(corrType_p(i)));
+    if (receptor) corrProduct_p(0,i)=*receptor;
     receptor=Stokes::receptor2(Stokes::type(corrType_p(i)));
-    if (receptor.isValid()) corrProduct_p(1,i)=receptor;
+    if (receptor) corrProduct_p(1,i)=*receptor;
   }
 }
 

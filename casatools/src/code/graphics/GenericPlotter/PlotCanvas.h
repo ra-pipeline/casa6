@@ -1,3 +1,4 @@
+#include <memory>
 //# PlotCanvas.h: Main drawing area for different plot items to be attached.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -74,7 +75,7 @@ public:
     virtual bool canvasDrawBeginning(PlotOperationPtr drawOperation,
             bool drawingIsThreaded, int drawnLayersFlag) = 0;
 };
-typedef casacore::CountedPtr<PlotDrawWatcher> PlotDrawWatcherPtr;
+typedef std::shared_ptr<PlotDrawWatcher> PlotDrawWatcherPtr;
 
 
 // PlotCanvas is an area for different PlotItems to be attached and drawn.  It
@@ -1050,7 +1051,7 @@ protected:
             int newWidth, int newHeight);
     // </group>
 };
-typedef casacore::CountedPtr<PlotCanvas> PlotCanvasPtr;
+typedef std::shared_ptr<PlotCanvas> PlotCanvasPtr;
 
 }
 

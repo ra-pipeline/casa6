@@ -1,3 +1,4 @@
+#include <memory>
 //# newsimulator.cc: Simulation  program
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -426,7 +427,7 @@ String Simulator::name() const
 
 String Simulator::state()
 {
-  ostringstream os;
+  std::ostringstream os;
   os << "Need to write the state() method!" << LogIO::POST;
   if(doVP_p) {
     os << "  Primary beam correction is enabled" << endl;
@@ -890,7 +891,7 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
             Quantity newdirdec(newdecval, "rad");
             MDirection newdir(newdirra, newdirdec);
 	    newdir.setRefString(fieldcenter.getRefString());
-	    ostringstream oos;
+	    std::ostringstream oos;
 	    oos << sourcename << "_" << k ;
   
 
@@ -2430,7 +2431,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	  } else {
 	    os << "For model images, will use Airy PB scaled to dish diameter."<<LogIO::POST;
 	  }
-	  CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
+	  std::shared_ptr<SimplePBConvFunc> mospb(new HetArrayConvFunc(pbtype, ""));
 	  static_cast<MosaicFTNew &>(*ft_p).setConvFunc(mospb);
 	}
 	//gvp_p->summary();
@@ -2696,7 +2697,7 @@ Bool Simulator::detached() const
 String Simulator::formatDirection(const MDirection& direction) {
   MVAngle mvRa=direction.getAngle().getValue()(0);
   MVAngle mvDec=direction.getAngle().getValue()(1);
-  ostringstream oss;
+  std::ostringstream oss;
   oss.setf(ios::left, ios::adjustfield);
   oss.width(14);
   oss << mvRa(0.0).string(MVAngle::TIME,8);

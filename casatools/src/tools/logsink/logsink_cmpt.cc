@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for logsink...
@@ -52,7 +53,7 @@ static ofstream *logfile = new ofstream("logfile");
 static LogSinkInterface *thelogsink
   = new StreamLogSink(logfile);
   */
-static string theLogName;
+static std::string theLogName;
 
 //logsink::logsink():thelogsink(0)
 logsink::logsink(const std::string &filename)
@@ -63,7 +64,7 @@ logsink::logsink(const std::string &filename)
          theLogName = filename;
      else {
          char *mybuff = getcwd(buff, MAXPATHLEN);
-         theLogName = string(mybuff) + "/" + filename;
+         theLogName = std::string(mybuff) + "/" + filename;
      }
   }
 
@@ -86,7 +87,7 @@ std::string logsink::version(){
   if(!thelogsink){
        thelogsink = &LogSink().globalSink();
   }
-  ostringstream os1, os2;
+  std::ostringstream os1, os2;
   os1 << "CASA Version ";
   casa::VersionInfo::report(os1);
   std::string mymess = os1.str();
@@ -307,7 +308,7 @@ bool logsink::setlogfile(const std::string& filename)
 {
    bool rstat(true);
 
-   string tmpname = filename ;
+   std::string tmpname = filename ;
    if(!filename.size()){
       String logfileKey="logfile.no.default";
       String logname2;

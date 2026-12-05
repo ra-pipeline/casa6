@@ -1,3 +1,4 @@
+#include <sstream>
 //# SpectralElement.cc: Describes (a set of related) spectral lines
 //# Copyright (C) 2001,2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -85,7 +86,7 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 			);
 		}
 	}
-	ostringstream myfunc;
+	std::ostringstream myfunc;
 	myfunc << "p0*exp(-0.5 * (x-p1)*(x-p1) / p2/p2)";
 	Vector<Double> parm(3 + nfalse(fixed), 0);
 	Vector<Double> errs = parm.copy();
@@ -214,7 +215,7 @@ Bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
 
 void GaussianMultipletSpectralElement::set(const Vector<Double>& param) {
 	if (get().size() > 0 && param.size() != get().size()) {
-		ostringstream x;
+		std::ostringstream x;
 		x << _ORIGIN << "Inconsistent number of parameters. Got "
 			<< param.size() << ". Must be " << get().size();
 		throw AipsError(x.str());

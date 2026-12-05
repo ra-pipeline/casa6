@@ -1,3 +1,4 @@
+#include <string>
 /*
  * AsynchronousTools.h
  *
@@ -230,7 +231,7 @@ protected:
         LoggerThread ();
         ~LoggerThread ();
 
-        void log (const string & text);
+        void log (const std::string & text);
         void setLogFilename (const casacore::String & filename);
         void terminate ();
 

@@ -1,3 +1,4 @@
+#include <memory>
 //# DOdeconvolver.cc: this implements the deconvolver DO 
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -175,7 +176,7 @@ Deconvolver &Deconvolver::operator=(const Deconvolver &other)
     if (convolver_p && this != &other) {
       *convolver_p = *(other.convolver_p);
     }
-    if ((!cleaner_p.null()) ) {
+    if ((!(cleaner_p == nullptr)) ) {
       *cleaner_p = *(other.cleaner_p);
     }
     if(naCleaner_p)
@@ -299,7 +300,7 @@ Bool Deconvolver::open(const String& dirty, const String& psf, Bool warn)
 	
 	os << "Making Image cleaner" << LogIO::POST;
 	//if (cleaner_p) delete cleaner_p;
-	cleaner_p= new ImageMSCleaner(*psf_p, *dirty_p);
+	cleaner_p.reset(new ImageMSCleaner(*psf_p, *dirty_p));
 	naCleaner_p=make_shared<ImageNACleaner>(*psf_p, *dirty_p);
 	if(nchan_p<=1){
 	  convolver_p = new LatticeConvolver<Float>(*psf_p);
@@ -325,7 +326,7 @@ Bool Deconvolver::open(const String& dirty, const String& psf, Bool warn)
 	  }
 	  
 	}
-	AlwaysAssert(!cleaner_p.null(), AipsError);
+	AlwaysAssert(!(cleaner_p == nullptr), AipsError);
 	
 	return true;
 
@@ -471,7 +472,7 @@ Bool Deconvolver::summary() const
 
 String Deconvolver::state() const
 {
-  ostringstream os;
+  std::ostringstream os;
   
   try {
     os << "General: " << endl;
@@ -916,20 +917,20 @@ Bool Deconvolver::clarkclean(const Int niter,
   ClarkCleanProgress *ccpp = 0;
 
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	<<threshold;                              ;
     os << String(oos) << LogIO::POST;
   }
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "nHhistBins = "
 	<<histBins << ", maxExtPsf = "<<maxExtPsf<<", psfPatchSize = "
 	<<psfPatchSize<<", maxNumPix = "<<maxNumPix;
     os << String(oos) << LogIO::POST;
   }
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Speedup Factor = "<<speedUp<<", maxMajorCycles = "
 	<< maxNumMajorCycles<<", maxMinorIterations = "<<maxNumMinorIterations;
     os << String(oos) << LogIO::POST;
@@ -1205,7 +1206,7 @@ Bool Deconvolver::clean(const String& algorithm, const Int niter,
     }
     
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold << ", Algorithm " << algorithm ;
       os << String(oos) << LogIO::POST;
@@ -1213,7 +1214,7 @@ Bool Deconvolver::clean(const String& algorithm, const Int niter,
 
     PagedImage<Float> modelImage(imagename);
 
-    AlwaysAssert(!cleaner_p.null(), AipsError);
+    AlwaysAssert(!(cleaner_p == nullptr), AipsError);
     PagedImage<Float> *maskim = 0;
     // Deal with mask
     if (mask != "") {
@@ -1277,7 +1278,7 @@ Bool Deconvolver::naclean(const Int niter,
     }
     
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold ;
       os << String(oos) << LogIO::POST;
@@ -1394,7 +1395,7 @@ Bool Deconvolver::mem(const String& entropy, const Int niter,
     //  }
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "MEM Niter = "<<niter<<", Sigma = "<<sigma << 
 	", TargetFlux = "  <<targetFlux << 
 	", ConstrainTargetFlux = "  <<constrainTargetFlux << 
@@ -1713,7 +1714,7 @@ Bool Deconvolver::makeprior(const String& prior, const String& templatename,
     }
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Prior = "<<priorname<<", template = "<<templatename << endl;
       oos <<"   Clip Below = "  << lowClipFrom.getValue("Jy") << 
 	", Replace with = "  << lowClipTo.getValue("Jy") << endl;
@@ -1785,7 +1786,7 @@ Bool Deconvolver::clipimage(const String& clippedImageName, const String& inputI
       return false;
     }
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clipped Image = "<<clippedImageName2<<", Input Image = "<< inputImageName << endl;
       oos << "Clip with Stokes I below = "  << threshold.getValue("Jy");
       os << String(oos) << LogIO::POST;
@@ -1842,7 +1843,7 @@ Bool Deconvolver::boxmask(const String& boxmask,
     PagedImage<Float> boxImage(boxname);
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "BoxMask = "<<boxname<<
 	", blc = " << blc(0) << " " << blc(1)<<
 	", trc = " << trc(0) << " " << trc(1);
@@ -1934,7 +1935,7 @@ Bool Deconvolver::setscales(const String& scaleMethod,
 {
   LogIO os(LogOrigin("Deconvolver", "setscales()", WHERE));
 
-  AlwaysAssert(!cleaner_p.null(), AipsError);
+  AlwaysAssert(!(cleaner_p == nullptr), AipsError);
 
   Vector<Double> cells = psf_p->coordinates().increment();
   os << "Cell size = " << abs(cells(0)/C::arcsec) << LogIO::POST;
@@ -2303,10 +2304,10 @@ Bool Deconvolver::mtopen(const Int nTaylor,
   os << "Initializing MT-Clean with " << mt_nterms_p << " Taylor terms, " << userScaleSizes.nelements() << " scales and " << psfs.nelements() << " unique Hessian elements (psfs)" << LogIO::POST;
 
   // Open all the PSFs...
-  Block<CountedPtr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
 
   // Open the first PSF and extract shape info.
-  mt_psfs[0] = new PagedImage<Float>(psfs[0]);
+  mt_psfs[0].reset(new PagedImage<Float>(psfs[0]));
   AlwaysAssert(&*mt_psfs[0], AipsError);
   nx_p=mt_psfs[0]->shape()(0);
   ny_p=mt_psfs[0]->shape()(1);
@@ -2316,12 +2317,12 @@ Bool Deconvolver::mtopen(const Int nTaylor,
   // Open the other PSFs and verify shape consistency
   for(uInt i=1; i<mt_npsftaylor;i++)
     {
-      mt_psfs[i] = new PagedImage<Float>(psfs[i]);
+      mt_psfs[i].reset(new PagedImage<Float>(psfs[i]));
       AlwaysAssert(&*mt_psfs[i], AipsError);
       if( mt_psfs[i]->shape()(0) != nx_p || mt_psfs[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied PSFs are of different shapes. Please try again." << LogIO::POST;
-	  mt_psfs.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_psfs.resize(0); // Not sure if this is safe, with shared pointers. WARN.
 	  return false;
 	}
     }
@@ -2359,7 +2360,7 @@ Bool Deconvolver::mtopen(const Int nTaylor,
       return false;
     }
 
-  // mt_psfs goes out of scope and CountedPtrs delete themselves automatically.
+  // mt_psfs goes out of scope and shared pointers delete themselves automatically.
 
   mt_valid_p=true;
   
@@ -2399,25 +2400,25 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
     }
 
   // Send in the residuals and model images.
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
-  Block<CountedPtr<PagedImage<Float> > > mt_models(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_models(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
-      mt_residuals[i] = new PagedImage<Float>(residuals[i]);
+      mt_residuals[i].reset(new PagedImage<Float>(residuals[i]));
       AlwaysAssert(&*mt_residuals[i], AipsError);
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Residual images don't match PSF shapes." << LogIO::POST;
-	  mt_residuals.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_residuals.resize(0); // Not sure if this is safe, with shared pointers. WARN.
 	  return false;
 	}
 
-      mt_models[i] = new PagedImage<Float>(models[i]);
+      mt_models[i].reset(new PagedImage<Float>(models[i]));
       AlwaysAssert(&*mt_models[i], AipsError);
       if( mt_models[i]->shape()(0) != nx_p || mt_models[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Model images don't match PSF shapes." << LogIO::POST;
-	  mt_models.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_models.resize(0); // Not sure if this is safe, with shared pointers. WARN.
 	  return false;
 	}
 
@@ -2479,15 +2480,15 @@ Bool Deconvolver::mtrestore(const Vector<String>& models,
   
   os << "Restoring Taylor-coefficient images" << LogIO::POST;
 
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
-      mt_residuals[i] = new PagedImage<Float>(residuals[i]);
+      mt_residuals[i].reset(new PagedImage<Float>(residuals[i]));
       AlwaysAssert(&*mt_residuals[i], AipsError);
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Residual images don't match PSF shapes." << LogIO::POST;
-	  mt_residuals.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_residuals.resize(0); // Not sure if this is safe, with shared pointers. WARN.
 	  return false;
 	}
     }

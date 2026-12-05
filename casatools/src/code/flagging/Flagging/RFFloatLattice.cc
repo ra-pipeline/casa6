@@ -1,3 +1,4 @@
+#include <sstream>
 //# RFCubeLattice.cc: this defines RFCubeLattice
 //# Copyright (C) 2000,2001
 //# Associated Universities, Inc. Washington DC, USA.
@@ -227,7 +228,7 @@ RFFloatLattice::init(uInt nchan,
   n_bit = ncorr + nAgent;
   
   if (n_bit > 32) {
-      stringstream ss;
+      std::stringstream ss;
       ss << 
           "Sorry, too many polarizations (" << ncorr <<
           ") and agents (" << nAgent << "). Max supported number is 32 in total.";

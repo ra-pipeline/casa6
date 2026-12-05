@@ -1,3 +1,4 @@
+#include <sstream>
 //# SpectralElement.cc: Describes (a set of related) spectral lines
 //# Copyright (C) 2001,2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -98,7 +99,7 @@ ostream &operator<<(ostream &os, const PolynomialSpectralElement &elem) {
 	uInt degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: c0 ";
-    ostringstream ss;
+    std::ostringstream ss;
     Vector<Double> c = elem.get();
     ss << "c0: " << c[0] << endl;
     for (uInt i=1; i<=degree; i++) {

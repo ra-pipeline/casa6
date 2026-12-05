@@ -1,3 +1,4 @@
+#include <memory>
 //# HetArrayConvFunc.cc: Implementation for HetArrayConvFunc
 //# Copyright (C) 2008-2016
 //# Associated Universities, Inc. Washington DC, USA.
@@ -186,9 +187,9 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 			
 		    
 
-			antMath_p[diamIndex]=new PBMath1DAiry(qdiam, blockDiam,
+			antMath_p[diamIndex].reset(new PBMath1DAiry(qdiam, blockDiam,
 							  support,
-							  Quantity(100.0,"GHz"));
+							  Quantity(100.0,"GHz")));
 			}
 
 		
@@ -283,17 +284,17 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
                           if(!Table::isReadable(recs[recordToUse].asString("realimage")))
 			    throw(AipsError("real part of VP "+recs[recordToUse].asString("realimage")+ " is not readable"));
                           PagedImage<Float> realim(recs[recordToUse].asString("realimage"));
-                          CountedPtr<ImageInterface<Float> >imagim;
+                          std::shared_ptr<ImageInterface<Float> >imagim;
                           if(recs[recordToUse].asString("imagimage").size()==0){
-                            imagim=new TempImage<Float>(realim.shape(), realim.coordinates());
+                            imagim.reset(new TempImage<Float>(realim.shape(), realim.coordinates()));
                             imagim->set(0.0);
                           }
                           else{
                             if(!Table::isReadable(recs[recordToUse].asString("imagimage")))
 			      throw(AipsError("Imaginary part of VP "+recs[recordToUse].asString("imagimage")+ " is not readable"));
-                            imagim= new PagedImage<Float> (recs[recordToUse].asString("imagimage"));
+                            imagim.reset(new PagedImage<Float> (recs[recordToUse].asString("imagimage")));
                           }
-                            antMath_p[diamIndex]=new PBMath2DImage(realim, *imagim);
+                            antMath_p[diamIndex].reset(new PBMath2DImage(realim, *imagim));
 
                         }
                         else {
@@ -301,7 +302,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 			  
 			   if(!Table::isReadable(recs[recordToUse].asString("compleximage")))
 			     throw(AipsError("complex image of VP "+recs[recordToUse].asString("compleximage")+ " is not readable"));
-			   antMath_p[diamIndex]=new PBMath2DImage(PagedImage<Complex>(recs[recordToUse].asString("compleximage")));
+			   antMath_p[diamIndex].reset(new PBMath2DImage(PagedImage<Complex>(recs[recordToUse].asString("compleximage"))));
 			 
                         }
                         ++diamIndex;
@@ -333,7 +334,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 	     Record rec;
 	     vpman->getvp(rec, telescop);
 	     antMath_p.resize(diamIndex+1);
-	     antMath_p[diamIndex]=PBMath::pbMathInterfaceFromRecord(rec);
+	     antMath_p[diamIndex].reset(PBMath::pbMathInterfaceFromRecord(rec));
 	     vpman->reset();
 	  }
 	  
@@ -350,7 +351,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
                 antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+String::toString(dishDiam(0)), diamIndex));
                 antIndexToDiamIndex_p.set(diamIndex);
                 antMath_p.resize(diamIndex+1);
-                antMath_p[diamIndex]=PBMath::pbMathInterfaceForCommonPB(whichPB, True);
+                antMath_p[diamIndex].reset(PBMath::pbMathInterfaceForCommonPB(whichPB, True));
             }
         }
         else {
@@ -802,9 +803,9 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	  }
 
 	}
-        convFunctions_p[actualConvIndex_p]= new Array<Complex>();
-        convWeights_p[actualConvIndex_p]= new Array<Complex>();
-        convSupportBlock_p[actualConvIndex_p]=new Vector<Int>();
+        convFunctions_p[actualConvIndex_p].reset(new Array<Complex>());
+        convWeights_p[actualConvIndex_p].reset(new Array<Complex>());
+        convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>());
         Int newConvSize=2*(max(convSupport_p)+2)*convSampling;
         Int newRealConvSize=newConvSize* Int(Double(convSamp)/Double(convSampling));
         Int lattSize=convFuncTemp.shape()(0);
@@ -819,8 +820,8 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
                           (lattSize/2)+(newConvSize/2-1), nBeamPols-1, nBeamChans-1,ndishpair-1);
             IPosition shp(5, newConvSize, newConvSize, nBeamPols, nBeamChans, ndishpair);
 
-            convFunctions_p[actualConvIndex_p]= new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair ));
-            convWeights_p[actualConvIndex_p]= new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair ));
+            convFunctions_p[actualConvIndex_p].reset(new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair )));
+            convWeights_p[actualConvIndex_p].reset(new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair )));
             (*convFunctions_p[actualConvIndex_p])=resample(convFuncTemp.getSlice(blc,shp),Double(convSamp)/Double(convSampling));
             convSize_p=newRealConvSize;
             (*convWeights_p[actualConvIndex_p])=resample(weightConvFuncTemp.getSlice(blc, shp),Double(convSamp)/Double(convSampling));
@@ -829,8 +830,8 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
         }
         else {
             newRealConvSize=lattSize* Int(Double(convSamp)/Double(convSampling));
-            convFunctions_p[actualConvIndex_p]= new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair ));
-            convWeights_p[actualConvIndex_p]= new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair ));
+            convFunctions_p[actualConvIndex_p].reset(new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair )));
+            convWeights_p[actualConvIndex_p].reset(new Array<Complex>(IPosition(5, newRealConvSize, newRealConvSize, nBeamPols, nBeamChans, ndishpair )));
 
             (*convFunctions_p[actualConvIndex_p])=resample(convFuncTemp.get(),  Double(convSamp)/Double(convSampling));
             (*convWeights_p[actualConvIndex_p])=resample(weightConvFuncTemp.get(),  Double(convSamp)/Double(convSampling));
@@ -884,7 +885,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     convSizes_p.resize(actualConvIndex_p+1);
     //convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(ndishpair);
     //(*convSupportBlock_p[actualConvIndex_p])=convSupport_p;
-    convSizes_p[actualConvIndex_p]=new Vector<Int> (ndishpair);
+    convSizes_p[actualConvIndex_p].reset(new Vector<Int> (ndishpair));
 
     /*    convFunctions_p[actualConvIndex_p]->resize(convSize_p, convSize_p, ndishpair);
     *(convFunctions_p[actualConvIndex_p])=convSave_p;
@@ -1075,7 +1076,7 @@ void HetArrayConvFunc::fillConjConvFunc(const Vector<Double>& freqs) {
     convFunctionsConjFreq_p.resize(actualConvIndex_p+1);
     Double centerFreq=SpectralImageUtil::worldFreq(csys_p, 0.0);
     IPosition shp=convFunctions_p[actualConvIndex_p]->shape();
-    convFunctionsConjFreq_p[actualConvIndex_p]=new Array<Complex>(shp, Complex(0.0));
+    convFunctionsConjFreq_p[actualConvIndex_p].reset(new Array<Complex>(shp, Complex(0.0)));
     //cerr << "convsize " << convSize_p << " convsupport " << convSupport_p << endl;
     /*
     Double maxRatio=-1.0;
@@ -1181,10 +1182,10 @@ Bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, Bool 
         convSizes_p.resize(nDefined_p, true, false);
         vbConvIndex_p.erase(vbConvIndex_p.begin(), vbConvIndex_p.end());
         for (Int64 k=0; k < nDefined_p; ++k) {
-            convFunctions_p[k]=new Array<Complex>();
-            convWeights_p[k]=new Array<Complex>();
-            convSizes_p[k]=new Vector<Int>();
-            convSupportBlock_p[k]=new Vector<Int>();
+            convFunctions_p[k].reset(new Array<Complex>());
+            convWeights_p[k].reset(new Array<Complex>());
+            convSizes_p[k].reset(new Vector<Int>());
+            convSupportBlock_p[k].reset(new Vector<Int>());
             rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
             rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
             rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
@@ -1714,7 +1715,7 @@ void HetArrayConvFunc::sliceFluxScale(Int npol) {
         SubImage<Float> fluxScaleSub = SubImage<Float> (fluxScale_p, sl, true);
         SubImage<Float> convWeightImageSub = SubImage<Float> (*convWeightImage_p, sl, true);
         fluxScale_p = TempImage<Float>(fluxScaleSub.shape(),fluxScaleSub.coordinates());
-        convWeightImage_p = new TempImage<Float> (convWeightImageSub.shape(),convWeightImageSub.coordinates());
+        convWeightImage_p.reset(new TempImage<Float> (convWeightImageSub.shape(),convWeightImageSub.coordinates()));
         LatticeExpr<Float> le(fluxScaleSub);
         fluxScale_p.copyData(le);
         LatticeExpr<Float> le2(convWeightImageSub);

@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -173,7 +174,7 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 		! node.isScalar()
 		&& ! _image->shape().isEqual(node.shape())
 	) {
-		ostringstream os;
+		std::ostringstream os;
 		os << "The shape of the expression does not conform "
 			<< "with the shape of the output image"
 			<< "Expression shape = " << node.shape()

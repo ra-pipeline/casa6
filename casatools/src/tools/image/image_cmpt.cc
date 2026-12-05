@@ -1,3 +1,4 @@
+#include <string>
 #include <image_cmpt.h>
 
 #include <iostream>
@@ -439,7 +440,7 @@ record* image::beamforconvolvedsize(
             }
         }
         catch (const AipsError& x) {
-            ostringstream os;
+            std::ostringstream os;
             os << "Unable to reach target resolution of "
                 << myConvolved << " Input source "
                 << mySource << " is probably too large.";
@@ -496,9 +497,9 @@ template <class T> record* image::_boundingbox(
 }
 
 image* image::boxcar(
-    const string& outfile, const variant& region,
+    const std::string& outfile, const variant& region,
     const variant& vmask, long axis, long width, bool drop,
-    const string& dmethod,
+    const std::string& dmethod,
     bool overwrite, bool stretch
 ) {
     LogOrigin lor(_class, __func__);
@@ -545,9 +546,9 @@ image* image::boxcar(
 
 template <class T> image* image::_boxcar(
     SPCIIT myimage, const variant& region,
-    const variant& mask, const string& outfile, bool overwrite,
+    const variant& mask, const std::string& outfile, bool overwrite,
     bool stretch, long axis, long width, bool drop,
-    const string& dmethod, const LogOrigin& lor
+    const std::string& dmethod, const LogOrigin& lor
 ) {
     ImageBoxcarSmoother<T> smoother(
         myimage, _getRegion(region, true).get(),
@@ -648,7 +649,7 @@ bool image::calc(const std::string& expr, bool verbose) {
 }
 
 bool image::calcmask(
-    const string& mask, const string& maskName, bool makeDefault
+    const std::string& mask, const std::string& maskName, bool makeDefault
 ) {
     try {
         _log << _ORIGIN;
@@ -704,9 +705,9 @@ bool image::close() {
 }
 
 image* image::collapse(
-    const string& function, const variant& axes,
-    const string& outfile, const variant& region, const string& box,
-    const string& chans, const string& stokes, const string& mask,
+    const std::string& function, const variant& axes,
+    const std::string& outfile, const variant& region, const std::string& box,
+    const std::string& chans, const std::string& stokes, const std::string& mask,
     const bool overwrite, const bool stretch
 ) {
     _log << _ORIGIN;
@@ -857,9 +858,9 @@ record* image::commonbeam() {
 }
 
 image* image::continuumsub(
-    const string& outline, const string& outcont,
+    const std::string& outline, const std::string& outcont,
     const variant& region, const vector<long>& channels,
-    const string& pol, const long in_fitorder, const bool overwrite
+    const std::string& pol, const long in_fitorder, const bool overwrite
 ) {
     try {
         _log << _ORIGIN;
@@ -924,7 +925,7 @@ image* image::continuumsub(
 
 record* image::convertflux(
     const variant& qvalue, const variant& major,
-    const variant& minor,  const string& /*type*/,
+    const variant& minor,  const std::string& /*type*/,
     const bool toPeak,
     const long channel, const long polarization
 ) {
@@ -961,7 +962,7 @@ record* image::convertflux(
 }
 
 image* image::convolve(
-    const string& outfile, const variant& kernel,
+    const std::string& outfile, const variant& kernel,
     double scale, const variant& region,
     const variant& vmask, bool overwrite,
     bool stretch
@@ -1016,7 +1017,7 @@ image* image::convolve(
 }
 
 template <class T> image* image::_convolve(
-    SPIIT myImage, const string& outfile, const variant& kernel, double scale,
+    SPIIT myImage, const std::string& outfile, const variant& kernel, double scale,
     const variant& region, const variant& vmask, bool overwrite, bool stretch
 ) {
     Array<T> fkernelArray;
@@ -1069,8 +1070,8 @@ template <class T> image* image::_convolve(
 }
 
 image* image::convolve2d(
-    const string& outFile, const vector<long>& axes,
-    const string& type, const variant& major, const variant& minor,
+    const std::string& outFile, const vector<long>& axes,
+    const std::string& type, const variant& major, const variant& minor,
     const variant& pa, double in_scale, const variant& region,
     const variant& vmask, bool overwrite, bool stretch,
     bool targetres, const record& beam
@@ -1125,8 +1126,8 @@ image* image::convolve2d(
 }
 
 template<class T> image* image::_convolve2d(
-    SPIIT myImage, const string& outFile, const vector<long>& axes,
-    const string& type, const variant& major, const variant& minor,
+    SPIIT myImage, const std::string& outFile, const vector<long>& axes,
+    const std::string& type, const variant& major, const variant& minor,
     const variant& pa, double in_scale, const variant& region,
     const variant& vmask, bool overwrite, bool stretch,
     bool targetres, const record& beam
@@ -1249,8 +1250,8 @@ template<class T> image* image::_convolve2d(
 }
 
 record* image::coordmeasures(
-    const std::vector<double>&pixel, const string& dframe,
-    const string& sframe
+    const std::vector<double>&pixel, const std::string& dframe,
+    const std::string& sframe
 ) {
     try {
         _log << _ORIGIN;
@@ -1352,9 +1353,9 @@ template <class T> coordsys* image::_coordsys(
 }
 
 image* image::crop(
-    const string& outfile, const vector<long>& axes,
-    bool overwrite, const variant& region, const string& box,
-    const string& chans, const string& stokes, const string& mask,
+    const std::string& outfile, const vector<long>& axes,
+    bool overwrite, const variant& region, const std::string& box,
+    const std::string& chans, const std::string& stokes, const std::string& mask,
     bool  stretch, bool wantreturn
 ) {
     try {
@@ -1410,8 +1411,8 @@ image* image::crop(
 }
 
 image* image::decimate(
-    const string& outfile, long axis, long factor, const string& method,
-    const variant& region, const string& mask, bool overwrite, bool stretch
+    const std::string& outfile, long axis, long factor, const std::string& method,
+    const variant& region, const std::string& mask, bool overwrite, bool stretch
 ) {
     try {
         if (_detached()) {
@@ -1476,10 +1477,10 @@ image* image::decimate(
 
 template <class T> image* image::_decimate(
     const SPCIIT myimage,
-    const string& outfile, int axis, int factor,
+    const std::string& outfile, int axis, int factor,
     ImageDecimatorData::Function f,
     const std::shared_ptr<Record> region,
-    const string& mask, bool overwrite, bool stretch,
+    const std::string& mask, bool overwrite, bool stretch,
     const vector<String>& msgs
 ) const {
     ImageDecimator<T> decimator(
@@ -1720,9 +1721,9 @@ record* image::findsources(
 }
 
 bool image::fft(
-    const string& realOut, const string& imagOut, const string& ampOut,
-    const string& phaseOut, const std::vector<long>& axes, const variant& region,
-    const variant& vmask, bool stretch, const string& complexOut
+    const std::string& realOut, const std::string& imagOut, const std::string& ampOut,
+    const std::string& phaseOut, const std::vector<long>& axes, const variant& region,
+    const variant& vmask, bool stretch, const std::string& complexOut
 ) {
     try {
         _log << LogOrigin(_class, __func__);
@@ -1766,10 +1767,10 @@ bool image::fft(
 }
 
 template<class T> bool image::_fft(
-    SPIIT myImage, const string& realOut, const string& imagOut,
-    const string& ampOut, const string& phaseOut, const std::vector<long>& axes,
+    SPIIT myImage, const std::string& realOut, const std::string& imagOut,
+    const std::string& ampOut, const std::string& phaseOut, const std::vector<long>& axes,
     const variant& region, const variant& vmask, bool stretch,
-    const string& complexOut
+    const std::string& complexOut
 ) {
     std::shared_ptr<Record> myregion(_getRegion(region, false));
     String mask = vmask.toString();
@@ -1814,14 +1815,14 @@ template<class T> bool image::_fft(
 }
 
 record* image::fitcomponents(
-    const string& box, const variant& region, const variant& chans,
-    const string& stokes, const variant& vmask,
+    const std::string& box, const variant& region, const variant& chans,
+    const std::string& stokes, const variant& vmask,
     const vector<double>& in_includepix, const vector<double>& in_excludepix,
-    const string& residual, const string& model, const string& estimates,
-    const string& logfile, bool append, const string& newestimates,
-    const string& complist, bool overwrite, bool dooff, double offset,
+    const std::string& residual, const std::string& model, const std::string& estimates,
+    const std::string& logfile, bool append, const std::string& newestimates,
+    const std::string& complist, bool overwrite, bool dooff, double offset,
     bool fixoffset, bool stretch, const variant& rms, const variant& noisefwhm,
-    const string& summary
+    const std::string& summary
 ) {
     if (_detached()) {
         return nullptr;
@@ -1861,14 +1862,14 @@ record* image::fitcomponents(
 }
 
 template <class T> record* image::_fitcomponents(
-    SPIIT myImage, const string& box, const variant& region,
-    const variant& chans, const string& stokes, const variant& vmask,
+    SPIIT myImage, const std::string& box, const variant& region,
+    const variant& chans, const std::string& stokes, const variant& vmask,
     const vector<double>& in_includepix, const vector<double>& in_excludepix,
-    const string& residual, const string& model, const string& estimates,
-    const string& logfile, const bool append, const string& newestimates,
-    const string& complist, bool overwrite, bool dooff, double offset,
+    const std::string& residual, const std::string& model, const std::string& estimates,
+    const std::string& logfile, const bool append, const std::string& newestimates,
+    const std::string& complist, bool overwrite, bool dooff, double offset,
     bool fixoffset, bool stretch, const variant& rms, const variant& noisefwhm,
-    const string& summary
+    const std::string& summary
 ) {
     auto num = in_includepix.size();
     Vector<Float> includepix(num);
@@ -1991,26 +1992,26 @@ template <class T> record* image::_fitcomponents(
     return fromRecord(fitter.getOutputRecord());
 }
 
-record* image::fitprofile(const string& box, const variant& region,
-    const string& chans, const string& stokes, long axis,
+record* image::fitprofile(const std::string& box, const variant& region,
+    const std::string& chans, const std::string& stokes, long axis,
     const variant& vmask, long ngauss, long poly,
-    const string& estimates, long minpts, bool multifit,
-    const string& model, const string& residual, const string& amp,
-    const string& amperr, const string& center, const string& centererr,
-    const string& fwhm, const string& fwhmerr, const string& integral,
-    const string& integralerr, bool stretch, bool logResults,
+    const std::string& estimates, long minpts, bool multifit,
+    const std::string& model, const std::string& residual, const std::string& amp,
+    const std::string& amperr, const std::string& center, const std::string& centererr,
+    const std::string& fwhm, const std::string& fwhmerr, const std::string& integral,
+    const std::string& integralerr, bool stretch, bool logResults,
     const variant& pampest, const variant& pcenterest,
     const variant& pfwhmest, const variant& pfix, const variant& gmncomps,
     const variant& gmampcon, const variant& gmcentercon,
     const variant& gmfwhmcon, const vector<double>& gmampest,
     const vector<double>& gmcenterest, const vector<double>& gmfwhmest,
-    const variant& gmfix, const string& spxtype, const vector<double>& spxest,
-    const vector<bool>& spxfix, const variant& div, const string& spxsol,
-    const string& spxerr, const string& logfile, bool append,
+    const variant& gmfix, const std::string& spxtype, const vector<double>& spxest,
+    const vector<bool>& spxfix, const variant& div, const std::string& spxsol,
+    const std::string& spxerr, const std::string& logfile, bool append,
     const variant& pfunc, const vector<double>& goodamprange,
     const vector<double>& goodcenterrange,
     const vector<double>& goodfwhmrange, const variant& sigma,
-    const string& outsigma, const vector<long>& planes
+    const std::string& outsigma, const vector<long>& planes
 ) {
     _log << LogOrigin(_class, __func__);
     if (_detached()) {
@@ -2246,10 +2247,10 @@ bool image::fromarray(
 }
 
 ITUPLE image::_fromarray(
-    const string& outfile,
+    const std::string& outfile,
     const ::casac::variant& pixels, const record& csys,
     bool linear, bool overwrite, bool log,
-    const string& type
+    const std::string& type
 ) {
     String mytype = type;
     mytype.downcase();
@@ -2350,7 +2351,7 @@ ITUPLE image::_fromarray(
 }
 
 bool image::fromcomplist(
-    const string& outfile, const vector<long>& shape, const variant& cl,
+    const std::string& outfile, const vector<long>& shape, const variant& cl,
     const record& csys, bool overwrite, bool log, bool cache
 ) {
     try {
@@ -2403,7 +2404,7 @@ bool image::fromcomplist(
 }
 
 bool image::fromfits(
-    const string& outfile, const string& fitsfile,
+    const std::string& outfile, const std::string& fitsfile,
     long whichrep, long whichhdu, bool zeroBlanks,
     bool overwrite
 ) {
@@ -2437,7 +2438,7 @@ bool image::fromfits(
 }
 
 bool image::fromimage(
-    const string& outfile, const string& infile,
+    const std::string& outfile, const std::string& infile,
     const variant& region, const variant& mask,
     bool dropdeg, bool overwrite
 ) {
@@ -2469,7 +2470,7 @@ bool image::fromimage(
     return false;
 }
 
-bool image::fromrecord(const record& imrecord, const string& outfile) {
+bool image::fromrecord(const record& imrecord, const std::string& outfile) {
     try {
         _log << _ORIGIN;
         std::unique_ptr<casacore::Record> tmpRecord(toRecord(imrecord));
@@ -2494,8 +2495,8 @@ bool image::fromrecord(const record& imrecord, const string& outfile) {
 }
 
 bool image::fromshape(
-    const string& outfile, const vector<long>& shape, const record& csys,
-    const bool linear, const bool overwrite, const bool log, const string& type
+    const std::string& outfile, const vector<long>& shape, const record& csys,
+    const bool linear, const bool overwrite, const bool log, const std::string& type
 ) {
     try {
         Vector<Int> const shapeV(shape);
@@ -2711,10 +2712,10 @@ template<class T> Record image::_getchunk(
 }
 
 record* image::getprofile(
-    long axis, const string& function, const variant& region,
-    const string& mask, const string& unit, bool stretch,
-    const string& spectype, const variant& restfreq,
-    const string& frame, const string& logfile
+    long axis, const std::string& function, const variant& region,
+    const std::string& mask, const std::string& unit, bool stretch,
+    const std::string& spectype, const variant& restfreq,
+    const std::string& frame, const std::string& logfile
 ) {
     try {
         _log << _ORIGIN;
@@ -2958,10 +2959,10 @@ record* image::getslice(
 }
 
 image* image::hanning(
-    const string& outfile, const variant& region,
+    const std::string& outfile, const variant& region,
     const variant& vmask, long axis, bool drop,
     bool overwrite, bool stretch,
-    const string& dmethod
+    const std::string& dmethod
 ) {
     LogOrigin lor(_class, __func__);
     _log << lor;
@@ -3028,7 +3029,7 @@ image* image::hanning(
 
 template <class T> image* image::_hanning(
     SPCIIT myimage, std::shared_ptr<const Record> region,
-    const String& mask, const string& outfile, bool overwrite,
+    const String& mask, const std::string& outfile, bool overwrite,
     bool stretch, int axis, bool drop,
     ImageDecimatorData::Function dFunction,
     const vector<variant> values
@@ -3158,7 +3159,7 @@ std::vector<std::string> image::history(bool list) {
     try {
         _log << _ORIGIN;
         if (_detached()) {
-            return vector<string>();
+            return vector<std::string>();
         }
         if (_imageF) {
             ImageHistory<Float> hist(_imageF);
@@ -3184,12 +3185,12 @@ std::vector<std::string> image::history(bool list) {
             << LogIO::POST;
         RETHROW(x);
     }
-    return vector<string>();
+    return vector<std::string>();
 }
 
 image* image::imagecalc(
-    const string& outfile, const string& pixels,
-    bool overwrite, const string& imagemd, const string& prec 
+    const std::string& outfile, const std::string& pixels,
+    bool overwrite, const std::string& imagemd, const std::string& prec
 ) {
     try {
         ThrowIf(
@@ -3231,8 +3232,8 @@ image* image::imagecalc(
 }
 
 template<class T> SPIIT image::_imagecalc(
-    const string& outfile, const string& pixels,
-    bool overwrite, const string& imagemd
+    const std::string& outfile, const std::string& pixels,
+    bool overwrite, const std::string& imagemd
 ) {
     ImageExprCalculator<T> calculator(pixels, outfile, overwrite);
     calculator.setCopyMetaDataFromImage(imagemd);
@@ -3246,9 +3247,9 @@ template<class T> SPIIT image::_imagecalc(
 }
 
 image* image::imageconcat(
-    const string& outfile, const variant& infiles, long axis,
+    const std::string& outfile, const variant& infiles, long axis,
     bool relax, bool tempclose, bool overwrite, bool reorder,
-    const string& mode
+    const std::string& mode
 ) {
     try {
         Vector<String> inFiles;
@@ -3306,7 +3307,7 @@ image* image::imageconcat(
             );
         }
         else {
-            ostringstream x;
+            std::ostringstream x;
             x << dataType;
             ThrowCc("Unsupported data type " + x.str());
         }
@@ -3320,10 +3321,10 @@ image* image::imageconcat(
 }
 
 template<class T> SPIIT image::_concat(
-    const string& outfile,
+    const std::string& outfile,
     const variant& infiles, long axis, bool relax, bool tempclose,
     bool overwrite, bool reorder, vector<String>& imageNames,
-    const string& mode
+    const std::string& mode
 ) {
     ImageConcatenator<T> concat(imageNames, outfile, overwrite);
     concat.setAxis(axis);
@@ -3534,11 +3535,11 @@ bool image::makecomplex(
 
 image* image::deviation(
     const std::string& outfile, const variant& region,
-    const string& mask, bool overwrite, bool stretch,
+    const std::string& mask, bool overwrite, bool stretch,
     const vector<long>& grid, const variant& anchor,
     const variant& xlength, const variant& ylength,
-    const string& interp, const string& stattype,
-    const string& statalg, double zscore, long maxiter
+    const std::string& interp, const std::string& stattype,
+    const std::string& statalg, double zscore, long maxiter
 ) {
     _log << _ORIGIN;
     try {
@@ -3679,7 +3680,7 @@ image* image::deviation(
 }
 
 bool image::maketestimage(
-    const string& outfile, bool overwrite
+    const std::string& outfile, bool overwrite
 ) {
     try {
         _reset();
@@ -3702,17 +3703,17 @@ bool image::maketestimage(
     return false;
 }
 
-vector<string> image::maskhandler(
-    const string& op, const vector<string>& name
+vector<std::string> image::maskhandler(
+    const std::string& op, const vector<std::string>& name
 ) {
     try {
         _log << _ORIGIN;
         if (_detached()) {
-            return vector<string>(0);
+            return vector<std::string>(0);
         }
         String oper = op;
         oper.upcase();
-        vector<string> res;
+        vector<std::string> res;
         if (_imageF) {
             res = _handleMask(_imageF, oper, name);
         }
@@ -3729,7 +3730,7 @@ vector<string> image::maskhandler(
             ThrowCc("Logic error");
         }
         if (res.empty()) {
-            res = vector<string>(1, "T");
+            res = vector<std::string>(1, "T");
         }
         if (
             oper.startsWith("SET") || oper.startsWith("DEL")
@@ -3748,25 +3749,25 @@ vector<string> image::maskhandler(
             << LogIO::POST;
         RETHROW(x);
     }
-    return vector<string>();
+    return vector<std::string>();
 }
 
-template<class T> vector<string>  image::_handleMask(
+template<class T> vector<std::string>  image::_handleMask(
     SPIIT myimage, const String& oper,
-    const vector<string>& name
+    const vector<std::string>& name
 ) {
     ImageMaskHandler<T> imh(myimage);
     if (oper.startsWith("SET")) {
         auto myname = name.empty() ? "" : name[0];
         imh.set(myname);
-        return vector<string>();
+        return vector<std::string>();
     }
     else if (oper.startsWith("DEF")) {
-        return vector<string>(1, imh.defaultMask());
+        return vector<std::string>(1, imh.defaultMask());
     }
     else if (oper.startsWith("DEL")) {
         imh.deleteMasks(std::set<casacore::String>(name.begin(), name.end()));
-        return vector<string>();
+        return vector<std::string>();
     }
     else if (oper.startsWith("REN")) {
         ThrowIf(
@@ -3776,14 +3777,14 @@ template<class T> vector<string>  image::_handleMask(
             "given"
         );
         imh.rename(name[0], name[1]);
-        return vector<string>();
+        return vector<std::string>();
     }
     else if (oper.startsWith("GET")) {
         return fromVectorString(imh.get());
     }
     else if (oper.startsWith("COP")) {
         imh.copy(name[0], name[1]);
-        return vector<string>();
+        return vector<std::string>();
     }
     else {
         ThrowCc("Unknown operation " + oper);
@@ -3891,14 +3892,14 @@ bool image::modify(
 image* image::moments(
     const vector<long>& moments, long axis,
     const variant& region, const variant& vmask,
-    const vector<string>& in_method,
+    const vector<std::string>& in_method,
     const vector<long>& smoothaxes,
     const variant& smoothtypes,
     const vector<double>& smoothwidths,
     const vector<double>& d_includepix,
     const vector<double>& d_excludepix, double peaksnr,
-    double stddev, const string& velocityType,
-    const string& out, const string& smoothout,
+    double stddev, const std::string& velocityType,
+    const std::string& out, const std::string& smoothout,
     bool overwrite, bool removeAxis,
     bool stretch
 ) {
@@ -4021,7 +4022,7 @@ image* image::moments(
     return nullptr;
 }
 
-string image::name(bool strippath) {
+std::string image::name(bool strippath) {
     try {
         _log << _ORIGIN;
         if (_detached()) {
@@ -4056,7 +4057,7 @@ String image::_name(bool strippath) const {
     }
 }
 
-image* image::newimage(const string& fileName) {
+image* image::newimage(const std::string& fileName) {
     try {
         _log << _ORIGIN;
         auto *rstat = newimagefromfile(fileName);
@@ -4072,9 +4073,9 @@ image* image::newimage(const string& fileName) {
 }
 
 image* image::newimagefromarray(
-    const string& outfile, const variant& pixels,
+    const std::string& outfile, const variant& pixels,
     const record& csys, bool linear,
-    bool overwrite, bool log, const string& type
+    bool overwrite, bool log, const std::string& type
 ) {
     try {
         auto mytuple = _fromarray(
@@ -4105,7 +4106,7 @@ image* image::newimagefromarray(
     return nullptr;
 }
 
-image* image::newimagefromfile(const string& fileName) {
+image* image::newimagefromfile(const std::string& fileName) {
     try {
         _log << _ORIGIN;
         // not adding history because all this method does is open
@@ -4121,7 +4122,7 @@ image* image::newimagefromfile(const string& fileName) {
 }
 
 image* image::newimagefromimage(
-    const string& infile, const string& outfile,
+    const std::string& infile, const std::string& outfile,
     const variant& region, const variant& vmask,
     bool dropdeg, bool overwrite
 ) {
@@ -4169,8 +4170,8 @@ image* image::newimagefromimage(
 }
 
 image* image::newimagefromshape(
-    const string& outfile, const vector<long>& shape, const record& csys,
-    bool linear, bool overwrite, bool log, const string& type
+    const std::string& outfile, const vector<long>& shape, const record& csys,
+    bool linear, bool overwrite, bool log, const std::string& type
 ) {
     try {
         _log << _ORIGIN;
@@ -4224,9 +4225,9 @@ bool image::open(const std::string& infile, bool cache) {
 }
 
 image* image::pad(
-    const string& outfile, long npixels, double value, bool padmask,
-    bool overwrite, const variant& region, const string& box,
-    const string& chans, const string& stokes, const string& mask,
+    const std::string& outfile, long npixels, double value, bool padmask,
+    bool overwrite, const variant& region, const std::string& box,
+    const std::string& chans, const std::string& stokes, const std::string& mask,
     bool  stretch, bool wantreturn
 ) {
     try {
@@ -4277,9 +4278,9 @@ image* image::pad(
 }
 
 image* image::pbcor(
-    const variant& pbimage, const string& outfile, bool overwrite,
-    const string& box, const variant& region, const string& chans,
-    const string& stokes, const string& mask, const string& mode, float cutoff,
+    const variant& pbimage, const std::string& outfile, bool overwrite,
+    const std::string& box, const variant& region, const std::string& chans,
+    const std::string& stokes, const std::string& mask, const std::string& mode, float cutoff,
     bool stretch
 ) {
     if (_detached()) {
@@ -4709,11 +4710,11 @@ void image::_convertArray(
 }
 
 image* image::pv(
-    const string& outfile, const variant& start,
+    const std::string& outfile, const variant& start,
     const variant& end, const variant& center, const variant& length,
-    const variant& pa, const variant& width, const string& unit,
-    bool overwrite, const variant& region, const string& chans,
-    const string& stokes, const string& mask, bool stretch,
+    const variant& pa, const variant& width, const std::string& unit,
+    bool overwrite, const variant& region, const std::string& chans,
+    const std::string& stokes, const std::string& mask, bool stretch,
     bool wantreturn
 ) {
     if (_detached()) {
@@ -4900,13 +4901,13 @@ void image::_processDirection(
         pixel = Vector<Double>(_toDoubleVec(inputDirection));
     }
     else if(myType == variant::STRINGVEC) {
-        vector<string> x = inputDirection.toStringVec();
+        vector<std::string> x = inputDirection.toStringVec();
         casacore::Quantity q0 = _casaQuantityFromVar(variant(x[0]));
         casacore::Quantity q1 = _casaQuantityFromVar(variant(x[1]));
         dir = casacore::MDirection(q0, q1);
     }
     else if (myType == variant::STRING) {
-        string parts[3];
+        std::string parts[3];
         split(inputDirection.toString(), parts, 3, Regex("[, \n\t\r\v\f]+"));
         casacore::MDirection::Types frame;
         casacore::MDirection::getType(frame, parts[0]);
@@ -4926,7 +4927,7 @@ void image::_processDirection(
 }
 
 image* image::rebin(
-    const string& outfile, const vector<long>& bin,
+    const std::string& outfile, const vector<long>& bin,
     const variant& region, const variant& vmask,
     bool dropdeg, bool overwrite,
     bool stretch, bool crop
@@ -4996,9 +4997,9 @@ image* image::rebin(
 }
 
 image* image::regrid(
-    const string& outfile, const vector<long>& inshape, const record& csys,
+    const std::string& outfile, const vector<long>& inshape, const record& csys,
     const vector<long>& inaxes, const variant& region, const variant& vmask,
-    const string& method, long decimate, bool replicate, bool doRefChange,
+    const std::string& method, long decimate, bool replicate, bool doRefChange,
     bool dropDegenerateAxes, bool overwrite, bool forceRegrid,
     bool specAsVelocity, bool stretch
 ) {
@@ -5096,7 +5097,7 @@ image* image::regrid(
 
 template <class T> image* image::_regrid(
     ImageRegridderBase<T>& regridder,
-    const string& method, int decimate, bool replicate,
+    const std::string& method, int decimate, bool replicate,
     bool doRefChange, bool forceRegrid,
     bool specAsVelocity, bool stretch,
     bool dropDegenerateAxes, const LogOrigin& lor,
@@ -5194,7 +5195,7 @@ bool image::removefile(const std::string& filename) {
     return rstat;
 }
 
-bool image::rename(const string& name, bool overwrite) {
+bool image::rename(const std::string& name, bool overwrite) {
     try {
         _log << _ORIGIN;
         if (_detached()) {
@@ -5283,7 +5284,7 @@ bool image::replacemaskedpixels(
 }
 
 record* image::restoringbeam(
-    long channel, long polarization, const string& mbret
+    long channel, long polarization, const std::string& mbret
 ) {
     try {
         _log << _ORIGIN;
@@ -5388,8 +5389,8 @@ record* image::restoringbeam(
 }
 
 image* image::rotate(
-    const string& outfile, const vector<long>& inshape, const variant& inpa,
-    const variant& region, const variant& vmask, const string& method,
+    const std::string& outfile, const vector<long>& inshape, const variant& inpa,
+    const variant& region, const variant& vmask, const std::string& method,
     long decimate, bool replicate, bool dropdeg, bool overwrite, bool stretch
 ) {
     try {
@@ -5432,9 +5433,9 @@ image* image::rotate(
 }
 
 template <class T> image* image::_rotate(
-    SPIIT myImage, const string& outfile, const vector<long>& inshape,
+    SPIIT myImage, const std::string& outfile, const vector<long>& inshape,
     const variant& inpa, const variant& region, const variant& vmask,
-    const string& method, long decimate, bool replicate, bool dropdeg,
+    const std::string& method, long decimate, bool replicate, bool dropdeg,
     bool overwrite, bool stretch
 ) {
     Vector<Int> shape(inshape);
@@ -5503,7 +5504,7 @@ bool image::rotatebeam(const variant& angle) {
 }
 
 image* image::sepconvolve(
-    const string& outfile, const vector<long>& axes,
+    const std::string& outfile, const vector<long>& axes,
     const vector<std::string>& types,
     const variant& widths,
     double scale, const variant& region,
@@ -5721,7 +5722,7 @@ bool image::setcoordsys(const record& csys) {
 }
 
 bool image::sethistory(
-    const string& origin, const vector<string>& history
+    const std::string& origin, const vector<std::string>& history
 ) {
     try {
         if (_detached()) {
@@ -5803,7 +5804,7 @@ bool image::setmiscinfo(const record& info) {
 bool image::setrestoringbeam(
     const variant& major, const variant& minor, const variant& pa,
     const record& beam, bool remove, bool log, long channel, long polarization,
-    const string& imagename
+    const std::string& imagename
 ) {
     try {
         _log << _ORIGIN;
@@ -5957,7 +5958,7 @@ template<class T> void image::_setrestoringbeam(
 }
 
 String image::_quantityRecToString(const Record& q) {
-    ostringstream oss;
+    std::ostringstream oss;
     oss << "{'value': " << q.asDouble("value")
         << ", 'unit': '" << q.asString("unit") << "'}";
     return oss.str();
@@ -5988,9 +5989,9 @@ record* image::statistics(
     const vector<long>& axes, const variant& region, const variant& mask,
     const vector<double>& includepix, const vector<double>& excludepix,
     bool list, bool force, bool disk, bool robust, bool verbose, bool stretch,
-    const string& logfile, bool append, const string& algorithm, double fence,
-    const string& center, bool lside, double zscore, long maxiter,
-    const string& clmethod, long niter
+    const std::string& logfile, bool append, const std::string& algorithm, double fence,
+    const std::string& center, bool lside, double zscore, long maxiter,
+    const std::string& clmethod, long niter
 ) {
     _log << _ORIGIN;
     if (_detached()) {
@@ -6035,9 +6036,9 @@ template <class T> record* image::_statistics(
     const vector<long>& axes, const variant& region,
     const variant& mask, const vector<double>& includepix,
     const vector<double>& excludepix, bool list, bool force, bool disk,
-    bool robust, bool verbose, bool stretch, const string& logfile, bool append,
-    const string& algorithm, double fence, const string& center, bool lside,
-    double zscore, long maxiter, const string& clmethod, long niter
+    bool robust, bool verbose, bool stretch, const std::string& logfile, bool append,
+    const std::string& algorithm, double fence, const std::string& center, bool lside,
+    double zscore, long maxiter, const std::string& clmethod, long niter
 ) {
     auto regionRec = _getRegion(region, true);
     auto mtmp = mask.toString();
@@ -6154,7 +6155,7 @@ template <class T> record* image::_statistics(
 }
 
 image* image::subimage(
-    const string& outfile, const variant& region, const variant& vmask,
+    const std::string& outfile, const variant& region, const variant& vmask,
     bool dropDegenerateAxes, bool overwrite, bool list, bool stretch,
     bool wantreturn, const vector<long>& keepaxes
 ) {
@@ -6238,7 +6239,7 @@ template<class T> image* image::_subimage(
 }
 
 record* image::summary(
-    const string& doppler, bool list,
+    const std::string& doppler, bool list,
     bool pixelorder, bool verbose
 ) {
     try {
@@ -6280,7 +6281,7 @@ record* image::summary(
 
 template <class T> record* image::_summary(
     SPIIT image, 
-    const string& doppler, bool list,
+    const std::string& doppler, bool list,
     bool pixelorder, bool verbose
 ) {
     ImageMetaData<T> md(image);
@@ -6290,7 +6291,7 @@ template <class T> record* image::_summary(
 }
 
 bool image::tofits(
-    const string& fitsfile, bool velocity,
+    const std::string& fitsfile, bool velocity,
     bool optical, long bitpix, double minpix,
     double maxpix, const variant& region,
     const variant& vmask, bool overwrite,
@@ -6319,7 +6320,7 @@ bool image::tofits(
         }
         String origin;
         {
-            ostringstream buffer;
+            std::ostringstream buffer;
             buffer << "CASA ";
             VersionInfo::report(buffer);
             origin = String(buffer);
@@ -6405,7 +6406,7 @@ record* image::torecord() {
 }
 
 record* image::toworld(
-    const variant& value, const string& format, bool dovelocity
+    const variant& value, const std::string& format, bool dovelocity
 ) {
     try {
         _log << LogOrigin("image", __func__);
@@ -6436,7 +6437,7 @@ record* image::toworld(
 
 template <class T> record* image::_toworld(
     SPIIT image, const variant& value,
-    const string& format, bool dovelocity
+    const std::string& format, bool dovelocity
 ) {
     Vector<Double> pixel;
     if (_isUnset(value)) {
@@ -6540,9 +6541,9 @@ image* image::transpose(
 }
 
 bool image::twopointcorrelation(
-    const string& outfile,
+    const std::string& outfile,
     const variant& region, const variant& vmask,
-    const vector<long>& axes, const string& method,
+    const vector<long>& axes, const std::string& method,
     bool overwrite, bool stretch
 ) {
     _log << _ORIGIN;
@@ -6616,7 +6617,7 @@ template <class T> SPIIT image::_twopointcorrelation(
     return tpc.correlate();
 }
 
-string image::type() {
+std::string image::type() {
     return "image";
 }
 
@@ -6743,12 +6744,12 @@ Bool image::_isUnset(const variant &theVar) {
 }
 
 vector<String> image::_newHistory(
-    const string& method, const vector<String>& names,
+    const std::string& method, const vector<String>& names,
     const vector<variant>& values, const std::set<String>& dontQuote
 ) {
     AlwaysAssert(names.size() == values.size(), AipsError);
     vector<String> msgs;
-    ostringstream os;
+    std::ostringstream os;
     os << "Ran ia." << method;
     msgs.push_back(os.str());
     vector<std::pair<String, variant> > inputs;
@@ -6771,7 +6772,7 @@ void image::_reset() {
 }
 
 image* image::newimagefromfits(
-    const string& outfile, const string& fitsfile,
+    const std::string& outfile, const std::string& fitsfile,
     const long whichrep, const long whichhdu,
     const bool zeroBlanks, const bool overwrite
 ) {
@@ -6904,7 +6905,7 @@ casacore::Quantity image::_casaQuantityFromVar(const ::casac::variant& theVar) {
     }
 }
 
-bool image::isconform(const string& other) {
+bool image::isconform(const std::string& other) {
     _log << _ORIGIN;
     if (_detached()) {
         return false;
@@ -6951,7 +6952,7 @@ bool image::isconform(const string& other) {
 
 std::shared_ptr<Record> image::_getRegion(
     const ::casac::variant& region, const bool nullIfEmpty,
-    const string& otherImageName
+    const std::string& otherImageName
 ) const {
     switch (region.type()) {
     case variant::BOOLVEC:

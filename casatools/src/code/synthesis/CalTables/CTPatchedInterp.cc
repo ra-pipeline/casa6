@@ -1,3 +1,4 @@
+#include <sstream>
 //# CTPatchedInterp.cc: Implementation of CTPatchedInterp.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -158,7 +159,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   if (byObs_ && byScan_) {
     byObs_=false;
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
     msg << "For " << Path(ct_.tableName()).baseName().before(".tempMemCal")
 	<< " 'perscan' interpolation supercedes 'perobs' interpolation. ";
     log << msg.str() << LogIO::WARN;
@@ -179,7 +180,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
 
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
     
     if (nctobsavail==1) {
       byObs_=false;
@@ -214,7 +215,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   if (byScan_) {
 
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
 
     // Count _availale_ scan numbers in caltable
     ROCTMainColumns ctmc(ct_);
@@ -385,7 +386,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   if (byObs_ && byScan_) {
     byObs_=false;
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
     msg << "For " << Path(ct_.tableName()).baseName().before(".tempMemCal")
 	<< " 'perscan' interpolation supercedes 'perobs' interpolation. ";
     log << msg.str() << LogIO::WARN;
@@ -405,7 +406,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
 
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
     
     if (nctobsavail==1) {
       byObs_=false;
@@ -439,7 +440,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   if (byScan_) {
 
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
 
     // Count _availale_ scan numbers in caltable
     ROCTMainColumns ctmc(ct_);
@@ -756,7 +757,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
         
         
         LogIO log;
-        ostringstream msg;
+        std::ostringstream msg;
         
         if (nctobsavail==1) {
             byObs_=false;
@@ -874,7 +875,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
       // casa log post
       if (!tIMissingLogged_(ip)) {  // only if these coords not logged before
 	LogIO log;
-	ostringstream msg;
+	std::ostringstream msg;
 	String scanOrObsStr=(byScan_ ? "scan" : "obs");
 	msg  << "MS " << scanOrObsStr << "=" << scanOrObsInt;
 	if (byField_) msg << " in fld=" << msfld;
@@ -955,13 +956,13 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
     // Check freq sampling adequate for specified freq interpolation
     Int nSolChan=timeResult_(msspw,msfld,thisTimeSeg(msobs,msscan)).shape()(1);
     LogIO log;
-    ostringstream msg;
+    std::ostringstream msg;
 
     switch (freqInterpMethod0_) {
     case LINEAR: {
       if (nSolChan<2 && freqInterpMethodVec_(msspw)!=NEAREST) {
 	freqInterpMethodVec_(msspw)=NEAREST;  // change to nearest for this msspw
-	ostringstream spwmapstr;
+	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
 	    << Path(ct_.tableName()).baseName().before(".tempMemCal")
@@ -979,7 +980,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
     case SPLINE: {
       if (nSolChan<2 && freqInterpMethodVec_(msspw)>NEAREST) {
 	freqInterpMethodVec_(msspw)=NEAREST;  // change to nearest for this msspw
-	ostringstream spwmapstr;
+	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
 	    << Path(ct_.tableName()).baseName().before(".tempMemCal")
@@ -993,7 +994,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
       }
       else if (nSolChan<4 && freqInterpMethodVec_(msspw)>LINEAR) {
 	freqInterpMethodVec_(msspw)=LINEAR;  // change to nearest for this msspw
-	ostringstream spwmapstr;
+	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
 	    << Path(ct_.tableName()).baseName().before(".tempMemCal")
@@ -1031,7 +1032,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
       // casa log post
       if (!tIMissingLogged_(ip)) {  // only if these coords not logged before
 	LogIO log;
-	ostringstream msg;
+	std::ostringstream msg;
 	String scanOrObsStr=(byScan_ ? "scan" : "obs");
 	msg  << "MS " << scanOrObsStr << "=" << scanOrObsInt;
 	if (byField_) msg << " in fld=" << msfld;
@@ -1257,7 +1258,8 @@ void CTPatchedInterp::makeInterpolators() {
   if (CTPATCHEDINTERPVERB) cout << "  CTPatchedInterp::initialize()" << endl;
 
   // Save caltable name for log messages
-  ctname_=Path(ct_.antenna().tableName().before(".tempMem")).baseName();
+  const std::string tableName = ct_.antenna().tableName();
+  ctname_ = Path(tableName.substr(0, tableName.find(".tempMem"))).baseName();
   
   // Size/initialize interpolation engines
   IPosition tIsize(4,nMSElem_,nMSSpw_,nMSFld_,nMSTimeSeg_);
@@ -1424,7 +1426,7 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
    }
    fseps*=(180.0/M_PI);
    LogIO log;
-   ostringstream msg;
+   std::ostringstream msg;
    msg << "Calibration field mapping for "
        << Path(ct_.tableName()).baseName().before(".tempMemCal")
        << " (via gainfield='nearest'): "
@@ -1465,7 +1467,7 @@ void CTPatchedInterp::setFldMap(Vector<Int>& fldmap) {
 
 
    LogIO log;
-   ostringstream msg;
+   std::ostringstream msg;
    msg << "Calibration field mapping for "
        << Path(ct_.tableName()).baseName().before(".tempMemCal")
        << " (via user specification): "
@@ -1524,7 +1526,7 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
     if (anyLT(spwmap,0))
       throw(AipsError("Please specify positive indices in spwmap."));
     if (anyGE(spwmap,nCTSpw_)) {
-      ostringstream o;
+      std::ostringstream o;
       o << "Please specify spw indices <= maximum available ("
 	<< (nCTSpw_-1) << " in " << Path(ct_.tableName()).baseName().before(".tempMemCal") << ")";
       throw(AipsError(o.str()));

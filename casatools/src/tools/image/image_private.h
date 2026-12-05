@@ -1,3 +1,4 @@
+#include <string>
 public: 
 // The constructed object will take over management
 // of the pointer with a shared_ptr
@@ -84,25 +85,25 @@ template <class T> image* _boxcar(
 	SPCIIT myimage, const variant& region,
 	const casac::variant& mask, const std::string& outfile, bool overwrite,
 	bool stretch, long axis, long width, bool drop,
-	const string& dmethod, const casacore::LogOrigin& lor
+	const std::string& dmethod, const casacore::LogOrigin& lor
 );
 
 casacore::Quantity _casaQuantityFromVar(const ::casac::variant& theVar);
 
 template<class T> SPIIT _concat(
-    const string& outfile, const variant& infiles, long axis, bool relax,
+    const std::string& outfile, const variant& infiles, long axis, bool relax,
     bool tempclose, bool overwrite, bool reorder,
-    std::vector<casacore::String>& imageNames, const string& mode
+    std::vector<casacore::String>& imageNames, const std::string& mode
 );
 
 template<class T> image* _convolve(
-    SPIIT image, const string& outfile, const variant& kernel, double scale,
+    SPIIT image, const std::string& outfile, const variant& kernel, double scale,
     const variant& region, const variant& vmask, bool overwrite, bool stretch
 );
 
 template<class T> image* _convolve2d(
-    SPIIT myImage, const string& outFile, const vector<long>& axes,
-    const string& type, const variant& major, const variant& minor,
+    SPIIT myImage, const std::string& outFile, const vector<long>& axes,
+    const std::string& type, const variant& major, const variant& minor,
     const variant& pa, double in_scale, const variant& region,
     const variant& vmask, bool overwrite, bool stretch,
     bool targetres, const record& beam
@@ -111,29 +112,29 @@ template<class T> image* _convolve2d(
 const casacore::CoordinateSystem& _coordinates() const;
 
 template<class T> image* _decimate(
-	SPCIIT image, const string& outfile, int axis,
+	SPCIIT image, const std::string& outfile, int axis,
 	int factor, casa::ImageDecimatorData::Function f,
 	const std::shared_ptr<casacore::Record> region,
-	const string& mask, bool overwrite, bool stretch,
+	const std::string& mask, bool overwrite, bool stretch,
 	const vector<casacore::String>& msgs
 ) const;
 
 template<class T> bool _fft(
-    SPIIT myImage, const string& realOut, const string& imagOut,
-    const string& ampOut, const string& phaseOut, const std::vector<long>& axes,
+    SPIIT myImage, const std::string& realOut, const std::string& imagOut,
+    const std::string& ampOut, const std::string& phaseOut, const std::vector<long>& axes,
     const variant& region, const variant& vmask, bool stretch,
-    const string& complexOut
+    const std::string& complexOut
 );
 
 template <class T> record* _fitcomponents(
-    SPIIT myImage, const string& box, const variant& region,
-    const variant& chans, const string& stokes, const variant& vmask,
+    SPIIT myImage, const std::string& box, const variant& region,
+    const variant& chans, const std::string& stokes, const variant& vmask,
     const vector<double>& in_includepix, const vector<double>& in_excludepix,
-    const string& residual, const string& model, const string& estimates,
-    const string& logfile, const bool append, const string& newestimates,
-    const string& complist, bool overwrite, bool dooff, double offset,
+    const std::string& residual, const std::string& model, const std::string& estimates,
+    const std::string& logfile, const bool append, const std::string& newestimates,
+    const std::string& complist, bool overwrite, bool dooff, double offset,
     bool fixoffset, bool stretch, const variant& rms, const variant& noisefwhm,
-    const string& summary
+    const std::string& summary
 );
 
 casa::ITUPLE _fromarray(
@@ -171,9 +172,9 @@ template<class T> variant* _getregion2(
     bool list, bool dropdeg, bool getmask, bool stretch
 );
 
-template<class T> vector<string>  _handleMask(
+template<class T> vector<std::string>  _handleMask(
 	SPIIT myimage, const casacore::String& op,
-	const vector<string>& name
+	const vector<std::string>& name
 );
 
 template <class T> image* _hanning(
@@ -191,8 +192,8 @@ template <class T> record* _histograms(
 );
 
 template<class T> SPIIT _imagecalc(
-	const string& outfile, const string& pixels,
-	bool overwrite, const string& imagemd
+	const std::string& outfile, const std::string& pixels,
+	bool overwrite, const std::string& imagemd
 );
 
 const casacore::ImageInfo& _imageInfo() const;
@@ -254,7 +255,7 @@ void _convertArray(
 
 template <class T> image* _regrid(
 	casa::ImageRegridderBase<T>& regridder,
-	const string& method, int decimate,	bool replicate,
+	const std::string& method, int decimate,	bool replicate,
 	bool doRefChange, bool forceRegrid,
 	bool specAsVelocity, bool stretch,
 	bool dropDegenerateAxes, const casacore::LogOrigin& lor,
@@ -266,9 +267,9 @@ void _remove(bool verbose);
 void _reset();
 
 template <class T> image* _rotate(
-    SPIIT image, const string& outfile, const vector<long>& inshape,
+    SPIIT image, const std::string& outfile, const vector<long>& inshape,
     const variant& inpa, const variant& region, const variant& vmask,
-    const string& method, long decimate, bool replicate, bool dropdeg,
+    const std::string& method, long decimate, bool replicate, bool dropdeg,
     bool overwrite, bool stretch
 );
 
@@ -285,9 +286,9 @@ template <class T> record* _statistics(
     const vector<long>& axes, const variant& region,
     const variant& mask, const vector<double>& includepix,
     const vector<double>& excludepix, bool list, bool force, bool disk,
-    bool robust, bool verbose, bool stretch, const string& logfile, bool append,
-    const string& algorithm, double fence, const string& center, bool lside,
-    double zscore, long maxiter, const string& clmethod, long niter
+    bool robust, bool verbose, bool stretch, const std::string& logfile, bool append,
+    const std::string& algorithm, double fence, const std::string& center, bool lside,
+    double zscore, long maxiter, const std::string& clmethod, long niter
 );
 
 template<class T> image* _subimage(
@@ -298,7 +299,7 @@ template<class T> image* _subimage(
 );
 
 template <class T> static record* _summary(
-    SPIIT image, const string& doppler, bool list,
+    SPIIT image, const std::string& doppler, bool list,
     bool pixelorder, bool verbose
 );
 
@@ -310,7 +311,7 @@ template <class T> casac::record* _toworld(
 );
 
 template <class T> SPIIT _twopointcorrelation(
-	SPIIT myimage, const string& outfile,
+	SPIIT myimage, const std::string& outfile,
 	std::shared_ptr<casacore::Record> region, const casacore::String& mask,
 	const casacore::IPosition& axes, const std::string& method,
 	bool overwrite, bool stretch, const casacore::LogOrigin& origin,

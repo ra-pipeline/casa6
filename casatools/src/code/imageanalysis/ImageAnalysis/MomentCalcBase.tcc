@@ -1,3 +1,4 @@
+#include <sstream>
 //# MomentCalcBase.tcc:
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003,2004
 //# Associated Universities, Inc. Washington DC, USA.
@@ -479,7 +480,7 @@ template <class T>
 void MomentCalcBase<T>::setPosLabel (casacore::String& title,
                                      const casacore::IPosition& pos) const
 {  
-   ostringstream oss;
+   std::ostringstream oss;
 
    oss << "Position = " << pos+1;
    casacore::String temp(oss);

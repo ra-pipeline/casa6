@@ -1,3 +1,4 @@
+#include <string>
 
 /*
  * ALMA - Atacama Large Millimeter Array
@@ -3512,7 +3513,7 @@ namespace asdm {
 	
 
 	
-	    phasedAntennas.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getPhasedAntennas()));
+	    phasedAntennas.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getPhasedAntennas()));
 	
 
 	
@@ -3552,7 +3553,7 @@ namespace asdm {
 	
 
 	
-	    compareArray.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCompareArray()));
+	    compareArray.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCompareArray()));
 	
 
 	
@@ -4101,7 +4102,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -4318,7 +4319,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -4480,17 +4481,17 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isFieldNameExists())
-		    fieldName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getFieldName()));
+		    fieldName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getFieldName()));
 	
 
 	
 	    if (rows.at(i)->isSourceNameExists())
-		    sourceName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getSourceName()));
+		    sourceName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSourceName()));
 	
 
 	
 	    if (rows.at(i)->isSourceCodeExists())
-		    sourceCode.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getSourceCode()));
+		    sourceCode.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSourceCode()));
 	
 
 	
@@ -5510,11 +5511,11 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
 	
 
 	
-	    coeffFormula.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffFormula()));
+	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
 	
 
 	
@@ -5885,7 +5886,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isScrewNameExists())
-		    screwName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getScrewName()));
+		    screwName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getScrewName()));
 	
 
 	
@@ -6094,7 +6095,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA2D<string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA2D<std::string,String>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -6146,7 +6147,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isSingleAntennaNameExists())
-		    singleAntennaName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getSingleAntennaName()));
+		    singleAntennaName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSingleAntennaName()));
 	
 
 	
@@ -6625,7 +6626,7 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
 	
 
 	
@@ -6664,7 +6665,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isCoeffFormulaExists())
-		    coeffFormula.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffFormula()));
+		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
 	
 
 		    rowIndex++;		
@@ -6831,7 +6832,7 @@ namespace asdm {
 	
 
 	
-	    refAntennaNames.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getRefAntennaNames()));
+	    refAntennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getRefAntennaNames()));
 	
 
 	
@@ -7145,7 +7146,7 @@ namespace asdm {
 	
 
 	
-	    appliedCalibrations.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getAppliedCalibrations()));
+	    appliedCalibrations.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAppliedCalibrations()));
 	
 
 	
@@ -7153,7 +7154,7 @@ namespace asdm {
 	
 
 	
-	    paramSet.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getParamSet()));
+	    paramSet.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getParamSet()));
 	
 
 	
@@ -7472,7 +7473,7 @@ namespace asdm {
 	
 
 	
-	    inputAntennaNames.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getInputAntennaNames()));
+	    inputAntennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getInputAntennaNames()));
 	
 
 	
@@ -8968,7 +8969,7 @@ namespace asdm {
 	
 
 	
-	    observingLog.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getObservingLog()));
+	    observingLog.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getObservingLog()));
 	
 
 	
@@ -9831,11 +9832,11 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
 	
 
 	
-	    coeffFormula.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffFormula()));
+	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
 	
 
 	
@@ -10635,7 +10636,7 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
 	
 
 	
@@ -10661,7 +10662,7 @@ namespace asdm {
 		    
 	
 	    if (rows.at(i)->isCoeffFormulaExists())
-		    coeffFormula.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getCoeffFormula()));
+		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
 	
 
 		    rowIndex++;		
@@ -11282,7 +11283,7 @@ namespace asdm {
 	
 
 	
-	    observingMode.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getObservingMode()));
+	    observingMode.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getObservingMode()));
 	
 
 	
@@ -11294,7 +11295,7 @@ namespace asdm {
 	
 
 	
-	    scienceGoal.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getScienceGoal()));
+	    scienceGoal.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getScienceGoal()));
 	
 
 	
@@ -11302,7 +11303,7 @@ namespace asdm {
 	
 
 	
-	    weatherConstraint.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getWeatherConstraint()));
+	    weatherConstraint.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getWeatherConstraint()));
 	
 
 		    
@@ -11543,7 +11544,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isFieldNameExists())
-		    fieldName.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getFieldName()));
+		    fieldName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getFieldName()));
 	
 
 	
@@ -11872,7 +11873,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isTransitionExists())
-		    transition.put(rowIndex, basic2CASA1D<string,String>(rows.at(i)->getTransition()));
+		    transition.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getTransition()));
 	
 
 	

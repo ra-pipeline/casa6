@@ -311,7 +311,7 @@ void SepImageConvolver<T>::_smoothProfiles (
            nMax *= in.shape()(i);
         }
      }
-     ostringstream oss;
+     std::ostringstream oss;
      oss << "Convolve Image Axis " << axis+1;
      pProgressMeter = new casacore::ProgressMeter(nMin, nMax, casacore::String(oss),
                                         casacore::String("Spectrum Convolutions"),

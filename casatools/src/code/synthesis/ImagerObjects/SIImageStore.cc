@@ -1,3 +1,4 @@
+#include <memory>
 //# SIImageStore.cc: Implementation of Imager.h
 //# Copyright (C) 1997-2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -438,7 +439,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // There are two valid states. Check for at least one of them. 
     Bool inValidState = False;
     
-    stringstream oss;
+    std::stringstream oss;
     { // Initialize error message
       oss
         << "shape:" << itsImageShape
@@ -596,7 +597,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		      if( useShape.product()>0 &&  ! useShape.isEqual( imPtr->shape() ) )
 			{
-			  ostringstream oo1,oo2;
+			  std::ostringstream oo1,oo2;
 			  oo1 << useShape; oo2 << imPtr->shape();
 			  throw( AipsError( "There is a shape mismatch between existing images ("+oo2.str()+") and current parameters ("+oo1.str()+"). If you are attempting to restart a run with a new image shape, please change imagename and supply the old model or mask as inputs (via the startmodel or mask parameters) so that they can be regridded to the new shape before continuing." ) );
 			}
@@ -1047,15 +1048,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      for(Int chan=0; chan<inshape[3]; chan++)
 		{
 		  IPosition pos(4,0,0,pol,chan);
-		  std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > subim(makeSubImage(0,1,
 									chan, inshape[3],
 									pol, inshape[2], 
-									(*newmodel) );
+									(*newmodel) ));
 		  
-		  std::shared_ptr<ImageInterface<Float> > submaskmodel=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > submaskmodel(makeSubImage(0,1,
 									       chan, inshape[3],
 									       pol, inshape[2], 
-									       maskmodel );
+									       maskmodel ));
 		  
 		  ArrayLattice<Bool> pixmask( subim->getMask() );
 		  LatticeExpr<Float> masked( (*subim) * iif(pixmask,1.0,0.0) );
@@ -1464,10 +1465,10 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
     //// Normalize PB to 1 at the location of the maximum (per pol,chan)
     
-    CountedPtr<ImageInterface<Float> > subim=makeSubImage(0, 1,
+    std::shared_ptr<ImageInterface<Float> > subim(makeSubImage(0, 1,
 							  chan, itsImageShape[3],
 							  pol, itsImageShape[2],
-							  *weight(0));
+							  *weight(0)));
 
     return sqrt(max(subim->get()));
   }
@@ -1486,14 +1487,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *weight() );
-		  CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+									  *weight() ));
+		  std::shared_ptr<ImageInterface<Float> > pbsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *pb() );
+									  *pb() ));
 		  
 		  
 		  LatticeExpr<Float> normed( sqrt(abs(*wtsubim)) / itsPBScaleFactor  );
@@ -1534,10 +1535,10 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	       for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
 
-		  CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > pbsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *pb() );
+									  *pb() ));
 
 		  // Norm by the max
 		  LatticeExprNode elmax= max( *pbsubim );
@@ -1573,7 +1574,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
   }
 
   Bool SIImageStore::createMask(LatticeExpr<Bool> &lemask, 
-				CountedPtr<ImageInterface<Float> > outimage)
+				std::shared_ptr<ImageInterface<Float> > outimage)
   {
     //cout << "Calling makeMask for mask0 for " << outimage->name() << endl;
     try
@@ -1598,8 +1599,8 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     return True;
   }
 
-  Bool SIImageStore::copyMask(CountedPtr<ImageInterface<Float> > inimage,
-				CountedPtr<ImageInterface<Float> > outimage)
+  Bool SIImageStore::copyMask(std::shared_ptr<ImageInterface<Float> > inimage,
+				std::shared_ptr<ImageInterface<Float> > outimage)
   {
     //    cout << "In copyMask for " << outimage->name() << endl;
 
@@ -1629,7 +1630,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     return True;
   }
   
-  void SIImageStore::removeMask(CountedPtr<ImageInterface<Float> > im)
+  void SIImageStore::removeMask(std::shared_ptr<ImageInterface<Float> > im)
   {
     try
       {
@@ -1781,14 +1782,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
                << " because pb max is zero " << LogIO::POST;
 
           } else {
-            CountedPtr<ImageInterface<Float> > wtsubim = makeSubImage(0, 1,
+            std::shared_ptr<ImageInterface<Float> > wtsubim (makeSubImage(0, 1,
                                                                       chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
-								      *weight());
-            CountedPtr<ImageInterface<Float> > ressubim = makeSubImage(0, 1,
+								      *weight()));
+            std::shared_ptr<ImageInterface<Float> > ressubim (makeSubImage(0, 1,
 								       chan, itsImageShape[3],
 								       pol, itsImageShape[2], 
-								       *residual());
+								       *residual()));
             LatticeExpr<Float> ratio;
             Float scalepb = 1.0;
 
@@ -1913,14 +1914,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+									  *weight() ));
+		  std::shared_ptr<ImageInterface<Float> > modsubim(makeSubImage(0,1,
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
-									   *model() );
+									   *model() ));
 		  os << LogIO::NORMAL1 ;
 		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
@@ -1968,14 +1969,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+									  *weight() ));
+		  std::shared_ptr<ImageInterface<Float> > modsubim(makeSubImage(0,1,
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
-									   *model() );
+									   *model() ));
 		  os << LogIO::NORMAL1 ;
 		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
@@ -2040,14 +2041,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+									  *weight() ));
+		  std::shared_ptr<ImageInterface<Float> > modsubim(makeSubImage(0,1,
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
-									   *model() );
+									   *model() ));
 
 		 
 
@@ -2083,14 +2084,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim(makeSubImage(0,1,
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
-									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+									  *weight() ));
+		  std::shared_ptr<ImageInterface<Float> > modsubim(makeSubImage(0,1,
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
-									   *model() );
+									   *model() ));
 
 		 
 
@@ -2306,7 +2307,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
         // per CAS-11415, verbose=True when restoringbeam='common'
         if( verbose ) 
           {
-            ostringstream oss;
+            std::ostringstream oss;
             oss<<"Beam";
 	    Int nchan = itsImageShape[3];
 	    for( Int chanid=0; chanid<nchan;chanid++) {
@@ -2776,19 +2777,19 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
 		
-		CountedPtr<ImageInterface<Float> > restoredsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > restoredsubim(makeSubImage(0,1,
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
-								      *image(term) );
-		CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+								      *image(term) ));
+		std::shared_ptr<ImageInterface<Float> > pbsubim(makeSubImage(0,1,
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
-								      *pb() );
+								      *pb() ));
 
-		CountedPtr<ImageInterface<Float> > pbcorsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > pbcorsubim(makeSubImage(0,1,
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
-								      *imagepbcor(term) );
+								      *imagepbcor(term) ));
 
 
 		LatticeExprNode pbmax( max( *pbsubim ) );
@@ -2896,10 +2897,10 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	    if( lsumwt(pos) != 1.0 )
 	      { 
 		//		SubImage<Float>* subim=makePlane(  chan, True ,pol, True, target );
-		std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > subim(makeSubImage(0,1,
 								      chan, lsumwt.shape()[3],
 								      pol, lsumwt.shape()[2], 
-								      target );
+								      target ));
 		if ( lsumwt(pos) > 1e-07 ) {
 		    LatticeExpr<Float> le( (*subim)/lsumwt(pos) );
 		    subim->copyData( le );
@@ -2929,15 +2930,15 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	  {
 	    ///	    IPosition center(4,itsImageShape[0]/2,itsImageShape[1]/2,pol,chan);
 	    
-	    std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+	    std::shared_ptr<ImageInterface<Float> > subim(makeSubImage(0,1,
 								  chan, itsImageShape[3],
 								  pol, itsImageShape[2], 
-								  (*psf(term)) );
+								  (*psf(term)) ));
 
-	    std::shared_ptr<ImageInterface<Float> > subim0=makeSubImage(0,1, 
+	    std::shared_ptr<ImageInterface<Float> > subim0(makeSubImage(0,1,
 								  chan, itsImageShape[3],
 								  pol, itsImageShape[2], 
-								  (*psf(0)) );
+								  (*psf(0)) ));
 
             LatticeLocker lock1(*(subim), FileLocker::Write);
 
@@ -3083,10 +3084,10 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	  {
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
-		std::shared_ptr<ImageInterface<Float> > onepsf=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > onepsf(makeSubImage(0,1,
 								       chan, itsImageShape[3],
 								       pol, itsImageShape[2], 
-								       (*psf()) );
+								       (*psf()) ));
 		
 		
 		GaussianBeam beam = thebeams.getBeam( chan, pol );
@@ -3569,7 +3570,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
 
         //cerr <<"itsDataPolRep " << itsDataPolRep << endl;
         
-        CountedPtr<PagedImage<Complex> > compliantImage =nullptr;
+        std::shared_ptr<PagedImage<Complex> > compliantImage (nullptr);
         {
           PagedImage<Complex>inputImage(ComplexImageName);
           IPosition theShape=itsImageShape;
@@ -3581,7 +3582,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
           refpix(1)+=(theShape(1)-itsImageShape(1))/2.0;
           cimageCoord.setReferencePixel(refpix);
           String tmpImage=File::newUniqueName(".", "TempImage").absoluteName();
-          compliantImage=new PagedImage<Complex>(theShape, cimageCoord, tmpImage);
+          compliantImage.reset(new PagedImage<Complex>(theShape, cimageCoord, tmpImage));
           compliantImage->set(0.0);
           IPosition iblc(theShape.nelements(),0);
           IPosition itrc=theShape-1;

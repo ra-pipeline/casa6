@@ -1,3 +1,4 @@
+#include <memory>
 //# nPBWProjectFT.h: Definition for nPBWProjectFT
 //# Copyright (C) 1996,1997,1998,1999,2000,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -400,12 +401,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // casacore::Array lattice
     //casacore::Lattice<casacore::Complex> * arrayLattice;
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
     //casacore::Lattice<casacore::Complex>* lattice;
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
     
     casacore::Float maxAbsData;
     

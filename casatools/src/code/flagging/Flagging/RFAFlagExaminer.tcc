@@ -1,3 +1,4 @@
+#include <string>
 //# RFAFlagExaminer.cc: this defines RFAFlagExaminer
 //# Copyright (C) 2000,2001,2002
 //# Associated Universities, Inc. Washington DC, USA.
@@ -311,7 +312,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 
                 /* histogram baseline */
                 {
-                  string baseline = 
+                  std::string baseline =
                     antenna_names(antenna1(i)) + "&&" +
                     antenna_names(antenna2(i));
                   
@@ -498,14 +499,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       r.define("total"  , (casacore::Double) accumTotalCount);
 
 
-      for (std::map<string, std::map<string, casacore::uInt64> >::iterator j = accumtotal.begin();
+      for (std::map<std::string, std::map<std::string, casacore::uInt64> >::iterator j = accumtotal.begin();
            j != accumtotal.end();
            j++) {
         /* Note here: loop over the keys of accumtotal, not accumflags,
            because accumflags may not have all channel keys */
         
           casacore::Record prop;
-          for (std::map<string, casacore::uInt64>::const_iterator i = j->second.begin();
+          for (std::map<std::string, casacore::uInt64>::const_iterator i = j->second.begin();
                i != j->second.end();
                i++) {
             

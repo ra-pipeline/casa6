@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# VisibilityResamplerBase.cc: Implementation of the VisibilityResamplerBase class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -58,7 +59,7 @@ namespace casa{
 
   }
   
-  void VisibilityResamplerBase::setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap) 
+  void VisibilityResamplerBase::setVB2CFMap(const std::shared_ptr<refim::VB2CFBMap>& thisMap)
   {
     vb2CFBMap_p = thisMap;
     //cerr << "setvb2CF address " << vb2CFBMap_p.get() << endl;
@@ -152,7 +153,7 @@ namespace casa{
   // 	// baselines will map to a single antenna-type pair.
   // 	//
 
-  // 	CountedPtr<CFBuffer> cfb_l;
+  // 	std::shared_ptr<CFBuffer> cfb_l;
   // 	try
   // 	  {
   // 	   cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);

@@ -1,3 +1,4 @@
+#include <sstream>
 //# MSTransformRegridder.cc: This file contains the implementation of the MSTransformRegridder class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -266,7 +267,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			<< "Input SPWs sorted by first (lowest) channel frequency:"
 			<< LogIO::POST;
 
-		ostringstream oss; // needed for iomanip functions
+		std::ostringstream oss; // needed for iomanip functions
 		oss	<< "   SPW " << std::setw(3) << id0 << ": " << std::setw(5)
 			<< newNUM_CHAN << " channels, first channel = "
 			<< std::setprecision(9) << std::setw(14) << std::scientific
@@ -327,7 +328,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 		if (verbose)
 		{
-			ostringstream oss;
+			std::ostringstream oss;
 			oss << "   SPW " << std::setw(3) << idi << ": " << std::setw(5)
 				<< newNUM_CHANi << " channels, first channel = "
 				<< std::setprecision(9) << std::setw(14)
@@ -1203,7 +1204,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 												const Int width,
 												const Int startC)
 {
-	ostringstream oss;
+	std::ostringstream oss;
 
 	Vector<Double> transNewXin(transNewXinC);
 	Vector<Double> transCHAN_WIDTH(transCHAN_WIDTHC);

@@ -251,7 +251,7 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
 
   {
     LogMessage message(LogOrigin("UVMod", "solve"));
-    ostringstream o; o<<"Solving for single-component "
+    std::ostringstream o; o<<"Solving for single-component "
 		      << skycomp(0).shape().ident();
     message.message(o);
     logsink.post(message);

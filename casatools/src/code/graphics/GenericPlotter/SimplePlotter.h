@@ -1,3 +1,4 @@
+#include <memory>
 //# SimplePlotter.h: Concrete plotting class for common or simple use cases.
 //# Copyright (C) 2008
 //# Associated Universities, Inc. Washington DC, USA.
@@ -408,7 +409,7 @@ private:
     PlotAreaFillPtr m_areaFill;
 };
 
-typedef casacore::CountedPtr<SimplePlotter> SimplePlotterPtr;
+typedef std::shared_ptr<SimplePlotter> SimplePlotterPtr;
 
 }
 

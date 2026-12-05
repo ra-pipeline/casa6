@@ -1,3 +1,5 @@
+#include <string>
+#include <sstream>
 //# FlagAgentSummary.cc: This file contains the implementation of the FlagAgentSummary class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -419,7 +421,7 @@ FlagAgentSummary::buildFlagCountPlots()
     // (1) Plot of fraction flagged vs frequency (only if spwchan==true)
     if( spwChannelCounts )
     {
-        std::pair<string, double> freqUnit("GHz",1e+9);
+        std::pair<std::string, double> freqUnit("GHz",1e+9);
 
         FlagReport subRep1 = FlagReport("plotpoints",summaryName_p,"Percentage Flagged",
                 "Frequency ("+freqUnit.first+")", "% Flagged");
@@ -616,8 +618,8 @@ FlagAgentSummary::getResultCore(Record &result)
 {
 	if (fieldCounts)
 	{
-		string field = currentSummary->accumtotal["field"].begin()->first;
-		string spaces(field.size(),'=');
+		std::string field = currentSummary->accumtotal["field"].begin()->first;
+		std::string spaces(field.size(),'=');
 		*logger_p << LogIO::NORMAL << "======" << spaces << "==========" << LogIO::POST;
 	    *logger_p << LogIO::NORMAL << "Field " << field << " breakdown" << LogIO::POST;
 		*logger_p << LogIO::NORMAL << "======" << spaces << "==========" << LogIO::POST;
@@ -630,7 +632,7 @@ FlagAgentSummary::getResultCore(Record &result)
         for (const auto &key1 : currentSummary->accumChanneltotal)
         {
             // Transform spw id into string
-            stringstream spw_stringStream;
+            std::stringstream spw_stringStream;
             spw_stringStream << key1.first;
 
             for (const auto &key2 : key1.second)
@@ -641,13 +643,13 @@ FlagAgentSummary::getResultCore(Record &result)
                 stats_key2.define("total", (Double) key2.second);
 
                 // Transform channel id into string
-                stringstream channel_stringStream;
+                std::stringstream channel_stringStream;
                 channel_stringStream << key2.first;
 
                 // Construct spw:channel string as first key
                 stats_key1.defineRecord(spw_stringStream.str() + ":" + channel_stringStream.str(), stats_key2);
                 // Calculate percentage flagged
-                stringstream percentage;
+                std::stringstream percentage;
                 percentage.precision(3);
                 //				percentage.fixed;
                 if( key2.second > 0 )
@@ -677,7 +679,7 @@ FlagAgentSummary::getResultCore(Record &result)
         for (const auto &key1 : currentSummary->accumPolarizationtotal)
         {
             // Transform spw id into string
-            stringstream spw_stringStream;
+            std::stringstream spw_stringStream;
             spw_stringStream << key1.first;
 
             for (const auto &key2 : key1.second)
@@ -691,7 +693,7 @@ FlagAgentSummary::getResultCore(Record &result)
                 stats_key1.defineRecord(spw_stringStream.str() + ":" + key2.first, stats_key2);
 
                 // Calculate percentage flagged
-                stringstream percentage;
+                std::stringstream percentage;
                 percentage.precision(3);
                 //				percentage.fixed;
                 if( key2.second > 0 )
@@ -720,14 +722,14 @@ FlagAgentSummary::getResultCore(Record &result)
         for (const auto &key1 : currentSummary->accumAntScantotal)
         {
             // Construct antenna name
-            stringstream antenna_stringStream;
+            std::stringstream antenna_stringStream;
             const auto antennaName = flagDataHandler_p->antennaNames_p->operator()(key1.first);
             antenna_stringStream << antennaName;
 
             for (const auto &key2 : key1.second)
             {
                 // Construct scan name
-                stringstream scan_stringStream;
+                std::stringstream scan_stringStream;
                 scan_stringStream << key2.first;
 
                 Record stats_key2;
@@ -739,7 +741,7 @@ FlagAgentSummary::getResultCore(Record &result)
                 stats_key1.defineRecord(antenna_stringStream.str() + ":" + scan_stringStream.str(), stats_key2);
 
                 // Calculate percentage flagged
-                stringstream percentage;
+                std::stringstream percentage;
                 percentage.precision(3);
                 //				percentage.fixed;
                 if( key2.second > 0 )
@@ -773,7 +775,7 @@ FlagAgentSummary::getResultCore(Record &result)
             stats_key1.defineRecord(key2.first, stats_key2);
 
             // Calculate percentage flagged
-            stringstream percentage;
+            std::stringstream percentage;
             percentage.precision(3);
             //			percentage.fixed;
             if( key2.second > 0 )
@@ -798,7 +800,7 @@ FlagAgentSummary::getResultCore(Record &result)
     result.define("total"  , (Double) currentSummary->accumTotalCount);
 
     // Calculate percentage flagged
-    stringstream percentage;
+    std::stringstream percentage;
     percentage.precision(3);
     //	percentage.fixed;
     if( currentSummary->accumTotalCount > 0 )

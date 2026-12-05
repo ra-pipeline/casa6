@@ -1,3 +1,5 @@
+#include <sstream>
+#include <memory>
 #include <imageanalysis/Annotations/AnnRegion.h>
 
 #include <casacore/casa/Exceptions/Error.h>
@@ -133,11 +135,11 @@ ImageRegion AnnRegion::asImageRegion() const {
 	return _imageRegion;
 }
 
-CountedPtr<const WCRegion>  AnnRegion::getRegion() const {
+std::shared_ptr<const WCRegion>  AnnRegion::getRegion() const {
 	if (hasImageRegion()) {
-		return _imageRegion.asWCRegionPtr()->cloneRegion();
+		return std::shared_ptr<const WCRegion>(_imageRegion.asWCRegionPtr()->cloneRegion());
 	} else {
-		return CountedPtr<const WCRegion>(nullptr);
+		return std::shared_ptr<const WCRegion>(nullptr);
 	}
 }
 
@@ -155,7 +157,7 @@ Bool AnnRegion::isRegion() const {
 
 void AnnRegion::_init() {
 	if (_imShape.nelements() != getCsys().nPixelAxes()) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << _class << "::" << __FUNCTION__ << ": Number of coordinate axes ("
 			<< getCsys().nPixelAxes() << ") differs from number of dimensions in image shape ("
 			<< _imShape.nelements() << ")";

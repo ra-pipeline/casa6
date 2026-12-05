@@ -1,3 +1,4 @@
+#include <memory>
 #ifdef USE_HPG
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/TransformMachines2/VBStore.h>
@@ -32,7 +33,7 @@ template <unsigned N>
 std::vector<hpg::VisData<N>>
 makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		 const casa::refim::VBStore& casaVBS,
-		 casacore::CountedPtr<casa::refim::VB2CFBMap> vb2CFBMap,
+		 std::shared_ptr<casa::refim::VB2CFBMap> vb2CFBMap,
 		 const unsigned nGridPol, const unsigned nGridChan,
 		 const unsigned nVisPol,
 		 unsigned startRow,  unsigned endRow,
@@ -97,7 +98,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 	 )
 	{
 
-	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
+	  std::shared_ptr<casa::refim::CFBuffer> cfb ((*vb2CFBMap)[irow]);
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
 	    {
 

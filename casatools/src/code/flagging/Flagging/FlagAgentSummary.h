@@ -1,3 +1,4 @@
+#include <string>
 //# FlagAgentSummary.h: This file contains the interface definition of the FlagAgentSummary class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -113,10 +114,10 @@ private:
         // to count total flags (on) in the current buffer
         size_t bufferFlags = 0;
 
-        string arrayId_str;
-        string fieldId_str;
-	string spw_str;
-	string observationId_str;
+        std::string arrayId_str;
+        std::string fieldId_str;
+	std::string spw_str;
+	std::string observationId_str;
 
 };
 

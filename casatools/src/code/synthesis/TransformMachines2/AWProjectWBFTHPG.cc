@@ -1,3 +1,4 @@
+#include <memory>
 // -*- C++ -*-
 //# AWProjectWBFTHPG.cc: Implementation of AWProjectWBFTHPG class
 //# Copyright (C) 2021
@@ -93,9 +94,9 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
 
     // Don't need the double-prec grid anymore...
     griddedData2.resize();
-    lattice = new ArrayLattice<Complex>(griddedData);
+    lattice.reset(new ArrayLattice<Complex>(griddedData));
   } else {
-    lattice = new ArrayLattice<Complex>(griddedData);
+    lattice.reset(new ArrayLattice<Complex>(griddedData));
     // // cerr << "##### " << griddedData2.shape() << endl;
     // lattice=arrayLattice;
     // LatticeFFT::cfft2d(*lattice,false);
@@ -196,7 +197,7 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
     //cerr << "blc" << blc << " trc " << trc << " min max " << min(griddedData) << "  max " << max(griddedData) << endl;
     image->put(griddedData(blc, trc));
 
-    if (!lattice.null())
+    if (!(lattice == nullptr))
       lattice = 0;
     griddedData.resize(IPosition(1, 0));
   }
@@ -307,7 +308,7 @@ void AWProjectWBFTHPG::resampleDataToGrid(Array<DComplex> &griddedData_l,
 //---------------------------------------------------------------
 //
 void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
-                                          CountedPtr<SIImageStore> imstore) {
+                                          std::shared_ptr<SIImageStore> imstore) {
 
   Matrix<Float> tempWts;
 

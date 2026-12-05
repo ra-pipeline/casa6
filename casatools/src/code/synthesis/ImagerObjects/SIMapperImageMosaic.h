@@ -1,3 +1,4 @@
+#include <memory>
 //# SIMapper.h: Imager functionality sits here; 
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -56,16 +57,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  public:
   // Default constructor
 
-  SIMapperImageMosaic( casacore::CountedPtr<SIImageStore>& imagestore,
-            casacore::CountedPtr<FTMachine>& ftm, 
-		       casacore::CountedPtr<FTMachine>& iftm);
-  //	    casacore::CountedPtr<VPSkyJones>& vp);
-   SIMapperImageMosaic( casacore::CountedPtr<SIImageStore>& imagestore,
-			casacore::CountedPtr<refim::FTMachine>& ftm, 
-			casacore::CountedPtr<refim::FTMachine>& iftm);
+  SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore,
+            std::shared_ptr<FTMachine>& ftm,
+		       std::shared_ptr<FTMachine>& iftm);
+  //	    std::shared_ptr<VPSkyJones>& vp);
+   SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore,
+			std::shared_ptr<refim::FTMachine>& ftm,
+			std::shared_ptr<refim::FTMachine>& iftm);
   SIMapperImageMosaic(const ComponentList& cl, 
 		      casacore::String& whichMachine);
-  //	   casacore::CountedPtr<VPSkyJones>& vp);
+  //	   std::shared_ptr<VPSkyJones>& vp);
   virtual ~SIMapperImageMosaic();
 
   ///// Major Cycle Functions
@@ -86,7 +87,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  casacore::Bool getFTMRecord(casacore::Record& rec);
 
   virtual casacore::String getImageName(){return itsImages->getName();};
-  virtual casacore::CountedPtr<SIImageStore> imageStore(){return itsImages;};
+  virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
   virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
 
 protected:
@@ -96,7 +97,7 @@ protected:
   ////////////////////////////////////////////
 
   ComponentList clCorrupted_p;
-  //  casacore::CountedPtr<VPSkyJones>  ejgrid_p, ejdegrid_p;
+  //  std::shared_ptr<VPSkyJones>  ejgrid_p, ejdegrid_p;
   VisBuffer ovb_p;
   vi::VisBuffer2* vb_p;
 

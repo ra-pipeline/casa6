@@ -1,3 +1,4 @@
+#include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -1001,7 +1002,7 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
 }
 
 template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
-    ostringstream summary;
+    std::ostringstream summary;
     summary << "*** Details of fit for channel number " << _curChan << endl;
     summary << "Number of pixels used in fit: " << nPixels <<  endl;
     uInt relChan = _curChan - _chanVec[0];
@@ -1042,7 +1043,7 @@ template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
 }
 
 template <class T> String ImageFitter<T>::_statisticsToString() const {
-    ostringstream stats;
+    std::ostringstream stats;
     // TODO It is not clear how this chi squared value is calculated and atm it does not
     // appear to be useful, so don't report it. In the future, investigate more deeply
     // how it is calculated and see if a useful value for reporting can be derived from
@@ -1107,7 +1108,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
             isPointSource = true;
         }
         _isPoint.push_back(isPointSource);
-        ostringstream size;
+        std::ostringstream size;
         Angular2DGaussian decon;
         if(fitSuccess) {
             if (isPointSource) {
@@ -1243,7 +1244,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
 }
 
 template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) const {
-    ostringstream size;
+    std::ostringstream size;
     const ComponentShape* compShape = _curConvolvedList.getShape(compNumber);
     AlwaysAssert(compShape->type() == ComponentType::GAUSSIAN, AipsError);
     Bool hasBeam = this->_getImage()->imageInfo().hasBeam();
@@ -1277,7 +1278,7 @@ template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) c
 
 template <class T> String ImageFitter<T>::_spectrumToString(uInt compNumber) const {
     const auto unitPrefix = ImageFitterResults<T>::unitPrefixes(true);
-    ostringstream spec;
+    std::ostringstream spec;
     const SpectralModel& spectrum = _curConvolvedList.component(compNumber).spectrum();
     auto frequency = spectrum.refFrequency().get("MHz");
     Quantity c(C::c, "m/s");
@@ -1529,7 +1530,7 @@ template <class T> void ImageFitter<T>::_fitsky(
                 );
             }
             catch (const AipsError& x) {
-                ostringstream os;
+                std::ostringstream os;
                 os << "Fit converged but transforming fit in pixel to world coordinates failed. "
                     << "Fit may be nonsensical, especially if any of the following fitted values "
                     << "are extremely large: " << solution

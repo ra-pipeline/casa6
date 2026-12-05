@@ -1,3 +1,4 @@
+#include <string>
 
 /***
  * Framework independent implementation file for simulator...
@@ -279,7 +280,7 @@ Bool rstat(false);
 
 bool
 //simulator::observemany(const std::vector<string>& sourcenames, const std::string& spwname, const ::casac::variant& starttimes, const ::casac::variant& stoptimes, const ::casac::variant& directions)
-simulator::observemany(const std::vector<string>& sourcenames, const std::string& spwname, const std::vector<string>& starttimes, const std::vector<string>& stoptimes, const std::vector<string>& directions,
+simulator::observemany(const std::vector<std::string>& sourcenames, const std::string& spwname, const std::vector<std::string>& starttimes, const std::vector<std::string>& stoptimes, const std::vector<std::string>& directions,
 		       const bool add_observation,
 		       const bool state_sig,
 		       const bool state_ref,

@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for imager...
  *
@@ -133,7 +134,7 @@ synthesisutils::~synthesisutils()
   return rstat;
 }
 
-  casac::record* synthesisutils::cubedatapartition(const casac::record& selpars, const long npart, const ::casac::variant& fstart, const ::casac::variant&  fend, const string& frame)
+  casac::record* synthesisutils::cubedatapartition(const casac::record& selpars, const long npart, const ::casac::variant& fstart, const ::casac::variant&  fend, const std::string& frame)
 {
   casac::record* rstat(0);
 
@@ -325,7 +326,7 @@ synthesisutils::~synthesisutils()
   return rstat;
 }
   
-  bool  synthesisutils::fitPsfBeam(const string& imagename, const long nterms, const float psfcutoff)
+  bool  synthesisutils::fitPsfBeam(const std::string& imagename, const long nterms, const float psfcutoff)
 {
    int rstat(false);
 
@@ -342,10 +343,10 @@ synthesisutils::~synthesisutils()
 }
 
 
-  bool  synthesisutils::taylor_coeffs_to_cube(const string& cubename, 
-					      const string& mtname,
+  bool  synthesisutils::taylor_coeffs_to_cube(const std::string& cubename,
+					      const std::string& mtname,
 					      const long nterms, 
-					      const string& reffreq)
+					      const std::string& reffreq)
 {
    int rstat(false);
 
@@ -362,10 +363,10 @@ synthesisutils::~synthesisutils()
 }
 
 
-  bool  synthesisutils::cube_to_taylor_sum(const string& cubename, 
-					      const string& mtname,
+  bool  synthesisutils::cube_to_taylor_sum(const std::string& cubename,
+					      const std::string& mtname,
 					      const long nterms, 
-					   const string& reffreq,
+					   const std::string& reffreq,
 					   const long imtype,
 					   const float pblimit)
 {
@@ -384,8 +385,8 @@ synthesisutils::~synthesisutils()
 }
 
 
-  bool  synthesisutils::remove_freq_dep_pb(const string& cubename, 
-					   const string& mtname,
+  bool  synthesisutils::remove_freq_dep_pb(const std::string& cubename,
+					   const std::string& mtname,
 					   const float pblimit)
 {
    int rstat(false);
@@ -403,8 +404,8 @@ synthesisutils::~synthesisutils()
 }
 
 
-  bool  synthesisutils::apply_freq_dep_pb(const string& cubename, 
-					   const string& mtname,
+  bool  synthesisutils::apply_freq_dep_pb(const std::string& cubename,
+					   const std::string& mtname,
 					   const float pblimit)
 {
    int rstat(false);

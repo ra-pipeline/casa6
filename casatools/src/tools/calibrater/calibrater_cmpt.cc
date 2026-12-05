@@ -1,3 +1,4 @@
+#include <string>
 /***
  * Framework independent implementation file for calibrater...
  *
@@ -203,7 +204,7 @@ calibrater::selectvis(const ::casac::variant& time,
 			     msselect);
 
     // Log parameters to HISTORY table
-    ostringstream o;
+    std::ostringstream o;
     o <<  "chanmode=" << chanmode << " nchan="  << nchan  << " start=" << start
       << " step=" << step << " mStart='" << mmStart.getValue()
       << (mmStart.getUnit()).getName() << "' mStep='" << mmStep.getValue()
@@ -773,13 +774,13 @@ calibrater::corrupt()
 
 
 void
-uniqueStrV(std::vector<string> &ulist, const std::vector<string> &list) {
+uniqueStrV(std::vector<std::string> &ulist, const std::vector<std::string> &list) {
   // for translating Glish's list:=unique(list);
-  ulist = std::vector<string>(); // make sure ulist is empty
-  vector<string> slist(list);
+  ulist = std::vector<std::string>(); // make sure ulist is empty
+  vector<std::string> slist(list);
   sort(slist.begin(),slist.end());
-  vector<string>::iterator new_end = unique(slist.begin(),slist.end());
-  vector<string>::iterator li;
+  vector<std::string>::iterator new_end = unique(slist.begin(),slist.end());
+  vector<std::string>::iterator li;
   for (li=slist.begin(); li != new_end; ++li) ulist.push_back(*li);
 }
 
@@ -1619,7 +1620,7 @@ void calibrater::uvtaql(std::string& uvsel, bool& noselect,
       ddid(dd,ispw);
       int ndd = dd.size();
       for (int idd=0; idd < ndd; ++idd) {
-	ostringstream o;
+	std::ostringstream o;
 	o << "((DATA_DESC_ID==" << dd[idd]
 	  << " ) && (SQRT(UVW[1]^2 + UVW[2]^2) > "
 	  << uvlim[0]/ffact
@@ -1692,7 +1693,7 @@ void calibrater::validstring(std::string& outputstring,
 
 // getfldidlist - private function to obtain the field_id for a given field name
 bool
-calibrater::getfldidlist(vector<int>& fieldids, vector<string>& fieldnames)
+calibrater::getfldidlist(vector<int>& fieldids, vector<std::string>& fieldnames)
 {
   if (! itsMS) {
     *itsLog << LogIO::SEVERE << "Must first open a MeasurementSet."
@@ -1757,7 +1758,7 @@ calibrater::getfldidlist(vector<int>& fieldids, vector<string>& fieldnames)
 
 // Getid - private function to obtain the field_id for a given field name
 int
-getid(string& msname, string fieldname)
+getid(std::string& msname, std::string fieldname)
 {
   LogIO os(LogOrigin("calibrater", "getid()"));
 
