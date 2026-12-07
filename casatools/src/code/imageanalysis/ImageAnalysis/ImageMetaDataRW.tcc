@@ -914,7 +914,11 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
         DataType t = value.dataType();
         Double x = 0;
         if (t == TpString) {
-            x = casacore::StringToDouble(value.asString(), true);
+            const auto text = value.asString();
+            // Keep conversion failures in the tool's AipsError logging path.
+            if (! casacore::StringToValue(text, x, false)) {
+                throw AipsError("fromString failure for string '" + text + "'");
+            }
         }
         else if (
             t == TpInt || t == TpInt64
