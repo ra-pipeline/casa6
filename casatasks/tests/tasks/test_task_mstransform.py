@@ -602,6 +602,150 @@ class test_regridms_four_ants(test_base):
         self.assertEqual(spw_col['r3'][0], 2,'Error re-indexing DATA_DESCRIPTION table')
         self.assertEqual(spw_col['r4'][0], 3,'Error re-indexing DATA_DESCRIPTION table')
 
+    def _compare_with_scalar_regrid(self, spws, nchan, start, width, mode):
+        '''Run the per-SPW (dictionary) transform and compare each output SPW
+        against a separate run using the equivalent scalar parameters.'''
+
+        out_freqs = {}
+        out_widths = {}
+        for i, spw in enumerate(spws):
+            # The FLAG column shape only reflects the first SPW, so skip it
+            # when the SPWs have different numbers of channels.
+            ret = th.verifyMS(self.outputvis, len(spws), nchan[spw], i,
+                              ignoreflags=True)
+            self.assertTrue(ret[0], ret[1])
+            out_freqs[i], out_widths[i] = th.get_channel_freqs_widths(
+                self.outputvis, i)
+
+            scalar_out = f'reg_dict_scalar_{mode}_{spw}.ms'
+            try:
+                mstransform(vis=self.vis, outputvis=scalar_out,
+                            datacolumn='data', regridms=True,
+                            spw=str(spw), mode=mode, nchan=nchan[spw],
+                            start=start[spw], width=width[spw], outframe='')
+                scalar_freqs, scalar_widths = th.get_channel_freqs_widths(
+                    scalar_out, 0)
+                self.assertTrue(numpy.allclose(
+                    out_freqs[i], scalar_freqs, rtol=1e-6, atol=1e-3),
+                    f'Per-SPW and scalar start/nchan give different '
+                    f'frequencies for spw {spw}')
+                self.assertTrue(numpy.allclose(
+                    out_widths[i], scalar_widths, rtol=1e-6, atol=1e-3),
+                    f'Per-SPW and scalar width give different widths for '
+                    f'spw {spw}')
+            finally:
+                os.system('rm -rf ' + scalar_out)
+
+    def test_regrid_dict_channel(self):
+        '''mstransform: per-SPW nchan/start/width dictionaries in channel mode'''
+
+        self.outputvis = "reg_dict_chan.ms"
+        regridded_spws = [1, 3, 5, 7]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        nchan = {1: 8, 3: 16, 5: 12, 7: 16}
+        start = {1: 0, 3: 8, 5: 16, 7: 32}
+        width = {1: 1, 3: 2, 5: 2, 7: 2}
+
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw=spw, mode='channel',
+                    nchan=nchan, start=start, width=width)
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
+                                         'channel')
+
+    def test_regrid_dict_frequency(self):
+        '''mstransform: per-SPW nchan/start/width dictionaries in frequency mode'''
+
+        self.outputvis = "reg_dict_freq.ms"
+        regridded_spws = [1, 3]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        nchan = {1: 10, 3: 20}
+        start = {}
+        width = {}
+        for spw_id in regridded_spws:
+            inp_freqs, inp_widths = th.get_channel_freqs_widths(self.vis, spw_id)
+            start[spw_id] = f'{float(inp_freqs[0]):.12g}Hz'
+            width[spw_id] = f'{float(inp_widths[0]):.12g}Hz'
+
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw=spw, mode='frequency',
+                    nchan=nchan, start=start, width=width, outframe='')
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
+                                         'frequency')
+
+    def test_regrid_dict_missing_spw_uses_scalar(self):
+        '''mstransform: SPWs missing from a per-SPW dictionary use the scalar value'''
+
+        self.outputvis = "reg_dict_missing.ms"
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw='1,3', mode='channel',
+                    nchan={1: 8}, start=0, width=1)
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        ret = th.verifyMS(self.outputvis, 2, 8, 0)
+        self.assertTrue(ret[0], ret[1])
+        # SPW 3 is not in the dictionary, so it keeps all 64 channels.
+        # The FLAG column shape only reflects the first SPW, whose number of
+        # channels differs here, so do not check it.
+        ret = th.verifyMS(self.outputvis, 2, 64, 1, ignoreflags=True)
+        self.assertTrue(ret[0], ret[1])
+
+    def test_regrid_dict_combinespws_error(self):
+        '''mstransform: per-SPW dictionaries cannot be used with combinespws'''
+
+        self.outputvis = "reg_dict_combinespws.ms"
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', combinespws=True,
+                        mode='channel', nchan={1: 8, 3: 16})
+
+    def test_regrid_dict_nspw_error(self):
+        '''mstransform: per-SPW dictionaries cannot be used with nspw > 1'''
+
+        self.outputvis = "reg_dict_nspw.ms"
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3,5,7', nspw=2,
+                        mode='channel', start={1: 0, 3: 8})
+
+    def test_regrid_dict_invalid_key(self):
+        '''mstransform: SPW dictionary keys must be integer SPW IDs'''
+
+        self.outputvis = "reg_dict_badkey.ms"
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', mode='channel',
+                        nchan={'spw1': 8})
+
+    def test_regrid_dict_invalid_value(self):
+        '''mstransform: per-SPW nchan values must be integers'''
+
+        self.outputvis = "reg_dict_badvalue.ms"
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', mode='channel',
+                        nchan={1: 'eight'})
+
+    def test_regrid_dict_duplicate_spw(self):
+        '''mstransform: SPW dictionaries cannot give the same SPW ID twice'''
+
+        # Both keys refer to SPW ID 1, but differ as strings, so the duplicate
+        # is only detected when the tool parses the dictionary.
+        self.outputvis = "reg_dict_dup_nchan.ms"
+        with self.assertRaises(RuntimeError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', mode='channel',
+                        nchan={'1': 8, '01': 16})
+
+        self.outputvis = "reg_dict_dup_start.ms"
+        with self.assertRaises(RuntimeError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', mode='channel',
+                        start={'1': 0, '01': 8})
+
 
 class test_regridms_jupiter(test_base):
     '''Tests for regridms parameter using Jupiter MS'''
