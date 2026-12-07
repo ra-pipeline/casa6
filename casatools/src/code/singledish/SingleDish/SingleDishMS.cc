@@ -506,7 +506,7 @@ void SingleDishMS::format_selection(Record &selection) {
       os << ant1Vec[i] << ", ";
       if (autoCorrSel != "")
         autoCorrSel += ";";
-      autoCorrSel += casacore::String(casacore::ValueToString(ant1Vec[i])) + "&&&";
+      autoCorrSel += casacore::ValueToString(ant1Vec[i]) + "&&&";
     }
     os << LogIO::POST;
   }

@@ -784,7 +784,7 @@ void KJones::setCallib(const Record& callib,
 
   // Catch spwmap that is too long
   if (spwMap().nelements()>uInt(nSpw()))
-    throw(AipsError("Specified spwmap has more elements ("+casacore::String(casacore::ValueToString(spwMap().nelements()))+") than the number of spectral windows in the MS ("+casacore::String(casacore::ValueToString(nSpw()))+")."));
+    throw(AipsError("Specified spwmap has more elements ("+casacore::ValueToString(spwMap().nelements())+") than the number of spectral windows in the MS ("+casacore::ValueToString(nSpw())+")."));
 
   // Catch spwmap indices not available in the caltable
   if (spwMap().nelements()>0 && max(spwMap())>=nCTSpw)
@@ -2236,12 +2236,12 @@ void KAntPosJones::initTrDelCorr() {
 
   // Apply user-supplied factor from keyword
   if (userEterm_!=1.0) {
-    logSink() << "Applying user-supplied scalefactor="+casacore::String(casacore::ValueToString(static_cast<Double>(userEterm_)))+" to the trop delay correction."
+    logSink() << "Applying user-supplied scalefactor="+casacore::ValueToString(static_cast<Double>(userEterm_))+" to the trop delay correction."
 	      << LogIO::WARN << LogIO::POST;
     eterm_*=userEterm_;
   }
 
-  logSink() << "Tropospheric delay error correction coefficient="+casacore::String(casacore::ValueToString(static_cast<Double>(eterm_/1e-12)))+" (ps/m)"
+  logSink() << "Tropospheric delay error correction coefficient="+casacore::ValueToString(static_cast<Double>(eterm_/1e-12))+" (ps/m)"
 	    << LogIO::WARN << LogIO::POST;
 
   losDist_.resize(nAnt());  // distance from center

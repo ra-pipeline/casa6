@@ -436,7 +436,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_SPWID,sel_spwid);
     String ss;
     for( uInt i=0; i<sel_spwid.nelements(); i++) 
-      addString(ss,casacore::String(casacore::ValueToString(sel_spwid(i))),",");
+      addString(ss,casacore::ValueToString(sel_spwid(i)),",");
     addString(desc_str,String(RF_SPWID)+"="+ss);
     sel_spwid -= (Int)indexingBase();
   }
@@ -456,7 +456,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_FIELD,sel_fieldid);
     String ss;
     for( uInt i=0; i<sel_fieldid.nelements(); i++) 
-      addString(ss,casacore::String(casacore::ValueToString(sel_fieldid(i))),",");
+      addString(ss,casacore::ValueToString(sel_fieldid(i)),",");
     addString(desc_str,String(RF_FIELD)+"="+ss);
     sel_fieldid -= (Int)indexingBase();
   }
@@ -466,7 +466,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_SCAN,sel_scannumber);
     String ss;
     for( uInt i=0; i<sel_scannumber.nelements(); i++) 
-      addString(ss,casacore::String(casacore::ValueToString(sel_scannumber(i))),",");
+      addString(ss,casacore::ValueToString(sel_scannumber(i)),",");
     addString(desc_str,String(RF_SCAN)+"="+ss);
     sel_scannumber -= (Int)indexingBase();
   }
@@ -476,7 +476,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_INTENT,sel_stateid);
     String ss;
     for( uInt i=0; i<sel_stateid.nelements(); i++) 
-      addString(ss,casacore::String(casacore::ValueToString(sel_stateid(i))),",");
+      addString(ss,casacore::ValueToString(sel_stateid(i)),",");
     addString(desc_str,String(RF_INTENT)+"="+ss);
     sel_stateid -= (Int)indexingBase();
   }
@@ -486,7 +486,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_ARRAY,sel_arrayid);
     String ss;
     for( uInt i=0; i<sel_arrayid.nelements(); i++) 
-      addString(ss,casacore::String(casacore::ValueToString(sel_arrayid(i))),",");
+      addString(ss,casacore::ValueToString(sel_arrayid(i)),",");
     addString(desc_str,String(RF_ARRAY)+"="+ss);
     sel_arrayid -= (Int)indexingBase();
   }
@@ -496,7 +496,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       parm.get(RF_OBSERVATION,sel_observation);
       String ss;
       for( uInt i=0; i<sel_observation.nelements(); i++)
-        addString(ss,casacore::String(casacore::ValueToString(sel_observation(i))),",");
+        addString(ss,casacore::ValueToString(sel_observation(i)),",");
       addString(desc_str,String(RF_OBSERVATION)+"="+ss);
       sel_observation -= (Int)indexingBase();
     }
@@ -514,7 +514,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       Bool del;
       Double *ptimes = rng.getStorage(del);
       for (unsigned i = 0; i < rng.nelements(); i++) {
-	  s += casacore::String(casacore::ValueToString(ptimes[i]));
+	  s += casacore::ValueToString(ptimes[i]);
 	  if (i < rng.nelements()-1) {
 	      s += ' ';
 	  }

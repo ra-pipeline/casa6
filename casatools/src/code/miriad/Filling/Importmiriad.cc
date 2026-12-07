@@ -1025,9 +1025,9 @@ void Importmiriad::fillAntennaTable()
     ant.flagRow().put(row,false);
     String antName = "C";
     if (array_p=="ATCA") antName="CA0";
-    antName += casacore::String(casacore::ValueToString(i+1));
+    antName += casacore::ValueToString(i+1);
     ant.name().put(row,antName);
-    ant.station().put(row,"ANT" + casacore::String(casacore::ValueToString(i+1)));  // unknown PADs, so for now ANT#
+    ant.station().put(row,"ANT" + casacore::ValueToString(i+1));  // unknown PADs, so for now ANT#
     ant.type().put(row,"GROUND-BASED");
 
     Vector<Double> offsets(3);

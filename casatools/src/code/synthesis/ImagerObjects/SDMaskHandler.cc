@@ -2649,7 +2649,7 @@ itsTooLongForFname = false;
             SPIIF outmask = convolveMask(planeTempMask, modbeam );
             
             if (debug2 ) {
-                String tmpfname3="tmp-postSmoothMask-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+                String tmpfname3="tmp-postSmoothMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                 PagedImage<Float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
                 savedSmoothedMask.copyData(*(outmask.get()));
             }
@@ -2692,7 +2692,7 @@ itsTooLongForFname = false;
           }
           ***/
           if (debug2 ) {
-              String tmpnewmask="tmp-AfterSmooth-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+              String tmpnewmask="tmp-AfterSmooth-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<Float> savedthenewmask(planeResImage.shape(), planeResImage.coordinates(), tmpnewmask);
               savedthenewmask.copyData(thenewmask);
           }
@@ -2706,7 +2706,7 @@ itsTooLongForFname = false;
             //
             SubImage<Float>  subMask(mask,sl, true, aspec, true);
             if(debug2) {
-              String tmpsubmaskName = "tmp-submask-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+              String tmpsubmaskName = "tmp-submask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<Float> tmpsubmask(planeResImage.shape(), planeResImage.coordinates(), tmpsubmaskName);
               tmpsubmask.copyData(subMask);
             }
@@ -2751,7 +2751,7 @@ itsTooLongForFname = false;
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, constraintMaskImage, lowMaskThreshold1elem, dummysizes);
               if(debug2 && ipol==0 && ich==0) {
                 os<< LogIO::NORMAL3<<"saving constraint mask " << LogIO::POST;
-                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpConstraint-"+casacore::String(casacore::ValueToString(iterdone))+".im");
+                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpConstraint-"+casacore::ValueToString(iterdone)+".im");
                 beforepruneconstIm.copyData(constraintMaskImage);
               }
 
@@ -2787,7 +2787,7 @@ itsTooLongForFname = false;
               se(IPosition(2,2,1))=1.0;
               se(IPosition(2,1,2))=1.0;
               if(debug2 && ich==0 && ipol == 0) {
-                String tmpbeforeBD="tmp-BeforeBD-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+                String tmpbeforeBD="tmp-BeforeBD-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                 PagedImage<Float> beforeBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),tmpbeforeBD);
                 //`beforeBinaryDilationIm.copyData(constraintMaskImage);
                 beforeBinaryDilationIm.copyData(subMask);
@@ -2797,14 +2797,14 @@ itsTooLongForFname = false;
               subprevmask.set(0);
               binaryDilation(subMask, se, growIterations, constraintMask, dogrow, subprevmask); 
               if(debug2) {
-                PagedImage<Float> afterBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),"tmpAfterBinaryDilation-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im");
+                PagedImage<Float> afterBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),"tmpAfterBinaryDilation-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im");
                 afterBinaryDilationIm.copyData(subprevmask);
               }
               // multiply binary dilated mask by constraintmask
               //prevmask.copyData( LatticeExpr<Float> (constraintMaskImage*prevmask));
               subprevmask.copyData( LatticeExpr<Float> (constraintMaskImage*subprevmask));
               if(debug2) {
-                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpBeforePruneGrowMask-"+casacore::String(casacore::ValueToString(ich))+"ipol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im");
+                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpBeforePruneGrowMask-"+casacore::ValueToString(ich)+"ipol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im");
                 beforepruneconstIm.copyData(subprevmask);
               }
               timeGrow(0) += timer.real(); timeGrow(1) += timer.user(); timeGrow(2) += timer.system(); 
@@ -2834,7 +2834,7 @@ itsTooLongForFname = false;
                     << timer.real() <<"s (user "<< timer.user() << "s, system "<< timer.system() << "s)" << LogIO::POST;
                 }
                 if(debug2) {
-                  String tmpafterprunegrowname="tmpAfterPruneGrowMask-"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+                  String tmpafterprunegrowname="tmpAfterPruneGrowMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                   PagedImage<Float> afterpruneconstIm(planeResImage.shape(), planeResImage.coordinates(),tmpafterprunegrowname);
                   afterpruneconstIm.copyData(subprevmask);
                }
@@ -2889,10 +2889,10 @@ itsTooLongForFname = false;
 
             //
             if (debug2 ) {
-              String beforesumSPmaskname= "beforesumSPmask-ch"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"-iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+              String beforesumSPmaskname= "beforesumSPmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<Float> tempsubposmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPmaskname);
               tempsubposmask.copyData(subposmask);
-              String beforesumSPrevmaskname = "beforesumSPrevmask-ch"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"-iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+              String beforesumSPrevmaskname = "beforesumSPrevmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<Float> tempsubprevmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPrevmaskname);
               tempsubprevmask.copyData(subprevmask);
             } 
@@ -2982,7 +2982,7 @@ itsTooLongForFname = false;
             posmask.putSlice(posmaskdata,start,stride);
             thenegmask.putSlice(negmaskdata,start,stride);
             if (debug2) {
-              PagedImage<Float> tempfinalmask(TiledShape(mask.shape()), mask.coordinates(), "tmpfinalmask"+casacore::String(casacore::ValueToString(iterdone))+".im");
+              PagedImage<Float> tempfinalmask(TiledShape(mask.shape()), mask.coordinates(), "tmpfinalmask"+casacore::ValueToString(iterdone)+".im");
               tempfinalmask.copyData(mask);
             }
         } // if not chanFlag=True
@@ -3040,7 +3040,7 @@ itsTooLongForFname = false;
     ***/
     if (debug) {
         //saved prev unmodified mask
-        PagedImage<Float> tmpUntouchedPrevMask(res.shape(), res.coordinates(),"tmpUnmodPrevMask"+casacore::String(casacore::ValueToString(iterdone))+".im");
+        PagedImage<Float> tmpUntouchedPrevMask(res.shape(), res.coordinates(),"tmpUnmodPrevMask"+casacore::ValueToString(iterdone)+".im");
         tmpUntouchedPrevMask.copyData(mask);
 
     }
@@ -3055,11 +3055,11 @@ itsTooLongForFname = false;
       // mask = untouched prev mask, prevmask=modified prev mask by the grow func, thenewmask=mask by thresh on current residual 
       //mask.copyData( (LatticeExpr<Float>)( iif((mask+prevmask + thenewmask + thenegmask) > 0.0 && pixmask, 1.0, 0.0  ) ) );
       if(debug) {
-         PagedImage<Float> savedUnmod(res.shape(), res.coordinates(), "savedUmmod"+casacore::String(casacore::ValueToString(iterdone))+".im");
+         PagedImage<Float> savedUnmod(res.shape(), res.coordinates(), "savedUmmod"+casacore::ValueToString(iterdone)+".im");
          savedUnmod.copyData(mask);
-         PagedImage<Float> savedPosmask(res.shape(), res.coordinates(), "savedPosmask"+casacore::String(casacore::ValueToString(iterdone))+".im");
+         PagedImage<Float> savedPosmask(res.shape(), res.coordinates(), "savedPosmask"+casacore::ValueToString(iterdone)+".im");
          savedPosmask.copyData(posmask);
-         PagedImage<Float> savedNegmask(res.shape(), res.coordinates(), "savedNegmask"+casacore::String(casacore::ValueToString(iterdone))+".im");
+         PagedImage<Float> savedNegmask(res.shape(), res.coordinates(), "savedNegmask"+casacore::ValueToString(iterdone)+".im");
          savedPosmask.copyData(thenegmask);
       }   
       mask.copyData( (LatticeExpr<Float>)( iif((mask + posmask + thenegmask ) > 0.0 && pixmask, 1.0, 0.0  ) ) );
@@ -4065,7 +4065,7 @@ std::shared_ptr<casacore::ImageInterface<Float> > SDMaskHandler::YAPruneRegions(
 
         String chanlabel("");
         if (showchanlabel) {
-            chanlabel = "[C" + casacore::String(casacore::ValueToString(ich)) + "]";
+            chanlabel = "[C" + casacore::ValueToString(ich) + "]";
         }
 
         if (removeBySize > 0) {

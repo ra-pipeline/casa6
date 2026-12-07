@@ -351,7 +351,7 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
             os.output().setf(ios::fixed, ios::floatfield);
             os.output().setf(ios::left, ios::adjustfield);
             // Write the title:
-            casacore::String title("Antennas: "+casacore::String(casacore::ValueToString(nAnt))+":");
+            casacore::String title("Antennas: "+casacore::ValueToString(nAnt)+":");
             os << title << endl;
             // Write the column headings:
             os << indent;
@@ -464,7 +464,7 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
                 if (antId != maxAnt)  line = line + ", ";
                 if (line.length() > 55 || antId == maxAnt) {
                     // This line is finished, dump it after the line leader
-                    leader = casacore::String(casacore::ValueToString(lastIdInLine+1)) + "-" + casacore::String(casacore::ValueToString(antId)) +": ";
+                    leader = casacore::ValueToString(lastIdInLine+1) + "-" + casacore::ValueToString(antId) +": ";
                     os << "   ID=";
                     os.output().setf(ios::right, ios::adjustfield);
                     os.output().width(8); os << leader;

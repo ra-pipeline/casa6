@@ -426,7 +426,7 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 			os << LogIO::NORMAL << "  Gauss amplitude: " << casacore::String(casacore::ValueToString(gaussAmpV)) << "+-" << gaussAmpE << yStreamUnit << LogIO::POST;
 			os << LogIO::NORMAL << "  Gauss centre:    " << casacore::String(casacore::ValueToString(gaussCentV)) << "+-" << gaussCentE << xStreamUnit << LogIO::POST;
 			os << LogIO::NORMAL << "  Gauss FWHM:      " << casacore::String(casacore::ValueToString(gaussFWHMV)) << "+-" << gaussFWHME << xStreamUnit << LogIO::POST;
-			os << LogIO::NORMAL << "  Gaussian area:   " << casacore::String(casacore::ValueToString(gaussAreaV)) <<"+-"<< gaussAreaE << intUnit << LogIO::POST;
+			os << LogIO::NORMAL << "  Gaussian area:   " << casacore::ValueToString(gaussAreaV) <<"+-"<< gaussAreaE << intUnit << LogIO::POST;
 			//returnMsg += " Cent.: " + casacore::String(casacore::ValueToString(gaussCentV)) + " FWHM: " + casacore::String(casacore::ValueToString(gaussFWHMV)) + "  Ampl.: " + casacore::String(casacore::ValueToString(gaussAmpV));
 			sstream << " Cent.: " << setiosflags(ios::scientific) << setprecision(6) << gaussCentV << " FWHM: " << setprecision(4) << gaussFWHMV << "  Ampl.: " << setprecision(3) << gaussAmpV;
 			break;
@@ -440,11 +440,11 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 				polySlopeV = params(1);
 				polySlopeE = errors(2);
 			}
-			os << LogIO::NORMAL << "  Offset: " << casacore::String(casacore::ValueToString(polyOffsetV)) << "+-"<< casacore::String(casacore::ValueToString(polyOffsetE)) << yStreamUnit <<LogIO::POST;
+			os << LogIO::NORMAL << "  Offset: " << casacore::ValueToString(polyOffsetV) << "+-"<< casacore::ValueToString(polyOffsetE) << yStreamUnit <<LogIO::POST;
 			//returnMsg += "  Offs.: " + casacore::String(casacore::ValueToString(polyOffsetV));
 			sstream << "  Offs.: " << setiosflags(ios::scientific) << setprecision(3) << polyOffsetV;
 			if (params.size()>1){
-				os << LogIO::NORMAL << "  Slope:  " << casacore::String(casacore::ValueToString(polySlopeV)) << "+-"<< casacore::String(casacore::ValueToString(polySlopeE)) << slopeUnit << LogIO::POST;
+				os << LogIO::NORMAL << "  Slope:  " << casacore::ValueToString(polySlopeV) << "+-"<< casacore::ValueToString(polySlopeE) << slopeUnit << LogIO::POST;
 				sstream << "  Slope:  " << setiosflags(ios::scientific) << setprecision(3) << polySlopeV;
 				//returnMsg += "  Slope:  " + casacore::String(casacore::ValueToString(polySlopeV));
 			}

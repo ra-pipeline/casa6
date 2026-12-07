@@ -319,7 +319,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
     {
       
       if(!(imstore->forwardGrid(taylor)).get())
-        throw(AipsError("MultiTermFTNew::InitializeToVisNew error imagestore has no valid grid initialized for taylor term "+casacore::String(casacore::ValueToString(taylor))));
+        throw(AipsError("MultiTermFTNew::InitializeToVisNew error imagestore has no valid grid initialized for taylor term "+casacore::ValueToString(taylor)));
       stokesToCorrelation( *(imstore->model(taylor)) , *(imstore->forwardGrid(taylor) ) );
       
       if(vb.polarizationFrame()==MSIter::Linear) {
@@ -428,7 +428,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
     {
 
         if(! (imstore->backwardGrid(taylor)).get())
-        throw(AipsError("MultiTermFTNew::InitializeToSkyNew error imagestore has no valid grid initialized for taylor term "+casacore::String(casacore::ValueToString(taylor))));
+        throw(AipsError("MultiTermFTNew::InitializeToSkyNew error imagestore has no valid grid initialized for taylor term "+casacore::ValueToString(taylor)));
       subftms_p[taylor]->initializeToSky(*(imstore->backwardGrid(taylor) ), sumWeight,vb);
     }
   
@@ -694,7 +694,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
 	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
 	if((subftms_p[tix] == nullptr))
-	  throw(AipsError("Could not recover from record term "+casacore::String(casacore::ValueToString(tix))+" ftmachine"));
+	  throw(AipsError("Could not recover from record term "+casacore::ValueToString(tix)+" ftmachine"));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));
 	if(!retval) throw(AipsError("Could not recover term "+casacore::String(casacore::ValueToString(tix))+" ftmachine; \n Error being "+error));
       }

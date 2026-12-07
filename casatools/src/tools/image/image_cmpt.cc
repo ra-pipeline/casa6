@@ -5346,9 +5346,9 @@ record* image::restoringbeam(
                 auto nChan = ii.nChannels();
                 ThrowIf(
                     nChan > 1 && channel >= nChan,
-                    "channel value specified as " + casacore::String(casacore::ValueToString(channel))
+                    "channel value specified as " + casacore::ValueToString(channel)
                     + " must be less than the number of channels "
-                    "in the image, which is " + casacore::String(casacore::ValueToString(nChan))
+                    "in the image, which is " + casacore::ValueToString(nChan)
                 );
                 const auto hasStokes = csys.hasPolarizationAxis();
                 auto nStokes = ii.nStokes();
@@ -5356,7 +5356,7 @@ record* image::restoringbeam(
                     nStokes > 1 && polarization >= nStokes,
                     "polarization value must be less than the number of "
                     "polarization planes in the image, which is "
-                    + casacore::String(casacore::ValueToString(nStokes))
+                    + casacore::ValueToString(nStokes)
                 );
                 if (hasSpectral && hasStokes) {
                     const auto negPol = polarization < 0;
@@ -7048,7 +7048,7 @@ void image::_setImage(casa::ITUPLE mytuple) {
     ThrowIf(n == 0, "No image defined");
     ThrowIf(
         n > 1,
-        "Multiple images (" + casacore::String(casacore::ValueToString(n))
+        "Multiple images (" + casacore::ValueToString(n)
         + ") defined"
     );
     _reset();

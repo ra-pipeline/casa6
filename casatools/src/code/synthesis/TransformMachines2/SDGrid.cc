@@ -2286,7 +2286,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
         return name[static_cast<size_t>(convertFirst)];
     default:
         String errMsg {"Illegal ConvertFirst enum: "};
-        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(convertFirst)));
+        errMsg += casacore::ValueToString(static_cast<Int>(convertFirst));
         throw AipsError(
             errMsg,
             __FILE__,

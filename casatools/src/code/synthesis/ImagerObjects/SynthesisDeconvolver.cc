@@ -532,8 +532,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
 
       //      SDMaskHandler masker;
-      String strthresh = casacore::String(casacore::ValueToString(threshold))+"Jy";
-      String strcycthresh = casacore::String(casacore::ValueToString(cyclethreshold))+"Jy";
+      String strthresh = casacore::ValueToString(threshold)+"Jy";
+      String strcycthresh = casacore::ValueToString(cyclethreshold)+"Jy";
 
       if( itsMaskString.length()>0 ) {
 	  itsMaskHandler->fillMask( itsImages, itsMaskString );

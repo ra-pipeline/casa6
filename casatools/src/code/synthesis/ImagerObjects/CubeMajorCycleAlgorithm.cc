@@ -558,7 +558,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
 	}
 	if(nterms==0){
-		throw(AipsError("outlier "+casacore::String(casacore::ValueToString(imId))+" field weight image is not defined"));
+		throw(AipsError("outlier "+casacore::ValueToString(imId)+" field weight image is not defined"));
 	}
 	nterms=(nterms+1)/2;
         nterms_p[imId]=nterms;

@@ -43,7 +43,7 @@ VLATapeInput::VLATapeInput(const Path& device, uInt whichFile)
   itsTape.setVariableBlockSize();
   if (!nextFile()) {
     throw(AipsError("VLATapeInput:: problem positioning the tape to file " +
-		    casacore::String(casacore::ValueToString(whichFile))));
+		    casacore::ValueToString(whichFile)));
   }
 }
 
@@ -73,7 +73,7 @@ VLATapeInput::VLATapeInput(const Path& device, const Block<uInt>& whichFiles)
   }
   if (!nextFile()) {
     throw(AipsError("VLATapeInput:: problem positioning the tape to file " +
-		    casacore::String(casacore::ValueToString(whichFiles[0]))));
+		    casacore::ValueToString(whichFiles[0])));
   }
 }
 

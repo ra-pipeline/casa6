@@ -1466,7 +1466,7 @@ casac::variant* table::getcellslice(
         else {
             ThrowIf(
                 ndim != incrCopy.size(),
-                "incr must have length of " + casacore::String(casacore::ValueToString(ndim))
+                "incr must have length of " + casacore::ValueToString(ndim)
             );
             const auto lt0 = [](long x) {return x <= 0;};
             ThrowIf(

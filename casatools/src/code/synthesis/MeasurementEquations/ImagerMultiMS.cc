@@ -381,7 +381,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Vector<Int> sel = chansels.row(i);
 	  Int spwid = sel[0];
 	  if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
-	    throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::String(casacore::ValueToString(spwid))));
+	    throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::ValueToString(spwid)));
 	  if (spwid != prvspwid){
 	    nselspw++;
 	    selspw.resize(nselspw,true);

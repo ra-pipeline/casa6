@@ -213,7 +213,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
                 start[1] = row[1];
                 ThrowIf(
                     start[1] < 0, "Invalid channel selection in spw "
-                    + casacore::String(casacore::ValueToString(spw)))
+                    + casacore::ValueToString(spw))
                 ;
                 stop[1] = row[2];
                 step[1] = row[3];

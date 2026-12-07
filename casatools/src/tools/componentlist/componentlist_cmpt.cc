@@ -1997,7 +1997,7 @@ void componentlist::_checkIndex(int which) const {
 	Int m = itsList->nelements() - 1;
 	ThrowIf(
 		which < 0 || which > m,
-		"Index out of range. The component number must be between 0 and " + casacore::String(casacore::ValueToString(m))
+		"Index out of range. The component number must be between 0 and " + casacore::ValueToString(m)
     );
 }
 

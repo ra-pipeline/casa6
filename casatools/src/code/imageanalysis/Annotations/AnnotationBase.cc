@@ -809,7 +809,7 @@ void AnnotationBase::setLabelOffset(const vector<Int>& offset) {
 		);
 	}
 	_labelOff = offset;
-	_params[LABELOFF] = "[" + casacore::String(casacore::ValueToString(offset[0])) + ", " + casacore::String(casacore::ValueToString(offset[1])) + "]";
+	_params[LABELOFF] = "[" + casacore::ValueToString(offset[0]) + ", " + casacore::ValueToString(offset[1]) + "]";
 }
 
 vector<Int> AnnotationBase::getLabelOffset() const {
@@ -874,7 +874,7 @@ String AnnotationBase::lineStyleToString(
 	default:
 		ThrowCc(
 			"Logic error: No string representation for LineStyle "
-			+ casacore::String(casacore::ValueToString(style))
+			+ casacore::ValueToString(style)
 		);
 	}
 }

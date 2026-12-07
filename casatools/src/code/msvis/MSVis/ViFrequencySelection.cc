@@ -294,11 +294,11 @@ FrequencySelectionUsingChannels::toString () const
          e != elements_p.end();
          e ++){
 
-        s += casacore::String(casacore::FormatString ("(spw=%d, 1st=%d, n=%d, inc=%d)",
+        s += casacore::FormatString ("(spw=%d, 1st=%d, n=%d, inc=%d)",
                             e->spectralWindow_p,
                             e->firstChannel_p,
                             e->nChannels_p,
-                            e->increment_p));
+                            e->increment_p);
     }
     s += "}}";
 
@@ -401,11 +401,11 @@ FrequencySelectionUsingFrame::toString () const
          e != elements_p.end();
          e ++){
 
-        s += casacore::String(casacore::FormatString ("(spw=%d, 1st=%g, n=%g, inc=%g)",
+        s += casacore::FormatString ("(spw=%d, 1st=%g, n=%g, inc=%g)",
                              e->spectralWindow_p,
                              e->beginFrequency_p,
                              e->endFrequency_p,
-                             e->increment_p));
+                             e->increment_p);
     }
 
     s += "}}";
@@ -485,13 +485,13 @@ FrequencySelections::add (const FrequencySelection & selection)
 {
     if (! selections_p.empty()){
         ThrowIf (getFrameOfReference() != selection.getFrameOfReference(),
-                 casacore::String(casacore::FormatString ("Frequency selection #%d has incompatible frame of reference %d:%s "
+                 casacore::FormatString ("Frequency selection #%d has incompatible frame of reference %d:%s "
                                 "(!= %d:%s)",
                                 selections_p.size() + 1,
                                 selection.getFrameOfReference(),
                                 FrequencySelection::frameName (selection.getFrameOfReference()).c_str(),
                                 getFrameOfReference(),
-                                FrequencySelection::frameName (getFrameOfReference()).c_str())));
+                                FrequencySelection::frameName (getFrameOfReference()).c_str()));
     }
 
     selections_p.push_back (selection.clone());

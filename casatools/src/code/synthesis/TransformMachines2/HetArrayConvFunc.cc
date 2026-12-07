@@ -1465,7 +1465,7 @@ Int HetArrayConvFunc::checkPBOfField(const vi::VisBuffer2& vb,
         //cout << "in pix de point off " << pixdepoint << endl;
         return 2;
     }
-    String pointingid=casacore::String(casacore::ValueToString(pixdepoint(0)))+"_"+casacore::String(casacore::ValueToString(pixdepoint(1)));
+    String pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
     String msid=vb.msName(true);
 
    

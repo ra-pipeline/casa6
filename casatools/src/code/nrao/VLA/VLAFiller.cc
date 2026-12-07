@@ -2158,7 +2158,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     freqGroupId = max(spw.freqGroup().getColumn()) + 1;
   }
   spw.freqGroup().put(newRow, freqGroupId);
-  spw.freqGroupName().put(newRow, "Group " + casacore::String(casacore::ValueToString(freqGroupId)));
+  spw.freqGroupName().put(newRow, "Group " + casacore::ValueToString(freqGroupId));
   curMSRows = nrow();
   return newRow;
 

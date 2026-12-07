@@ -1486,7 +1486,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
 	Vector<Int> sel = chansels.row(i);
 	Int spwid = sel[0];
 	if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
-	  throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::String(casacore::ValueToString(spwid))));
+	  throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::ValueToString(spwid)));
 	if (spwid != prvspwid){
 	  nselspw++;
 	  selspw.resize(nselspw,true);
@@ -5677,7 +5677,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
   String selSpwsStr;
   for (uInt ispw=0; ispw < rawspwids.nelements(); ispw++) {
     if (selSpwsStr!="") selSpwsStr += ", ";
-    selSpwsStr += casacore::String(casacore::ValueToString(rawspwids(ispw)));
+    selSpwsStr += casacore::ValueToString(rawspwids(ispw));
   }
   adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, selSpwsStr);
 

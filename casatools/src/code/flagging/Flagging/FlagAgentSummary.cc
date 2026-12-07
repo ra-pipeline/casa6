@@ -454,7 +454,7 @@ FlagAgentSummary::buildFlagCountPlots()
             }
 
             subRep1.addData("line", freqVals,flagPercent,"",Vector<Float>(),
-                    "spw"+casacore::String(casacore::ValueToString(key1.first)));
+                    "spw"+casacore::ValueToString(key1.first));
 
         }
 

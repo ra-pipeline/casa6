@@ -1094,7 +1094,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
         gui_state->antenna2_p = antenna2Name;
     }
 
-	String scanRange = (scanStart_p!=scanEnd_p)?casacore::String(casacore::ValueToString(scanStart_p))+"~"+casacore::String(casacore::ValueToString(scanEnd_p)) : casacore::String(casacore::ValueToString(scanStart_p));
+	String scanRange = (scanStart_p!=scanEnd_p)?casacore::ValueToString(scanStart_p)+"~"+casacore::ValueToString(scanEnd_p) : casacore::ValueToString(scanStart_p);
 	String spwName = casacore::ValueToString(visBuffer.spectralWindows()(0));
 
 	// Get Frequency List
@@ -1429,7 +1429,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 
 							///reportplotter_p->line(dbus::af(xdata), dbus::af(ydata),(datid%2)?String("red"):String("blue"),legendlabel, report_panels_p[0].getInt());
 
-							if ( oneRep.isDefined( "error"+casacore::String(casacore::ValueToString(datid))  ) )
+							if ( oneRep.isDefined( "error"+casacore::ValueToString(datid)  ) )
 							{
 								oneRep.get( RecordFieldId("error"+casacore::String(casacore::ValueToString(datid))) , error );
 								oneRep.get( RecordFieldId("errortype"+casacore::String(casacore::ValueToString(datid))) , errortype );

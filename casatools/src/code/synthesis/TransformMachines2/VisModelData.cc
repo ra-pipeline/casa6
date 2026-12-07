@@ -109,7 +109,7 @@ VisModelData::clone ()
     	if (j==1)
 	  thetab=&(thems.source());
     	for (Int k=0; k< nfields; ++k){
-                        if(thetab->keywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+                        if(thetab->keywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
     		{
 		  String elkey=thetab->keywordSet().asString("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
 		  if(thetab->keywordSet().isDefined(elkey)){
@@ -230,12 +230,12 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	//Remove from Source table
 	removeRecordByKey(newTab, elkey);
 	if(srow > -1){
-	  if(thems.source().keywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])))){
+	  if(thems.source().keywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k]))){
 	    newTab.source().rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
 	  }
 	}
 	//Remove from Main table if it is there
-	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
 	  newTab.rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
       }
       else{
@@ -245,9 +245,9 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	  newTab.source().rwKeywordSet().removeField(elkey);
 	if(newTab.rwKeywordSet().isDefined(elkey))
 	  newTab.rwKeywordSet().removeField(elkey);
-	if( !newTab.source().isNull() && newTab.source().rwKeywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+	if( !newTab.source().isNull() && newTab.source().rwKeywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
 	  newTab.source().rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
-	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
 	   newTab.rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
       }
   }
@@ -343,10 +343,10 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	    logio << " " << fldnames[fields[k]] << " (id = " << fields[k] << ") deleted." << LogIO::POST;
 	    removeRecordByKey(newTab, elkey);
 	    if(srow > -1 ){
-	      if(newTab.source().keywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+	      if(newTab.source().keywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
 		newTab.source().rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
 	    }
-	    if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+	    if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
 	      newTab.rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
 	  }
 	  else{
@@ -361,7 +361,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	    }
 	    else{
 	    	removeRecordByKey(newTab, elkey);
-                if(newTab.source().keywordSet().isDefined("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k]))))
+                if(newTab.source().keywordSet().isDefined("definedmodel_field_"+casacore::ValueToString(fields[k])))
                         newTab.source().rwKeywordSet().removeField("definedmodel_field_"+casacore::String(casacore::ValueToString(fields[k])));
 	    }
 	      /*
@@ -574,7 +574,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
 	  if(casacore::StringContains(therec.name(k), "ft_")){
-	    therec.renameField("ft_"+casacore::String(casacore::ValueToString(id)), k);
+	    therec.renameField("ft_"+casacore::ValueToString(id), k);
 	    ++id;
 	  }
 	}
@@ -605,7 +605,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
 	  if(casacore::StringContains(therec.name(k), "cl_")){
-	    therec.renameField("cl_"+casacore::String(casacore::ValueToString(id)), k);
+	    therec.renameField("cl_"+casacore::ValueToString(id), k);
 	    ++id;
 	  }
 	}
@@ -646,7 +646,7 @@ Bool VisModelData::addToRec(TableRecord& therec, const Matrix<Int>& combind){
       Int id=0;
       for(uInt k=0; k < therec.nfields(); ++k){
 	if(casacore::StringContains(therec.name(k), "ft_")){
-	  therec.renameField("ft_"+casacore::String(casacore::ValueToString(id)), k);
+	  therec.renameField("ft_"+casacore::ValueToString(id), k);
 	  ++id;
 	}
       }
@@ -677,7 +677,7 @@ Bool VisModelData::addToRec(TableRecord& therec, const Matrix<Int>& combind){
       Int id=0;
       for(uInt k=0; k < therec.nfields(); ++k){
 	if(casacore::StringContains(therec.name(k), "cl_")){
-	  therec.renameField("cl_"+casacore::String(casacore::ValueToString(id)), k);
+	  therec.renameField("cl_"+casacore::ValueToString(id), k);
 	  ++id;
 	}
       }
@@ -795,7 +795,7 @@ Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems
 	row=rows[0];
       else{
 	LogIO logio;
-	logio << "Invalid Source_id "+casacore::String(casacore::ValueToString(sid))+" found in FIELD table\n"
+	logio << "Invalid Source_id "+casacore::ValueToString(sid)+" found in FIELD table\n"
 	      <<"Model is being written at Source ID 0 position which will be erased\n" 
 	      << "Fix the FIELD table before proceeding " 
 	      <<  LogIO::WARN << LogIO::POST;
@@ -1131,7 +1131,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 	    clholder_p[indexcl][0].reset(new ComponentList());
 	    String err;
 	    if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
-	      throw(AipsError("Component model failed to load for field "+casacore::String(casacore::ValueToString(fields))));
+	      throw(AipsError("Component model failed to load for field "+casacore::ValueToString(fields)));
 	    for( uInt fi=0; fi < fields.nelements(); ++fi){
 	      for(uInt spi=0; spi < spws.nelements(); ++spi){
 		Int indx=-1;
@@ -1369,7 +1369,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 		      clholder_p[indexcl][0].reset(new ComponentList());
 		      String err;
 		      if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
-			throw(AipsError("Component model failed to load for field "+casacore::String(casacore::ValueToString(clcombind.column(0)))));
+			throw(AipsError("Component model failed to load for field "+casacore::ValueToString(clcombind.column(0))));
 		      for(uInt row=0; row < clcombind.nrow(); ++row){
 			std::vector<int> key=clcombind.row(row).tovector();
 			

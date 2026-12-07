@@ -79,12 +79,12 @@ MSCalPatchKey::MSCalPatchKey(Int obs,Int scan,Int fld,Int ent,Int spw,Int ant) :
 
 // text output
 String MSCalPatchKey::print() const {
-  return "obs="+(obs_<0 ? "*" : casacore::String(casacore::ValueToString(obs_)))+" "
-    "scan="+(scan_<0 ? "*" : casacore::String(casacore::ValueToString(scan_)))+" "
-    "fld="+(fld_<0 ? "*" : casacore::String(casacore::ValueToString(fld_)))+" "
-    "intent="+(ent_<0 ? "*" : casacore::String(casacore::ValueToString(ent_)))+" "
-    "spw="+(spw_<0 ? "*" : casacore::String(casacore::ValueToString(spw_)))+" "
-    "ant="+(ant_<0 ? "*" : casacore::String(casacore::ValueToString(ant_)));
+  return "obs="+(obs_<0 ? "*" : casacore::ValueToString(obs_))+" "
+    "scan="+(scan_<0 ? "*" : casacore::ValueToString(scan_))+" "
+    "fld="+(fld_<0 ? "*" : casacore::ValueToString(fld_))+" "
+    "intent="+(ent_<0 ? "*" : casacore::ValueToString(ent_))+" "
+    "spw="+(spw_<0 ? "*" : casacore::ValueToString(spw_))+" "
+    "ant="+(ant_<0 ? "*" : casacore::ValueToString(ant_));
 }
 
 
@@ -95,12 +95,12 @@ CTCalPatchKey::CTCalPatchKey(Int clsl,Int obs,Int scan,Int fld,Int spw,Int ant) 
 
 // text output
 String CTCalPatchKey::print() const {
-  return "cl="+(clsl_<0 ? "*" : casacore::String(casacore::ValueToString(clsl_)))+" "
-    "obs="+(obs_<0 ? "*" : casacore::String(casacore::ValueToString(obs_)))+" "
-    "scan="+(scan_<0 ? "*" : casacore::String(casacore::ValueToString(scan_)))+" "
-    "fld="+(fld_<0 ? "*" : casacore::String(casacore::ValueToString(fld_)))+" "
-    "spw="+(spw_<0 ? "*" : casacore::String(casacore::ValueToString(spw_)))+" "
-    "ant="+(ant_<0 ? "*" : casacore::String(casacore::ValueToString(ant_)));
+  return "cl="+(clsl_<0 ? "*" : casacore::ValueToString(clsl_))+" "
+    "obs="+(obs_<0 ? "*" : casacore::ValueToString(obs_))+" "
+    "scan="+(scan_<0 ? "*" : casacore::ValueToString(scan_))+" "
+    "fld="+(fld_<0 ? "*" : casacore::ValueToString(fld_))+" "
+    "spw="+(spw_<0 ? "*" : casacore::ValueToString(spw_))+" "
+    "ant="+(ant_<0 ? "*" : casacore::ValueToString(ant_));
 }
 
 

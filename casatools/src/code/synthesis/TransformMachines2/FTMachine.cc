@@ -2461,7 +2461,7 @@ using namespace casa::vi;
 	      }
 	      break;
 	    default:
-	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::String(casacore::ValueToString(normtype))));
+	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::ValueToString(normtype)));
 	    }
 	}
 	else{

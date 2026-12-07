@@ -2494,7 +2494,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
         return name[static_cast<size_t>(convertFirst)];
     default:
         String errMsg {"Illegal ConvertFirst enum: "};
-        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(convertFirst)));
+        errMsg += casacore::ValueToString(static_cast<Int>(convertFirst));
         throw AipsError(
             errMsg,
             __FILE__,
@@ -2550,7 +2550,7 @@ Bool SDGrid::mustConvertPointingColumn(
     default:
         String errMsg {"Unexpected invalid state: "};
         errMsg += "ConvertFirst processingScheme=";
-        errMsg += casacore::String(casacore::ValueToString(static_cast<Int>(static_cast<Int>(processingScheme))));
+        errMsg += casacore::ValueToString(static_cast<Int>(static_cast<Int>(processingScheme)));
         errMsg += " ms=" + ms.tableName();
         throw AipsError(
             errMsg,
@@ -2635,7 +2635,7 @@ metaDirectionComputer(
             break;
         default:
             throw AipsError(
-                String("Illegal Pointing Column Enum: " + casacore::String(casacore::ValueToString(columnEnum))),
+                String("Illegal Pointing Column Enum: " + casacore::ValueToString(columnEnum)),
                 AipsError::INVALID_ARGUMENT
             );
     }

@@ -317,7 +317,7 @@ bool logsink::setlogfile(const std::string& filename)
       } else {
          //tmpname = logname2;
          ACG g(7326458, 98);
-         tmpname = "/tmp/"+casacore::String(casacore::ValueToString(g.asuInt()));
+         tmpname = "/tmp/"+casacore::ValueToString(g.asuInt());
          //tmpname = "null";
       }
    }

@@ -1106,11 +1106,11 @@ namespace casa{
   String SynthesisUtils::mjdToString(Time& time)
   {
     String tStr;
-    tStr = casacore::String(casacore::ValueToString(time.year())) + "/" +
-      casacore::String(casacore::ValueToString(time.month())) + "/" +
-      casacore::String(casacore::ValueToString(time.dayOfMonth())) + "/" +
-      casacore::String(casacore::ValueToString(time.hours())) + ":" +
-      casacore::String(casacore::ValueToString(time.minutes())) + ":";
+    tStr = casacore::ValueToString(time.year()) + "/" +
+      casacore::ValueToString(time.month()) + "/" +
+      casacore::ValueToString(time.dayOfMonth()) + "/" +
+      casacore::ValueToString(time.hours()) + ":" +
+      casacore::ValueToString(time.minutes()) + ":";
     std::ostringstream fsec;
     fsec << setprecision(2) << time.dseconds();
     tStr = tStr + String(fsec.str());

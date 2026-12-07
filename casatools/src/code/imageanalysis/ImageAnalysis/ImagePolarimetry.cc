@@ -582,7 +582,7 @@ void ImagePolarimetry::rotationMeasure(
     const uInt nFreq = pa.shape()(fAxis);
     ThrowIf(
         nFreq < 3,
-        "This image only has " + casacore::String(casacore::ValueToString(nFreq))
+        "This image only has " + casacore::ValueToString(nFreq)
         + " frequencies, this is not enough"
     );
     // Copy units only over.  The output images don't have a beam
@@ -1075,7 +1075,7 @@ void ImagePolarimetry::_findFrequencyAxis(
     if (spectralAxis >= 0) {
         ThrowIf(
             spectralAxis >= Int(cSys.nPixelAxes()),
-            "Illegal spectral axis " + casacore::String(casacore::ValueToString(spectralAxis)) +" given"
+            "Illegal spectral axis " + casacore::ValueToString(spectralAxis) +" given"
         );
         fAxis = spectralAxis;
         Int axisInCoordinate;

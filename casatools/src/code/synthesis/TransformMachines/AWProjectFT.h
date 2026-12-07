@@ -399,7 +399,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void setMiscInfo(const casacore::Int qualifier)
     {
       sensitivityPatternQualifier_p=qualifier;
-      sensitivityPatternQualifierStr_p = ".tt"+casacore::String(casacore::ValueToString(sensitivityPatternQualifier_p));
+      sensitivityPatternQualifierStr_p = ".tt"+casacore::ValueToString(sensitivityPatternQualifier_p);
     }
     virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected);
     void makeWBCFWt(CFStore2& cfs,const casacore::Double imRefFreq);

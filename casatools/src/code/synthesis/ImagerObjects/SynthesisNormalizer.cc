@@ -901,9 +901,9 @@ void SynthesisNormalizer::gatherWeightDensity(){
        }
      if (key2add.size() > 0) {
        for (uInt k = mapsize; k < (mapsize + key2add.size()); ++k) {
-         String key = "key" + casacore::String(casacore::ValueToString(k));
+         String key = "key" + casacore::ValueToString(k);
         outinfo.define(key, key2add[k - mapsize]);
-        String val = "val" + casacore::String(casacore::ValueToString(k));
+        String val = "val" + casacore::ValueToString(k);
         outinfo.define(val, val2add[k - mapsize]);
       }
       mapsize += key2add.size();

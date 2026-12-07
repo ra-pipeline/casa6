@@ -1512,7 +1512,7 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
 
   // Alert user if too many spws specified
   if (spwmap.nelements()>uInt(nMSSpw_))
-    throw(AipsError("Specified spwmap has more elements ("+casacore::String(casacore::ValueToString(spwmap.nelements()))+") than the number of spectral windows in the MS ("+casacore::String(casacore::ValueToString(nMSSpw_))+")."));
+    throw(AipsError("Specified spwmap has more elements ("+casacore::ValueToString(spwmap.nelements())+") than the number of spectral windows in the MS ("+casacore::ValueToString(nMSSpw_)+")."));
     
   // Handle auto-fanout
   if (spwmap(0)==-999) {

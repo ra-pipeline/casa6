@@ -817,8 +817,8 @@ record* msmetadata::exposuretime(
         ThrowIf(
             ddidMap.find(mykey) == ddidMap.end(),
             "MS has no data description ID for spectral window ID "
-            + casacore::String(casacore::ValueToString(spwid)) + " and polarization ID "
-            + casacore::String(casacore::ValueToString(polid))
+            + casacore::ValueToString(spwid) + " and polarization ID "
+            + casacore::ValueToString(polid)
         );
         uInt dataDescID = ddidMap[mykey];
         map<ScanKey COMMA MSMetaData::FirstExposureTimeMap> map2
@@ -830,9 +830,9 @@ record* msmetadata::exposuretime(
         ThrowIf(
             map2.find(scanKey) == map2.end()
             || map2[scanKey].find(dataDescID) == map2[scanKey].end(),
-            "MS has no records for scan number " + casacore::String(casacore::ValueToString(scan))
-            + ", spectral window ID " + casacore::String(casacore::ValueToString(spwid))
-            + ", and polarization ID " + casacore::String(casacore::ValueToString(polid))
+            "MS has no records for scan number " + casacore::ValueToString(scan)
+            + ", spectral window ID " + casacore::ValueToString(spwid)
+            + ", and polarization ID " + casacore::ValueToString(polid)
         );
         return fromRecord(
             QuantumHolder(map2[scanKey][dataDescID].second).toRecord()
@@ -1424,7 +1424,7 @@ variant* msmetadata::polidfordatadesc(long ddid) {
             return new variant(pols);
         }
         int nddids = pols.size();
-        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::String(casacore::ValueToString(nddids)));
+        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::ValueToString(nddids));
         return new variant(pols[ddid]);
     )
     return NULL;
@@ -1527,8 +1527,8 @@ variant* msmetadata::restfreqs(long sourceid, long spw) {
         ThrowIf (
             mymap.find(key) == mymap.end(),
             "SOURCE table does not contain a row with SOURCE_ID="
-            + casacore::String(casacore::ValueToString(sourceid)) + " and SPECTRAL_WINDOW_ID="
-            + casacore::String(casacore::ValueToString(spw))
+            + casacore::ValueToString(sourceid) + " and SPECTRAL_WINDOW_ID="
+            + casacore::ValueToString(spw)
         );
         std::shared_ptr<vector<MFrequency>> ptr = mymap[key];
         if (ptr) {
@@ -1826,7 +1826,7 @@ variant* msmetadata::spwfordatadesc(long ddid) {
             return new variant(spws);
         }
         int nddids = spws.size();
-        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::String(casacore::ValueToString(nddids)));
+        ThrowIf(ddid >= nddids, "ddid must be less than " + casacore::ValueToString(nddids));
         return new variant(spws[ddid]);
     )
     return NULL;
@@ -2241,7 +2241,7 @@ variant* msmetadata::timesforspws(const variant& spws) {
             ThrowIf(
                 max(test) >= nspw,
                 "Values in spws array must all be less than the number "
-                "of spectral windows, which is " + casacore::String(casacore::ValueToString(nspw))
+                "of spectral windows, which is " + casacore::ValueToString(nspw)
             );
         }
         else {
@@ -2278,8 +2278,8 @@ variant* msmetadata::transitions(long sourceid, long spw) {
         ThrowIf (
             mymap.find(key) == mymap.end(),
             "SOURCE table does not contain a row with SOURCE_ID="
-            + casacore::String(casacore::ValueToString(sourceid)) + " and SPECTRAL_WINDOW_ID="
-            + casacore::String(casacore::ValueToString(spw))
+            + casacore::ValueToString(sourceid) + " and SPECTRAL_WINDOW_ID="
+            + casacore::ValueToString(spw)
         );
         std::shared_ptr<vector<String> > ptr = mymap[key];
         if (ptr) {
@@ -2407,55 +2407,55 @@ std::vector<uint> msmetadata::_vectorIntToVectorUInt(const std::vector<long>& in
 void msmetadata::_checkAntennaId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nAntennas() || (throwIfNegative && id < 0),
-        "Antenna ID " + casacore::String(casacore::ValueToString(id))
+        "Antenna ID " + casacore::ValueToString(id)
         + " out of range, must be less than "
-        + casacore::String(casacore::ValueToString((int)_msmd->nAntennas()))
+        + casacore::ValueToString((int)_msmd->nAntennas())
     );
 }
 
 void msmetadata::_checkArrayId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nArrays() || (throwIfNegative && id < 0),
-        "Array ID " + casacore::String(casacore::ValueToString(id))
+        "Array ID " + casacore::ValueToString(id)
         + " out of range, must be less than "
-        + casacore::String(casacore::ValueToString((int)_msmd->nArrays()))
+        + casacore::ValueToString((int)_msmd->nArrays())
     );
 }
 
 void msmetadata::_checkFieldId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nFields() || (throwIfNegative && id < 0),
-        "Antenna ID " + casacore::String(casacore::ValueToString(id))
+        "Antenna ID " + casacore::ValueToString(id)
         + " out of range, must be less than "
-        + casacore::String(casacore::ValueToString((int)_msmd->nFields()))
+        + casacore::ValueToString((int)_msmd->nFields())
     );
 }
 
 void msmetadata::_checkObsId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nObservations() || (throwIfNegative && id < 0),
-        "Observation ID " + casacore::String(casacore::ValueToString(id))
+        "Observation ID " + casacore::ValueToString(id)
         + " out of range, must be less than "
-        + casacore::String(casacore::ValueToString((int)_msmd->nObservations()))
+        + casacore::ValueToString((int)_msmd->nObservations())
     );
 }
 
 void msmetadata::_checkSpwId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nSpw(true) || (throwIfNegative && id < 0),
-        "Spectral window ID " + casacore::String(casacore::ValueToString(id))
+        "Spectral window ID " + casacore::ValueToString(id)
         + " out of range, must be "
         + (throwIfNegative ? "nonnegative and " : "") + "less than or equal to "
-        + casacore::String(casacore::ValueToString((int)_msmd->nSpw(true) - 1))
+        + casacore::ValueToString((int)_msmd->nSpw(true) - 1)
     );
 }
 
 void msmetadata::_checkPolId(int id, bool throwIfNegative) const {
     ThrowIf(
         id >= (int)_msmd->nPol(),
-        "Polarization ID " + casacore::String(casacore::ValueToString(id))
+        "Polarization ID " + casacore::ValueToString(id)
         + " out of range, must be less than "
-        + casacore::String(casacore::ValueToString((int)_msmd->nPol()))
+        + casacore::ValueToString((int)_msmd->nPol())
     );
     ThrowIf(throwIfNegative && id < 0, "Polarization ID cannot be negative");
 }

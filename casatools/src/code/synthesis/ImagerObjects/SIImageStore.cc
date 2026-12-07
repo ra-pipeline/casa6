@@ -1762,7 +1762,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
     auto logTemplate = [&](Int const &chan, Int const &pol, string const &normalizer, string const &result) {
       os << LogIO::NORMAL1
-         << "[C" + casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] "
+         << "[C" + casacore::ValueToString(chan) + ":P" + casacore::ValueToString(pol) + "] "
          << "Dividing " << itsImageName + String(".residual") << " by "
          << "[ " << normalizer << " ] "
          << "to get " << result << "." << LogIO::POST;
@@ -1795,7 +1795,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
             if (normtype == "flatnoise") {
               logTemplate(chan, pol,
-                          "sqrt(weightimage) * " + casacore::String(casacore::ValueToString(itsPBScaleFactor)),
+                          "sqrt(weightimage) * " + casacore::ValueToString(itsPBScaleFactor),
                           "flat noise with unit pb peak");
 
               LatticeExpr<Float> deno =  itsPBScaleFactor * sqrt(abs(LatticeExpr<Float>(*(wtsubim))));
@@ -1923,7 +1923,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 									   pol, itsImageShape[2], 
 									   *model() ));
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
+		  os <<  "[C" +casacore::ValueToString(chan) + ":P" + casacore::ValueToString(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 		  os <<" ] to get to flat sky model before prediction" << LogIO::POST;
@@ -1978,7 +1978,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 									   pol, itsImageShape[2], 
 									   *model() ));
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
+		  os <<  "[C" +casacore::ValueToString(chan) + ":P" + casacore::ValueToString(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ (weight) / " << itsPBScaleFactor ;
 		  os <<" ] to restore to optimal sky model before prediction" << LogIO::POST;
@@ -2053,7 +2053,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
+		  os <<  "[C" +casacore::ValueToString(chan) + ":P" + casacore::ValueToString(pol) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -2096,7 +2096,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +casacore::String(casacore::ValueToString(chan)) + ":P" + casacore::String(casacore::ValueToString(pol)) + "] ";
+		  os <<  "[C" +casacore::ValueToString(chan) + ":P" + casacore::ValueToString(pol) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -2193,7 +2193,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	else
 	  {
 	    //	    os << LogIO::WARN << "[Chan" << chanid << ":Pol" << polid << "] PSF is blank. Setting null restoring beam." << LogIO::POST ;
-	    blankpsfs += "[C" +casacore::String(casacore::ValueToString(chanid)) + ":P" + casacore::String(casacore::ValueToString(polid)) + "] ";
+	    blankpsfs += "[C" +casacore::ValueToString(chanid) + ":P" + casacore::ValueToString(polid) + "] ";
 	  }
 
       }// end of pol loop
@@ -2272,7 +2272,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     if(begChan > endChan || begChan <0)
       throw(AipsError("Inconsistent slice of beam in channel requested"));
     if(bs.shape()[0] < (endChan-1))
-      throw(AipsError("beam of channel "+casacore::String(casacore::ValueToString(endChan))+" does not exist"));
+      throw(AipsError("beam of channel "+casacore::ValueToString(endChan)+" does not exist"));
     IPosition blc(2, begChan, 0);
     IPosition trc(2, endChan, bs.shape()[1]-1);
     Matrix<GaussianBeam> sliceBeam=bs.getBeams()(blc, trc);

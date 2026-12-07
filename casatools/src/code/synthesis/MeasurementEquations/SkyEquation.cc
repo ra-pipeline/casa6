@@ -269,7 +269,7 @@ void SkyEquation::predictComponents(Bool& incremental, Bool& initialized,  MS::P
 	    Record clrec;
 	    //cerr << "in componentlist saving" << endl;
 	    if(anyGT(Int(Stokes::RR), vb->corrType())){
-	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+casacore::String(casacore::ValueToString(vb->dataDescriptionId())) ));
+	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+casacore::ValueToString(vb->dataDescriptionId()) ));
 	    } 
 	    if(!sm_->componentList().toRecord(err, clrec))
 	      throw(AipsError("Error saving componentlist: "+err));

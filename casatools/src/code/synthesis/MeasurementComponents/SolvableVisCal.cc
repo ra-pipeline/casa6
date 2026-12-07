@@ -854,7 +854,7 @@ void SolvableVisCal::setApply(const Record& apply) {
 
   // Catch spwmap that is too long
   if (spwMap().nelements()>uInt(nSpw()))
-    throw(AipsError("Specified spwmap has more elements ("+casacore::String(casacore::ValueToString(spwMap().nelements()))+") than the number of spectral windows in the MS ("+casacore::String(casacore::ValueToString(nSpw()))+")."));
+    throw(AipsError("Specified spwmap has more elements ("+casacore::ValueToString(spwMap().nelements())+") than the number of spectral windows in the MS ("+casacore::ValueToString(nSpw())+")."));
 
   // TBD: move interval to VisCal version?
   // TBD: change to "reach"
@@ -2972,7 +2972,7 @@ void SolvableVisCal::setOrVerifyCTFrequencies(Int spw) {
       cout << "Diff = " << currFreqHz-currCTFreq << endl;
 
       
-      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+casacore::String(casacore::ValueToString(spw))));
+      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+casacore::ValueToString(spw)));
     }
   }
 }
@@ -3055,7 +3055,7 @@ void SolvableVisCal::setCTFrequencies(Int spw) {
       cout << "Current Solution freq = " << chfr << endl;
       cout << "Diff = " << chfr-currCTFreq << endl;
       
-      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+casacore::String(casacore::ValueToString(spw))));
+      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+casacore::ValueToString(spw)));
     }
 
   } // !needToSet
@@ -7439,12 +7439,12 @@ void SolvableVisJones::fluxscale(const String& outfile,
             //cerr<<"selantlist.nelements()="<<selantlist.nelements()<<endl;
             String oMsg( "" );
             if ( doPerAntSel ) {
-              oMsg+="Selected data range for antenna(s): "+casacore::String(casacore::ValueToString(deselAntList))+",";
+              oMsg+="Selected data range for antenna(s): "+casacore::ValueToString(deselAntList)+",";
               if ( timerangeSel!="") oMsg+= " time range:"+timerangeSel;
               if ( scanSel!="") oMsg+= " scan(s):"+scanSel;
             }
             else { 
-              oMsg+=" Selected antennas: "+casacore::String(casacore::ValueToString(selAntList));
+              oMsg+=" Selected antennas: "+casacore::ValueToString(selAntList);
             }
             logSink() << oMsg << LogIO::POST;
             firstpass=false;
@@ -7453,8 +7453,8 @@ void SolvableVisJones::fluxscale(const String& outfile,
           //medianGains(iFld,iSpw)=median(subarr2);
           medianGains(iFld,iSpw)=median(moutparams);
           String oMsg( "" );
-          oMsg+="median(field="+casacore::String(casacore::ValueToString(iFld))+",spw="+casacore::String(casacore::ValueToString(iSpw))+")="+\
-             casacore::String(casacore::ValueToString(medianGains(iFld,iSpw)));
+          oMsg+="median(field="+casacore::ValueToString(iFld)+",spw="+casacore::ValueToString(iSpw)+")="+\
+             casacore::ValueToString(medianGains(iFld,iSpw));
           logSink() << LogIO::NORMAL3<< oMsg << LogIO::POST;
         } catch (...) {
          if (anyEQ(tranField,iFld)) validSels[iSpw]=false;
@@ -7462,14 +7462,14 @@ void SolvableVisJones::fluxscale(const String& outfile,
       }
       if (!ntrue(validSels)) 
             throw(AipsError("The input selections results in empy data selection for the transfer field="
-                  +casacore::String(casacore::ValueToString(iFld))));
+                  +casacore::ValueToString(iFld)));
     } //for-iFld 
     NewCalTable selct2(*ct_);
     CTInterface cti2(*ct_);
     MSSelection mss2;
     String fieldstr;
     for (uInt iselfld=0; iselfld<allfields.size();iselfld++) {
-      fieldstr+=casacore::String(casacore::ValueToString(allfields[iselfld]));
+      fieldstr+=casacore::ValueToString(allfields[iselfld]);
       if (iselfld!=allfields.size()-1) fieldstr+=',';
     } 
     mss2.setFieldExpr(fieldstr);
@@ -7534,10 +7534,10 @@ void SolvableVisJones::fluxscale(const String& outfile,
       if (testShape[2]!=1) {
         if (testShape[2]>1) { 
           // possible cause: append=true in gaincal
-          throw(AipsError("Found multiple gain solutions in a single timestamp for fieldid="+casacore::String(casacore::ValueToString(iFld))+". Please check the input Caltable."));
+          throw(AipsError("Found multiple gain solutions in a single timestamp for fieldid="+casacore::ValueToString(iFld)+". Please check the input Caltable."));
         }
         else {
-          throw(AipsError("Found gain solution array shape, "+casacore::String(casacore::ValueToString(testShape))+" while expected [2,1,1]. Please check the input Caltable."));
+          throw(AipsError("Found gain solution array shape, "+casacore::ValueToString(testShape)+" while expected [2,1,1]. Please check the input Caltable."));
         }
       } 
       //Vector<Float> amp(amplitude(ctiter.cparam())[0]);
@@ -7571,9 +7571,9 @@ void SolvableVisJones::fluxscale(const String& outfile,
           }
           else {
             String debugMsg( "" ); 
-            debugMsg+="Rejected field="+casacore::String(casacore::ValueToString(iFld))+" spw="+casacore::String(casacore::ValueToString(iSpw))+" antenna="+casacore::String(casacore::ValueToString(iAnt))+
-                      "; gain(amp)="+casacore::String(casacore::ValueToString(gn))+" is outside the accepted range:"+casacore::String(casacore::ValueToString(lowbound*medianGains(iFld,iSpw)))+
-                      " ~ "+casacore::String(casacore::ValueToString((1.0 + inGainThres) * medianGains(iFld,iSpw)));
+            debugMsg+="Rejected field="+casacore::ValueToString(iFld)+" spw="+casacore::ValueToString(iSpw)+" antenna="+casacore::ValueToString(iAnt)+
+                      "; gain(amp)="+casacore::ValueToString(gn)+" is outside the accepted range:"+casacore::ValueToString(lowbound*medianGains(iFld,iSpw))+
+                      " ~ "+casacore::ValueToString((1.0 + inGainThres) * medianGains(iFld,iSpw));
             logSink() << LogIO::DEBUG1 << debugMsg << LogIO::POST;
           }
           mgnall(ipar,iAnt,iSpw)++;
@@ -7587,7 +7587,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     //for reporting only
     if (inGainThres>=0.0) {
       String oMsg( "" );
-      oMsg+=" Applying gain threshold="+casacore::String(casacore::ValueToString(inGainThres));
+      oMsg+=" Applying gain threshold="+casacore::ValueToString(inGainThres);
       logSink() << oMsg << LogIO::POST;
       Bool hasFlaggedData(false);
       //for (Int iFld=0; iFld<nFld; iFld++) {
@@ -7624,7 +7624,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
                   oMsg+="  "+fldNames(allfields[idx])+"(id="+casacore::String(casacore::ValueToString(allfields[idx]))+") Antenna:"+antNames(iAnt)+"(id="+casacore::String(casacore::ValueToString(iAnt))+"): ";
                   oMsg+=fracstream.str()+" % of ";
                   //oMsg+=casacore::String(casacore::ValueToString(sum(mgnall(slicer)) ))+" solutions will be used";
-                  oMsg+=casacore::String(casacore::ValueToString(sum(mgnall(slicer)) ))+" solution(s) will be excluded";
+                  oMsg+=casacore::ValueToString(sum(mgnall(slicer)) )+" solution(s) will be excluded";
                   logSink() << oMsg << LogIO::POST;
                 }
                 hasFlaggedData=true;
@@ -7867,8 +7867,8 @@ void SolvableVisJones::fluxscale(const String& outfile,
           // for plotting
           if (report_p) {
             //cerr<<"plotting for each spw..."<<endl;
-            String hlab = "Fld:"+casacore::String(casacore::ValueToString(tranidx))+" Spw:"+casacore::String(casacore::ValueToString(ispw))+
-                          " median="+casacore::String(casacore::ValueToString(medianGains(tranidx,ispw)));
+            String hlab = "Fld:"+casacore::ValueToString(tranidx)+" Spw:"+casacore::ValueToString(ispw)+
+                          " median="+casacore::ValueToString(medianGains(tranidx,ispw));
             Vector<Double> tempvec;
             tempvec=mgTspw(mgokTspw).getCompressedArray();
             // determine nbins by Scott's rule
@@ -7911,29 +7911,29 @@ void SolvableVisJones::fluxscale(const String& outfile,
 	oMsg += " Flux density for ";
 	oMsg += fldNames(tranidx);
 	oMsg += " in SpW=";
-	oMsg += casacore::String(casacore::ValueToString(static_cast<Int>(ispw)));
+	oMsg += casacore::ValueToString(static_cast<Int>(ispw));
         if (scaleOK(ispw,tranidx)) {
           oMsg += " (freq=";
-          oMsg += casacore::String(casacore::ValueToString(static_cast<Double>(solFreq(ispw))));
+          oMsg += casacore::ValueToString(static_cast<Double>(solFreq(ispw)));
           oMsg += " Hz)";
         }
 
 	if ( refSpw != ispw ) {
 	  oMsg += " (ref SpW=";
-	  oMsg += casacore::String(casacore::ValueToString(static_cast<Int>(refSpw)));
+	  oMsg += casacore::ValueToString(static_cast<Int>(refSpw));
 	  oMsg += ")";
 	}
 
 	oMsg += " is: ";
 
 	if ( scaleOK(ispw,tranidx) ) {
-	  oMsg += casacore::String(casacore::ValueToString(static_cast<Double>(fd(ispw,tranidx))));
+	  oMsg += casacore::ValueToString(static_cast<Double>(fd(ispw,tranidx)));
 	  oMsg += " +/- ";
-	  oMsg += casacore::String(casacore::ValueToString(static_cast<Double>(fderr(ispw,tranidx))));
+	  oMsg += casacore::ValueToString(static_cast<Double>(fderr(ispw,tranidx)));
 	  oMsg += " (SNR = ";
-	  oMsg += casacore::String(casacore::ValueToString(static_cast<Double>(fd(ispw,tranidx)/fderr(ispw,tranidx))));
+	  oMsg += casacore::ValueToString(static_cast<Double>(fd(ispw,tranidx)/fderr(ispw,tranidx)));
 	  oMsg += ", N = ";
-	  oMsg += casacore::String(casacore::ValueToString(static_cast<Int>(nPA)));
+	  oMsg += casacore::ValueToString(static_cast<Int>(nPA));
 	  oMsg += ")";
 	} else {
 	  oMsg += " INSUFFICIENT DATA ";
@@ -8086,22 +8086,22 @@ void SolvableVisJones::fluxscale(const String& outfile,
         covarList(tranidx) = covar;
         oFitMsg =" Fitted spectrum for ";
 	oFitMsg += fldNames(tranidx);
-        oFitMsg += " with fitorder="+casacore::String(casacore::ValueToString(static_cast<Int>(myfitorder)))+": ";
+        oFitMsg += " with fitorder="+casacore::ValueToString(static_cast<Int>(myfitorder))+": ";
 //	oFitMsg += "Flux density = "+casacore::String(casacore::ValueToString(static_cast<Double>(pow(10.0,(soln(0))))));
-	oFitMsg += "Flux density = "+casacore::String(casacore::ValueToString(static_cast<Double>(fitFluxD(tranidx))));
+	oFitMsg += "Flux density = "+casacore::ValueToString(static_cast<Double>(fitFluxD(tranidx)));
 //	Double ferr=(errs(0)>0.0 ? exp10(errs(0)) : 0.0);
 //      Double ferr=(errs(0)>0.0 ? pow(10.0,(errs(0))) : 0.0);
-	oFitMsg += " +/- "+casacore::String(casacore::ValueToString(static_cast<Double>(fitFluxDErr(tranidx))));
+	oFitMsg += " +/- "+casacore::ValueToString(static_cast<Double>(fitFluxDErr(tranidx)));
 //	oFitMsg += " (freq="+casacore::String(casacore::ValueToString(static_cast<Double>(refFreq(tranidx)/1.0e9)))+" GHz)";
 //	oFitMsg += " (freq="+casacore::String(casacore::ValueToString(static_cast<Double>(pow(10.0,meanLogFreq)/1.0e9)))+" GHz)";
-	oFitMsg += " (freq="+casacore::String(casacore::ValueToString(static_cast<Double>(fitRefFreq(tranidx)/1.0e9)))+" GHz)";
+	oFitMsg += " (freq="+casacore::ValueToString(static_cast<Double>(fitRefFreq(tranidx)/1.0e9))+" GHz)";
         //oFitMsg += " soln.nelements="+casacore::String(casacore::ValueToString(static_cast<Int>(soln.nelements())));
         oFitMsg += " spidx:";
         for (uInt j=1; j<soln.nelements();j++) {
-          String coefname=" a_"+casacore::String(casacore::ValueToString(static_cast<Int>(j)));
+          String coefname=" a_"+casacore::ValueToString(static_cast<Int>(j));
           if (j==1) coefname += " (spectral index) "; 
           oFitMsg += coefname+"="+casacore::String(casacore::ValueToString(static_cast<Double>(soln(j))));
-	  oFitMsg += " +/- "+casacore::String(casacore::ValueToString(static_cast<Double>(errs(j))));
+	  oFitMsg += " +/- "+casacore::ValueToString(static_cast<Double>(errs(j)));
 	  //if (nValidFlux > (Int)(j+1)) {
 	  //    oFitMsg += " +/- "+casacore::String(casacore::ValueToString(static_cast<Double>(errs(j))));
           //}
@@ -8115,7 +8115,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
           oFitMsg += " covariance matrix for the fit: ";
           for (Int i=0;i<sh1; i++) {
             for (Int j=0;j<sh2; j++) {
-              oFitMsg += " covar("+casacore::String(casacore::ValueToString(i))+","+casacore::String(casacore::ValueToString(j))+")="+casacore::String(casacore::ValueToString(static_cast<Double>(covar(i,j))));
+              oFitMsg += " covar("+casacore::ValueToString(i)+","+casacore::ValueToString(j)+")="+casacore::ValueToString(static_cast<Double>(covar(i,j)));
             }
          }
         }
@@ -8459,7 +8459,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 	  // shouldn't happen
             String errMsg;
             errMsg = "Nothing to list for selected SpwID: " 
-                            + casacore::String(casacore::ValueToString(spwID));
+                            + casacore::ValueToString(spwID);
             logSink() << LogIO::NORMAL1 << errMsg << LogIO::POST;
         } else { // we have something to list
 

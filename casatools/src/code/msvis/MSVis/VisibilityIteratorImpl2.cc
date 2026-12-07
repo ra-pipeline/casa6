@@ -367,9 +367,9 @@ public:
 				for (uInt j = 0; j < subslicer.nelements(); j++) {
 
 					const Slice & slice = subslicer.getSlice(j);
-					result += casacore::String(casacore::FormatString(
+					result += casacore::FormatString(
 						"(st=%d, len=%d, inc=%d)",
-						slice.start(), slice.length(), slice.inc()));
+						slice.start(), slice.length(), slice.inc());
 				}
 
 				result += " }";
@@ -4592,7 +4592,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 	// The model is virtual if there is no model column or there is a virtual
 	// model defined in the MS.
 
-	String modelKey = "definedmodel_field_" + casacore::String(casacore::ValueToString(vb_p->fieldId()));
+	String modelKey = "definedmodel_field_" + casacore::ValueToString(vb_p->fieldId());
 	Int sourceRow;
 	Bool hasModelKey= !(modelDataGenerator_p == 0) &&
 		modelDataGenerator_p->isModelDefinedI(vb_p->fieldId()(0), ms(),

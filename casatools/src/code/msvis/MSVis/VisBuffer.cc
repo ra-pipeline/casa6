@@ -3083,7 +3083,7 @@ VbDirtyComponents::exceptThese (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::String(casacore::ValueToString (c)));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString (c));
 
         dirtyComponents.set_p.erase (c);
         c = (VisBufferComponents::EnumType) va_arg (vaList, Int);
@@ -3157,7 +3157,7 @@ VbDirtyComponents::these (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::String(casacore::ValueToString (c)));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString (c));
 
         dirtyComponents.set_p.insert (c);
         c = (VisBufferComponents::EnumType ) va_arg (vaList, Int);

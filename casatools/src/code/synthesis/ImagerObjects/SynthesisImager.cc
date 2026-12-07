@@ -1736,7 +1736,7 @@ bool SynthesisImager::unlockImages()
 	    }// chanchunks
 	  else
 	    {
-	      throw( AipsError("Error in requesting "+casacore::String(casacore::ValueToString(facets))+" facets on a side with " + casacore::String(casacore::ValueToString(chanchunks)) + " channel chunks.  Support for faceting along with channel chunking is not yet available. Please submit a feature-request if you need multiple facets as well as chanchunks. ") );
+	      throw( AipsError("Error in requesting "+casacore::ValueToString(facets)+" facets on a side with " + casacore::ValueToString(chanchunks) + " channel chunks.  Support for faceting along with channel chunking is not yet available. Please submit a feature-request if you need multiple facets as well as chanchunks. ") );
 	    }
 
 	}// facets or chunks
@@ -2367,7 +2367,7 @@ bool SynthesisImager::unlockImages()
        {
 	 os << "Running major cycle for chunk : " << gmap << LogIO::POST;
 
-	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
+	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+casacore::ValueToString(gmap));
     	VisBufferAutoPtr vb(rvi_p);
     	rvi_p->originChunks();
     	rvi_p->origin();
@@ -2383,7 +2383,7 @@ bool SynthesisImager::unlockImages()
 	itsMappers.initializeGrid(*vb,dopsf, gmap);
 		//itsMappers.getMapper(gmap)->initializeGrid(*vb,dopsf);
 
-	SynthesisUtilMethods::getResource("After initialize for mapper"+casacore::String(casacore::ValueToString(gmap)));
+	SynthesisUtilMethods::getResource("After initialize for mapper"+casacore::ValueToString(gmap));
 
     	for (rvi_p->originChunks(); rvi_p->moreChunks();rvi_p->nextChunk())
     	{
@@ -2411,7 +2411,7 @@ bool SynthesisImager::unlockImages()
     	//cerr << "IN SYNTHE_IMA" << endl;
     	//VisModelData::listModel(rvi_p->getMeasurementSet());
 
-	SynthesisUtilMethods::getResource("Before finalize for mapper"+casacore::String(casacore::ValueToString(gmap)));
+	SynthesisUtilMethods::getResource("Before finalize for mapper"+casacore::ValueToString(gmap));
 
     	if(!dopsf) 
 	  {
@@ -2428,7 +2428,7 @@ bool SynthesisImager::unlockImages()
 	//        auto back = itsMappers.getMapper(gmap)->imageStore()->backwardGrid();        
 	//	back->tempClose();
 
-	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+casacore::String(casacore::ValueToString(gmap)));
+	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+casacore::ValueToString(gmap));
        }// end of mapper loop
 
     itsMappers.checkOverlappingModels("restore");

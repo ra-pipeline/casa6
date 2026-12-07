@@ -1192,7 +1192,7 @@ Bool Simulator::setnoise(const String& mode,
 
       if (pwv.getValue("mm")>0.) {
 	if (pwv.getValue("mm")>100.) 
-	  throw(AipsError(" you input PWV="+casacore::String(casacore::ValueToString(pwv.getValue("mm")))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
+	  throw(AipsError(" you input PWV="+casacore::ValueToString(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
@@ -1403,7 +1403,7 @@ Bool Simulator::settrop(const String& mode,
       simpar.define ("combine", "");
 
       if(simintsec>0.){
-	simpar.define ("simint", casacore::String(casacore::ValueToString(simintsec))+"s");
+	simpar.define ("simint", casacore::ValueToString(simintsec)+"s");
       }
 
       simpar.define ("seed", seed_p);

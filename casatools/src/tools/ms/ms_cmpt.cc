@@ -2639,7 +2639,7 @@ ms::select(const ::casac::record& items)
                     for (uInt nums = 0; nums < ifrNums.nelements(); ++nums) {
                         Int ant1 = ifrNums(nums) / 1000;
                         Int ant2 = ifrNums(nums) % 1000;
-                        String bslnExpr = casacore::String(casacore::ValueToString(ant1)) + "&" + casacore::String(casacore::ValueToString(ant2));
+                        String bslnExpr = casacore::ValueToString(ant1) + "&" + casacore::ValueToString(ant2);
                         antennaExpr += bslnExpr + ";";
                     }
 
@@ -2698,7 +2698,7 @@ ms::select(const ::casac::record& items)
 
                     if (uvdist.nelements() == 2) {
                         Record uvdistSelRec(Record::Variable);
-                        String uvdistExpr = casacore::String(casacore::ValueToString(uvdist[0])) + "~" + casacore::String(casacore::ValueToString(uvdist[1]));
+                        String uvdistExpr = casacore::ValueToString(uvdist[0]) + "~" + casacore::ValueToString(uvdist[1]);
                         uvdistSelRec.define("uvdist", uvdistExpr);
                         std::unique_ptr<::casac::record> casacRec(fromRecord(uvdistSelRec));
                         retval = retval & doMSSelection(*casacRec);
@@ -2837,7 +2837,7 @@ ms::getSpwExpr()
             if (spwIdx > 0) {
                 spwExpr += ";";
             }
-            spwExpr += casacore::String(casacore::ValueToString(selSpws(spwIdx)));
+            spwExpr += casacore::ValueToString(selSpws(spwIdx));
         }
         spwExpr += " : ";
     }
@@ -2883,9 +2883,9 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                     }
 
                     // convert chan vector to chan range string
-                    chanSelStr += casacore::String(casacore::ValueToString(selChans(0)));
+                    chanSelStr += casacore::ValueToString(selChans(0));
                     if (selChans.size() > 1) {
-                        chanSelStr += "~" + casacore::String(casacore::ValueToString(selChans(selChans.size()-1)));
+                        chanSelStr += "~" + casacore::ValueToString(selChans(selChans.size()-1));
                     }
                     firstchan += inc;
                 }

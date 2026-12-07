@@ -2152,7 +2152,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      }
 	      break;
 	    default:
-	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::String(casacore::ValueToString(normtype))));
+	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+casacore::ValueToString(normtype)));
 	    }
 	}
 	else{

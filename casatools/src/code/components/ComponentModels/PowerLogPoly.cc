@@ -123,7 +123,7 @@ void PowerLogPoly::sample(
     const auto nSamples = frequencies.size();
     ThrowIf(
         scale.size() != nSamples, 
-        "A Vector of length " + casacore::String(casacore::ValueToString(nSamples)) + " is required"
+        "A Vector of length " + casacore::ValueToString(nSamples) + " is required"
     );
     const auto nu0 = _getNu0(refFrame);
     for (uInt i=0; i<nSamples; ++i) {

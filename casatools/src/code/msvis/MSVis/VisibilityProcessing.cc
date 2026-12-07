@@ -266,8 +266,8 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
             // casacore::FormatString up the inputs portion of the message, if applicable
 
-            message += casacore::String(casacore::FormatString (" unconnected inputs: %s",
-                                unconnectedInputs.toString().c_str()));
+            message += casacore::FormatString (" unconnected inputs: %s",
+                                unconnectedInputs.toString().c_str());
         }
 
         if (! unconnectedInputs.empty()){
@@ -278,9 +278,9 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
             std::string conjunction = (unconnectedInputs.empty()) ? ""
                                                              : "\n and";
 
-             message += casacore::String(casacore::FormatString ("%s has unconnected outputs: %s",
+             message += casacore::FormatString ("%s has unconnected outputs: %s",
                                 conjunction.c_str (),
-                                unconnectedOutputs.toString().c_str()));
+                                unconnectedOutputs.toString().c_str());
         }
 
         message += ".";

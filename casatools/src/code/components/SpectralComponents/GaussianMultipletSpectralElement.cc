@@ -107,10 +107,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	for (uInt i=0; i<constraints.nrow(); i++) {
 		String amp;
 		if (constraints(i, 0) != 0) {
-			amp = casacore::String(casacore::ValueToString(constraints(i, 0))) + "*p0";
+			amp = casacore::ValueToString(constraints(i, 0)) + "*p0";
 		}
 		else {
-			amp = "p" + casacore::String(casacore::ValueToString(p));
+			amp = "p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getAmpl();
 			errs[p] = _gaussians[i+1].getAmplErr();
 			f[p] = _gaussians[i+1].fixedAmpl();
@@ -119,10 +119,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 		}
 		String center;
 		if (constraints(i, 1) != 0) {
-			center = "x-(p1+(" + casacore::String(casacore::ValueToString(constraints(i, 1))) + "))";
+			center = "x-(p1+(" + casacore::ValueToString(constraints(i, 1)) + "))";
 		}
 		else {
-			center = "x-p" + casacore::String(casacore::ValueToString(p));
+			center = "x-p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getCenter();
 			errs[p] = _gaussians[i+1].getCenterErr();
 			f[p] = _gaussians[i+1].fixedCenter();
@@ -132,10 +132,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 		}
 		String sigma;
 		if (constraints(i, 2) != 0) {
-			sigma = casacore::String(casacore::ValueToString(constraints(i, 2))) + "*p2";
+			sigma = casacore::ValueToString(constraints(i, 2)) + "*p2";
 		}
 		else {
-			sigma = "p" + casacore::String(casacore::ValueToString(p));
+			sigma = "p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getSigma();
 			errs[p] = _gaussians[i+1].getSigmaErr();
 			f[p] = _gaussians[i+1].fixedSigma();

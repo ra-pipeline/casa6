@@ -166,7 +166,7 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 			ThrowIf(
 				min > nChannels - 1,
 				"Min channel cannot be greater than the (zero-based) number of channels ("
-				+ casacore::String(casacore::ValueToString(nChannels - 1)) + ") in the image"
+				+ casacore::ValueToString(nChannels - 1) + ") in the image"
 			);
 		}
 		else {

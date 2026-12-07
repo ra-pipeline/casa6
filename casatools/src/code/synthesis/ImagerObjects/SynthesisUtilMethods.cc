@@ -1272,8 +1272,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Int nms=selpars.nfields();
       Record partRec;
       for(Int j=0; j < nms; ++j){
-          if(selpars.isDefined(String("ms"+casacore::String(casacore::ValueToString(j))))){
-                  Record msRec=selpars.asRecord(String("ms"+casacore::String(casacore::ValueToString(j))));
+          if(selpars.isDefined(String("ms"+casacore::ValueToString(j)))){
+                  Record msRec=selpars.asRecord(String("ms"+casacore::ValueToString(j)));
     		  if(!msRec.isDefined("msname"))
     			  throw(AipsError("No msname key in ms record"));
     		  String msname=msRec.asString("msname");
@@ -1326,7 +1326,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  //String newspw=mergeSpwSel(freqSpw, freqStart, freqNchan, spwsel);
 		  if(newspw=="") newspw="-1";
     		  msRec.define("spw", newspw);
-                  partRec.defineRecord(String("ms"+casacore::String(casacore::ValueToString(j))),msRec);
+                  partRec.defineRecord(String("ms"+casacore::ValueToString(j)),msRec);
     	  }
 
       }
@@ -2427,7 +2427,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  {err += "Cannot have more than one channel with ntaylorterms>1\n";}
 
     if((mode=="mfs") && nchan > 1){
-      err += "specmode=mfs cannot have nchan="+casacore::String(casacore::ValueToString(nchan))+" (must be 1)\n";
+      err += "specmode=mfs cannot have nchan="+casacore::ValueToString(nchan)+" (must be 1)\n";
     }
 
     if(! (stokes == "I") && ! (stokes == "Q") &&
@@ -2481,14 +2481,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if((imxnew != imsize[0] || imynew != imsize[1]) && isSingleDish == False){
       LogIO os(LogOrigin("SynthesisParamsImage","fromRecord",WHERE));
       if( imxnew != imsize[0] ) {
-        os << LogIO::WARN << "imsize with "+casacore::String(casacore::ValueToString(imsize[0]))+
+        os << LogIO::WARN << "imsize with "+casacore::ValueToString(imsize[0])+
         " pixels is not an efficient imagesize. Try "+
-        casacore::String(casacore::ValueToString(imxnew))+" instead." << LogIO::POST;
+        casacore::ValueToString(imxnew)+" instead." << LogIO::POST;
       }
       if( imsize[0] != imsize[1] && imynew != imsize[1] ){
-        os << LogIO::WARN << "imsize with "+casacore::String(casacore::ValueToString(imsize[1]))+
+        os << LogIO::WARN << "imsize with "+casacore::ValueToString(imsize[1])+
         " pixels is not an efficient imagesize. Try "+
-        casacore::String(casacore::ValueToString(imynew))+" instead." << LogIO::POST;
+        casacore::ValueToString(imynew)+" instead." << LogIO::POST;
       }
     }
     return err;
@@ -2814,7 +2814,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
           if(result == std::end(sourceMsWithStartFreq)){
-            throw(AipsError("Reorder the input list of MSs so that MS "+casacore::String(casacore::ValueToString( sourceMsWithStartFreq[0]))+ "is first to match startfreq you provided"));
+            throw(AipsError("Reorder the input list of MSs so that MS "+casacore::ValueToString( sourceMsWithStartFreq[0])+ "is first to match startfreq you provided"));
           }
         }
     MeasurementSet msobj = *mss[minfmsid];
@@ -3082,7 +3082,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dataChanWidth=mdop.shiftFrequency(dataChanWidth);
       if (std::isnan(dataChanFreq[0]) || std::isnan(dataChanFreq[dataChanFreq.nelements()-1])) {
 	throw(AipsError("The Doppler shift correction of the data channel frequencies resulted in 'NaN' using the radial velocity = "+
-              casacore::String(casacore::ValueToString(sysvelvalue))+". Typically this indicates a problem in the ephemeris data being used."));
+              casacore::ValueToString(sysvelvalue)+". Typically this indicates a problem in the ephemeris data being used."));
       }
     }
     
@@ -3827,7 +3827,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imsize[0]<=0 || imsize[1]<=0 || nStokes<=0 || nchan<=0 )
       {
-	throw(AipsError("Internal Error : Image shape is invalid : [" + casacore::String(casacore::ValueToString(imsize[0])) + "," + casacore::String(casacore::ValueToString(imsize[1])) + "," + casacore::String(casacore::ValueToString(nStokes)) + "," + casacore::String(casacore::ValueToString(nchan)) + "]" ));
+	throw(AipsError("Internal Error : Image shape is invalid : [" + casacore::ValueToString(imsize[0]) + "," + casacore::ValueToString(imsize[1]) + "," + casacore::ValueToString(nStokes) + "," + casacore::ValueToString(nchan) + "]" ));
       }
 
     return IPosition( 4, imsize[0], imsize[1], nStokes, nchan );
@@ -3852,8 +3852,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                Record dirRec = newimpar.subRecord("direction0");
                Vector<Double> cdelta = dirRec.asArrayDouble("cdelt");
                Vector<String> cells(2);
-               cells[0] = casacore::String(casacore::ValueToString(-1*cdelta[0])) + "rad";
-               cells[1] = casacore::String(casacore::ValueToString(-1*cdelta[1])) + "rad";
+               cells[0] = casacore::ValueToString(-1*cdelta[0]) + "rad";
+               cells[1] = casacore::ValueToString(-1*cdelta[1]) + "rad";
                newimpar.define("cell", cells );
              } 
            if ( newimpar.isDefined("stokes1") )
@@ -3877,7 +3877,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                  {
                    Vector<Double> restfs = specRec.asArrayDouble("restfreqs");
                    Vector<String> restfstrs(restfs.nelements());
-                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::String(casacore::ValueToString(restfs[restf])) + "Hz";}
+                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::ValueToString(restfs[restf]) + "Hz";}
                    newimpar.define("restfreq",restfstrs);
                  }
                //reffreq?

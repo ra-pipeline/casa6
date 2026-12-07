@@ -503,7 +503,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
             if (antId != maxAnt)  line = line + ", ";
             if (line.length() > 55 || antId == maxAnt) {
                 // This line is finished, dump it after the line leader
-                leader = casacore::String(casacore::ValueToString(lastIdInLine+1)) + "-" + casacore::String(casacore::ValueToString(antId)) +": ";
+                leader = casacore::ValueToString(lastIdInLine+1) + "-" + casacore::ValueToString(antId) +": ";
                 os << "   ID=";
                 os.output().setf(ios::right, ios::adjustfield);
                 os.output().width(8); os << leader;

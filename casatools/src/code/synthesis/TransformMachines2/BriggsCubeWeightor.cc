@@ -627,8 +627,8 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   Int nIndices = 0;
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
-      String key = casacore::String(casacore::ValueToString(vb->msId())) + "_" +
-                   casacore::String(casacore::ValueToString(vb->fieldId()(0)));
+      String key = casacore::ValueToString(vb->msId()) + "_" +
+                   casacore::ValueToString(vb->fieldId()(0));
       Int index = 0;
       if (multiField_p) {
         // find how many indices will be needed
@@ -646,7 +646,7 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   vi.originChunks();
   vi.origin();
   String key =
-      casacore::String(casacore::ValueToString(vb->msId())) + "_" + casacore::String(casacore::ValueToString(vb->fieldId()(0)));
+      casacore::ValueToString(vb->msId()) + "_" + casacore::ValueToString(vb->fieldId()(0));
   IPosition shp = templateimage.shape();
   nx_p = shp[0];
   ny_p = shp[1];
@@ -684,8 +684,8 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
 
-        key = casacore::String(casacore::ValueToString(vb->msId())) + "_" +
-              casacore::String(casacore::ValueToString(vb->fieldId()(0)));
+        key = casacore::ValueToString(vb->msId()) + "_" +
+              casacore::ValueToString(vb->fieldId()(0));
 
         // cerr << "key and index "<< key << "   " << index << "   " <<
         // multiFieldMap_p[key] << endl;
@@ -760,7 +760,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
   if (multiFieldMap_p.size() == 0)
     throw(AipsError("BriggsCubeWeightor has not been initialized"));
   String key =
-      casacore::String(casacore::ValueToString(vb.msId())) + "_" + casacore::String(casacore::ValueToString(vb.fieldId()(0)));
+      casacore::ValueToString(vb.msId()) + "_" + casacore::ValueToString(vb.fieldId()(0));
   Int index = multiFieldMap_p[key];
   Vector<Int> chanMap = ft_p[0]->channelMap(vb);
   // cerr << "weightuniform chanmap " << chanMap << endl;

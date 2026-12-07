@@ -173,8 +173,8 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
       }
       // input source coordinates (input dir must be in J2000)
       Quantum<Vector<Double> > radec = dir.getAngle();
-      String srcRA = casacore::String(casacore::ValueToString(radec.getValue("rad")[0]))+"rad";
-      String srcDec = casacore::String(casacore::ValueToString(radec.getValue("rad")[1]))+"rad";
+      String srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
+      String srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
       //String radius("0.0001454441rad"); //search radius is set to 30arcsec
       String radius("4.8481367e-06rad"); //search radius is set to 1arcsec
       String taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+

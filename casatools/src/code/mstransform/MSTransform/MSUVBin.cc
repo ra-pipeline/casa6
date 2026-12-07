@@ -153,7 +153,7 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	if(Table::isReadable(outMSName_p)){
 		Int oldnrows=recoverGridInfo(outMSName_p);
 		if(oldnrows != nrrow)
-			throw(AipsError("Number of grid points requested "+ casacore::String(casacore::ValueToString(nrrow))+ " does not match "+casacore::String(casacore::ValueToString(oldnrows))+ " in outputms"));
+			throw(AipsError("Number of grid points requested "+ casacore::ValueToString(nrrow)+ " does not match "+casacore::ValueToString(oldnrows)+ " in outputms"));
 		existOut_p=true;
 		return;
 	}

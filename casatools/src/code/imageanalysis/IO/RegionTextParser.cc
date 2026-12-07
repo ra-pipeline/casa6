@@ -1212,7 +1212,7 @@ Vector<Quantity> RegionTextParser::_extractTwoQuantityPairs(
     Vector<Quantity> quantities(4);
 
     for (uInt i=0; i<4; ++i) {
-        String desc("string " + casacore::String(casacore::ValueToString(i)));
+        String desc("string " + casacore::ValueToString(i));
         String value = pairs(IPosition(2, i/2, i%2));
         if (! readQuantity(quantities[i], value)) {
             *_log << preamble << "Could not convert " << desc
@@ -1343,9 +1343,9 @@ void RegionTextParser::_setOverridingChannelRange(
     _currentGlobals[AnnotationBase::VELTYPE] = veltype;
 
     ParamValue restfreq;
-    restfreq.stringVal = casacore::String(casacore::ValueToString(
+    restfreq.stringVal = casacore::ValueToString(
         specCoord.restFrequency()
-    )) + "Hz";
+    ) + "Hz";
     _currentGlobals[AnnotationBase::RESTFREQ] = restfreq;
 }
 

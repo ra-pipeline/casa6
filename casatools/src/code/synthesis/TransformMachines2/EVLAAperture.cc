@@ -234,7 +234,7 @@ String EVLAAperture::getVLABandName(const Double& freq,  const String& telescope
       bandName = "VLA_4";
     else
       throw(
-          AipsError("Don't know VLA band for frequency=" + casacore::String(casacore::ValueToString(freq))));
+          AipsError("Don't know VLA band for frequency=" + casacore::ValueToString(freq)));
   } else if (telescopeName == "EVLA") {
     if (freq > (9e8-tol) && freq <= 2.0e9)
       bandName = "EVLA_L";
@@ -254,7 +254,7 @@ String EVLAAperture::getVLABandName(const Double& freq,  const String& telescope
       bandName = "EVLA_Q";
     else
       throw(
-          AipsError("Don't know EVLA band for frequency=" + casacore::String(casacore::ValueToString(freq))));
+          AipsError("Don't know EVLA band for frequency=" + casacore::ValueToString(freq)));
   } else {
     throw(AipsError("Don't know telescope " + telescopeName));
   }

@@ -1168,7 +1168,7 @@ typedef unsigned long long ooLong;
       //cout << "in pix de point off " << pixdepoint << endl;
       return 2;
     }
-    String pointingid=casacore::String(casacore::ValueToString(pixdepoint(0)))+"_"+casacore::String(casacore::ValueToString(pixdepoint(1)));
+    String pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
     //Int fieldid=vb.fieldId();
     String msid=vb.msName(true);
     //If channel or pol length has changed underneath...then its time to 

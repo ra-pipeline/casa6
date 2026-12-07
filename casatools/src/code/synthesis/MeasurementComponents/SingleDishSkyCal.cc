@@ -902,7 +902,7 @@ void SingleDishSkyCal::calcWtScale()
       MSSelection mss;
       mss.setObservationExpr(casacore::ValueToString(currObs()));
       mss.setSpwExpr(casacore::ValueToString(currSpw()));
-      mss.setAntennaExpr(casacore::String(casacore::ValueToString(iAnt)) + "&&&");
+      mss.setAntennaExpr(casacore::ValueToString(iAnt) + "&&&");
       TableExprNode ten = mss.toTableExprNode(&cti);
       NewCalTable temp;
       try {
