@@ -231,6 +231,21 @@ def mstransform(
             # Reset the defaults depending on the mode
             # Only add non-empty string parameters to config dictionary
             start, width = pdh.defaultRegridParams()
+            nchan = pdh.normalizeNChanParam(nchan)
+
+            # Per-SPW regridding parameters cannot be combined with options that
+            # reshape or renumber the SPWs. The input per-SPW dicts refer to the input
+            # SPWs. After SPW combination or split their meaning is confusing/lost.
+            if any(isinstance(par, dict) for par in (nchan, start, width)):
+                if combinespws:
+                    raise ValueError("The nchan, start and width parameters cannot be "
+                                     "given per SPW (as dictionaries) together with "
+                                     "combinespws=True")
+                if nspw > 1:
+                    raise ValueError("The nchan, start and width parameters cannot be "
+                                     "given per SPW (as dictionaries) together with "
+                                     "nspw > 1")
+
             config['mode'] = mode
             config['nchan'] = nchan
             if start != '':
