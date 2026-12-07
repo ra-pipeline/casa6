@@ -473,10 +473,11 @@ protected:
 					      casacore::Vector<casacore::Double> &intermediateChanFreq,
 					      casacore::Vector<casacore::Double> &intermediateChanWidth);
 
-	void initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_WIDTH,
-				     Double widthFactor);
+	void initGridForRegridTClean(int spwId,
+				     const Vector<double> &originalCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_WIDTH,
+				     double widthFactor);
 
 
 	void calculateWeightAndSigmaFactors();
@@ -1249,9 +1250,9 @@ protected:
 
 	template <class T> void interpolateByChannelMap(Int spw,
 							const Vector<T> &inputDataStripe,
-							const Vector<Bool> &inputFlagsStripe,
+							const Vector<bool> &inputFlagsStripe,
 							Vector<T> &outputDataStripe,
-							Vector<Bool> &outputFlagsStripe);
+							Vector<bool> &outputFlagsStripe);
 
 	template <class T> void averageRegrid(casacore::Int inputSpw,
 					      const casacore::Vector<T> &inputDataStripe,
@@ -1346,9 +1347,12 @@ protected:
 	casacore::Vector<casacore::Int> freqbin_p = casacore::Vector<Int>(1,-1);
 	// For when the interpolation needs to be done the tclean way
 	// (output width > 2 input width). CAS-9853, CAS-9852
-	bool regridTClean_p = false;
-	Vector<Double> regridTCleanCHAN_FREQ_p;
-	Vector<Int> regridTCleanChanMap_p;
+	// The fake grid and channel map depend on the output grid of each SPW,
+	// which can differ when regridding parameters are given per SPW.
+	std::map<int, casacore::Vector<double> >
+		regridTCleanCHAN_FREQPerSpw_p;
+	std::map<int, casacore::Vector<int> >
+		regridTCleanChanMapPerSpw_p;
 	casacore::String useweights_p = "flags";
 	casacore::uInt weightmode_p = MSTransformations::flags;
 	// Options are: nearest, linear, cubic, spline, fftshift

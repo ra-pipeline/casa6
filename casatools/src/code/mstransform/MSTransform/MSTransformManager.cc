@@ -2786,6 +2786,10 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
 // -----------------------------------------------------------------------
 void MSTransformManager::regridSpwSubTable()
 {
+  // Forget any tclean-style grids from a previous regridding pass.
+  regridTCleanCHAN_FREQPerSpw_p.clear();
+  regridTCleanChanMapPerSpw_p.clear();
+
   // Access Spectral Window sub-table
   MSSpectralWindow spwTable = outputMs_p->spectralWindow();
   auto nInputSpws = spwTable.nrow();
@@ -2903,6 +2907,10 @@ void MSTransformManager::regridSpwSubTable()
 void MSTransformManager::regridAndCombineSpwSubtable()
 {
     /// Determine input SPW structure ////////////////////
+
+    // Forget any tclean-style grids from a previous regridding pass.
+    regridTCleanCHAN_FREQPerSpw_p.clear();
+    regridTCleanChanMapPerSpw_p.clear();
 
     // Access Spectral Window sub-table
     MSSpectralWindow spwTable = outputMs_p->spectralWindow();
@@ -4352,7 +4360,7 @@ void MSTransformManager::checkAndPreaverageChannelsIfNeeded(Int spwId,
 		 << " ratio between the output and input widths is >2."
 		 << LogIO::POST;
 
-	initGridForRegridTClean(originalCHAN_FREQ, regriddedCHAN_FREQ,
+	initGridForRegridTClean(spwId, originalCHAN_FREQ, regriddedCHAN_FREQ,
 				regriddedCHAN_WIDTH, widthFactor);
 
       } else {
@@ -4446,60 +4454,66 @@ void MSTransformManager::calculateIntermediateFrequencies(	Int spwId,
  * Irrespective of channel widths, we want as many channels as in the
  * original input, with their (lower) width, but projected/aligned
  * with the output grid. As the output grid is fixed based on the
- * first row timestamp, this only need to be done once, at init time.
+ * first row timestamp, this only needs to be done once per SPW, at
+ * init time. The grid is kept per SPW because the output grid can
+ * differ between SPWs when the regridding parameters are given per SPW.
  *
  * After this method is run, the interpolation methods can use
- * regridTCleanChanMap_p to interpolate the tclean way.
+ * regridTCleanChanMapPerSpw_p to interpolate the tclean way.
  *
+ * @param spwId input SPW ID
  * @param originalCHAN_FREQ initial input channel frequencies
  * @param outCHAN_FREQ final output channel frequencies
  * @param outCHAN_WIDTH final output channel widths
  * @param widthFactor avg(output_widths) / avg(input_widths)
  */
-void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-						 const Vector<Double> &outCHAN_FREQ,
-						 const Vector<Double> &outCHAN_WIDTH,
-						 Double widthFactor)
+void MSTransformManager::initGridForRegridTClean(int spwId,
+						 const Vector<double> &originalCHAN_FREQ,
+						 const Vector<double> &outCHAN_FREQ,
+						 const Vector<double> &outCHAN_WIDTH,
+						 double widthFactor)
 {
   // build grid with widths of the input channels but aligned with the output
   // grid
-  regridTCleanCHAN_FREQ_p.resize(originalCHAN_FREQ.size());
-  Vector<Double> regridTCleanCHAN_WIDTH_p;
-  regridTCleanCHAN_WIDTH_p.resize(regridTCleanCHAN_FREQ_p.size());
+  Vector<double> gridFreqs(originalCHAN_FREQ.size());
+  Vector<double> gridWidths;
+  gridWidths.resize(gridFreqs.size());
 
   const auto &outputFreqs = outCHAN_FREQ;
   bool negativeWidths = outputFreqs[0] > outputFreqs[outputFreqs.size()-1];
 
   // swap first/last if "negative width" (decreasing frequencies)
   auto startIdx = negativeWidths ? (outCHAN_FREQ.size() -1) : 0;
-  regridTCleanCHAN_FREQ_p[0] = outCHAN_FREQ[startIdx] - outCHAN_WIDTH[startIdx]/2.;
-  regridTCleanCHAN_WIDTH_p[0] = outCHAN_WIDTH[startIdx] / widthFactor;
-  Double widthFactorIdx = static_cast<Double>(regridTCleanCHAN_FREQ_p.size()) /
+  gridFreqs[0] = outCHAN_FREQ[startIdx] - outCHAN_WIDTH[startIdx]/2.;
+  gridWidths[0] = outCHAN_WIDTH[startIdx] / widthFactor;
+  double widthFactorIdx = static_cast<double>(gridFreqs.size()) /
     outCHAN_FREQ.size();
 
-  for (size_t idx = 1; idx < regridTCleanCHAN_FREQ_p.size(); ++idx) {
-    Int outIdx = static_cast<Int>(idx / widthFactorIdx);
-    regridTCleanCHAN_WIDTH_p[idx] = outCHAN_WIDTH[outIdx] / widthFactorIdx;
-    regridTCleanCHAN_FREQ_p[idx] = regridTCleanCHAN_FREQ_p[idx-1] +
-      regridTCleanCHAN_WIDTH_p[idx];
+  for (size_t idx = 1; idx < gridFreqs.size(); ++idx) {
+    int outIdx = static_cast<int>(idx / widthFactorIdx);
+    gridWidths[idx] = outCHAN_WIDTH[outIdx] / widthFactorIdx;
+    gridFreqs[idx] = gridFreqs[idx-1] + gridWidths[idx];
   }
 
 
   // Build map from fake input channels => output channels
-  regridTCleanChanMap_p.resize(regridTCleanCHAN_FREQ_p.size());
-  regridTCleanChanMap_p = -1;
-  const auto &intermFreqs = regridTCleanCHAN_FREQ_p;
+  Vector<int> chanMap(gridFreqs.size(), -1);
+  const auto &intermFreqs = gridFreqs;
   const auto &outputWidths = outCHAN_WIDTH;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    for (uInt outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
+  for (unsigned int mapIdx = 0; mapIdx < chanMap.size(); ++mapIdx) {
+    for (unsigned int outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
       if (intermFreqs[mapIdx] >= outputFreqs[outIdx] - outputWidths[outIdx]/2. and
 	  intermFreqs[mapIdx] < outputFreqs[outIdx] + outputWidths[outIdx]/2.) {
-	regridTCleanChanMap_p(mapIdx) = outIdx;
+	chanMap(mapIdx) = outIdx;
 	break;
       }
     }
   }
-  regridTClean_p = true;
+
+  // Store the grid and map for this SPW, as different SPWs can have different
+  // output grids when the regridding parameters are given per SPW.
+  regridTCleanCHAN_FREQPerSpw_p[spwId] = gridFreqs;
+  regridTCleanChanMapPerSpw_p[spwId] = chanMap;
 }
 
 // -----------------------------------------------------------------------
@@ -9238,7 +9252,8 @@ template <class T> void MSTransformManager::interpol1D(Int inputSpw,
     return;
   }
 
-  if (!regridTClean_p) {
+  if (regridTCleanChanMapPerSpw_p.find(inputSpw) ==
+      regridTCleanChanMapPerSpw_p.end()) {
     InterpolateArray1D<Double,T>::interpolate(outputDataStripe, // Output data
 					      outputFlagsStripe, // Output flags
 					      inputOutputSpwMap_p[inputSpw].second.CHAN_FREQ, // Out chan freq
@@ -9282,13 +9297,16 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
 								    Vector<T> &outputDataStripe,
 								    Vector<bool> &outputFlagsStripe)
 {
+  const Vector<double> &gridFreqs = regridTCleanCHAN_FREQPerSpw_p[spw];
+  const Vector<int> &chanMap = regridTCleanChanMapPerSpw_p[spw];
+
   Vector<T> intermDataStripe;
   Vector<bool> intermFlagsStripe;
   // Bring frequencies from input grid to fake output grid ( the
   // one with same widths as the original input channels).
-  InterpolateArray1D<Double,T>::interpolate(intermDataStripe,
+  InterpolateArray1D<double,T>::interpolate(intermDataStripe,
 					    intermFlagsStripe,
-					    regridTCleanCHAN_FREQ_p, // Out channel freqs
+					    gridFreqs, // Out channel freqs
 					    inputOutputSpwMap_p[spw].first.CHAN_FREQ_aux, // Input chan freqs
 					    inputDataStripe,
 					    inputFlagsStripe,
@@ -9300,12 +9318,12 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
   // Aggregate fine grain fake output channels into the final
   // output channels
   outputDataStripe = 0;
-  Vector<Double> outWeights;
+  Vector<double> outWeights;
   outWeights.resize(outputDataStripe.size());
   outWeights = 0.;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    Int outIdx = regridTCleanChanMap_p[mapIdx];
-    if (outIdx < 0)
+  for (unsigned int mapIdx = 0; mapIdx < chanMap.size(); ++mapIdx) {
+    auto outIdx = chanMap[mapIdx];
+    if (outIdx < 0 or outIdx >= static_cast<int>(outputDataStripe.size()))
       continue;
 
     outputDataStripe[outIdx] = (outputDataStripe[outIdx] * outWeights[outIdx] +
