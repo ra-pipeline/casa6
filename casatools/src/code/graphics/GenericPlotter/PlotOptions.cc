@@ -25,12 +25,22 @@
 //#
 //# $Id: $
 #include <graphics/GenericPlotter/PlotOptions.h>
+#include <casacore/casa/Exceptions/Error.h>
 
 using namespace std;
 
 using namespace casacore;
 namespace casa {
 
+namespace {
+template <class T> T& checkedPlotOption(const std::shared_ptr<T>& option) {
+    // Preserve the checked dereference used by the former pointer types.
+    if (!option) {
+        throw AipsError("CountedPtr: null dereference error");
+    }
+    return *option;
+}
+}
 
 
 
@@ -156,7 +166,8 @@ bool PlotFont::operator==(const PlotFont& rh) const {
     return pointSize() == rh.pointSize() &&
            pixelSize() == rh.pixelSize() &&
            fontFamily() == rh.fontFamily() &&
-           *color() == *rh.color() && italics() == rh.italics() &&
+           checkedPlotOption(color()) == checkedPlotOption(rh.color())
+           && italics() == rh.italics() &&
            bold() == rh.bold() && underline() == rh.underline();
 }
 bool PlotFont::operator!=(const PlotFont& rh) const { return !(*this == rh); }
@@ -228,7 +239,8 @@ bool PlotAreaFill::operator==(const PlotAreaFill& rh) const {
     if(pattern() == rh.pattern() && pattern() == NOFILL){
     	return true;
     }
-    return *color() == *rh.color() && pattern() == rh.pattern();
+    return checkedPlotOption(color()) == checkedPlotOption(rh.color())
+           && pattern() == rh.pattern();
 }
 bool PlotAreaFill::operator!=(const PlotAreaFill& rh) const {
     return !(*this == rh); }
@@ -288,7 +300,7 @@ bool PlotLine::operator==(const PlotLine& rh) const {
     if(style() == rh.style() && style() == NOLINE) return true;
     if(width() == rh.width() && width() == 0) return true;
     return width() == rh.width() && style() == rh.style() &&
-           *color() == *rh.color();
+           checkedPlotOption(color()) == checkedPlotOption(rh.color());
 }
 
 bool PlotLine::operator!=(const PlotLine& rh) const { return !(*this == rh); }
@@ -479,7 +491,8 @@ bool PlotSymbol::operator==(const PlotSymbol& rh) const {
     bool symbolsEqual =  size() == rh.size() && symbol() == rh.symbol() &&
            (isCharacter() ? symbolChar() == rh.symbolChar() : true) &&
            (isCharacter() ? heightIsPixel() == rh.heightIsPixel() : true) &&
-           *line() == *rh.line() && *areaFill() == *rh.areaFill();// &&
+           checkedPlotOption(line()) == checkedPlotOption(rh.line()) &&
+           checkedPlotOption(areaFill()) == checkedPlotOption(rh.areaFill());// &&
            //getColor() == rh.getColor();
 
     return symbolsEqual;
