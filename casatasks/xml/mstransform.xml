@@ -259,7 +259,8 @@
         <param type="any" name="nchan" subparam="true"><shortdescription>Number of channels in the output spw (-1=all). Can be a single value or a dictionary of values by SPW ID.</shortdescription><description>Number of channels in the output spw (-1=all). Used for regridding, together with \'start\' and \'width\'.
 
             It can be given as a single integer, applied to all selected SPWs, or as
-            a dictionary where the keys are SPW IDs (as strings) and the values are
+            a dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
             the number of output channels for the respective SPW. For example (in
 	    'frequency' mode):
 
@@ -278,7 +279,8 @@
         <param type="any" name="start" subparam="true"><shortdescription>Start of the output visibilities. Can be a single value or a dictionary of values by SPW ID. Used for regridding, together with \'width\' and \'nchan\'.</shortdescription><description>Start of the output visibilities. Used for regridding, together with \'width\' and \'nchan\'. It can be in different units, depending on the regridding mode: first input channel (mode=\'channel\'), first velocity (mode=\'velocity\'), or first frequency (mode=\'frequency\'). Example values: \'5\', \'0.0km/s\', \'1.4GHz\', for channel, velocity, and frequency modes, respectively.
 
             It can be given as a single value, applied to all selected SPWs, or as a
-            dictionary where the keys are SPW IDs (as strings) and the values are
+            dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
             the start value for the respective SPW. For example (in 'frequency'
 	    mode):
 
@@ -298,7 +300,8 @@
         <param type="any" name="width" subparam="true"><shortdescription>Channel width of the output visibilities. Can be a single value or a dictionary of values by SPW ID. Used for regridding, together with \'start\' and \'nchan\'.</shortdescription><description>Channel width of the output visibilities. Used for regridding, together with \'start\', and \'nchan\'. It can be in different units, depending on the regridding mode: number of input channels (mode=\'channel\'), velocity (mode=\'velocity\'), or frequency (mode=\'frequency\'. Example values: \'2\', \'1.0km/s\', \'1.0kHz\', for channel, velocity, and frequency modes, respectively.
 
             It can be given as a single value, applied to all selected SPWs, or as a
-            dictionary where the keys are SPW IDs (as strings) and the values are
+            dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
             the channel width for the respective SPW. For example (in 'frequency'
 	    mode):
 
