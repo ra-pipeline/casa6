@@ -942,6 +942,61 @@ class test_onefield(testref_base):
                            imgval=[(self.img+'.model.tt0',0.733,[50,50,0,0]),(self.img+'.image.tt1',0.019,[2,94,0,0])])
         self.checkfinal(pstr=report)
 
+    def test_onefield_wasp_nterms3(self):
+        """ [onefield] CASA WAsp three-term pixel regression (CAS-14182).
+
+        Generate inputs from the jet MS with tclean(niter=0), then run three
+        WAsp iterations in one minor cycle with nterms=3 and largestscale=10.
+        Check model and residual TT0-TT2 pixels, peak residual and iteration
+        count against fixed CASA outputs. LibRA values are documented below
+        for comparison; these numerical baselines are not sky-truth values.
+        Restoration is disabled.
+        """
+        # Generate fresh inputs with one initial major cycle, as in the other
+        # onefield tests. No prior minor-cycle model is used.
+        self.prepData('sim_data_VLA_jet.ms', tclean_args={
+            'imsize':512, 'cell':'12arcsec', 'reffreq':'1.5GHz',
+            'specmode':'mfs', 'deconvolver':'mtmfs', 'nterms':3,
+            'scales':[0,3,6,12], 'smallscalebias':0, 'weighting':'natural',
+            'datacolumn':'corrected', 'pblimit':-1e-5, 'pbcor':False})
+
+        # Adapt LibRA's HummbeeTest.AppLevelWAsp: largestscale=10 is above
+        # the 6-pixel PSF width, avoiding the different sub-PSF scale policies.
+        # LibRA raises threshold=0.2 to 1.12378 using the PSF sidelobes;
+        # deconvolve receives that effective threshold directly.
+        results = deconvolve(imagename=self.img, deconvolver='wasp', nterms=3,
+                             largestscale=10, fusedthreshold=0.05, gain=0.6,
+                             niter=3, threshold=1.12378, nsigma=0, restoration=False)
+
+        # Fixed CASA outputs measured with the settings above. Each LibRA
+        # comment records the corresponding independent run on the same inputs.
+        # LibRA Hummbee executable SHA256:
+        # 2ae5b0582806f1067bd403c2d9cc2b8747d5a92602320c6c2c725cfd6e6768da
+        # Each row gives TT0, TT1, TT2 at a fixed pixel; include negative values
+        # and a second location to constrain both spectral and spatial behavior.
+        reference = [
+            # LibRA TT0, TT1, TT2: [0.027346955612, -0.032024398446, 0.041634567082]
+            ('model', [254,331,0,0], [0.027347061783, -0.032024409622, 0.041634552181]),
+            # LibRA TT0, TT1, TT2: [0.053229779005, -0.054038841277, 0.070346407592]
+            ('model', [275,330,0,0], [0.053229726851, -0.054038655013, 0.070346266031]),
+            # LibRA TT0, TT1, TT2: [1.2760161161, -0.16844847798, 0.065469808877]
+            ('residual', [254,331,0,0], [1.2760121822, -0.16844807565, 0.065469659865]),
+            # LibRA TT0, TT1, TT2: [0.73313516378, -0.11388172954, 0.041483305395]
+            ('residual', [275,330,0,0], [0.73313885927, -0.11388222128, 0.04148343578]),
+        ]
+
+        imgval = [(self.img+'.'+kind+'.tt'+str(term), value, position)
+                  for kind, position, values in reference
+                  for term, value in enumerate(values)]
+        products = [self.img+'.'+kind+'.tt'+str(term)
+                    for kind in ('model', 'residual') for term in range(3)]
+        # 0.1% relative tolerance accommodates small numerical differences;
+        # all reference pixels are nonzero, so a zero model cannot pass.
+        # Corresponding LibRA peak residual: 2.572663784.
+        report = th.checkall(ret=results, iterdone=3, peakres=2.572668552,
+                             imgexist=products, imgval=imgval, epsilon=0.001)
+        self.checkfinal(pstr=report)
+
     # Test 5
     #@unittest.skip("ASP deconvolver currently does not follow the same logic for deconvolve as it does for tclean by the most basic measure, iterdone. To be fixed in CAS-13570")
     #@unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "ASP deconvolver currently has issues when running with MPI. To be unskipped in CAS-13874.")
