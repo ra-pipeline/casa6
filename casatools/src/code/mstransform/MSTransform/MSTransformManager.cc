@@ -1015,10 +1015,8 @@ int perSpwIntValue(const Record &rec, int id,
 void parsePerSpwStringDict(const Record &rec, const String &paramName,
 			   std::map<int, String> &out)
 {
-  if (rec.empty()) {
-    throw AipsError("The '" + paramName + "' dictionary is empty.");
-  }
-
+  // An empty dictionary is valid: it means that no SPW overrides the
+  // scalar (default) value.
   out.clear();
   for (unsigned int i = 0; i < rec.nfields(); ++i) {
     const String key = rec.name(RecordFieldId(i));
@@ -1035,10 +1033,8 @@ void parsePerSpwStringDict(const Record &rec, const String &paramName,
 void parsePerSpwIntDict(const Record &rec, const String &paramName,
 			std::map<int, int> &out)
 {
-  if (rec.empty()){
-    throw AipsError("The '" + paramName + "' dictionary is empty.");
-  }
-
+  // An empty dictionary is valid: it means that no SPW overrides the
+  // scalar (default) value.
   out.clear();
   for (unsigned int i = 0; i < rec.nfields(); ++i) {
     const String key = rec.name(RecordFieldId(i));

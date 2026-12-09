@@ -1460,13 +1460,20 @@ class ParallelDataHelper(ParallelTaskHelper):
 
         The string key is returned with the value because it becomes the key
         of the normalized dictionary and is also used in per-SPW error
-        messages. """
+        messages. Keys that normalize to the same string (for example 1 and
+        '1') are rejected as duplicates. """
+        seen = set()
         for spw, spw_value in value.items():
             spw_key = str(spw)
             if not spw_key.isdigit():
                 raise ValueError(
                     f"Keys of the '{param_name}' dictionary must be integer "
                     f"SPW IDs; got {spw!r}")
+            if spw_key in seen:
+                raise ValueError(
+                    f"SPW {spw_key} is given more than once in the "
+                    f"'{param_name}' dictionary")
+            seen.add(spw_key)
             yield spw_key, spw_value
 
     def __normalizeRegridParam(self, value: Any, mode: str, param_name: str,

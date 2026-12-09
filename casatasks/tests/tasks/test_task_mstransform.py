@@ -751,6 +751,26 @@ class test_regridms_with_dict_params(test_base):
         self._compare_with_scalar_regrid(regridded_spws, scalar_nchan,
                                          scalar_start, scalar_width, 'channel')
 
+    def test_regrid_dict_empty_uses_default(self):
+        '''mstransform: empty per-SPW dictionaries use the parameter defaults'''
+
+        self.outputvis = "reg_dict_empty.ms"
+        regridded_spws = [1, 3]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        # An empty dictionary means that no SPW overrides the defaults:
+        # nchan=-1 (all channels), start=0, and width=1 of channel mode.
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw=spw, mode='channel',
+                    nchan={}, start={}, width={})
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        # Compare against the same defaults expressed explicitly per SPW.
+        scalar_nchan = {spw_id: 64 for spw_id in regridded_spws}
+        scalar_start = {spw_id: 0 for spw_id in regridded_spws}
+        scalar_width = {spw_id: 1 for spw_id in regridded_spws}
+        self._compare_with_scalar_regrid(regridded_spws, scalar_nchan,
+                                         scalar_start, scalar_width, 'channel')
+
     def test_regrid_dict_createmms(self):
         '''mstransform: per-SPW dictionaries with createmms=True'''
 
@@ -850,6 +870,14 @@ class test_regridms_with_dict_params(test_base):
             mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
                         regridms=True, spw='1,3', mode='channel',
                         start={'1': 0, '01': 8})
+
+        # 1 and '1' normalize to the same string key, so this duplicate is
+        # detected already in the Python layer.
+        self.outputvis = "reg_dict_dup_nchan_normalized.ms"
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                        regridms=True, spw='1,3', mode='channel',
+                        nchan={1: 8, '1': 16})
 
 
 class test_regridms_jupiter(test_base):
