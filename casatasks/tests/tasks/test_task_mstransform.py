@@ -602,35 +602,49 @@ class test_regridms_four_ants(test_base):
         self.assertEqual(spw_col['r3'][0], 2,'Error re-indexing DATA_DESCRIPTION table')
         self.assertEqual(spw_col['r4'][0], 3,'Error re-indexing DATA_DESCRIPTION table')
 
-    def _compare_with_scalar_regrid(self, spws, nchan, start, width, mode):
+
+class test_regridms_with_dict_params(test_base):
+    '''Tests for per-SPW dictionary regridms parameters using Four_ants_3C286.ms'''
+
+    def setUp(self):
+        self.setUp_4ants()
+
+    def tearDown(self):
+        os.system('rm -rf ' + self.vis)
+        os.system('rm -rf ' + self.outputvis)
+
+    def _compare_with_scalar_regrid(self, spws, nchan, start, width, mode,
+                                    scalar_vis=None, **extra_args):
         '''Run the per-SPW (dictionary) transform and compare each output SPW
         against a separate run using the equivalent scalar parameters.'''
 
-        out_freqs = {}
-        out_widths = {}
+        if scalar_vis is None:
+            scalar_vis = self.vis
+
         for i, spw in enumerate(spws):
             # The FLAG column shape only reflects the first SPW, so skip it
             # when the SPWs have different numbers of channels.
             ret = th.verifyMS(self.outputvis, len(spws), nchan[spw], i,
                               ignoreflags=True)
             self.assertTrue(ret[0], ret[1])
-            out_freqs[i], out_widths[i] = th.get_channel_freqs_widths(
+            out_freqs, out_widths = th.get_channel_freqs_widths(
                 self.outputvis, i)
 
             scalar_out = f'reg_dict_scalar_{mode}_{spw}.ms'
             try:
-                mstransform(vis=self.vis, outputvis=scalar_out,
+                mstransform(vis=scalar_vis, outputvis=scalar_out,
                             datacolumn='data', regridms=True,
                             spw=str(spw), mode=mode, nchan=nchan[spw],
-                            start=start[spw], width=width[spw], outframe='')
+                            start=start[spw], width=width[spw], outframe='',
+                            **extra_args)
                 scalar_freqs, scalar_widths = th.get_channel_freqs_widths(
                     scalar_out, 0)
                 self.assertTrue(numpy.allclose(
-                    out_freqs[i], scalar_freqs, rtol=1e-6, atol=1e-3),
+                    out_freqs, scalar_freqs, rtol=1e-6, atol=1e-3),
                     f'Per-SPW and scalar start/nchan give different '
                     f'frequencies for spw {spw}')
                 self.assertTrue(numpy.allclose(
-                    out_widths[i], scalar_widths, rtol=1e-6, atol=1e-3),
+                    out_widths, scalar_widths, rtol=1e-6, atol=1e-3),
                     f'Per-SPW and scalar width give different widths for '
                     f'spw {spw}')
             finally:
@@ -676,22 +690,113 @@ class test_regridms_four_ants(test_base):
         self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
                                          'frequency')
 
-    def test_regrid_dict_missing_spw_uses_scalar(self):
-        '''mstransform: SPWs missing from a per-SPW dictionary use the scalar value'''
+    def test_regrid_dict_velocity(self):
+        '''mstransform: per-SPW nchan/start/width dictionaries in velocity mode'''
 
-        self.outputvis = "reg_dict_missing.ms"
+        self.outputvis = "reg_dict_vel.ms"
+        regridded_spws = [1, 2]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        nchan = {1: 8, 2: 16}
+        width_scale = {1: 1, 2: 2}
+
+        # A single rest frequency is used for all SPWs. Express the start
+        # velocity and width of each SPW relative to it, so that its output
+        # grid starts at the first input channel.
+        restfreq_hz = float(th.get_channel_freqs_widths(self.vis, 1)[0][0])
+        speed_of_light = 299792458.0
+        start = {}
+        width = {}
+        for spw_id in regridded_spws:
+            inp_freqs, inp_widths = th.get_channel_freqs_widths(self.vis,
+                                                                spw_id)
+            start_mps = (speed_of_light * (restfreq_hz - float(inp_freqs[0]))
+                         / restfreq_hz)
+            width_mps = (-speed_of_light * width_scale[spw_id]
+                         * float(inp_widths[0]) / restfreq_hz)
+            start[spw_id] = f'{start_mps:.6f}m/s'
+            width[spw_id] = f'{width_mps:.6f}m/s'
+
+        restfreq = f'{restfreq_hz:.0f}Hz'
         mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
-                    regridms=True, spw='1,3', mode='channel',
-                    nchan={1: 8}, start=0, width=1)
+                    regridms=True, spw=spw, mode='velocity', nchan=nchan,
+                    start=start, width=width, restfreq=restfreq,
+                    veltype='radio', outframe='')
         self.assertTrue(os.path.exists(self.outputvis))
 
-        ret = th.verifyMS(self.outputvis, 2, 8, 0)
-        self.assertTrue(ret[0], ret[1])
-        # SPW 3 is not in the dictionary, so it keeps all 64 channels.
-        # The FLAG column shape only reflects the first SPW, whose number of
-        # channels differs here, so do not check it.
-        ret = th.verifyMS(self.outputvis, 2, 64, 1, ignoreflags=True)
-        self.assertTrue(ret[0], ret[1])
+        self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
+                                         'velocity', restfreq=restfreq,
+                                         veltype='radio')
+
+    def test_regrid_dict_missing_spw_uses_default(self):
+        '''mstransform: SPWs missing from a per-SPW dictionary use the parameter default'''
+
+        self.outputvis = "reg_dict_missing.ms"
+        regridded_spws = [1, 3]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        # Only SPW 1 is given in the dictionaries; SPW 3 uses the defaults
+        # nchan=-1 (all channels), start=0, and width=1 of channel mode.
+        nchan = {1: 8}
+        start = {1: 16}
+        width = {1: 2}
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw=spw, mode='channel',
+                    nchan=nchan, start=start, width=width)
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        # Express the defaults explicitly for SPW 3 in the scalar reference
+        # run: nchan=-1 uses all 64 input channels.
+        scalar_nchan = {1: 8, 3: 64}
+        scalar_start = {1: 16, 3: 0}
+        scalar_width = {1: 2, 3: 1}
+        self._compare_with_scalar_regrid(regridded_spws, scalar_nchan,
+                                         scalar_start, scalar_width, 'channel')
+
+    def test_regrid_dict_createmms(self):
+        '''mstransform: per-SPW dictionaries with createmms=True'''
+
+        self.outputvis = "reg_dict_createmms.mms"
+        regridded_spws = [1, 3]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        nchan = {1: 8, 3: 16}
+        start = {1: 0, 3: 8}
+        width = {1: 1, 3: 2}
+
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    createmms=True, separationaxis='spw', numsubms=2,
+                    disableparallel=True, regridms=True, spw=spw,
+                    mode='channel', nchan=nchan, start=start, width=width)
+        self.assertTrue(os.path.isdir(os.path.join(self.outputvis, 'SUBMSS')),
+                        'Expected a Multi-MS output')
+
+        self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
+                                         'channel')
+
+    def test_regrid_dict_input_mms(self):
+        '''mstransform: per-SPW dictionaries when the input is a Multi-MS'''
+
+        inputmms = "reg_dict_input.mms"
+        self.outputvis = "reg_dict_input.ms"
+        try:
+            # The MMS consolidates the two selected input SPWs into MMS SPW
+            # IDs 0 and 1, so the dictionaries are keyed by those IDs.
+            mstransform(vis=self.vis, outputvis=inputmms, datacolumn='data',
+                        createmms=True, separationaxis='scan', numsubms=2,
+                        disableparallel=True, spw='1,3')
+            regridded_spws = [0, 1]
+            nchan = {0: 8, 1: 16}
+            start = {0: 0, 1: 8}
+            width = {0: 1, 1: 2}
+            mstransform(vis=inputmms, outputvis=self.outputvis,
+                        datacolumn='data', regridms=True, spw='0,1',
+                        mode='channel', nchan=nchan, start=start,
+                        width=width)
+            self.assertTrue(os.path.exists(self.outputvis))
+
+            self._compare_with_scalar_regrid(regridded_spws, nchan, start,
+                                             width, 'channel',
+                                             scalar_vis=inputmms)
+        finally:
+            os.system('rm -rf ' + inputmms)
 
     def test_regrid_dict_combinespws_error(self):
         '''mstransform: per-SPW dictionaries cannot be used with combinespws'''
