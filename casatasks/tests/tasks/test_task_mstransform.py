@@ -613,6 +613,24 @@ class test_regridms_with_dict_params(test_base):
         os.system('rm -rf ' + self.vis)
         os.system('rm -rf ' + self.outputvis)
 
+    @staticmethod
+    def _get_data_and_flags(msname, spw_index):
+        '''Read DATA/FLAG of one output SPW.'''
+
+        mslocal = ms()
+        mslocal.open(msname)
+        try:
+            mslocal.msselect({'spw': str(spw_index)})
+            rec = mslocal.getdata(['data', 'flag'])
+        finally:
+            mslocal.close()
+
+        if not rec:
+            raise AssertionError(
+                f'No data found for spw {spw_index} in {msname}')
+
+        return rec['data'], rec['flag']
+
     def _compare_with_scalar_regrid(self, spws, nchan, start, width, mode,
                                     scalar_vis=None, **extra_args):
         '''Run the per-SPW (dictionary) transform and compare each output SPW
@@ -620,6 +638,11 @@ class test_regridms_with_dict_params(test_base):
 
         if scalar_vis is None:
             scalar_vis = self.vis
+
+        # The top-level main table of a Multi-MS is not a simple per-SPW data
+        # view, so compare DATA/FLAG only for plain MS outputs.
+        compare_data = not os.path.isdir(
+            os.path.join(self.outputvis, 'SUBMSS'))
 
         for i, spw in enumerate(spws):
             # The FLAG column shape only reflects the first SPW, so skip it
@@ -639,14 +662,29 @@ class test_regridms_with_dict_params(test_base):
                             **extra_args)
                 scalar_freqs, scalar_widths = th.get_channel_freqs_widths(
                     scalar_out, 0)
-                self.assertTrue(numpy.allclose(
-                    out_freqs, scalar_freqs, rtol=1e-6, atol=1e-3),
-                    f'Per-SPW and scalar start/nchan give different '
-                    f'frequencies for spw {spw}')
-                self.assertTrue(numpy.allclose(
-                    out_widths, scalar_widths, rtol=1e-6, atol=1e-3),
-                    f'Per-SPW and scalar width give different widths for '
-                    f'spw {spw}')
+                numpy.testing.assert_allclose(
+                    out_freqs, scalar_freqs, rtol=1e-6, atol=1e-3,
+                    err_msg=f'Per-SPW and scalar start/nchan give different '
+                            f'frequencies for spw {spw}')
+                numpy.testing.assert_allclose(
+                    out_widths, scalar_widths, rtol=1e-6, atol=1e-3,
+                    err_msg=f'Per-SPW and scalar width give different widths '
+                            f'for spw {spw}')
+
+                if compare_data:
+                    out_data, out_flags = self._get_data_and_flags(
+                        self.outputvis, i)
+                    scalar_data, scalar_flags = self._get_data_and_flags(
+                        scalar_out, 0)
+                    self.assertEqual(
+                        out_data.shape, scalar_data.shape,
+                        f'Per-SPW and scalar data shapes differ for spw {spw}')
+                    numpy.testing.assert_allclose(
+                        out_data, scalar_data, rtol=1e-5, atol=1e-8,
+                        err_msg=f'Per-SPW and scalar data differ for spw {spw}')
+                    numpy.testing.assert_array_equal(
+                        out_flags, scalar_flags,
+                        err_msg=f'Per-SPW and scalar flags differ for spw {spw}')
             finally:
                 os.system('rm -rf ' + scalar_out)
 
@@ -681,6 +719,36 @@ class test_regridms_with_dict_params(test_base):
             inp_freqs, inp_widths = th.get_channel_freqs_widths(self.vis, spw_id)
             start[spw_id] = f'{float(inp_freqs[0]):.12g}Hz'
             width[spw_id] = f'{float(inp_widths[0]):.12g}Hz'
+
+        mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
+                    regridms=True, spw=spw, mode='frequency',
+                    nchan=nchan, start=start, width=width, outframe='')
+        self.assertTrue(os.path.exists(self.outputvis))
+
+        self._compare_with_scalar_regrid(regridded_spws, nchan, start, width,
+                                         'frequency')
+
+    def test_regrid_dict_mixed_sign_width(self):
+        '''mstransform: per-SPW widths can have mixed signs'''
+
+        self.outputvis = "reg_dict_mixed_sign.ms"
+        regridded_spws = [1, 3]
+        spw = ','.join(str(spw_id) for spw_id in regridded_spws)
+        nchan = {spw_id: 8 for spw_id in regridded_spws}
+        # Give the two SPWs widths of opposite sign. Start at the edge of the
+        # input SPW that the grid extends from: the lowest frequency for a
+        # positive width and the highest for a negative one.
+        width_sign = {1: 1, 3: -1}
+        start = {}
+        width = {}
+        for spw_id in regridded_spws:
+            inp_freqs, inp_widths = th.get_channel_freqs_widths(self.vis,
+                                                               spw_id)
+            sign = width_sign[spw_id]
+            edge = (numpy.min(inp_freqs) if sign > 0
+                    else numpy.max(inp_freqs))
+            start[spw_id] = f'{float(edge):.12g}Hz'
+            width[spw_id] = f'{sign * abs(float(inp_widths[0])):.12g}Hz'
 
         mstransform(vis=self.vis, outputvis=self.outputvis, datacolumn='data',
                     regridms=True, spw=spw, mode='frequency',
