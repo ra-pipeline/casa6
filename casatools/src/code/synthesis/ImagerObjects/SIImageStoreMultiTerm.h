@@ -137,7 +137,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  casacore::Bool addpsf, casacore::Bool addresidual, casacore::Bool addweight, casacore::Bool adddensity);
 
   void dividePSFByWeight(const casacore::Float pblimit=FLT_MIN);
-  void divideWeightBySumWt();
+  void divideWeightBySumwt();
   void normalizePrimaryBeam(const float pblimit=FLT_MIN);
 
   void divideResidualByWeight(const casacore::Float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
