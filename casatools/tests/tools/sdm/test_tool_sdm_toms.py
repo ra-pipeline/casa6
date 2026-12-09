@@ -24,6 +24,7 @@ import os
 import sys
 import shutil
 import numpy
+import glob
 from casatools import ctsys, sdm, ms, table, quanta, measures, calibrater
 
 #from xmlhelper import readXML
@@ -2433,7 +2434,7 @@ class asdm_import8(test_base):
         self.assertTrue(retValue['success'],retValue['error_msgs'])
 
 class asdm_import9(test_base):
-    # test the of use_durations which fills using actualDurations when available
+    # test of use_durations which fills using actualDurations when available
     
     def setUp(self):
         pass  # each test gets things ready to fill
@@ -2518,6 +2519,117 @@ class asdm_import9(test_base):
         if len(checkValue)>0:
             checkValue = "failure checking " + sdmItem + ": " + checkValue
             self.fail(checkValue)
+
+
+class asdm_spwids(test_base):
+    # test of spwdis to check the spectral window selection in both the data fill and the bdf flagging code
+
+    def setup(self):
+        # this SDM is ALMA data with flagging and different sets of spectral windows in different scans
+        # it's also reasonably small so the individual fill steps don't take very long
+        self.setUp_12mex()
+
+    def tearDown(self):
+        sdmName = 'uid___A002_X71e4ae_X317_short'
+        # the sdm is there as a link
+        if os.path.exists(sdmName):
+            os.remove(sdmName)
+
+        # any directories that start with sdmName + "." plus something else should be removed using rmtree
+        filelist = glob.glob(os.path.join(os.getcwd(),sdmName+".?*"))
+        for thisfile in filelist:
+            if os.path.isdir(thisfile):
+                shutil.rmtree(thisfile)
+
+    def test_sdmutil(self):
+        # fill a reference MS without spw selection and then two different selections to check that
+        # the expected rows are filled and agree with the equivalent rows in the reference MS
+
+        sdmPath = os.path.join(datapath,'uid___A002_X71e4ae_X317_short')
+        mysdm = sdm(sdmPath)
+        refMsPath = sdmPath + ".ref.ms"
+        self.res = mysdm.toms(vis=refMsPath, bdfflags=True)
+        self.assertTrue(self.res)
+
+        refMain = table()
+        refMain.open(refMsPath)
+        # DATA_DESC_ID is equivalent to SPECTRAL_WINDOW_ID for this MS as well as the selected ones
+        ddidRef = refMain.getcol("DATA_DESC_ID")
+        # a quick sanity change that this is all spws from 0 through 16
+        self.assertTrue(numpy.unique(ddidRef).tolist() == list(range(0,17)))
+
+        # select spectral window 3, which selects only these SPECTRAL_WINDOW_ID all from scan 1 : 1,3,5,7
+        spwMsPath = sdmPath + ".spw.ms"
+        self.res = mysdm.toms(vis=spwMsPath, bdfflags=True, spwids=[1,3,5,7], overwrite=True)
+        self.assertTrue(self.res)
+        spwMain = table()
+        spwMain.open(spwMsPath)
+        ddidSpw = spwMain.getcol("DATA_DESC_ID")
+        self.assertTrue(numpy.unique(ddidSpw).tolist() == [1,3,5,7])
+
+        # select the rows from each for comparison of DATA and FLAG column values
+        for this_id in [1,3,5,7]:
+            queryStr = f"DATA_DESC_ID={this_id}"
+            refId = refMain.query(queryStr)
+            spwId = spwMain.query(queryStr)
+            self.assertTrue(refId.nrows()==spwId.nrows())
+            self.assertTrue(numpy.array_equal(refId.getcol('DATA'), spwId.getcol('DATA')))
+            self.assertTrue(numpy.array_equal(refId.getcol('FLAG'), spwId.getcol('FLAG')))
+            refId.close()
+            spwId.close()
+
+        spwMain.close()
+
+        # test the special case needed for importasdm [0,-1] seelcts the entire range
+        # this should be identical to the null case
+        self.res = mysdm.toms(vis=spwMsPath, bdfflags=True, spwids=[0,-1], overwrite=True)
+        self.assertTrue(self.res)
+        spwMain.open(spwMsPath)
+        self.assertTrue(spwMain.nrows()==refMain.nrows())
+        ddidSpw = spwMain.getcol('DATA_DESC_ID')
+        self.assertTrue(numpy.array_equal(ddidRef,ddidSpw))
+        spwMain.close()
+
+        # incompatible selection, these spwids are not in scvan 1
+        self.res = mysdm.toms(vis=spwMsPath, scans="0:1", bdfflags=True, spwids=[11,12], overwrite=True)
+        self.assertTrue(self.res)
+        spwMain.open(spwMsPath)
+        self.assertTrue(spwMain.nrows()==0)
+        spwMain.close()
+
+        # this is an exception
+        exceptionSeen = False
+        try:
+            self.res = mysdm.toms(vis=spwMsPath, spwids=[-1,1,3,5], bdfflags=True, overwrite=True)
+        except Exception as instance:
+            exceptionSeen = True
+        self.assertTrue(exceptionSeen)
+
+        # it's not an error to select past the end
+        self.res = mysdm.toms(vis=spwMsPath, spwids=[16,99], bdfflags=True, overwrite=True)
+        self.assertTrue(self.res)
+        spwMain.open(spwMsPath)
+        uniqueDd = numpy.unique(spwMain.getcol("DATA_DESC_ID"))
+        self.assertTrue(uniqueDd.tolist() == [10,12,14,16])
+        spwMain.close()
+
+        # this selects all spws
+        self.res = mysdm.toms(vis=spwMsPath, spwids=-1, bdfflags=True, overwrite=True)
+        self.assertTrue(self.res)
+        spwMain.open(spwMsPath)
+        ddidSpw = spwMain.getcol('DATA_DESC_ID')
+        self.assertTrue(numpy.array_equal(ddidRef, ddidSpw))
+        spwMain.close()
+
+        # this is an exceptione
+        exceptionSeen = False
+        try:
+            self.res = mysdm.toms(vis=spwMsPath, spwids=-2, bdfflags=True, overwrite=True)
+        except Exception as instance:
+            exceptionSeen = True
+        self.assertTrue(exceptionSeen)
+        
+        refMain.close()
 
 if __name__ == '__main__':
     unittest.main()

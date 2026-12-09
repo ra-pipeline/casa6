@@ -6646,6 +6646,7 @@ namespace casac {
         // from the ASDM.
         // This sorts the spwids, eliminates duplicates, values > the max allowed spwid
         // An empty spwids vector indicates no selection and an empty vector is returned.
+        // If the spwids has one element and that element is < 0 then all spectral windows are selected.
         // The special case where the spwids vector has at least 2 elements, the last element is -1 and the
         // previous element is >= 0 is used to indicate the full range of values from that penultimate spwids
         // value through the maximum spwid value, inclusive.
@@ -6654,67 +6655,71 @@ namespace casac {
         vector<unsigned int> asdmSpwIds;
 
         if (spwids.size() > 0) {
-            std::ostringstream errstream;
-            // clean up spwids and translate to SDM spectralWindowId tag values
-            vector<long> ms_spwids = spwids;
+            // the case tested here selects all spwids : 1 value equal to -1
+            // nothing to do in that case so only continue if that's not true, it will return an empty vector
+            if (!((spwids.size() == 1) && spwids[0] == -1)) {                
+                // clean up spwids and translate to SDM spectralWindowId tag values
+                vector<long> ms_spwids = spwids;
 
-            // special case, there are at least 2 values and the last value is -1
-            // those last two values specify a range using the penulimate value to the max value, inclusive
-            // this is used by importasdm to send a range inclusive to the end without needing to know
-            // what the maximum spw value is
-            if ( (ms_spwids.size() >= 2) && (ms_spwids[ms_spwids.size()-1] == -1) ) {
-                long maxSpw = (spwidFilled.size()-1);
-                long penultimateValue = ms_spwids[ms_spwids.size()-2];
+                // special case, there are at least 2 values and the last value is -1
+                // those last two values specify a range using the penulimate value to the max value, inclusive
+                // this is used by importasdm to send a range inclusive to the end without needing to know
+                // what the maximum spw value is
+                if ( (ms_spwids.size() >= 2) && (ms_spwids[ms_spwids.size()-1] == -1) ) {
+                    long maxSpw = (spwidFilled.size()-1);
+                    long penultimateValue = ms_spwids[ms_spwids.size()-2];
 
-                // if the penultimateValue is also -1, then treat these as two instances of -1 and that
-                // will raise an error below
-                if (penultimateValue >= 0) {
-                    if (penultimateValue > maxSpw) {
-                        // this entire range can be ignored as it all exists beyond the available spectral windows
-                        // remove the last 2 values
-                        ms_spwids.erase(ms_spwids.end()-2, ms_spwids.end());
-                    } else {
-                        // the penultimateValue is the max value, remove the last value
-                        if (penultimateValue == maxSpw) {
-                            ms_spwids.erase(ms_spwids.end()-1, ms_spwids.end());
+                    // if the penultimateValue is also -1, then treat these as two instances of -1 and that
+                    // will raise an error below
+                    if (penultimateValue >= 0) {
+                        if (penultimateValue > maxSpw) {
+                            // this entire range can be ignored as it all exists beyond the available spectral windows
+                            // remove the last 2 values
+                            ms_spwids.erase(ms_spwids.end()-2, ms_spwids.end());
                         } else {
-                            // there's always at least 1 new value here because of the previous check
-                            penultimateValue++;
-                            ms_spwids[ms_spwids.size()-1] = penultimateValue;
-                            if (penultimateValue < maxSpw) {
-                                // vector of additional values to add, penultimateValue is now one more than it started at
-                                // and that value has already been used
+                            // the penultimateValue is the max value, remove the last value
+                            if (penultimateValue == maxSpw) {
+                                ms_spwids.erase(ms_spwids.end()-1, ms_spwids.end());
+                            } else {
+                                // there's always at least 1 new value here because of the previous check
                                 penultimateValue++;
-                                std::vector<long> newValues(maxSpw-penultimateValue+1);
-                                // populate it
-                                std::iota(newValues.begin(), newValues.end(), penultimateValue);
-                                // append that to ms_spwids
-                                ms_spwids.insert(ms_spwids.end(), newValues.begin(), newValues.end());
+                                ms_spwids[ms_spwids.size()-1] = penultimateValue;
+                                if (penultimateValue < maxSpw) {
+                                    // vector of additional values to add, penultimateValue is now one more than it started at
+                                    // and that value has already been used
+                                    penultimateValue++;
+                                    std::vector<long> newValues(maxSpw-penultimateValue+1);
+                                    // populate it
+                                    std::iota(newValues.begin(), newValues.end(), penultimateValue);
+                                    // append that to ms_spwids
+                                    ms_spwids.insert(ms_spwids.end(), newValues.begin(), newValues.end());
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            std::sort(ms_spwids.begin(), ms_spwids.end());
-            ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
-            // spdid values must be valid
-            if (ms_spwids[0] < 0) {
-                errstream.str("");
-                errstream << "spwids must all be >= 0" << endl;
-                error(errstream.str());
-            }
-            if (ms_spwids[ms_spwids.size()-1] >= spwidFilled.size()) {
-                // trim every value >= that limit since they don't appear in this SDM
-                // this is not an error so that selection is simpler
-                auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (spwidFilled.size()-1));
-                ms_spwids.erase(ms_spwids_it, ms_spwids.end());
-            }
+                std::sort(ms_spwids.begin(), ms_spwids.end());
+                ms_spwids.erase(std::unique(ms_spwids.begin(), ms_spwids.end()), ms_spwids.end());
+                // spdid values must be valid
+                if (ms_spwids[0] < 0) {
+                    std::ostringstream errstream;
+                    errstream.str("");
+                    errstream << "spwids must all be >= 0 or use a single value of -1 to select all spwids" << endl;
+                    error(errstream.str());
+                }
+                if (ms_spwids[ms_spwids.size()-1] >= spwidFilled.size()) {
+                    // trim every value >= that limit since they don't appear in this SDM
+                    // this is not an error so that selection is simpler
+                    auto ms_spwids_it = std::upper_bound(ms_spwids.begin(), ms_spwids.end(), (spwidFilled.size()-1));
+                    ms_spwids.erase(ms_spwids_it, ms_spwids.end());
+                }
             
-            // translate it into SDM spectralWindowId tag values
-            asdmSpwIds.resize(ms_spwids.size());
-            for (unsigned int i=0;i<ms_spwids.size(); i++) {
-                asdmSpwIds[i] = spwidFilled[ms_spwids[i]];
+                // translate it into SDM spectralWindowId tag values
+                asdmSpwIds.resize(ms_spwids.size());
+                for (unsigned int i=0;i<ms_spwids.size(); i++) {
+                    asdmSpwIds[i] = spwidFilled[ms_spwids[i]];
+                }
             }
         }
 
