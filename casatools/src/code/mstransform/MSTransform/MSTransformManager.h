@@ -1369,13 +1369,13 @@ protected:
 	// List of SPW to transform when performing Hanning smooth. If empty then it means smooth all
 	std::vector<int> smooth_spw_p;
 
-	// Frequency specification parameters (regridding/regidms)
+	// Frequency specification parameters (regridding/regridms)
 	casacore::String mode_p;
 	casacore::String start_p;
 	casacore::String width_p;
 	int nChan_p;
 	casacore::String velocityType_p;
-	// Per-SPW generailzations for the frequency specification parameters. When a key
+	// Per-SPW generalizations for the frequency specification parameters. When a key
 	// (taken from an input dictionary) is not present the scalar value above is
 	// still used for those SPWs.
 	std::map<int, int> nChanPerSpw_p;

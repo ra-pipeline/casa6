@@ -266,10 +266,9 @@
 
                 nchan={'17': 2048, '19': 2048, '25': 128}
 
-            SPWs that are not present in the dictionary use the parameter default.
-            For channel mode these defaults are nchan=-1, start=0, and width=1;
-            for velocity or frequency mode start and width are calculated
-            automatically.
+            SPWs that are not present in the dictionary use the parameter
+            default (-1, i.e. all input channels, in every mode). An empty
+            dictionary is allowed and means that all SPWs use the default.
             </description>
 
             <any type="variant"/>
@@ -287,10 +286,10 @@
                 start={'17': '218250351541.21094Hz',
                        '25': '231512254200.0Hz'}
 
-            SPWs that are not present in the dictionary use the parameter default.
-            For channel mode these defaults are nchan=-1, start=0, and width=1;
-            for velocity or frequency mode start and width are calculated
-            automatically.
+            SPWs that are not present in the dictionary use the parameter
+            default: 0 in channel mode, or the start of the input SPW in
+            velocity/frequency mode. An empty dictionary is allowed and means
+            that all SPWs use the default.
             </description>
 
             <any type="variant"/>
@@ -308,10 +307,10 @@
                 width={'17': '-30517.578125Hz',
                        '25': '15625000.0Hz'}
 
-            SPWs that are not present in the dictionary use the parameter default.
-            For channel mode these defaults are nchan=-1, start=0, and width=1;
-            for velocity or frequency mode start and width are calculated
-            automatically.
+            SPWs that are not present in the dictionary use the parameter
+            default: 1 in channel mode, or the input channel width in
+            velocity/frequency mode. An empty dictionary is allowed and means
+            that all SPWs use the default.
             </description>
 
             <any type="variant"/>
@@ -831,7 +830,8 @@
             by SPW ID (as string) with the number of output channels for each
             SPW. For example: nchan={'17': 2048, '19': 2048, '25': 128}.
             SPWs not present in the dictionary use the parameter default
-            (nchan=-1, start=0, width=1 for channel mode).
+            (-1, i.e. all input channels, in every mode). An empty dictionary
+            is allowed.
 
         start -- First channel to use in the output spw (depends on the mode)
             default: 0 --&gt; when mode='channel'
