@@ -423,9 +423,9 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 			gaussAreaE  = sqrt(M_PI) * sqrt(gaussAmpV*gaussAmpV*gaussSigmaE*gaussSigmaE + gaussSigmaV*gaussSigmaV*gaussAmpE*gaussAmpE);
 
 			//os << LogIO::NORMAL << "  Amplitude: " << casacore::String(casacore::ValueToString(gaussAmpV)) << "+-" << gaussAmpE << yStreamUnit << " centre: " << casacore::String(casacore::ValueToString(gaussCentV)) << "+-" << gaussCentE << xStreamUnit << " FWHM: " << casacore::String(casacore::ValueToString(gaussFWHMV)) << "+-" << gaussFWHME << xStreamUnit << LogIO::POST;
-			os << LogIO::NORMAL << "  Gauss amplitude: " << casacore::String(casacore::ValueToString(gaussAmpV)) << "+-" << gaussAmpE << yStreamUnit << LogIO::POST;
-			os << LogIO::NORMAL << "  Gauss centre:    " << casacore::String(casacore::ValueToString(gaussCentV)) << "+-" << gaussCentE << xStreamUnit << LogIO::POST;
-			os << LogIO::NORMAL << "  Gauss FWHM:      " << casacore::String(casacore::ValueToString(gaussFWHMV)) << "+-" << gaussFWHME << xStreamUnit << LogIO::POST;
+			os << LogIO::NORMAL << "  Gauss amplitude: " << casacore::ValueToString(gaussAmpV) << "+-" << gaussAmpE << yStreamUnit << LogIO::POST;
+			os << LogIO::NORMAL << "  Gauss centre:    " << casacore::ValueToString(gaussCentV) << "+-" << gaussCentE << xStreamUnit << LogIO::POST;
+			os << LogIO::NORMAL << "  Gauss FWHM:      " << casacore::ValueToString(gaussFWHMV) << "+-" << gaussFWHME << xStreamUnit << LogIO::POST;
 			os << LogIO::NORMAL << "  Gaussian area:   " << casacore::ValueToString(gaussAreaV) <<"+-"<< gaussAreaE << intUnit << LogIO::POST;
 			//returnMsg += " Cent.: " + casacore::String(casacore::ValueToString(gaussCentV)) + " FWHM: " + casacore::String(casacore::ValueToString(gaussFWHMV)) + "  Ampl.: " + casacore::String(casacore::ValueToString(gaussAmpV));
 			sstream << " Cent.: " << setiosflags(ios::scientific) << setprecision(6) << gaussCentV << " FWHM: " << setprecision(4) << gaussFWHMV << "  Ampl.: " << setprecision(3) << gaussAmpV;
