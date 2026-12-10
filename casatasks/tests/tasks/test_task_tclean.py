@@ -121,7 +121,7 @@ import subprocess
 import operator
 import glob
 
-from casatools import ctsys, quanta, measures, image, vpmanager, calibrater
+from casatools import ctsys, quanta, measures, image, vpmanager, calibrater, regionmanager
 from casatasks import casalog, delmod, imsubimage, tclean, uvsub, imhead, imsmooth, immath, widebandpbcor, impbcor, flagdata, makemask
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelImagerHelper
@@ -135,6 +135,7 @@ _vp = vpmanager( )
 _cb = calibrater( )
 _qa = quanta( )
 _me = measures( )
+_rg = regionmanager()
 
 refdatapath = ctsys.resolve('unittest/tclean/')
 
@@ -3838,6 +3839,51 @@ class test_mask(testref_base):
           report=self.th.checkall(imgexist=[self.img+'.mask', self.img+'.image'], 
           imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',1.0,[250,245,0,0]),(self.img+'.mask',0.0,[265,252,0,0]), 
           (self.img+'.mask', 0.0,[40,50,0,0]), (self.img+'.image',0.19255, [85,138,0,0])])
+          self.assertTrue(self.check_final(report))
+
+     def test_mask_autobox_multithresh_mfs_copystokesimask(self):
+          """ [mask] test_mask_autobox_multithresh_mfs_copystokesimask :  test CAS-14817 copystokesimask=True for mfs"""
+          self.prepData('vla_LBand_twocomps_fullstokes_cube.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='mfs',interpolation='nearest',
+            usemask="auto-multithresh", copystokesimask=True,
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+          report=self.th.checkall(imgexist=[self.img+'.mask'], 
+          imgval=[(self.img+'.mask',1.0,[128,128,0,0]),(self.img+'.mask',1.0,[128,109,0,0]),(self.img+'.mask',0.0,[128,107,0,0]),
+          (self.img+'.mask', 1.0,[128,109,1,0]),(self.img+'.mask', 0.0,[128,107,1,0]),
+          (self.img+'.mask', 1.0,[128,109,2,0]),(self.img+'.mask', 0.0,[128,107,2,0]),
+          (self.img+'.mask', 1.0,[128,109,3,0]),(self.img+'.mask', 0.0,[128,107,3,0])])
+          self.assertTrue(self.check_final(report))
+
+     def test_mask_autobox_multithresh_cube_copystokesimask(self):
+          """ [mask] test_mask_autobox_multithresh_cube_copystokesimask :  test CAS-14817 copystokesimask=True for cube"""
+          # For cube imaging, parallelization changes automask's pruning size per sub-cube basis as common beam
+          # is determined in each sub-cube.
+          # So instead of testing pixel values near mask boundaries, test checks if the masks are 
+          # identical across Stokes plane for each channeal.
+          self.prepData('vla_LBand_twocomps_fullstokes_cube.ms')
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=256,cell='12.0arcsec',niter=100, stokes='IQUV',specmode='cube',interpolation='nearest',
+            usemask="auto-multithresh", copystokesimask=True,
+            calcres=True, calcpsf=True, verbose=True, parallel=self.parallel)
+         
+          report = self.th.checkall(imgexist=[self.img+'.mask'])
+          # compare Stokes I mask with masks in other Stokes plane
+          if os.path.exists(self.img+'.mask'):
+              _ia.open(self.img+'.mask')
+              stokesLabel=_ia.coordsys().torecord()['stokes1']['stokes']
+              shp = _ia.shape()
+              maskcheck_report=''
+              for ch in range(shp[3]):
+                  Ipixels = _ia.getregion(_rg.box(blc=[0,0,0,ch], trc=[shp[0]-1, shp[1]-1, 0, ch]))
+                  for st in range(1,shp[2]):
+                      pixels = _ia.getregion(_rg.box(blc=[0,0,st,ch], trc=[shp[0]-1, shp[1]-1, st, ch]))
+                      sumdiff = np.sum(pixels-Ipixels)
+                      res = True
+                      if sumdiff:
+                          res = False
+                          maskcheck_report = f"For channel{ch},  Stokes {st} mask differs by {sumdiff}: {res}"
+                          report += maskcheck_report
+              if maskcheck_report=='':            
+                 report += f"Masks are all identical across Stokes plane for each channel: {res}"                 
           self.assertTrue(self.check_final(report))
 
 #     def test_mask_outregion(self):

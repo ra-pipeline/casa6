@@ -468,6 +468,7 @@ public:
   casacore::Int growIterations;
   casacore::Bool doGrowPrune;
   casacore::Float minPercentChange;
+  casacore::Bool copyStokesIMask;
   casacore::Bool verbose;
   casacore::Bool fastnoise;
   casacore::Float nsigma;
