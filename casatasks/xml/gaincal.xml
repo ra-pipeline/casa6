@@ -641,12 +641,12 @@ solve
     <value>20</value>
     </param>
 
-    <param name="closurethreshold" type="float" subparam="true">
-    <shortdescription>Threshold for closure statistics, times rms</shortdescription>
+    <param name="closurethreshold" type="double" subparam="true">
+    <shortdescription>Threshold for closure statistics, times the rms</shortdescription>
     <description>Threshold used for counting closure statistics.
                  The closure statistics will report the number of
                  times that the residuals are above 
-                 closurethreshold x rms.
+                 closurethreshold times the rms.
                   
                  Default: 2.5
     </description>
