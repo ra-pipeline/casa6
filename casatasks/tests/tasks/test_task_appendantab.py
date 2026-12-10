@@ -364,6 +364,66 @@ class appendantab_test(unittest.TestCase):
         if os.path.exists(singlepolvis):
             shutil.rmtree(singlepolvis)
 
+    def test_FT(self):
+        """
+        Test for FT keyword in system temperature table.
+        """
+        scale = 0.8
+        antennas = ["BD", "ON", "WB"]
+        modified_antab_file = evn_antab + "FTmod"
+
+        # Modify ANTAB file to have FT != 1.0
+        # for ``antennas``.
+        shutil.copy2(evn_antab, modified_antab_file)
+        with open(modified_antab_file, "r") as file:
+            lines = file.readlines()
+        with open(modified_antab_file, "w") as file:
+            for line in lines:
+                if line.startswith("TSYS") and any(a in line for a in antennas):
+                    split = line.split(" ")
+                    for i, s in enumerate(split):
+                        if "FT" in s:
+                            split[i] = f"FT={scale}"
+                    file.write(" ".join(split))
+                else:
+                    file.write(line)
+
+        # Generate table with FT != 1.0
+        outvis = data_copy + ".ftmod"
+        appendantab(
+            vis=data_copy,
+            outvis=outvis,
+            antab=modified_antab_file,
+            overwrite=True,
+            append_tsys=True,
+            append_gc=False,
+        )
+
+        # Apply inverse scaling (FT).
+        msmd = msmetadata()
+        msmd.open(outvis)
+        antids = msmd.antennaids(antennas)
+        msmd.close()
+
+        tb.open(outvis + "/SYSCAL", nomodify=False)
+        tsys = tb.getcol("TSYS")
+        ant = tb.getcol("ANTENNA_ID")
+        tsys[:, np.isin(ant, antids)] /= scale
+        tb.putcol("TSYS", tsys)
+        tb.close()
+
+        self.assertTrue(
+            th.compTables(
+                evn_ref + "/SYSCAL",
+                outvis + "/SYSCAL",
+                [],
+            )
+        )
+
+        # Clean up.
+        if os.path.exists(outvis):
+            shutil.rmtree(outvis)
+
 
 if __name__ == "__main__":
     unittest.main()

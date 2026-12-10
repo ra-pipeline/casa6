@@ -784,6 +784,10 @@ class AntabInterp:
         if "TIMEOFF" in keys:
             timeoff = float(keys["TIMEOFF"])
 
+        scale = 1.0
+        if "FT" in keys:
+            scale = float(keys["FT"])
+
         for line in infp:
             if line.startswith("!"):
                 continue
@@ -840,7 +844,7 @@ class AntabInterp:
                         except:
                             value = float(-999.9)
                             pass
-                        tsys[pol].append(value)
+                        tsys[pol].append(value * scale)
                         continue
                     continue
                 if source != -1:
