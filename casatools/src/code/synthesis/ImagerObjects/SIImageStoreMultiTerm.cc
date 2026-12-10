@@ -910,7 +910,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Float scalepb = fabs(pblimit) * itsPBScaleFactor * itsPBScaleFactor ;
 	    if( normtype=="flatnoise"){
 	      LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) * itsPBScaleFactor );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os << " by [ sqrt(weightimage) * " << itsPBScaleFactor ;
 	      os << " ] to get flat noise with unit pb peak."<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
@@ -919,7 +919,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if(normtype=="pbsquare"){
 	      Float deno =  itsPBScaleFactor*itsPBScaleFactor ;
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os  << deno ;
 	      os << " ] to get optimal sig/noise with unit pb peak."<< LogIO::POST;
 	      
@@ -930,7 +930,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if( normtype=="flatsky") {
 	       LatticeExpr<Float> deno( *(weight(0)) );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os << " by [ weight ] to get flat sky"<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
 	      LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
