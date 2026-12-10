@@ -300,6 +300,8 @@ class test_singlepointing(testref_base):
                                    (outimg+'.alpha', 0.179, [300,400,0,0]) ])      # extended emission with alpha=0
         
         self.checkfinal(pstr=report)
+        # check for nmajorsummary (related to CAS-14791 fix)
+        self.assertTrue(len(ret['summarymajor']) == ret['nmajordone'])
 
     #Test 2
     #@unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Cube Parallel Output Can't be used. Revisit after CAS-9386")
@@ -415,6 +417,8 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image', 0.230, [300,400,0,1]) ])      # extended emission with alpha=0
         ## Check multiple channels. point source flux is same, extended emission will be different because of resolution change.
         self.checkfinal(pstr=report)
+        # check for nmajorsummary (related to CAS-14791 fix)
+        self.assertTrue(len(ret['summarymajor'])==ret['nmajordone'])
 
 
     #Test5
