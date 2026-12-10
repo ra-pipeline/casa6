@@ -912,16 +912,12 @@ quanta::isquantity(const ::casac::variant& v)
 void quanta::mapInsert(Record &out,
                        const String &type,
                        const std::map<String, UnitName> &mp) {
-  std::ostringstream osn;
-  osn <<  mp.size();
   const std::string name = "== " + type;
   out.define(RecordFieldId(name + " =="),
-             name + " ==== " + osn.str() + " ====");
+             name + " ==== " + casacore::ValueToString(mp.size()) + " ====");
   for (std::map<String, UnitName>::const_iterator i=mp.begin();
        i != mp.end(); ++i) {
-    std::ostringstream oss;
-    oss << i->second;
-    String str = oss.str();
+    String str = casacore::ValueToString(i->second);
     out.define(RecordFieldId(type + "_" + i->first), str);
   };
 }
